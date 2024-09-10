@@ -1,37 +1,42 @@
 package fossilsarcheology.client.render.entity.layer;
 
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import fossilsarcheology.Revival;
+import fossilsarcheology.client.model.ModelAnuTotem;
 import fossilsarcheology.server.entity.utility.EntityAnuStatue;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.client.renderer.entity.RenderLiving;
-import net.minecraft.client.renderer.entity.layers.LayerRenderer;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
 
-@SideOnly(Side.CLIENT)
-public class LayerAnuStatueOverlay implements LayerRenderer<EntityAnuStatue> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Revival.MODID, "textures/model/anu_statue_explosion.png");
-    private final RenderLiving render;
+@Environment(EnvType.CLIENT)
+public class LayerAnuStatueOverlay extends RenderLayer<EntityAnuStatue, ModelAnuTotem> {
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/model/anu_statue_explosion.png");
 
-    public LayerAnuStatueOverlay(RenderLiving renderIn) {
-        this.render = renderIn;
+    public LayerAnuStatueOverlay(LivingEntityRenderer<EntityAnuStatue, ModelAnuTotem> renderer) {
+        super(renderer);
     }
 
-    public void doRenderLayer(EntityAnuStatue anu, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, float scale) {
-        this.render.bindTexture(TEXTURE);
-        GlStateManager.enableBlend();
-        GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
-        GlStateManager.disableLighting();
-        GlStateManager.depthMask(!anu.isInvisible());
-        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 61680.0F, 0.0F);
-        GlStateManager.enableLighting();
-        GlStateManager.color(1.0F, 1.0F, 1.0F, anu.ticksExisted / 200F);
-        this.render.getMainModel().render(anu, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
-        this.render.setLightmap(anu);
-        GlStateManager.depthMask(true);
-        GlStateManager.disableBlend();
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, EntityAnuStatue anu, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
+        RenderSystem.enableBlend();
+        RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
+
+        RenderSystem.depthMask(!anu.isInvisible());
+        //OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 61680.0F, 0.0F);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, anu.tickCount / 200F);
+        this.getParentModel().renderToBuffer(poseStack, bufferSource.getBuffer(this.getParentModel().renderType(TEXTURE)), packedLight, OverlayTexture.NO_OVERLAY, 16777215);
+        RenderSystem.depthMask(true);
+        RenderSystem.disableBlend();
+    }
+
+    @Override
+    protected ResourceLocation getTextureLocation(EntityAnuStatue entity) {
+        return TEXTURE;
     }
 
     public boolean shouldCombineTextures() {

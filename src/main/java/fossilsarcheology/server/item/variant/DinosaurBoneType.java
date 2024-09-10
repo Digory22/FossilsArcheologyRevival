@@ -1,10 +1,11 @@
 package fossilsarcheology.server.item.variant;
 
 import fossilsarcheology.server.entity.prehistoric.PrehistoricEntityType;
+import net.minecraft.util.StringRepresentable;
 
 import java.util.Locale;
 
-public enum DinosaurBoneType {
+public enum DinosaurBoneType implements StringRepresentable {
     TRICERATOPS,
     VELOCIRAPTOR,
     TYRANNOSAURUS,
@@ -60,5 +61,10 @@ public enum DinosaurBoneType {
 
     public String getResourceName() {
         return this.name().toLowerCase(Locale.ENGLISH);
+    }
+
+    @Override
+    public String getSerializedName() {
+        return getResourceName();
     }
 }

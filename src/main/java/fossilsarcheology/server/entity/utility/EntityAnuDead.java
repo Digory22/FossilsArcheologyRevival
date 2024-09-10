@@ -2,17 +2,20 @@ package fossilsarcheology.server.entity.utility;
 
 import fossilsarcheology.Revival;
 import fossilsarcheology.client.sound.FASoundRegistry;
-import fossilsarcheology.server.dimension.TreasureTeleporter;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLiving;
-import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.EnumParticleTypes;
-import net.minecraft.world.World;
+import fossilsarcheology.server.entity.FAEntityRegistry;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
-public class EntityAnuDead extends EntityLiving {
+public class EntityAnuDead extends Mob {
 
     public final int maxLifespan = 5960;
     public boolean slowed;
@@ -20,18 +23,13 @@ public class EntityAnuDead extends EntityLiving {
     public int deathTicks_animation = 0;
     private Entity target;
 
-    public EntityAnuDead(World world) {
-        super(world);
-        this.setSize(1.8F, 0.8F);
-        this.isImmuneToFire = true;
-        this.ignoreFrustumCheck = true;
+    public EntityAnuDead(Level world) {
+        super(FAEntityRegistry.getSingleTypeFromClass(EntityAnuDead.class), world);
     }
 
     @Override
-    public void travel(float par1, float par2, float vertical) {
-        this.motionX *= 0.0D;
-        this.motionY *= 0.0D;
-        this.motionZ *= 0.0D;
+    public void travel(Vec3 vec) {
+        this.setDeltaMovement(0, 0, 0);
     }
 
 
@@ -39,55 +37,56 @@ public class EntityAnuDead extends EntityLiving {
         this.playSound(FASoundRegistry.ANU_DEATH_EFFECT, 1F, 1F);
     }
 
-    @Override
-    protected void applyEntityAttributes() {
-        super.applyEntityAttributes();
-        this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(300.0D);
+    public static AttributeSupplier.Builder createAnuDeadAttributes() {
+        return Mob.createMobAttributes()
+            .add(Attributes.MAX_HEALTH, 300);
     }
 
     @Override
-    public boolean processInteract(EntityPlayer player, EnumHand hand) {
-        if (player instanceof EntityPlayerMP) {
-            EntityPlayerMP thePlayer = (EntityPlayerMP) player;
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (player instanceof ServerPlayer) {
+            ServerPlayer thePlayer = (ServerPlayer) player;
 
-            if (thePlayer.timeUntilPortal > 0) {
-                thePlayer.timeUntilPortal = 10;
-            } else if (thePlayer.dimension != Revival.CONFIG_OPTIONS.dimensionIDTreasure) {
-                thePlayer.timeUntilPortal = 10;
-                thePlayer.server.getPlayerList().transferPlayerToDimension(thePlayer, Revival.CONFIG_OPTIONS.dimensionIDTreasure, new TreasureTeleporter(thePlayer.server.getWorld(Revival.CONFIG_OPTIONS.dimensionIDTreasure)));
+            if (thePlayer.getPortalCooldown() > 0) {
+                thePlayer.setPortalCooldown(10);
+            } else if (thePlayer.level().dimension() != Revival.CONFIG_OPTIONS.dimensionIDTreasure) {
+                thePlayer.setPortalCooldown(10);
+                thePlayer.teleportTo(thePlayer.server.getLevel(Revival.CONFIG_OPTIONS.dimensionIDTreasure), 0, 60, 0, 0, 0);
             } else {
-                thePlayer.timeUntilPortal = 10;
-                thePlayer.setLocationAndAngles(0, 60, 0, 0, 0);
-                thePlayer.server.getPlayerList().transferPlayerToDimension(thePlayer, 0, new TreasureTeleporter(thePlayer.server.getWorld(0)));
+                thePlayer.setPortalCooldown(10);
+                thePlayer.absMoveTo(0, 60, 0, 0, 0);
+                var pos = thePlayer.getRespawnPosition();
+                thePlayer.teleportTo(thePlayer.server.overworld(), pos.getX(), pos.getY(), pos.getZ(), thePlayer.getRespawnAngle(), 0);
             }
         }
-        return true;
+        return InteractionResult.SUCCESS;
     }
 
     /**
      * handles entity death timer, experience orb and particle creation
      */
+
     @Override
-    protected void onDeathUpdate() {
+    protected void tickDeath() {
         if (deathTicks < this.maxLifespan) {
             deathTicks++;
         }
         if (deathTicks == this.maxLifespan) {
-            this.setDead();
+            this.discard();
         }
         if (deathTicks == 40) {
             this.playSummonSong();
         }
         for (int i = 0; i < 2; ++i) {
-            if (world.isRemote) {
+            if (level().isClientSide) {
                 //Revival.PROXY.spawnAnuParticle(world, posX, posY, posZ);
-                world.spawnParticle(EnumParticleTypes.SMOKE_LARGE, posX, posY, posZ, 0, 0.1D, 0);
+                level().addParticle(ParticleTypes.LARGE_SMOKE, xo, yo, zo, 0, 0.1D, 0);
             }
         }
     }
 
     @Override
-    protected void despawnEntity() {
+    public void remove(RemovalReason reason) {
     }
 
     @Override

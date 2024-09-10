@@ -1,20 +1,11 @@
 package fossilsarcheology.server.entity.ai;
 
-import fossilsarcheology.server.entity.prehistoric.EntityGallimimus;
-import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoricFlocking;
-import net.minecraft.entity.EntityLiving;
-import net.minecraft.entity.ai.EntityAIBase;
-import net.minecraft.entity.ai.RandomPositionGenerator;
-import net.minecraft.init.Blocks;
-import net.minecraft.util.math.*;
+import net.minecraft.world.entity.ai.goal.Goal;
 
 import java.util.List;
-import java.util.Random;
-import java.util.function.Predicate;
-import java.util.stream.Stream;
 
-public class DinoAIFlockWander extends EntityAIBase {
+public class DinoAIFlockWander extends Goal {
     protected final EntityPrehistoricFlocking entity;
     private int navigateTimer;
     private int groupTimer;
@@ -25,11 +16,11 @@ public class DinoAIFlockWander extends EntityAIBase {
     }
 
     protected int resetTimer(EntityPrehistoricFlocking dino) {
-        return 10 + dino.getRNG().nextInt(200) % 20;
+        return 10 + dino.getRandom().nextInt(200) % 20;
     }
 
 
-    public boolean shouldExecute() {
+    public boolean canUse() {
         if (!entity.shouldWander || entity.isMovementBlockedSoft()) {
             return false;
         }
@@ -43,7 +34,8 @@ public class DinoAIFlockWander extends EntityAIBase {
         } else {
             this.groupTimer = this.resetTimer(this.entity);
             double dist = 100D;
-            List<EntityPrehistoricFlocking> lvt_2_1_ = this.entity.world.getEntitiesWithinAABB(entity.getClass(), entity.getEntityBoundingBox().grow(dist, dist, dist), (dino) -> {
+            List<EntityPrehistoricFlocking> lvt_2_1_ = (List<EntityPrehistoricFlocking>) this.entity.level().getEntitiesOfClass(entity.getClass(), entity.getAttackBoundingBox().inflate(dist, dist, dist), (entity) -> {
+                var dino = (EntityPrehistoricFlocking) entity;
                 return dino.canGroupGrow() || !dino.hasGroupLeader();
             });
             EntityPrehistoricFlocking lvt_3_1_ = lvt_2_1_.stream().filter(EntityPrehistoricFlocking::canGroupGrow).findAny().orElse(this.entity);
@@ -54,20 +46,20 @@ public class DinoAIFlockWander extends EntityAIBase {
         }
     }
 
-    public boolean shouldContinueExecuting() {
+    public boolean canContinueToUse() {
         return this.entity.hasGroupLeader() && this.entity.inRangeOfGroupLeader();
     }
 
-    public void startExecuting() {
+    public void start() {
         this.navigateTimer = 0;
     }
 
-    public void resetTask() {
+    public void stop() {
         this.entity.leaveGroup();
     }
 
-    public void updateTask() {
-        super.updateTask();
+    public void tick() {
+        super.tick();
         if (--this.navigateTimer <= 0) {
             this.navigateTimer = 25;
             this.entity.moveToGroupLeader();

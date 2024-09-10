@@ -1,25 +1,25 @@
 package fossilsarcheology.client.render.entity;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import fossilsarcheology.client.model.ModelDinoEgg;
 import fossilsarcheology.server.entity.EntityDinosaurEgg;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.entity.RenderLiving;
-import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.resources.ResourceLocation;
 
-public class RenderDinoEgg extends RenderLiving<EntityDinosaurEgg> {
+public class RenderDinoEgg extends LivingEntityRenderer<EntityDinosaurEgg, ModelDinoEgg> {
 
-    public RenderDinoEgg(RenderManager manager) {
+    public RenderDinoEgg(EntityRendererProvider.Context manager) {
         super(manager, new ModelDinoEgg(), 0.25F);
     }
 
     @Override
-    protected void preRenderCallback(EntityDinosaurEgg entity, float f) {
-        GlStateManager.scale(entity.selfType.eggScale, entity.selfType.eggScale, entity.selfType.eggScale);
+    protected void setupRotations(EntityDinosaurEgg entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale) {
+        poseStack.scale(entity.selfType.eggScale, entity.selfType.eggScale, entity.selfType.eggScale);
     }
 
     @Override
-    protected ResourceLocation getEntityTexture(EntityDinosaurEgg entity) {
-        return new ResourceLocation(entity.getTexture());
+    public ResourceLocation getTextureLocation(EntityDinosaurEgg entity) {
+        return ResourceLocation.parse(entity.getTexture());
     }
 }

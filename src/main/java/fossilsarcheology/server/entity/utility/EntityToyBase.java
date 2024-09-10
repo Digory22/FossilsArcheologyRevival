@@ -1,62 +1,59 @@
 package fossilsarcheology.server.entity.utility;
 
 
+import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
-import net.minecraft.entity.EntityLiving;
-import net.minecraft.entity.item.EntityItem;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.world.World;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
-public abstract class EntityToyBase extends EntityLiving {
+public abstract class EntityToyBase extends Mob {
 
     public final int toyBonus;
     protected boolean spawnedItem = false;
 
-    public EntityToyBase(World world, int toyBonus) {
-        super(world);
+    public EntityToyBase(Class<? extends EntityToyBase> clazz, Level world, int toyBonus) {
+        super(FAEntityRegistry.getSingleTypeFromClass(clazz), world);
         this.toyBonus = toyBonus;
 
     }
 
     @Override
-    public boolean isAIDisabled() {
+    public boolean isNoAi() {
         return false;
     }
 
     @Override
-    protected boolean canDespawn() {
-        return false;
+    public boolean isPersistenceRequired() {
+        return true;
     }
 
     @Override
-    public boolean attackEntityFrom(DamageSource dmg, float f) {
-        if (dmg.getTrueSource() != null) {
-            if (dmg.getTrueSource() instanceof EntityPlayer) {
-                this.playSound(getAttackNoise(), 1, this.getSoundPitch());
-                if (!this.world.isRemote && !spawnedItem && !this.isDead) {
-                    this.world.spawnEntity(new EntityItem(this.world, this.posX, this.posY, this.posZ, this.getItem()));
+    public boolean hurt(DamageSource dmg, float f) {
+        if (dmg.getDirectEntity() != null) {
+            if (dmg.getDirectEntity() instanceof Player) {
+                this.playSound(getAttackNoise(), 1, this.getVoicePitch());
+                if (!this.level().isClientSide && !spawnedItem && !this.isDeadOrDying()) {
+                    this.level().addFreshEntity(new ItemEntity(this.level(), this.xo, this.yo, this.zo, this.getItem()));
                     spawnedItem = true;
                 }
-                this.setDead();
+                this.discard();
                 return true;
             }
-            if (dmg.getTrueSource() instanceof EntityPrehistoric) {
-                ((EntityPrehistoric) dmg.getTrueSource()).doPlayBonus(toyBonus);
+            if (dmg.getDirectEntity() instanceof EntityPrehistoric) {
+                ((EntityPrehistoric) dmg.getDirectEntity()).doPlayBonus(toyBonus);
                 if (getAttackNoise() != null) {
-                    this.playSound(getAttackNoise(), 1, this.getSoundPitch());
+                    this.playSound(getAttackNoise(), 1, this.getVoicePitch());
                 }
                 return false;
             }
         }
-        return dmg != DamageSource.OUT_OF_WORLD;
-    }
-
-    @Override
-    public boolean canBreatheUnderwater() {
-        return true;
+        return !dmg.is(DamageTypes.FELL_OUT_OF_WORLD);
     }
 
     protected abstract ItemStack getItem();

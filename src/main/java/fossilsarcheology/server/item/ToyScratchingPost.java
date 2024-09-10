@@ -3,32 +3,38 @@ package fossilsarcheology.server.item;
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.entity.utility.EntityToyScratchingPost;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.Item;
-import net.minecraft.util.EnumActionResult;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
 
 public class ToyScratchingPost extends Item implements DefaultRenderedItem {
 
     public ToyScratchingPost() {
-        this.setTranslationKey("toy_scratching_post");
-        this.setCreativeTab(FATabRegistry.ITEMS);
+        super(new Properties());
+        FAItemRegistry.setItemId(this, "toy_scratching_post");
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.ITEMS);
     }
 
     @Override
-    public EnumActionResult onItemUse(EntityPlayer playerIn, World worldIn, BlockPos pos, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
-        if (facing == EnumFacing.UP && worldIn.isAirBlock(pos.up()) && worldIn.isAirBlock(pos.up(2))) {
+    public InteractionResult useOn(UseOnContext context) {
+        Direction facing = context.getClickedFace();
+        Level worldIn = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        Player playerIn = context.getPlayer();
+
+        if (facing == Direction.UP && worldIn.isEmptyBlock(pos.above()) && worldIn.isEmptyBlock(pos.above(2))) {
             EntityToyScratchingPost ball = new EntityToyScratchingPost(worldIn);
-            ball.setLocationAndAngles(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 0, 0);
-            if (!worldIn.isRemote)
-                worldIn.spawnEntity(ball);
-            ball.rotationYaw = playerIn.rotationYawHead;
-            if (!playerIn.capabilities.isCreativeMode)
-                playerIn.getHeldItem(hand).shrink(1);
+            ball.absMoveTo(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 0, 0);
+            if (!worldIn.isClientSide)
+                worldIn.addFreshEntity(ball);
+            ball.setYRot(playerIn.getYHeadRot());
+            if (!playerIn.isCreative())
+                context.getItemInHand().shrink(1);
         }
-        return EnumActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 }

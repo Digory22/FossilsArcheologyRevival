@@ -1,34 +1,36 @@
 package fossilsarcheology.server.entity.prehistoric;
 
+import com.github.alexthe666.citadel.animation.Animation;
 import com.google.common.base.Predicate;
 import fossilsarcheology.client.sound.FASoundRegistry;
 import fossilsarcheology.server.entity.ai.*;
 import fossilsarcheology.server.entity.utility.EntityToyBase;
 import fossilsarcheology.server.item.FAItemRegistry;
-import net.ilexiconn.llibrary.server.animation.Animation;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.ai.EntityAISit;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.Item;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.datasync.DataParameter;
-import net.minecraft.network.datasync.DataSerializers;
-import net.minecraft.network.datasync.EntityDataManager;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.item.Item;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
 
 public class EntitySpinosaurus extends EntityPrehistoricSwimming implements IScaryDinosaur {
-    private static final DataParameter<Boolean> SWIMMING = EntityDataManager.createKey(EntitySpinosaurus.class, DataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SWIMMING = SynchedEntityData.defineId(EntitySpinosaurus.class, EntityDataSerializers.BOOLEAN);
 
     public final Animation SHAKE_ANIMATION = Animation.create(65);
     public float swimProgress;
     private boolean isSwimming;
 
-    public EntitySpinosaurus(World world) {
+    public EntitySpinosaurus(Level world) {
         super(world, PrehistoricEntityType.SPINOSAURUS, 2, 14, 15, 86, 0.25, 0.35, 10, 20);
         this.setActualSize(1.5F, 1.0F);
         isAmphibious = true;
@@ -49,28 +51,28 @@ public class EntitySpinosaurus extends EntityPrehistoricSwimming implements ISca
     }
 
     public void initEntityAI() {
-        this.tasks.addTask(0, new DinoAIFindWaterTarget(this, 10, true));
-        this.tasks.addTask(1, new DinoMeleeAttackAI(this, 1.0D, false));
-        this.tasks.addTask(1, new DinoAIGetInWater(this, 1.0D));
-        this.tasks.addTask(1, new DinoAILeaveWater(this, 1.0D));
-        this.tasks.addTask(1, this.aiSit = new EntityAISit(this));
-        this.tasks.addTask(3, new DinoAIWander(this, 1.0D));
-        this.tasks.addTask(3, new DinoAIEatFeedersAndBlocks(this));
-        this.targetTasks.addTask(0, new DinoAIEatItems(this));
-        this.tasks.addTask(4, new DinoAIRiding(this, 1.5D));
-        this.tasks.addTask(5, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
-        this.tasks.addTask(7, new DinoAIWatchClosest(this, EntityPlayer.class, 8.0F));
-        this.tasks.addTask(7, new DinoAILookIdle(this));
-        this.targetTasks.addTask(1, new DinoAIOwnerHurtByTarget(this));
-        this.targetTasks.addTask(2, new DinoAIOwnerHurtTarget(this));
-        this.targetTasks.addTask(3, new DinoAIHurtByTarget(this));
-        this.targetTasks.addTask(4, new DinoAIHunt(this, EntityLivingBase.class, true, (Predicate<Entity>) entity -> entity instanceof EntityLivingBase));
+        this.goalSelector.addGoal(0, new DinoAIFindWaterTarget(this, 10, true));
+        this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.0D, false));
+        this.goalSelector.addGoal(1, new DinoAIGetInWater(this, 1.0D));
+        this.goalSelector.addGoal(1, new DinoAILeaveWater(this, 1.0D));
+        this.goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
+        this.goalSelector.addGoal(3, new DinoAIWander(this, 1.0D));
+        this.goalSelector.addGoal(3, new DinoAIEatFeedersAndBlocks(this));
+        this.targetSelector.addGoal(0, new DinoAIEatItems(this));
+        this.goalSelector.addGoal(4, new DinoAIRiding(this, 1.5D));
+        this.goalSelector.addGoal(5, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
+        this.goalSelector.addGoal(7, new DinoAIWatchClosest(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(7, new DinoAILookIdle(this));
+        this.targetSelector.addGoal(1, new DinoAIOwnerHurtByTarget(this));
+        this.targetSelector.addGoal(2, new DinoAIOwnerHurtTarget(this));
+        this.targetSelector.addGoal(3, new DinoAIHurtByTarget(this));
+        this.targetSelector.addGoal(4, new DinoAIHunt(this, LivingEntity.class, true, (Predicate<Entity>) entity -> entity instanceof LivingEntity));
     }
 
     @Override
-    protected void entityInit() {
-        super.entityInit();
-        this.dataManager.register(SWIMMING, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(SWIMMING, false);
     }
 
 
@@ -179,56 +181,57 @@ public class EntitySpinosaurus extends EntityPrehistoricSwimming implements ISca
     }
 
     @Override
-    public void updatePassenger(Entity passenger) {
-        super.updatePassenger(passenger);
-        if (passenger instanceof EntityLivingBase && this.getRidingPlayer() == null || this.getRidingPlayer() != null && passenger != this.getRidingPlayer()) {
+    protected void positionRider(Entity passenger, MoveFunction callback) {
+        super.positionRider(passenger, callback);
+        if (passenger instanceof LivingEntity && this.getRidingPlayer() == null || this.getRidingPlayer() != null && passenger != this.getRidingPlayer()) {
             Entity riddenByEntity = passenger;
             if ((this.getAnimationTick() > 55 || this.getAnimation() == NO_ANIMATION)) {
                 if (riddenByEntity instanceof EntityToyBase) {
-                    riddenByEntity.dismountRidingEntity();
-                    this.setAttackTarget(null);
+                    riddenByEntity.ejectPassengers();
+                    this.setTarget(null);
                     this.doPlayBonus(((EntityToyBase) riddenByEntity).toyBonus);
-                    riddenByEntity.setPosition(posX, posY, posZ);
+                    callback.accept(passenger, xo, yo, zo);
                     riddenByEntity = null;
                     return;
                 } else {
-                    if (passenger instanceof EntityLivingBase) {
-                        riddenByEntity.attackEntityFrom(DamageSource.causeMobDamage(this), (float) getStrongAttackPower());
-                        riddenByEntity.dismountRidingEntity();
-                        riddenByEntity.setPosition(posX, posY, posZ);
+                    if (passenger instanceof LivingEntity) {
+                        riddenByEntity.hurt(this.damageSources().mobAttack(this), (float) getStrongAttackPower());
+                        riddenByEntity.ejectPassengers();
+                        callback.accept(passenger, xo, yo, zo);
                     }
-                    this.onKillEntity((EntityLivingBase) riddenByEntity);
+                    if (!this.level().isClientSide())
+                        this.killedEntity((ServerLevel) this.level(), (LivingEntity) riddenByEntity);
                 }
             }
 
-            riddenByEntity.setPosition(this.posX, this.posY + this.getMountedYOffset() + riddenByEntity.getYOffset(), this.posZ);
+            callback.accept(riddenByEntity, this.xo, this.yo + this.getPassengerAttachmentPoint(riddenByEntity, riddenByEntity.getDimensions(riddenByEntity.getPose()), 1f).y + riddenByEntity.getVehicleAttachmentPoint(this).y, this.zo);
             float modTick_0 = this.getAnimationTick() - 15;
-            float modTick_1 = this.getAnimationTick() > 15 ? 6 * MathHelper.sin((float) (Math.PI + (modTick_0 * 0.275F))) : 0;
+            float modTick_1 = this.getAnimationTick() > 15 ? 6 * Mth.sin((float) (Math.PI + (modTick_0 * 0.275F))) : 0;
             float modTick_2 = this.getAnimationTick() > 15 ? 15 : this.getAnimationTick();
-            this.rotationYaw *= 0;
-            riddenByEntity.rotationYaw = this.rotationYaw + this.rotationYawHead + 180;
-            rotationYaw = renderYawOffset;
+            this.setYRot(0);
+            riddenByEntity.setYRot(this.getYRot() + this.getYHeadRot() + 180);
+            setYRot(yBodyRot);
             float radius = 0.6F * (0.7F * getAgeScale()) * -3;
-            float angle = (0.01745329251F * this.renderYawOffset) + 3.15F + (modTick_1 * 1.75F) * 0.05F;
-            double extraX = radius * MathHelper.sin((float) (Math.PI + angle));
-            double extraZ = radius * MathHelper.cos(angle);
+            float angle = (0.01745329251F * this.yBodyRot) + 3.15F + (modTick_1 * 1.75F) * 0.05F;
+            double extraX = radius * Mth.sin((float) (Math.PI + angle));
+            double extraZ = radius * Mth.cos(angle);
             double extraY = 0.8F * (getAgeScale() + (modTick_1 * 0.05) + (modTick_2 * 0.15) - 2.5F);
             double waterMinus = getAgeScale() * (this.swimProgress / 20) * 0.5F;
-            super.updateRidden();
-            riddenByEntity.setPosition(this.posX + extraX, this.posY + extraY - waterMinus, this.posZ + extraZ);
+            super.rideTick();
+            callback.accept(riddenByEntity, this.xo + extraX, this.yo + extraY - waterMinus, this.zo + extraZ);
         }
     }
 
     @Override
-    public void updateRidden() {
-        if (this.getRidingPlayer() != null && this.isOwner(this.getRidingPlayer())) {
-            super.updateRidden();
+    public void rideTick() {
+        if (this.getRidingPlayer() != null && this.isOwnedBy(this.getRidingPlayer())) {
+            super.rideTick();
         }
     }
 
     @Override
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
+    public void tick() {
+        super.tick();
         boolean swimming = this.isSwimming();
         if (swimming && swimProgress < 20.0F) {
             swimProgress += 0.5F;
@@ -239,25 +242,25 @@ public class EntitySpinosaurus extends EntityPrehistoricSwimming implements ISca
             if (sitProgress != 0)
                 sitProgress = sleepProgress = 0F;
         }
-        if (this.isSwimming() && (this.isSitting() || this.isSleeping())) {
-            this.setSitting(false);
+        if (this.isSwimming() && (this.isInSittingPose() || this.isSleeping())) {
+            this.setInSittingPose(false);
             this.setSleeping(false);
         }
-        if (this.getAttackTarget() != null) {
+        if (this.getTarget() != null) {
             if (canReachPrey()) {
-                this.attackEntityAsMob(this.getAttackTarget());
-                if (!isEntitySmallerThan(this.getAttackTarget(), 2F * (this.getAgeScale() / this.maxSize)) || this.getRNG().nextInt(5) != 0) {
+                this.doHurtTarget(this.getTarget());
+                if (!isEntitySmallerThan(this.getTarget(), 2F * (this.getAgeScale() / this.maxSize)) || this.getRandom().nextInt(5) != 0) {
                     if (this.getAnimation() != ATTACK_ANIMATION && this.getAnimation() != SHAKE_ANIMATION) {
                         this.setAnimation(ATTACK_ANIMATION);
                     }
-                    this.faceEntity(this.getAttackTarget(), 30, 30);
+                    this.lookAt(this.getTarget(), 30, 30);
                     if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() > 10) {
-                        this.getAttackTarget().attackEntityFrom(DamageSource.causeMobDamage(this), (float) this.getAttributeMap().getAttributeInstance(SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue());
-                        destroyBoat(this.getAttackTarget());
+                        this.getTarget().hurt(this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
+                        destroyBoat(this.getTarget());
                     }
                 } else if (this.getAnimation() != ATTACK_ANIMATION) {
-                    destroyBoat(this.getAttackTarget());
-                    this.getAttackTarget().startRiding(this);
+                    destroyBoat(this.getTarget());
+                    this.getTarget().startRiding(this);
                     if (this.getAnimation() != SHAKE_ANIMATION) {
                         this.setAnimation(SHAKE_ANIMATION);
                     }
@@ -272,26 +275,26 @@ public class EntitySpinosaurus extends EntityPrehistoricSwimming implements ISca
     }
 
     @Override
-    public boolean attackEntityAsMob(Entity entityIn) {
+    public boolean doHurtTarget(Entity entityIn) {
         return !this.isInWater();
     }
 
     @Override
-    public void writeEntityToNBT(NBTTagCompound compound) {
-        super.writeEntityToNBT(compound);
-        compound.setBoolean("Swimming", this.isSwimming);
+    public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        compound.putBoolean("Swimming", this.isSwimming);
     }
 
     @Override
-    public void readEntityFromNBT(NBTTagCompound compound) {
-        super.readEntityFromNBT(compound);
+    public void readAdditionalSaveData(CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
         this.setSwimming(compound.getBoolean("Swimming"));
 
     }
 
     public boolean isSwimming() {
-        if (world.isRemote) {
-            boolean isSwimming = this.dataManager.get(SWIMMING);
+        if (level().isClientSide) {
+            boolean isSwimming = this.entityData.get(SWIMMING);
             this.isSwimming = isSwimming;
             return isSwimming;
         }
@@ -300,8 +303,8 @@ public class EntitySpinosaurus extends EntityPrehistoricSwimming implements ISca
     }
 
     public void setSwimming(boolean swimming) {
-        this.dataManager.set(SWIMMING, swimming);
-        if (!world.isRemote) {
+        this.entityData.set(SWIMMING, swimming);
+        if (!level().isClientSide) {
             this.isSwimming = swimming;
         }
     }
@@ -338,6 +341,6 @@ public class EntitySpinosaurus extends EntityPrehistoricSwimming implements ISca
     }
 
     public float getProximityToNextPathSkip() {
-        return (float) this.getEntityBoundingBox().getAverageEdgeLength() * 0.8F;
+        return (float) this.getAttackBoundingBox().getSize() * 0.8F;
     }
 }

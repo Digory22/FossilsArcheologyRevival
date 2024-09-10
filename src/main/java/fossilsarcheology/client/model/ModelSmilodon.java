@@ -1,111 +1,114 @@
 package fossilsarcheology.client.model;
 
+import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.entity.prehistoric.EntitySmilodon;
-import net.ilexiconn.llibrary.client.model.ModelAnimator;
-import net.ilexiconn.llibrary.client.model.tools.AdvancedModelRenderer;
-import net.ilexiconn.llibrary.server.animation.IAnimatedEntity;
-import net.minecraft.entity.Entity;
+import com.github.alexthe666.citadel.client.model.ModelAnimator;
+import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
+import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import net.minecraft.world.entity.Entity;
 
 public class ModelSmilodon extends ModelPrehistoric {
-    public final AdvancedModelRenderer lowerBody;
-    public final AdvancedModelRenderer leftFrontThigh;
-    public final AdvancedModelRenderer rightFrontThigh;
-    public final AdvancedModelRenderer rightHindThigh;
-    public final AdvancedModelRenderer leftHindThigh;
-    public final AdvancedModelRenderer upperBody;
-    public final AdvancedModelRenderer tail;
-    public final AdvancedModelRenderer neck;
-    public final AdvancedModelRenderer head;
-    public final AdvancedModelRenderer upperJaw;
-    public final AdvancedModelRenderer lowerJaw;
-    public final AdvancedModelRenderer leftEar;
-    public final AdvancedModelRenderer rightEar;
-    public final AdvancedModelRenderer nose;
-    public final AdvancedModelRenderer upperRightFang;
-    public final AdvancedModelRenderer upperLeftFang;
-    public final AdvancedModelRenderer leftFrontLeg;
-    public final AdvancedModelRenderer rightFrontLeg;
-    public final AdvancedModelRenderer rightHindLeg;
-    public final AdvancedModelRenderer leftHindLeg;
+    public final AdvancedModelBox lowerBody;
+    public final AdvancedModelBox leftFrontThigh;
+    public final AdvancedModelBox rightFrontThigh;
+    public final AdvancedModelBox rightHindThigh;
+    public final AdvancedModelBox leftHindThigh;
+    public final AdvancedModelBox upperBody;
+    public final AdvancedModelBox tail;
+    public final AdvancedModelBox neck;
+    public final AdvancedModelBox head;
+    public final AdvancedModelBox upperJaw;
+    public final AdvancedModelBox lowerJaw;
+    public final AdvancedModelBox leftEar;
+    public final AdvancedModelBox rightEar;
+    public final AdvancedModelBox nose;
+    public final AdvancedModelBox upperRightFang;
+    public final AdvancedModelBox upperLeftFang;
+    public final AdvancedModelBox leftFrontLeg;
+    public final AdvancedModelBox rightFrontLeg;
+    public final AdvancedModelBox rightHindLeg;
+    public final AdvancedModelBox leftHindLeg;
     private final ModelAnimator animator;
 
     public ModelSmilodon() {
         this.textureWidth = 64;
         this.textureHeight = 32;
-        this.lowerJaw = new AdvancedModelRenderer(this, 17, 10);
+        this.lowerJaw = new AdvancedModelBox(this, 17, 10);
         this.lowerJaw.setRotationPoint(0.0F, 1.2F, -2.4F);
         this.lowerJaw.addBox(-1.0F, 0.5F, -3.0F, 2, 1, 3, 0.0F);
-        this.neck = new AdvancedModelRenderer(this, 20, 16);
+        this.neck = new AdvancedModelBox(this, 20, 16);
         this.neck.setRotationPoint(0.0F, -0.4F, -6.5F);
         this.neck.addBox(-2.0F, -2.0F, -4.0F, 4, 4, 4, 0.0F);
         this.setRotateAngle(neck, -0.136659280431156F, -0.0F, 0.0F);
-        this.leftEar = new AdvancedModelRenderer(this, 6, 8);
+        this.leftEar = new AdvancedModelBox(this, 6, 8);
         this.leftEar.setRotationPoint(2.1F, -1.2F, -0.5F);
         this.leftEar.addBox(-0.5F, -1.0F, -1.0F, 1, 1, 2, 0.0F);
         this.setRotateAngle(leftEar, -0.05235987755982988F, -0.0F, 0.0F);
-        this.leftHindThigh = new AdvancedModelRenderer(this, 42, 0);
+        this.leftHindThigh = new AdvancedModelBox(this, 42, 0);
         this.leftHindThigh.setRotationPoint(-1.5F, 14.0F, 5.8F);
         this.leftHindThigh.addBox(-2.0F, -1.0F, -1.5F, 2, 6, 3, 0.0F);
-        this.rightEar = new AdvancedModelRenderer(this, 6, 8);
+        this.rightEar = new AdvancedModelBox(this, 6, 8);
         this.rightEar.mirror = true;
         this.rightEar.setRotationPoint(-2.1F, -1.2F, -0.5F);
         this.rightEar.addBox(-0.5F, -1.0F, -1.0F, 1, 1, 2, 0.0F);
         this.setRotateAngle(rightEar, -0.05235987755982988F, -0.0F, 0.0F);
-        this.rightHindLeg = new AdvancedModelRenderer(this, 34, 8);
+        this.rightHindLeg = new AdvancedModelBox(this, 34, 8);
         this.rightHindLeg.setRotationPoint(1.0F, 4.0F, 0.8F);
         this.rightHindLeg.addBox(-1.1F, 0.0F, -1.0F, 2, 6, 2, 0.0F);
-        this.rightFrontThigh = new AdvancedModelRenderer(this, 52, 0);
+        this.rightFrontThigh = new AdvancedModelBox(this, 52, 0);
         this.rightFrontThigh.mirror = true;
         this.rightFrontThigh.setRotationPoint(-2.0F, 12.5F, -4.5F);
         this.rightFrontThigh.addBox(-2.0F, -1.0F, -1.5F, 2, 7, 3, 0.0F);
-        this.rightFrontLeg = new AdvancedModelRenderer(this, 34, 0);
+        this.rightFrontLeg = new AdvancedModelBox(this, 34, 0);
         this.rightFrontLeg.mirror = true;
         this.rightFrontLeg.setRotationPoint(-0.9F, 5.5F, -0.4F);
         this.rightFrontLeg.addBox(-1.0F, 0.0F, -1.0F, 2, 6, 2, 0.0F);
-        this.upperBody = new AdvancedModelRenderer(this, 30, 19);
+        this.upperBody = new AdvancedModelBox(this, 30, 19);
         this.upperBody.setRotationPoint(0.0F, 2.4F, 1.5F);
         this.upperBody.addBox(-3.0F, -2.5F, -7.0F, 6, 6, 7, 0.0F);
         this.setRotateAngle(upperBody, -0.041713369122664476F, -0.0F, 0.0F);
-        this.rightHindThigh = new AdvancedModelRenderer(this, 42, 0);
+        this.rightHindThigh = new AdvancedModelBox(this, 42, 0);
         this.rightHindThigh.setRotationPoint(1.5F, 14.0F, 5.8F);
         this.rightHindThigh.addBox(0.0F, -1.0F, -1.5F, 2, 6, 3, 0.0F);
-        this.nose = new AdvancedModelRenderer(this, 18, 0);
+        this.nose = new AdvancedModelBox(this, 18, 0);
         this.nose.setRotationPoint(0.0F, -1.7F, -0.2F);
         this.nose.addBox(-1.0F, -0.5F, -3.0F, 2, 2, 3, 0.0F);
         this.setRotateAngle(nose, 0.136659280431156F, -0.0F, 0.0F);
-        this.head = new AdvancedModelRenderer(this, 0, 0);
+        this.head = new AdvancedModelBox(this, 0, 0);
         this.head.setRotationPoint(0.0F, -0.4F, -3.3F);
         this.head.addBox(-2.5F, -1.5F, -3.0F, 5, 4, 3, 0.0F);
         this.setRotateAngle(head, 0.4553564018453205F, -0.0F, 0.0F);
-        this.upperLeftFang = new AdvancedModelRenderer(this, 45, 14);
+        this.upperLeftFang = new AdvancedModelBox(this, 45, 14);
         this.upperLeftFang.setRotationPoint(1.0F, 1.0F, -2.12F);
         this.upperLeftFang.addBox(-0.5F, 0.0F, -0.5F, 1, 2, 1, 0.0F);
         this.setRotateAngle(upperLeftFang, 0.004537856055185257F, -0.0F, 0.0F);
-        this.leftFrontThigh = new AdvancedModelRenderer(this, 52, 0);
+        this.leftFrontThigh = new AdvancedModelBox(this, 52, 0);
         this.leftFrontThigh.setRotationPoint(2.0F, 12.5F, -4.5F);
         this.leftFrontThigh.addBox(0.0F, -1.0F, -1.5F, 2, 7, 3, 0.0F);
-        this.tail = new AdvancedModelRenderer(this, 44, 9);
+        this.tail = new AdvancedModelBox(this, 44, 9);
         this.tail.setRotationPoint(0.0F, 0.4F, 8.1F);
         this.tail.addBox(-0.5F, 0.0F, -0.5F, 1, 4, 1, 0.0F);
         this.setRotateAngle(tail, -0.6373942428283291F, 3.141592653589793F, 0.0F);
-        this.upperRightFang = new AdvancedModelRenderer(this, 45, 14);
+        this.upperRightFang = new AdvancedModelBox(this, 45, 14);
         this.upperRightFang.mirror = true;
         this.upperRightFang.setRotationPoint(-1.0F, 1.0F, -2.12F);
         this.upperRightFang.addBox(-0.5F, 0.0F, -0.5F, 1, 2, 1, 0.0F);
         this.setRotateAngle(upperRightFang, 0.004537856055185257F, 0.0F, 0.0F);
-        this.upperJaw = new AdvancedModelRenderer(this, 18, 5);
+        this.upperJaw = new AdvancedModelBox(this, 18, 5);
         this.upperJaw.setRotationPoint(0.0F, 0.9F, -2.6F);
         this.upperJaw.addBox(-2.0F, -1.0F, -3.0F, 4, 2, 3, 0.0F);
         this.setRotateAngle(upperJaw, 0.03944444109507184F, -0.0F, 0.0F);
-        this.lowerBody = new AdvancedModelRenderer(this, 0, 18);
+        this.lowerBody = new AdvancedModelBox(this, 0, 18);
         this.lowerBody.setRotationPoint(0.0F, 12.0F, -1.0F);
         this.lowerBody.addBox(-2.5F, 0.0F, 0.0F, 5, 5, 9, 0.0F);
         this.setRotateAngle(lowerBody, 0.008726646259971648F, -0.0F, 0.0F);
-        this.leftFrontLeg = new AdvancedModelRenderer(this, 34, 0);
+        this.leftFrontLeg = new AdvancedModelBox(this, 34, 0);
         this.leftFrontLeg.setRotationPoint(0.9F, 5.5F, -0.4F);
         this.leftFrontLeg.addBox(-1.0F, 0.0F, -1.0F, 2, 6, 2, 0.0F);
-        this.leftHindLeg = new AdvancedModelRenderer(this, 34, 8);
+        this.leftHindLeg = new AdvancedModelBox(this, 34, 8);
         this.leftHindLeg.mirror = true;
         this.leftHindLeg.setRotationPoint(-1.0F, 4.0F, 0.8F);
         this.leftHindLeg.addBox(-0.9F, 0.0F, -1.0F, 2, 6, 2, 0.0F);
@@ -129,21 +132,29 @@ public class ModelSmilodon extends ModelPrehistoric {
     }
 
     @Override
-    public void render(Entity entity, float f, float f1, float f2, float f3, float f4, float f5) {
-        animate((IAnimatedEntity) entity, f, f1, f2, f3, f4, f5);
-        this.leftHindThigh.render(f5);
-        this.rightFrontThigh.render(f5);
-        this.rightHindThigh.render(f5);
-        this.leftFrontThigh.render(f5);
-        this.lowerBody.render(f5);
+    public Iterable<BasicModelPart> parts() {
+        return null;
+    }
+
+    @Override
+    public Iterable<AdvancedModelBox> getAllParts() {
+        return null;
+    }
+
+    @Override
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        this.leftHindThigh.render(poseStack, buffer, packedLight, packedOverlay, color);
+        this.rightFrontThigh.render(poseStack, buffer, packedLight, packedOverlay, color);
+        this.rightHindThigh.render(poseStack, buffer, packedLight, packedOverlay, color);
+        this.leftFrontThigh.render(poseStack, buffer, packedLight, packedOverlay, color);
+        this.lowerBody.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         EntitySmilodon smilodon = (EntitySmilodon) entity;
         animator.update(entity);
         blockMovement(f, f1, f2, f3, f4, f5, (Entity) entity);
-        this.resetToDefaultPose();
-        setRotationAngles(f, f1, f2, f3, f4, f5, (Entity) entity);
+
         animator.setAnimation(smilodon.SPEAK_ANIMATION);
         animator.startKeyframe(10);
         ModelUtils.rotate(animator, head, -25, 0, 0);
@@ -165,12 +176,13 @@ public class ModelSmilodon extends ModelPrehistoric {
     }
 
     @Override
-    public void setRotationAngles(float f, float f1, float f2, float f3, float f4, float f5, Entity entity) {
-        AdvancedModelRenderer[] tailParts = {this.tail};
-        AdvancedModelRenderer[] neckParts = {this.neck, this.head};
-        if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isAIDisabled()) {
+    public void setupAnim(Entity entity, float f, float f1, float f2, float f3, float f4) {
+        AdvancedModelBox[] tailParts = {this.tail};
+        AdvancedModelBox[] neckParts = {this.neck, this.head};
+        if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isNoAi()) {
             return;
         }
+        resetToDefaultPose();
         ModelUtils.faceTargetMod(neck, f3, f4, 0.5F);
         ModelUtils.faceTargetMod(head, f3, f4, 0.5F);
         float speed = 0.1F;
@@ -237,6 +249,7 @@ public class ModelSmilodon extends ModelPrehistoric {
             sitAnimationPos(rightHindThigh, sitProgress, 0, 6, 0);
             sitAnimationPos(leftHindThigh, sitProgress, 0, 6, 0);
         }
+        animate((IAnimatedEntity) entity, f, f1, f2, f3, f4, 1f);
     }
 
 }

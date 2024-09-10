@@ -1,6 +1,6 @@
 package fossilsarcheology.client.render.obj;
 
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.resources.ResourceLocation;
 
 public class ObjModelLoader implements IModelCustomLoader {
 

@@ -1,33 +1,37 @@
 package fossilsarcheology.client.render.entity;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import fossilsarcheology.Revival;
 import fossilsarcheology.client.model.ModelPigBoss;
 import fossilsarcheology.client.render.entity.layer.LayerAnuGlow;
 import fossilsarcheology.server.entity.monster.EntityAnu;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.entity.RenderLiving;
-import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.client.renderer.entity.layers.LayerHeldItem;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
+import net.minecraft.resources.ResourceLocation;
+import org.joml.AxisAngle4f;
+import org.joml.Quaternionf;
 
-public class RenderAnu extends RenderLiving<EntityAnu> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Revival.MODID, "textures/model/anu.png");
+public class RenderAnu extends LivingEntityRenderer<EntityAnu, ModelPigBoss> {
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/model/anu.png");
 
-    public RenderAnu(RenderManager manager) {
-        super(manager, new ModelPigBoss(), 0.5F);
-        this.addLayer(new LayerHeldItem(this));
+    public RenderAnu(EntityRendererProvider.Context context) {
+        super(context, new ModelPigBoss(), 0.5f);
+        this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
         this.addLayer(new LayerAnuGlow(this));
     }
 
     @Override
-    protected ResourceLocation getEntityTexture(EntityAnu entity) {
+    public ResourceLocation getTextureLocation(EntityAnu entity) {
         return TEXTURE;
     }
 
     @Override
-    protected void preRenderCallback(EntityAnu entity, float par2) {
+    protected void setupRotations(EntityAnu entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale) {
         if (entity.getAttackMode() == 1) {
-            GlStateManager.rotate(35, 1, 0, 0);
+            poseStack.mulPose(new Quaternionf(new AxisAngle4f(35, 1, 0, 0)));
         }
     }
 }

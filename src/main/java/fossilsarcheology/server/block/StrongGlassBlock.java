@@ -1,95 +1,93 @@
 package fossilsarcheology.server.block;
 
 import fossilsarcheology.server.api.DefaultRenderedItem;
+import fossilsarcheology.server.fabric.CustomRenderLayerBlock;
+import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockBreakable;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.properties.IProperty;
-import net.minecraft.block.properties.PropertyBool;
-import net.minecraft.block.state.BlockStateContainer;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.util.BlockRenderLayer;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
-public class StrongGlassBlock extends BlockBreakable implements DefaultRenderedItem, IDinoUnbreakable {
+public class StrongGlassBlock extends TransparentBlock implements DefaultRenderedItem, IDinoUnbreakable, CustomRenderLayerBlock {
 
-    public static final PropertyBool UP = PropertyBool.create("up");
-    public static final PropertyBool DOWN = PropertyBool.create("down");
-    public static final PropertyBool NORTH = PropertyBool.create("north");
-    public static final PropertyBool EAST = PropertyBool.create("east");
-    public static final PropertyBool SOUTH = PropertyBool.create("south");
-    public static final PropertyBool WEST = PropertyBool.create("west");
+    public static final BooleanProperty UP = BooleanProperty.create("up");
+    public static final BooleanProperty DOWN = BooleanProperty.create("down");
+    public static final BooleanProperty NORTH = BooleanProperty.create("north");
+    public static final BooleanProperty EAST = BooleanProperty.create("east");
+    public static final BooleanProperty SOUTH = BooleanProperty.create("south");
+    public static final BooleanProperty WEST = BooleanProperty.create("west");
 
     public StrongGlassBlock() {
-        super(Material.GLASS, true);
-        this.setLightOpacity(0);
-        this.setTranslationKey("strong_glass");
-        this.setHardness(3F);
-        this.setHarvestLevel("pickaxe", 1);
-        this.setResistance(25F);
-        this.setCreativeTab(FATabRegistry.BLOCKS);
-        this.setDefaultState(this.blockState.getBaseState().withProperty(UP, Boolean.valueOf(false))
-                .withProperty(DOWN, Boolean.valueOf(false))
-                .withProperty(NORTH, Boolean.valueOf(false))
-                .withProperty(EAST, Boolean.valueOf(false))
-                .withProperty(SOUTH, Boolean.valueOf(false))
-                .withProperty(WEST, Boolean.valueOf(false))
+        super(Properties.ofFullCopy(Blocks.GLASS)
+            .strength(3, 25)
+        );
+        FAItemRegistry.setItemId(this, "strong_glass");
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
+        this.registerDefaultState(this.defaultBlockState().setValue(UP, Boolean.valueOf(false))
+                .setValue(DOWN, Boolean.valueOf(false))
+                .setValue(NORTH, Boolean.valueOf(false))
+                .setValue(EAST, Boolean.valueOf(false))
+                .setValue(SOUTH, Boolean.valueOf(false))
+                .setValue(WEST, Boolean.valueOf(false))
         );
     }
 
-    @SuppressWarnings("deprecation")
-    public IBlockState getActualState(IBlockState state, IBlockAccess worldIn, BlockPos pos) {
-        return state.withProperty(UP, canFenceConnectTo(worldIn, pos, EnumFacing.UP))
-                .withProperty(DOWN, canFenceConnectTo(worldIn, pos, EnumFacing.DOWN))
-                .withProperty(NORTH, canFenceConnectTo(worldIn, pos, EnumFacing.NORTH))
-                .withProperty(SOUTH, canFenceConnectTo(worldIn, pos, EnumFacing.SOUTH))
-                .withProperty(EAST, canFenceConnectTo(worldIn, pos, EnumFacing.EAST))
-                .withProperty(WEST, canFenceConnectTo(worldIn, pos, EnumFacing.WEST));
+    @Override
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor worldIn, BlockPos pos, BlockPos neighborPos) {
+        return state.setValue(UP, canFenceConnectTo(worldIn, pos, Direction.UP))
+            .setValue(DOWN, canFenceConnectTo(worldIn, pos, Direction.DOWN))
+            .setValue(NORTH, canFenceConnectTo(worldIn, pos, Direction.NORTH))
+            .setValue(SOUTH, canFenceConnectTo(worldIn, pos, Direction.SOUTH))
+            .setValue(EAST, canFenceConnectTo(worldIn, pos, Direction.EAST))
+            .setValue(WEST, canFenceConnectTo(worldIn, pos, Direction.WEST));
     }
 
-    protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, UP, DOWN, NORTH, SOUTH, EAST, WEST);
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(UP, DOWN, NORTH, SOUTH, EAST, WEST);
     }
 
-    public int getMetaFromState(IBlockState state) {
-        return 0;
-    }
-
-    private boolean canFenceConnectTo(IBlockAccess world, BlockPos pos, EnumFacing facing) {
-        BlockPos other = pos.offset(facing);
+    private boolean canFenceConnectTo(LevelAccessor world, BlockPos pos, Direction facing) {
+        BlockPos other = pos.relative(facing);
         Block block = world.getBlockState(other).getBlock();
         return block == this;
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
-    public BlockRenderLayer getRenderLayer() {
-        return BlockRenderLayer.TRANSLUCENT;
+    public RenderType getRenderLayer() {
+        return RenderType.translucent();
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public boolean isFullCube(IBlockState state) {
+    protected boolean isOcclusionShapeFullBlock(BlockState state, BlockGetter level, BlockPos pos) {
         return false;
     }
 
-    @SuppressWarnings("deprecation")
-    @SideOnly(Side.CLIENT)
-    public boolean shouldSideBeRendered(IBlockState blockState, IBlockAccess blockAccess, BlockPos pos, EnumFacing side) {
-        IBlockState iblockstate = blockAccess.getBlockState(pos.offset(side));
-        Block block = iblockstate.getBlock();
+    @Override
+    protected boolean isCollisionShapeFullBlock(BlockState state, BlockGetter level, BlockPos pos) {
+        return false;
+    }
+
+    @Override
+    protected boolean skipRendering(BlockState state, BlockState adjacentState, Direction direction) {
+        Block block = adjacentState.getBlock();
         if (block == this) {
-            return false;
-        }
-        if (blockState != iblockstate) {
             return true;
         }
-        return super.shouldSideBeRendered(blockState, blockAccess, pos, side);
+        if (state != adjacentState) {
+            return false;
+        }
+        return super.skipRendering(state, adjacentState, direction);
     }
 
 }

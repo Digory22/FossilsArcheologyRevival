@@ -1,20 +1,21 @@
 package fossilsarcheology.server.entity.ai;
 
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoricSwimming;
-import net.minecraft.block.material.Material;
-import net.minecraft.entity.ai.EntityAIBase;
-import net.minecraft.entity.passive.EntityTameable;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
-import java.util.Random;
+import java.util.EnumSet;
 
-public class DinoAIGetInWater extends EntityAIBase {
+public class DinoAIGetInWater extends Goal {
     protected final EntityPrehistoricSwimming dino;
     private final double movementSpeed;
-    private final World world;
+    private final Level world;
     private double shelterX;
     private double shelterY;
     private double shelterZ;
@@ -22,16 +23,16 @@ public class DinoAIGetInWater extends EntityAIBase {
     public DinoAIGetInWater(EntityPrehistoricSwimming dino, double movementSpeedIn) {
         this.dino = dino;
         this.movementSpeed = movementSpeedIn;
-        this.world = dino.world;
-        this.setMutexBits(1);
+        this.world = dino.level();
+        this.setFlags(EnumSet.of(Flag.MOVE));
     }
 
     @Override
-    public boolean shouldExecute() {
-        if (dino.isBeingRidden() || !dino.shouldEnterWater() || dino instanceof EntityTameable && ((EntityTameable) dino).isSitting() || dino.isInWater() || dino.getAttackTarget() != null && !dino.getAttackTarget().isInWater()) {
+    public boolean canUse() {
+        if (dino.hasControllingPassenger() || !dino.shouldEnterWater() || dino instanceof TamableAnimal && ((TamableAnimal) dino).isInSittingPose() || dino.isInWater() || dino.getTarget() != null && !dino.getTarget().isInWater()) {
             return false;
         } else {
-            Vec3d vec3d = this.findPossibleShelter();
+            Vec3 vec3d = this.findPossibleShelter();
 
             if (vec3d == null) {
                 return false;
@@ -45,31 +46,31 @@ public class DinoAIGetInWater extends EntityAIBase {
     }
 
     /**
-     * Returns whether an in-progress EntityAIBase should continue executing
+     * Returns whether an in-progress Goal should continue executing
      */
     @Override
-    public boolean shouldContinueExecuting() {
-        return !this.dino.getNavigator().noPath();
+    public boolean canContinueToUse() {
+        return !this.dino.getNavigation().isDone();
     }
 
     /**
      * Execute a one shot task or start executing a continuous task
      */
     @Override
-    public void startExecuting() {
-        this.dino.getNavigator().tryMoveToXYZ(this.shelterX, this.shelterY, this.shelterZ, this.movementSpeed);
+    public void start() {
+        this.dino.getNavigation().moveTo(this.shelterX, this.shelterY, this.shelterZ, this.movementSpeed);
     }
 
     @Nullable
-    protected Vec3d findPossibleShelter() {
-        Random random = this.dino.getRNG();
-        BlockPos blockpos = new BlockPos(this.dino.posX, this.dino.getEntityBoundingBox().minY, this.dino.posZ);
+    protected Vec3 findPossibleShelter() {
+        RandomSource random = this.dino.getRandom();
+        BlockPos blockpos = BlockPos.containing(this.dino.xo, this.dino.getBoundingBox().minY, this.dino.zo);
 
         for (int i = 0; i < 10; ++i) {
-            BlockPos blockpos1 = blockpos.add(random.nextInt(20) - 10, random.nextInt(6) - 3, random.nextInt(20) - 10);
+            BlockPos blockpos1 = blockpos.offset(random.nextInt(20) - 10, random.nextInt(6) - 3, random.nextInt(20) - 10);
 
-            if (this.world.getBlockState(blockpos1).getMaterial() == Material.WATER) {
-                return new Vec3d((double) blockpos1.getX() + 0.5D, blockpos1.getY(), (double) blockpos1.getZ() + 0.5D);
+            if (this.world.getBlockState(blockpos1).getFluidState().is(FluidTags.WATER)) {
+                return new Vec3((double) blockpos1.getX() + 0.5D, blockpos1.getY(), (double) blockpos1.getZ() + 0.5D);
             }
         }
 

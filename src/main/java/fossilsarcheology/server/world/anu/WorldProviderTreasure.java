@@ -1,16 +1,17 @@
 package fossilsarcheology.server.world.anu;
 
 
+/*
 import fossilsarcheology.server.world.FAWorldRegistry;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.entity.player.ServerPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.math.Vec3;
 import net.minecraft.world.DimensionType;
-import net.minecraft.world.WorldProvider;
+import net.minecraft.world.level.LevelProvider;
 import net.minecraft.world.biome.BiomeProviderSingle;
 import net.minecraft.world.gen.IChunkGenerator;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 public class WorldProviderTreasure extends WorldProvider {
 
@@ -33,8 +34,8 @@ public class WorldProviderTreasure extends WorldProvider {
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
-    public Vec3d getFogColor(float p_76562_1_, float p_76562_2_) {
+    @Environment(EnvType.CLIENT)
+    public Vec3 getFogColor(float p_76562_1_, float p_76562_2_) {
         int i = 10518688;
         float f2 = (float) Math.cos(p_76562_1_ * (float) Math.PI * 2.0F) * 2.0F + 0.5F;
 
@@ -52,11 +53,11 @@ public class WorldProviderTreasure extends WorldProvider {
         f3 *= f2 * 0.0F + 0.15F;
         f4 *= f2 * 0.0F + 0.15F;
         f5 *= f2 * 0.0F + 0.15F;
-        return new Vec3d(f3, f4, f5);
+        return new Vec3(f3, f4, f5);
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
+    @Environment(EnvType.CLIENT)
     public boolean isSkyColored() {
         return false;
     }
@@ -78,9 +79,9 @@ public class WorldProviderTreasure extends WorldProvider {
 
     /**
      * Returns array with sunrise/sunset colors
-     */
+     *//*
     @Override
-    @SideOnly(Side.CLIENT)
+    @Environment(EnvType.CLIENT)
     public float[] calcSunriseSunsetColors(float p_76560_1_, float p_76560_2_) {
         return null;
     }
@@ -91,7 +92,7 @@ public class WorldProviderTreasure extends WorldProvider {
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
+    @Environment(EnvType.CLIENT)
     public float getCloudHeight() {
         return 8.0F;
     }
@@ -107,13 +108,13 @@ public class WorldProviderTreasure extends WorldProvider {
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
+    @Environment(EnvType.CLIENT)
     public boolean doesXZShowFog(int p_76568_1_, int p_76568_2_) {
         return false;
     }
 
     @Override
-    public int getRespawnDimension(EntityPlayerMP player) {
+    public int getRespawnDimension(ServerPlayer player) {
         return 0;
     }
 
@@ -134,3 +135,4 @@ public class WorldProviderTreasure extends WorldProvider {
         return getSpawnPoint();
     }
 }
+*/

@@ -1,49 +1,56 @@
 package fossilsarcheology.server.block.entity;
 
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.NetworkManager;
-import net.minecraft.network.play.server.SPacketUpdateTileEntity;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumFacing;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 
-public class TileEntityVase extends TileEntity {
-    private EnumFacing vaseRotation = EnumFacing.NORTH;
+public class TileEntityVase extends BlockEntity {
+    private Direction vaseRotation = Direction.NORTH;
 
-    @Override
-    public NBTTagCompound writeToNBT(NBTTagCompound compound) {
-        super.writeToNBT(compound);
-        compound.setByte("Rot", (byte) (this.vaseRotation.getHorizontalIndex()));
-        return compound;
+    public TileEntityVase(BlockPos pos, BlockState blockState) {
+        super(FABlockEntityRegistry.getBlockEntityByClass(TileEntityVase.class), pos, blockState);
+    }
+
+    public TileEntityVase(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
+        super(type, pos, blockState);
     }
 
     @Override
-    public void readFromNBT(NBTTagCompound compound) {
-        super.readFromNBT(compound);
-        this.vaseRotation = EnumFacing.byHorizontalIndex(compound.getByte("Rot"));
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putByte("Rot", (byte) (this.vaseRotation.get2DDataValue()));
     }
 
     @Override
-    public SPacketUpdateTileEntity getUpdatePacket() {
-        NBTTagCompound tag = new NBTTagCompound();
-        this.writeToNBT(tag);
-        return new SPacketUpdateTileEntity(this.pos, 0, tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        this.vaseRotation = Direction.from2DDataValue(tag.getByte("Rot"));
     }
 
     @Override
-    public NBTTagCompound getUpdateTag() {
-        return this.writeToNBT(new NBTTagCompound());
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
-    public void onDataPacket(NetworkManager netManager, SPacketUpdateTileEntity packet) {
-        this.readFromNBT(packet.getNbtCompound());
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        var tag = new CompoundTag();
+        this.saveAdditional(tag, registries);
+        return tag;
     }
 
-    public EnumFacing getVaseRotation() {
+    public Direction getVaseRotation() {
         return this.vaseRotation;
     }
 
-    public void setVaseRotation(EnumFacing rotation) {
+    public void setVaseRotation(Direction rotation) {
         this.vaseRotation = rotation;
     }
 }

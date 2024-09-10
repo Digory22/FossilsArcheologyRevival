@@ -2,22 +2,24 @@ package fossilsarcheology.server.entity.ai;
 
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.entity.prehistoric.PrehistoricEntityTypeAI;
-import net.minecraft.entity.ai.EntityAIOwnerHurtTarget;
+import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 
-public class DinoAIOwnerHurtTarget extends EntityAIOwnerHurtTarget {
+import java.util.EnumSet;
+
+public class DinoAIOwnerHurtTarget extends OwnerHurtTargetGoal {
     EntityPrehistoric prehistoric;
 
     public DinoAIOwnerHurtTarget(EntityPrehistoric prehistoric) {
         super(prehistoric);
-        this.setMutexBits(0);
+        this.setFlags(EnumSet.noneOf(Flag.class));
         this.prehistoric = prehistoric;
     }
 
-    public boolean shouldExecute() {
-        if (prehistoric.isChild() || prehistoric.aiResponseType() == PrehistoricEntityTypeAI.Response.SCARED) {
+    public boolean canUse() {
+        if (prehistoric.isBaby() || prehistoric.aiResponseType() == PrehistoricEntityTypeAI.Response.SCARED) {
             return false;
         }
 
-        return super.shouldExecute();
+        return super.canUse();
     }
 }

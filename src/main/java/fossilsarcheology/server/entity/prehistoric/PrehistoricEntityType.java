@@ -1,17 +1,23 @@
 package fossilsarcheology.server.entity.prehistoric;
 
 import fossilsarcheology.Revival;
+import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.item.*;
 import fossilsarcheology.server.tab.FATabRegistry;
+import fossilsarcheology.server.util.LootTableList;
 import io.netty.util.internal.ThreadLocalRandom;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.monster.EntityPolarBear;
-import net.minecraft.entity.passive.*;
-import net.minecraft.item.Item;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.world.World;
-import net.minecraft.world.storage.loot.LootTableList;
-import net.minecraftforge.event.RegistryEvent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ambient.Bat;
+import net.minecraft.world.entity.animal.*;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.horse.Donkey;
+import net.minecraft.world.entity.animal.horse.Horse;
+import net.minecraft.world.entity.animal.horse.Llama;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,16 +25,16 @@ import java.util.Locale;
 import java.util.Random;
 
 public enum PrehistoricEntityType {
-    PIG(EntityPig.class, MobType.VANILLA, TimePeriod.CURRENT, Diet.OMNIVORE, Parameter.NOTHING, 0, 0),
-    COW(EntityCow.class, MobType.VANILLA, TimePeriod.CURRENT, Diet.HERBIVORE, Parameter.NOTHING, 0, 0),
-    SHEEP(EntitySheep.class, MobType.VANILLA, TimePeriod.CURRENT, Diet.HERBIVORE, Parameter.NOTHING, 0, 0),
-    HORSE(EntityHorse.class, MobType.VANILLA, TimePeriod.CURRENT, Diet.HERBIVORE, Parameter.NOTHING, 0, 0),
-    DONKEY(EntityDonkey.class, MobType.VANILLA, TimePeriod.CURRENT, Diet.HERBIVORE, Parameter.NOTHING, 0, 0),
-    CHICKEN(EntityChicken.class, MobType.CHICKEN, TimePeriod.CURRENT, Diet.HERBIVORE, Parameter.NOTHING, 0, 0),
-    PARROT(EntityParrot.class, MobType.CHICKEN, TimePeriod.CURRENT, Diet.HERBIVORE, Parameter.NOTHING, 0, 0),
-    POLARBEAR(EntityPolarBear.class, MobType.VANILLA, TimePeriod.CURRENT, Diet.HERBIVORE, Parameter.NOTHING, 0, 0),
-    RABBIT(EntityRabbit.class, MobType.VANILLA, TimePeriod.CURRENT, Diet.HERBIVORE, Parameter.NOTHING, 0, 0),
-    LLAMA(EntityLlama.class, MobType.VANILLA, TimePeriod.CURRENT, Diet.HERBIVORE, Parameter.NOTHING, 0, 0),
+    PIG(Pig.class, MobType.VANILLA, TimePeriod.CURRENT, Diet.OMNIVORE, Parameter.NOTHING, 0, 0),
+    COW(Cow.class, MobType.VANILLA, TimePeriod.CURRENT, Diet.HERBIVORE, Parameter.NOTHING, 0, 0),
+    SHEEP(Sheep.class, MobType.VANILLA, TimePeriod.CURRENT, Diet.HERBIVORE, Parameter.NOTHING, 0, 0),
+    HORSE(Horse.class, MobType.VANILLA, TimePeriod.CURRENT, Diet.HERBIVORE, Parameter.NOTHING, 0, 0),
+    DONKEY(Donkey.class, MobType.VANILLA, TimePeriod.CURRENT, Diet.HERBIVORE, Parameter.NOTHING, 0, 0),
+    CHICKEN(Chicken.class, MobType.CHICKEN, TimePeriod.CURRENT, Diet.HERBIVORE, Parameter.NOTHING, 0, 0),
+    PARROT(Parrot.class, MobType.CHICKEN, TimePeriod.CURRENT, Diet.HERBIVORE, Parameter.NOTHING, 0, 0),
+    POLARBEAR(PolarBear.class, MobType.VANILLA, TimePeriod.CURRENT, Diet.HERBIVORE, Parameter.NOTHING, 0, 0),
+    RABBIT(Rabbit.class, MobType.VANILLA, TimePeriod.CURRENT, Diet.HERBIVORE, Parameter.NOTHING, 0, 0),
+    LLAMA(Llama.class, MobType.VANILLA, TimePeriod.CURRENT, Diet.HERBIVORE, Parameter.NOTHING, 0, 0),
     NAUTILUS(EntityNautilus.class, MobType.FISH, TimePeriod.MESOZOIC, Diet.NONE, Parameter.NOTHING, 0XC55F47, 0XF5F5F5),
     COELACANTH(EntityCoelacanth.class, MobType.FISH, TimePeriod.MESOZOIC, Diet.NONE, Parameter.NOTHING, 0X363941, 0X9BA1A9),
     ALLIGATOR_GAR(EntityAlligatorGar.class, MobType.FISH, TimePeriod.MESOZOIC, Diet.NONE, Parameter.NOTHING, 0X43462A, 0XAF4231),
@@ -82,11 +88,11 @@ public enum PrehistoricEntityType {
     EDAPHOSAURUS(EntityEdaphosaurus.class, MobType.DINOSAUR, TimePeriod.PALEOZOIC, Diet.HERBIVORE, Parameter.TAME | Parameter.HERBIVORE | Parameter.MODEL, 0X64673D, 0XB58E43),
     ARTHROPLEURA(EntityArthropleura.class, MobType.DINOSAUR_AQUATIC, TimePeriod.PALEOZOIC, Diet.HERBIVORE, Parameter.TAME | Parameter.HERBIVORE | Parameter.MODEL, 0X2A292C, 0X97531F);
 
-    public static final ResourceLocation DINOSAUR_LOOT = LootTableList.register(new ResourceLocation(Revival.MODID, "prehistoric/dinosaur"));
-    public static final ResourceLocation FISH_LOOT = LootTableList.register(new ResourceLocation(Revival.MODID, "prehistoric/fish"));
-    public static final ResourceLocation BONELESS_LOOT = LootTableList.register(new ResourceLocation(Revival.MODID, "prehistoric/dinosaur_boneless"));
-    public static final ResourceLocation MAMMOTH_LOOT = LootTableList.register(new ResourceLocation(Revival.MODID, "prehistoric/mammoth"));
-    public static final ResourceLocation NAUTILUS_LOOT = LootTableList.register(new ResourceLocation(Revival.MODID, "prehistoric/nautilus"));
+    public static final ResourceLocation DINOSAUR_LOOT = LootTableList.register(ResourceLocation.fromNamespaceAndPath(Revival.MODID, "prehistoric/dinosaur"));
+    public static final ResourceLocation FISH_LOOT = LootTableList.register(ResourceLocation.fromNamespaceAndPath(Revival.MODID, "prehistoric/fish"));
+    public static final ResourceLocation BONELESS_LOOT = LootTableList.register(ResourceLocation.fromNamespaceAndPath(Revival.MODID, "prehistoric/dinosaur_boneless"));
+    public static final ResourceLocation MAMMOTH_LOOT = LootTableList.register(ResourceLocation.fromNamespaceAndPath(Revival.MODID, "prehistoric/mammoth"));
+    public static final ResourceLocation NAUTILUS_LOOT = LootTableList.register(ResourceLocation.fromNamespaceAndPath(Revival.MODID, "prehistoric/nautilus"));
     public final MobType mobType;
     public final Diet diet;
     public final TimePeriod timePeriod;
@@ -95,7 +101,7 @@ public enum PrehistoricEntityType {
     public final float eggScale;
     public final String friendlyName;
     public final String resourceName;
-    private final Class<? extends Entity> entity;
+    private final Class<? extends Mob> entity;
     public int maximimAge = 999;
     public int adultAge = 6;
     public int teenAge = 3;
@@ -123,7 +129,7 @@ public enum PrehistoricEntityType {
     public Item bestBirdEggItem;
     public int maxRenderDistance = 64;
 
-    PrehistoricEntityType(Class<? extends Entity> entity, MobType mobType, TimePeriod period, Diet diet, int parameters, int primaryEggColor, int secondaryEggColor) {
+    PrehistoricEntityType(Class<? extends Mob> entity, MobType mobType, TimePeriod period, Diet diet, int parameters, int primaryEggColor, int secondaryEggColor) {
         this.entity = entity;
         this.mobType = mobType;
         this.timePeriod = period;
@@ -136,7 +142,7 @@ public enum PrehistoricEntityType {
         this.friendlyName = this.name().toUpperCase(Locale.ENGLISH).substring(0, 1) + this.resourceName.substring(1);
     }
 
-    PrehistoricEntityType(Class<? extends Entity> entity, MobType mobType, TimePeriod period, Diet diet, int parameters, int primaryEggColor, int secondaryEggColor, float eggScale) {
+    PrehistoricEntityType(Class<? extends Mob> entity, MobType mobType, TimePeriod period, Diet diet, int parameters, int primaryEggColor, int secondaryEggColor, float eggScale) {
         this.entity = entity;
         this.mobType = mobType;
         this.timePeriod = period;
@@ -149,46 +155,48 @@ public enum PrehistoricEntityType {
         this.friendlyName = this.name().toUpperCase(Locale.ENGLISH).substring(0, 1) + this.resourceName.substring(1);
     }
 
-    PrehistoricEntityType(Class<? extends Entity> entity, MobType mobType, TimePeriod period, Diet diet, int parameters, int primaryEggColor, int secondaryEggColor, float eggScale, int trackingRange) {
+    PrehistoricEntityType(Class<? extends Mob> entity, MobType mobType, TimePeriod period, Diet diet, int parameters, int primaryEggColor, int secondaryEggColor, float eggScale, int trackingRange) {
         this(entity, mobType, period, diet, parameters, primaryEggColor, secondaryEggColor, eggScale);
         this.maxRenderDistance = trackingRange;
     }
 
-    public static void register(RegistryEvent.Register<Item> event) {
+    public static void register() {
         for (PrehistoricEntityType type : PrehistoricEntityType.values()) {
             MobType mobType = type.mobType;
             String resourceName = type.resourceName;
             type.dnaItem = new DNAItem(type);
-            FAItemRegistry.registerItem(event, type.dnaItem, ((PrehistoricEntityItem) type.dnaItem).resourceName);
+            FAItemRegistry.registerItem(type.dnaItem, ((PrehistoricItemEntity) type.dnaItem).resourceName);
             if (mobType == MobType.FISH) {
                 type.eggItem = new FishItem(type, true);
                 type.fishItem = new FishItem(type, false);
-                FAItemRegistry.registerItem(event, type.eggItem, ((PrehistoricEntityItem) type.eggItem).resourceName);
-                FAItemRegistry.registerItem(event, type.fishItem, ((PrehistoricEntityItem) type.fishItem).resourceName);
+                FAItemRegistry.registerItem(type.eggItem, ((PrehistoricItemEntity) type.eggItem).resourceName);
+                FAItemRegistry.registerItem(type.fishItem, ((PrehistoricItemEntity) type.fishItem).resourceName);
             } else if (mobType == MobType.DINOSAUR || mobType == MobType.DINOSAUR_AQUATIC) {
                 type.eggItem = new DinoEggItem(type);
-                FAItemRegistry.registerItem(event, type.eggItem, ((PrehistoricEntityItem) type.eggItem).resourceName);
+                FAItemRegistry.registerItem(type.eggItem, ((PrehistoricItemEntity) type.eggItem).resourceName);
             }
             if (mobType == MobType.MAMMAL || mobType == MobType.VANILLA) {
                 type.embryoItem = new MammalEmbryoItem(type);
-                FAItemRegistry.registerItem(event, type.embryoItem, ((PrehistoricEntityItem) type.embryoItem).resourceName);
+                FAItemRegistry.registerItem(type.embryoItem, ((PrehistoricItemEntity) type.embryoItem).resourceName);
             }
             if (mobType == MobType.BIRD || mobType == MobType.CHICKEN) {
                 if (mobType == MobType.BIRD) {
                     type.birdEggItem = new BirdEggItem(type, false);
-                    FAItemRegistry.registerItem(event, type.birdEggItem, ((PrehistoricEntityItem) type.birdEggItem).resourceName);
+                    FAItemRegistry.registerItem(type.birdEggItem, ((PrehistoricItemEntity) type.birdEggItem).resourceName);
                 }
                 type.bestBirdEggItem = new BirdEggItem(type, true);
-                FAItemRegistry.registerItem(event, type.bestBirdEggItem, ((PrehistoricEntityItem) type.bestBirdEggItem).resourceName);
+                FAItemRegistry.registerItem(type.bestBirdEggItem, ((PrehistoricItemEntity) type.bestBirdEggItem).resourceName);
             }
             if (type.timePeriod != TimePeriod.CURRENT) {
                 if (type.mobType != MobType.FISH) {
-                    type.foodItem = new ItemDinoMeat(3, 0.3F, true, "meat", type).setTranslationKey("raw" + type.friendlyName).setCreativeTab(FATabRegistry.ITEMS);
-                    FAItemRegistry.registerItem(event, type.foodItem, resourceName + "_meat");
+                    type.foodItem = new ItemDinoMeat(3, 0.3F, true, "meat", type);
+                    FAItemRegistry.addItemToCreativeTab(type.foodItem, FATabRegistry.ITEMS);
+                    FAItemRegistry.registerItem(type.foodItem, resourceName + "_meat");
                 }
                 if (type != NAUTILUS) {
-                    type.cookedFoodItem = new ItemDinoMeat(8, 0.8F, true, "cooked", type).setTranslationKey("cooked" + type.friendlyName).setCreativeTab(FATabRegistry.ITEMS);
-                    FAItemRegistry.registerItem(event, type.cookedFoodItem, resourceName + "_cooked");
+                    type.cookedFoodItem = new ItemDinoMeat(8, 0.8F, true, "cooked", type);
+                    FAItemRegistry.addItemToCreativeTab(type.cookedFoodItem, FATabRegistry.ITEMS);
+                    FAItemRegistry.registerItem(type.cookedFoodItem, resourceName + "_cooked");
                 }
             }
         }
@@ -399,9 +407,9 @@ public enum PrehistoricEntityType {
 
     public static boolean isMammal(Entity entity) {
         String className = entity.getClass().getSimpleName();
-        return entity instanceof AbstractHorse || entity instanceof EntityCow || entity instanceof EntityPig || entity instanceof EntitySheep
-                || entity instanceof EntityRabbit || entity instanceof EntityPrehistoric && ((EntityPrehistoric) entity).type.mobType == MobType.MAMMAL
-                || entity instanceof EntityPolarBear || entity instanceof EntityWolf || entity instanceof EntityOcelot || entity instanceof EntityBat
+        return entity instanceof AbstractHorse || entity instanceof Cow || entity instanceof Pig || entity instanceof Sheep
+                || entity instanceof Rabbit || entity instanceof EntityPrehistoric && ((EntityPrehistoric) entity).type.mobType == MobType.MAMMAL
+                || entity instanceof PolarBear || entity instanceof Wolf || entity instanceof Ocelot || entity instanceof Bat
                 || className.contains("Cow") || className.contains("Sheep") || className.contains("Pig") || className.contains("Rabbit")
                 || className.contains("Goat") || className.contains("Ferret") || className.contains("Hedgehog") || className.contains("Sow")
                 || className.contains("Hog");
@@ -411,17 +419,14 @@ public enum PrehistoricEntityType {
         return entity instanceof EntityPrehistoric && ((EntityPrehistoric) entity).getGender() == 1;
     }
 
-    public Entity invokeClass(World world) {
+    public Entity invokeClass(Level world) {
         Entity entity = null;
         if (Entity.class.isAssignableFrom(this.entity)) {
-            try {
-                entity = this.entity.getDeclaredConstructor(World.class).newInstance(world);
-            } catch (ReflectiveOperationException e) {
-                e.printStackTrace();
-            }
+            entity = FAEntityRegistry.getTypeFromClass(this.entity).getFirst()
+                .create(world);
         }
         if (entity == null) {
-            entity = new EntityPig(world);
+            entity = EntityType.PIG.create(world);
         }
         return entity;
     }
@@ -494,7 +499,7 @@ public enum PrehistoricEntityType {
         }
     }
 
-    public Class<? extends Entity> getEntity() {
+    public Class<? extends Mob> getEntity() {
         return this.entity;
     }
 

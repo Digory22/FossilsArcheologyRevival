@@ -1,7 +1,7 @@
 package fossilsarcheology.server.block;
 
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
+/*import net.minecraft.world.level.block.material.MapColor;
+import net.minecraft.world.level.block.material.Material;
 
 public class MaterialTar extends Material {
 
@@ -21,4 +21,4 @@ public class MaterialTar extends Material {
         return false;
     }
 
-}
+}*/

@@ -1,32 +1,32 @@
 package fossilsarcheology.server.entity.prehistoric;
 
+import com.github.alexthe666.citadel.animation.Animation;
 import com.google.common.base.Predicate;
 import fossilsarcheology.client.sound.FASoundRegistry;
 import fossilsarcheology.server.entity.ai.*;
-import net.ilexiconn.llibrary.server.animation.Animation;
-import net.minecraft.block.material.Material;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.ai.EntityAISit;
-import net.minecraft.entity.ai.EntityAISwimming;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Items;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.EnumParticleTypes;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
-
-import javax.annotation.Nullable;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
 
 public class EntityPteranodon extends EntityPrehistoricFlying {
 
-    public EntityPteranodon(World world) {
+    public EntityPteranodon(Level world) {
         super(world, PrehistoricEntityType.PTEROSAUR, 2, 4, 6, 30, 0.15, 0.2, 0, 0);
         TAKEOFF_ANIMATION = Animation.create(30);
         this.setActualSize(1.1F, 1.1F);
@@ -37,21 +37,21 @@ public class EntityPteranodon extends EntityPrehistoricFlying {
     }
 
     public void initEntityAI() {
-        this.tasks.addTask(1, new DinoMeleeAttackAI(this, 1.5D, false));
-        this.tasks.addTask(1, new EntityAISwimming(this));
-        this.tasks.addTask(2, this.aiSit = new EntityAISit(this));
-        this.tasks.addTask(3, new DinoAIFindAirTarget(this));
-        this.tasks.addTask(3, new DinoAIEatFeedersAndBlocks(this));
-        this.targetTasks.addTask(0, new DinoAIEatItems(this));
-        this.tasks.addTask(5, new DinoAILeapAtTarget(this));
-        this.tasks.addTask(6, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
-        this.tasks.addTask(7, new DinoAIWander(this, 1.0D));
-        this.tasks.addTask(8, new DinoAIWatchClosest(this, EntityPlayer.class, 8.0F));
-        this.tasks.addTask(8, new DinoAILookIdle(this));
-        this.targetTasks.addTask(1, new DinoAIOwnerHurtByTarget(this));
-        this.targetTasks.addTask(2, new DinoAIOwnerHurtTarget(this));
-        this.targetTasks.addTask(3, new DinoAIHurtByTarget(this));
-        this.targetTasks.addTask(4, new DinoAIHunt(this, EntityLivingBase.class, true, (Predicate<Entity>) entity -> entity instanceof EntityLivingBase));
+        this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.5D, false));
+        this.goalSelector.addGoal(1, new FloatGoal(this));
+        this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
+        this.goalSelector.addGoal(3, new DinoAIFindAirTarget(this));
+        this.goalSelector.addGoal(3, new DinoAIEatFeedersAndBlocks(this));
+        this.targetSelector.addGoal(0, new DinoAIEatItems(this));
+        this.goalSelector.addGoal(5, new DinoAILeapAtTarget(this));
+        this.goalSelector.addGoal(6, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
+        this.goalSelector.addGoal(7, new DinoAIWander(this, 1.0D));
+        this.goalSelector.addGoal(8, new DinoAIWatchClosest(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(8, new DinoAILookIdle(this));
+        this.targetSelector.addGoal(1, new DinoAIOwnerHurtByTarget(this));
+        this.targetSelector.addGoal(2, new DinoAIOwnerHurtTarget(this));
+        this.targetSelector.addGoal(3, new DinoAIHurtByTarget(this));
+        this.targetSelector.addGoal(4, new DinoAIHunt(this, LivingEntity.class, true, (Predicate<Entity>) entity -> entity instanceof LivingEntity));
 
     }
 
@@ -125,9 +125,9 @@ public class EntityPteranodon extends EntityPrehistoricFlying {
     }
 
     @Override
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
-        if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 12 && this.getAttackTarget() != null) {
+    public void tick() {
+        super.tick();
+        if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 12 && this.getTarget() != null) {
             doAttack();
         }
         if (this.isInWater() && !this.isFlying()) {
@@ -136,7 +136,7 @@ public class EntityPteranodon extends EntityPrehistoricFlying {
     }
 
     @Override
-    public boolean attackEntityAsMob(Entity entity) {
+    public boolean doHurtTarget(Entity entity) {
         if (this.getAnimation() != ATTACK_ANIMATION) {
             this.setAnimation(ATTACK_ANIMATION);
         }
@@ -192,14 +192,14 @@ public class EntityPteranodon extends EntityPrehistoricFlying {
     @Override
     public BlockPos generateAirTarget() {
         if (this.isHungry()) {
-            BlockPos groundPos = new BlockPos(this);
-            while (groundPos.getY() > 3 && world.isAirBlock(groundPos)) {
-                groundPos = groundPos.down();
+            BlockPos groundPos = this.blockPosition();
+            while (groundPos.getY() > 3 && level().isEmptyBlock(groundPos)) {
+                groundPos = groundPos.below();
             }
             for (int i = 0; i < 10; i++) {
-                BlockPos checkForWaterPos = groundPos.add(getRNG().nextInt(16) - 8, 0, getRNG().nextInt(16) - 8);
-                if (world.getBlockState(checkForWaterPos).getMaterial() == Material.WATER) {
-                    return checkForWaterPos.up();
+                BlockPos checkForWaterPos = groundPos.offset(getRandom().nextInt(16) - 8, 0, getRandom().nextInt(16) - 8);
+                if (level().getBlockState(checkForWaterPos).getFluidState().is(FluidTags.WATER)) {
+                    return checkForWaterPos.above();
                 }
             }
         }
@@ -207,18 +207,18 @@ public class EntityPteranodon extends EntityPrehistoricFlying {
     }
 
     protected void onReachAirTarget(BlockPos target) {
-        if (world.getBlockState(target.down()).getMaterial() == Material.WATER && this.isHungry()) {
-            ItemStack stack2 = new ItemStack(Items.FISH, 1, this.getRNG().nextInt(2));
-            this.entityDropItem(stack2, 1);
-            this.playSound(SoundEvents.ENTITY_GENERIC_SWIM, 0.7F, 1.0F + world.rand.nextFloat() * 0.4F);
-            this.playSound(SoundEvents.ENTITY_HOSTILE_SWIM, 0.4F, 1.0F + world.rand.nextFloat() * 0.4F);
-            if (this.world.isRemote) {
+        if (level().getBlockState(target.below()).getFluidState().is(FluidTags.WATER) && this.isHungry()) {
+            ItemStack stack2 = new ItemStack(BuiltInRegistries.ITEM.getRandomElementOf(ConventionalItemTags.RAW_FISHES_FOODS, this.getRandom()).orElseThrow().value(), 1);
+            this.spawnAtLocation(stack2, 1);
+            this.playSound(SoundEvents.GENERIC_SWIM, 0.7F, 1.0F + level().random.nextFloat() * 0.4F);
+            this.playSound(SoundEvents.HOSTILE_SWIM, 0.4F, 1.0F + level().random.nextFloat() * 0.4F);
+            if (this.level().isClientSide) {
                 for (int i = 0; i < 20; ++i) {
-                    double d0 = this.rand.nextGaussian() * 0.02D;
-                    double d1 = this.rand.nextGaussian() * 0.02D;
-                    double d2 = this.rand.nextGaussian() * 0.02D;
+                    double d0 = this.random.nextGaussian() * 0.02D;
+                    double d1 = this.random.nextGaussian() * 0.02D;
+                    double d2 = this.random.nextGaussian() * 0.02D;
                     double d3 = 10.0D;
-                    this.world.spawnParticle(EnumParticleTypes.WATER_SPLASH, (target.down().getX() + 0.5D + (double) (this.rand.nextFloat() * this.width * 2.0F) - (double) this.width - d0 * 10.0D), target.down().getY() + 1.0D + (double) (this.rand.nextFloat() * this.height) - d1 * 10.0D, target.down().getZ() + 0.5D + (double) (this.rand.nextFloat() * this.width * 2.0F) - (double) this.width - d2 * 10.0D, d0, d1, d2);
+                    this.level().addParticle(ParticleTypes.SPLASH, (target.below().getX() + 0.5D + (double) (this.random.nextFloat() * this.getBbWidth() * 2.0F) - (double) this.getBbWidth() - d0 * 10.0D), target.below().getY() + 1.0D + (double) (this.random.nextFloat() * this.getBbHeight()) - d1 * 10.0D, target.below().getZ() + 0.5D + (double) (this.random.nextFloat() * this.getBbWidth() * 2.0F) - (double) this.getBbWidth() - d2 * 10.0D, d0, d1, d2);
                 }
             }
         }

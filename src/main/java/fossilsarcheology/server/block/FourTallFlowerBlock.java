@@ -1,137 +1,137 @@
 package fossilsarcheology.server.block;
 
+import com.mojang.serialization.MapCodec;
 import fossilsarcheology.server.api.DefaultRenderedItem;
+import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.BlockBush;
-import net.minecraft.block.IGrowable;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.properties.PropertyInteger;
-import net.minecraft.block.state.BlockStateContainer;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumParticleTypes;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
-import net.minecraftforge.common.EnumPlantType;
+import io.github.fabricators_of_create.porting_lib.common.util.PlantType;
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
-import java.util.Random;
+public class FourTallFlowerBlock extends BushBlock implements DefaultRenderedItem, BonemealableBlock {
 
-public class FourTallFlowerBlock extends BlockBush implements DefaultRenderedItem, IGrowable {
-
-    public static final PropertyInteger LAYER = PropertyInteger.create("layer", 0, 3);
-    private static final AxisAlignedBB AABB = new AxisAlignedBB(0.30000001192092896D, 0.0D, 0.30000001192092896D, 0.699999988079071D, 1D, 0.699999988079071D);
+    public static final IntegerProperty LAYER = IntegerProperty.create("layer", 0, 3);
+    private static final AABB AABB = new AABB(0.30000001192092896D, 0.0D, 0.30000001192092896D, 0.699999988079071D, 1D, 0.699999988079071D);
 
     public FourTallFlowerBlock(String name) {
-        super(Material.PLANTS);
-        this.setDefaultState(this.blockState.getBaseState().withProperty(LAYER, 0));
-        this.setTickRandomly(true);
-        this.setTranslationKey(name);
-        this.setSoundType(SoundType.PLANT);
-        this.setCreativeTab(FATabRegistry.BLOCKS);
-        this.setHardness(0.5F);
+        super(Properties.ofFullCopy(Blocks.TALL_GRASS)
+            .randomTicks()
+            .sound(SoundType.GRASS)
+            .strength(0.5f)
+        );
+        this.registerDefaultState(this.defaultBlockState().setValue(LAYER, 0));
+        FAItemRegistry.setItemId(this, name);
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
+
+        FlammableBlockRegistry.getDefaultInstance().add(this, 40, 40);
     }
 
     @Override
-    public boolean isFlammable(IBlockAccess world, BlockPos pos, EnumFacing face) {
-        return true;
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return Shapes.create(AABB);
     }
 
     @Override
-    @SuppressWarnings("deprecation")
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
-        return AABB;
-    }
-
-    @Nullable
-    @SuppressWarnings("deprecation")
-    public AxisAlignedBB getCollisionBoundingBox(IBlockState blockState, IBlockAccess worldIn, BlockPos pos) {
-        return AABB;
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return Shapes.create(AABB);
     }
 
     @Override
-    public boolean isLadder(IBlockState state, IBlockAccess world, BlockPos pos, EntityLivingBase entity) {
-        return true;
-    }
-
-    @Override
-    public boolean canBlockStay(World worldIn, BlockPos pos, IBlockState state) {
+    protected boolean canSurvive(BlockState state, LevelReader worldIn, BlockPos pos) {
         if (state.getBlock() == this && state.getValue(LAYER) == 0) {
-            IBlockState soil = worldIn.getBlockState(pos.down());
-            return soil.getBlock().canSustainPlant(soil, worldIn, pos.down(), net.minecraft.util.EnumFacing.UP, this);
+            BlockState soil = worldIn.getBlockState(pos.below());
+            return soil.getBlock().canSustainPlant(soil, worldIn, pos.below(), net.minecraft.core.Direction.UP, this);
         }
         if (state.getBlock() == this && state.getValue(LAYER) != 0) {
-            IBlockState below = worldIn.getBlockState(pos.down());
+            BlockState below = worldIn.getBlockState(pos.below());
             return below.getBlock() == this;
         }
-        return this.canSustainBush(worldIn.getBlockState(pos.down()));
+        return this.mayPlaceOn(worldIn.getBlockState(pos.below()), worldIn, pos.below());
     }
 
     @Override
-    public boolean canGrow(World worldIn, BlockPos pos, IBlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         return true;
     }
 
     @Override
-    public boolean canUseBonemeal(World worldIn, Random rand, BlockPos pos, IBlockState state) {
+    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
         return true;
     }
 
     @Override
-    public void grow(World worldIn, Random rand, BlockPos pos, IBlockState state) {
+    public void performBonemeal(ServerLevel worldIn, RandomSource random, BlockPos pos, BlockState state) {
         spreadAsBonemeal(worldIn, pos);
     }
 
     @Override
-    protected void checkAndDropBlock(World worldIn, BlockPos pos, IBlockState state) {
-        if (!this.canBlockStay(worldIn, pos, state)) {
+    protected void tick(BlockState state, ServerLevel worldIn, BlockPos pos, RandomSource random) {
+        if (!this.canSurvive(state, worldIn, pos)) {
             if (state.getValue(LAYER) == 0) {
-                this.dropBlockAsItem(worldIn, pos, state, 0);
+                worldIn.addFreshEntity(new ItemEntity(worldIn, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(this)));
             }
-            worldIn.setBlockState(pos, Blocks.AIR.getDefaultState(), 3);
+            worldIn.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
         }
     }
 
     @Override
-    public boolean canPlaceBlockAt(World worldIn, BlockPos pos) {
-        return super.canPlaceBlockAt(worldIn, pos) && worldIn.isAirBlock(pos.up()) && worldIn.isAirBlock(pos.up(2)) && worldIn.isAirBlock(pos.up(3));
+    protected MapCodec<? extends BushBlock> codec() {
+        return null;
     }
 
     @Override
-    public void onBlockPlacedBy(World worldIn, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack) {
-        worldIn.setBlockState(pos, this.getDefaultState().withProperty(LAYER, 0), 2);
-        worldIn.setBlockState(pos.up(), this.getDefaultState().withProperty(LAYER, 1), 2);
-        worldIn.setBlockState(pos.up(2), this.getDefaultState().withProperty(LAYER, 2), 2);
-        worldIn.setBlockState(pos.up(3), this.getDefaultState().withProperty(LAYER, 3), 2);
+    public boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
+        return super.mayPlaceOn(state, level, pos) && level.getBlockState(pos.above()).isAir() && level.getBlockState(pos.above(2)).isAir() && level.getBlockState(pos.above(3)).isAir();
     }
 
-    private void spreadAsBonemeal(World world, BlockPos pos) {
-        Random rand = new Random();
-        if (world.isRemote) {
-            world.spawnParticle(EnumParticleTypes.VILLAGER_HAPPY, pos.getX() + (rand.nextDouble() - 0.5D), pos.getY() + rand.nextDouble(), pos.getZ() + (rand.nextDouble() - 0.5D), 0.0D, 0.0D, 0.0D);
-            world.spawnParticle(EnumParticleTypes.VILLAGER_HAPPY, pos.getX() + (rand.nextDouble() - 0.5D), pos.getY() + rand.nextDouble(), pos.getZ() + (rand.nextDouble() - 0.5D), 0.0D, 0.0D, 0.0D);
-            world.spawnParticle(EnumParticleTypes.VILLAGER_HAPPY, pos.getX() + (rand.nextDouble() - 0.5D), pos.getY() + rand.nextDouble(), pos.getZ() + (rand.nextDouble() - 0.5D), 0.0D, 0.0D, 0.0D);
+    @Override
+    public void setPlacedBy(Level worldIn, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        worldIn.setBlock(pos, this.defaultBlockState().setValue(LAYER, 0), 2);
+        worldIn.setBlock(pos.above(), this.defaultBlockState().setValue(LAYER, 1), 2);
+        worldIn.setBlock(pos.above(2), this.defaultBlockState().setValue(LAYER, 2), 2);
+        worldIn.setBlock(pos.above(3), this.defaultBlockState().setValue(LAYER, 3), 2);
+    }
+
+    private void spreadAsBonemeal(Level world, BlockPos pos) {
+        RandomSource rand = RandomSource.create();
+        if (world.isClientSide) {
+            world.addParticle(ParticleTypes.HAPPY_VILLAGER, pos.getX() + (rand.nextDouble() - 0.5D), pos.getY() + rand.nextDouble(), pos.getZ() + (rand.nextDouble() - 0.5D), 0.0D, 0.0D, 0.0D);
+            world.addParticle(ParticleTypes.HAPPY_VILLAGER, pos.getX() + (rand.nextDouble() - 0.5D), pos.getY() + rand.nextDouble(), pos.getZ() + (rand.nextDouble() - 0.5D), 0.0D, 0.0D, 0.0D);
+            world.addParticle(ParticleTypes.HAPPY_VILLAGER, pos.getX() + (rand.nextDouble() - 0.5D), pos.getY() + rand.nextDouble(), pos.getZ() + (rand.nextDouble() - 0.5D), 0.0D, 0.0D, 0.0D);
         }
         int maxTries = rand.nextInt(3);
         int tries = 0;
         int timeout = 0;
         while (tries < maxTries && timeout < 101) {
             timeout++;
-            BlockPos tryPos = pos.add(rand.nextInt(10) - 4, rand.nextInt(8) - 4, rand.nextInt(10) - 4);
-            if (world.isAirBlock(tryPos.up()) && world.isAirBlock(tryPos.up(2)) && world.isAirBlock(tryPos.up(3)) && world.isAirBlock(tryPos.up(4)) && canSustainBush(world.getBlockState(tryPos))) {
+            BlockPos tryPos = pos.offset(rand.nextInt(10) - 4, rand.nextInt(8) - 4, rand.nextInt(10) - 4);
+            if (world.isEmptyBlock(tryPos.above()) && world.isEmptyBlock(tryPos.above(2)) && world.isEmptyBlock(tryPos.above(3)) && world.isEmptyBlock(tryPos.above(4)) && mayPlaceOn(world.getBlockState(tryPos), world, tryPos)) {
                 tries++;
-                if (!world.isRemote) {
-                    world.setBlockState(tryPos.up(), this.getDefaultState().withProperty(LAYER, 0), 2);
-                    world.setBlockState(tryPos.up(2), this.getDefaultState().withProperty(LAYER, 1), 2);
-                    world.setBlockState(tryPos.up(3), this.getDefaultState().withProperty(LAYER, 2), 2);
-                    world.setBlockState(tryPos.up(4), this.getDefaultState().withProperty(LAYER, 3), 2);
+                if (!world.isClientSide) {
+                    world.setBlock(tryPos.above(), this.defaultBlockState().setValue(LAYER, 0), 2);
+                    world.setBlock(tryPos.above(2), this.defaultBlockState().setValue(LAYER, 1), 2);
+                    world.setBlock(tryPos.above(3), this.defaultBlockState().setValue(LAYER, 2), 2);
+                    world.setBlock(tryPos.above(4), this.defaultBlockState().setValue(LAYER, 3), 2);
                 }
             } else {
                 continue;
@@ -140,45 +140,33 @@ public class FourTallFlowerBlock extends BlockBush implements DefaultRenderedIte
     }
 
     @Override
-    public void onBlockHarvested(World worldIn, BlockPos pos, IBlockState state, EntityPlayer player) {
+    public void playerDestroy(Level worldIn, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, ItemStack tool) {
         if (state.getValue(LAYER) == 0) {
             worldIn.destroyBlock(pos, true);
             for (int i = 1; i < 3; i++) {
-                if (worldIn.getBlockState(pos.up(i)).getBlock() == this) {
-                    worldIn.destroyBlock(pos.up(i), false);
+                if (worldIn.getBlockState(pos.above(i)).getBlock() == this) {
+                    worldIn.destroyBlock(pos.above(i), false);
                 }
             }
         } else {
             worldIn.destroyBlock(pos, false);
         }
-        super.onBlockHarvested(worldIn, pos, state, player);
+        super.playerDestroy(worldIn, player, pos, state, blockEntity, tool);
     }
 
     @Override
-    public net.minecraftforge.common.EnumPlantType getPlantType(net.minecraft.world.IBlockAccess world, BlockPos pos) {
-        return EnumPlantType.Plains;
+    public PlantType getPlantType(BlockGetter world, BlockPos pos) {
+        return PlantType.PLAINS;
     }
 
     @Override
-    public IBlockState getPlant(net.minecraft.world.IBlockAccess world, BlockPos pos) {
-        return getDefaultState();
-    }
-
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public IBlockState getStateFromMeta(int meta) {
-        return this.getDefaultState().withProperty(LAYER, meta);
+    public BlockState getPlant(BlockGetter world, BlockPos pos) {
+        return defaultBlockState();
     }
 
     @Override
-    public int getMetaFromState(IBlockState state) {
-        return state.getValue(LAYER);
-    }
-
-    @Override
-    protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, LAYER);
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(LAYER);
     }
 
 }

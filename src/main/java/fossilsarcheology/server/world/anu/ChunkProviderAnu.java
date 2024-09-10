@@ -1,46 +1,39 @@
 package fossilsarcheology.server.world.anu;
 
-import net.minecraft.block.BlockFalling;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.EnumCreatureType;
-import net.minecraft.init.Blocks;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome;
-import net.minecraft.world.chunk.Chunk;
-import net.minecraft.world.chunk.ChunkPrimer;
-import net.minecraft.world.gen.IChunkGenerator;
-import net.minecraft.world.gen.NoiseGeneratorOctaves;
-import net.minecraft.world.gen.NoiseGeneratorSimplex;
-import net.minecraftforge.event.ForgeEventFactory;
+/*public class ChunkProviderAnu {
+    public record AnuGeneratorSettings(Holder<Biome> biome) {
+        public static final Codec<AnuGeneratorSettings> CODEC = RecordCodecBuilder
+            .create(instance -> instance.group(
+                Biome.CODEC
+                    .fieldOf("biome")
+                    .forGetter(AnuGeneratorSettings::biome)
+            )
+                .apply(instance, AnuGeneratorSettings::new));
+    }
 
-import javax.annotation.Nullable;
-import java.util.List;
-import java.util.Random;
-
-public class ChunkProviderAnu implements IChunkGenerator {
-
-    protected static final IBlockState NETHERRACK = Blocks.NETHERRACK.getDefaultState();
-    protected static final IBlockState AIR = Blocks.AIR.getDefaultState();
-    protected final Random rand;
-    protected final World world;
-    public NoiseGeneratorOctaves noiseGen5;
-    public NoiseGeneratorOctaves noiseGen6;
+    protected static final BlockState NETHERRACK = Blocks.NETHERRACK.defaultBlockState();
+    protected static final BlockState AIR = Blocks.AIR.defaultBlockState();
+    protected final RandomSource rand;
+    protected final Level world;
+    public PerlinSimplexNoise noiseGen5;
+    public PerlinSimplexNoise noiseGen6;
     protected Biome[] biomesForGeneration;
     protected int chunkX = 0;
     protected int chunkZ = 0;
     double[] pnr;
     double[] ar;
     double[] br;
-    private NoiseGeneratorOctaves lperlinNoise1;
-    private NoiseGeneratorOctaves lperlinNoise2;
-    private NoiseGeneratorOctaves perlinNoise1;
-    private NoiseGeneratorSimplex islandNoise;
+    private PerlinSimplexNoise lperlinNoise1;
+    private PerlinSimplexNoise lperlinNoise2;
+    private PerlinSimplexNoise perlinNoise1;
+    private SimplexNoise islandNoise;
     private double[] buffer;
 
-    public ChunkProviderAnu(World worldObjIn, long seed) {
+    private final AnuGeneratorSettings settings;
+
+    public ChunkProviderAnu(AnuGeneratorSettings settings) {
+        super(new FixedBiomeSource(settings.biome()));
+        this.settings = settings;
         this.world = worldObjIn;
         this.rand = new Random(seed);
         this.lperlinNoise1 = new NoiseGeneratorOctaves(this.rand, 16);
@@ -61,9 +54,14 @@ public class ChunkProviderAnu implements IChunkGenerator {
         this.islandNoise = ctx.getIsland();
     }
 
+    @Override
+    protected MapCodec<? extends ChunkGenerator> codec() {
+        return CODEC;
+    }
+
     /**
      * Generates a bare-bones chunk of nothing but stone or ocean blocks, formed, but featureless.
-     */
+     *//*
     public void setBlocksInChunk(int x, int z, ChunkPrimer primer) {
         this.buffer = this.getHeights(this.buffer, x * 2, 0, z * 2, 3, 33, 3);
 
@@ -90,7 +88,7 @@ public class ChunkProviderAnu implements IChunkGenerator {
                             double d16 = (d11 - d10) * 0.125D;
 
                             for (int j2 = 0; j2 < 8; ++j2) {
-                                IBlockState iblockstate = AIR;
+                                BlockState iblockstate = AIR;
 
                                 if (d15 > 0.0D) {
                                     iblockstate = NETHERRACK;
@@ -99,7 +97,7 @@ public class ChunkProviderAnu implements IChunkGenerator {
                                 int k2 = i2 + i1 * 8;
                                 int l2 = l1 + k1 * 4;
                                 int i3 = j2 + j1 * 8;
-                                primer.setBlockState(k2, l2, i3, iblockstate);
+                                primer.setBlockAndUpdate(k2, l2, i3, iblockstate);
                                 d15 += d16;
                             }
 
@@ -125,16 +123,16 @@ public class ChunkProviderAnu implements IChunkGenerator {
             for (int z = 0; z < 16; ++z) {
                 int l = -1;
                 for (int y = 127; y >= 0; --y) {
-                    IBlockState state = primer.getBlockState(x, y, z);
-                    if (state.getMaterial() == Material.AIR) {
+                    BlockState state = primer.getBlockState(x, y, z);
+                    if (state.isAir()) {
                         l = -1;
                     } else if (state.getBlock() == Blocks.STONE) {
                         if (l == -1) {
                             l = 1;
-                            primer.setBlockState(x, y, z, NETHERRACK);
+                            primer.setBlockAndUpdate(x, y, z, NETHERRACK);
                         } else if (l > 0) {
                             --l;
-                            primer.setBlockState(x, y, z, NETHERRACK);
+                            primer.setBlockAndUpdate(x, y, z, NETHERRACK);
                         }
                     }
                 }
@@ -146,7 +144,7 @@ public class ChunkProviderAnu implements IChunkGenerator {
     public Chunk generateChunk(int x, int z) {
         this.chunkX = x;
         this.chunkZ = z;
-        this.rand.setSeed((long) x * 341873128712L + (long) z * 132897987541L);
+        this.random.setSeed((long) x * 341873128712L + (long) z * 132897987541L);
         ChunkPrimer chunkprimer = new ChunkPrimer();
         this.biomesForGeneration = this.world.getBiomeProvider().getBiomes(this.biomesForGeneration, x * 16, z * 16, 16, 16);
         this.setBlocksInChunk(x, z, chunkprimer);
@@ -165,7 +163,7 @@ public class ChunkProviderAnu implements IChunkGenerator {
     private float getIslandHeightValue(int p_185960_1_, int p_185960_2_, int p_185960_3_, int p_185960_4_) {
         float f = (float) (p_185960_1_ * 2 + p_185960_3_);
         float f1 = (float) (p_185960_2_ * 2 + p_185960_4_);
-        float f2 = 100.0F - MathHelper.sqrt(f * f + f1 * f1) * 8.0F;
+        float f2 = 100.0F - Mth.sqrt(f * f + f1 * f1) * 8.0F;
 
         if (f2 > 200.0F) {
             f2 = 200.0F;
@@ -181,10 +179,10 @@ public class ChunkProviderAnu implements IChunkGenerator {
                 long l = p_185960_2_ + j;
 
                 if (k * k + l * l > 4096L && this.islandNoise.getValue((double) k, (double) l) < -0.8999999761581421D) {
-                    float f3 = (MathHelper.abs((float) k) * 3439.0F + MathHelper.abs((float) l) * 147.0F) % 13.0F + 9.0F;
+                    float f3 = (Mth.abs((float) k) * 3439.0F + Mth.abs((float) l) * 147.0F) % 13.0F + 9.0F;
                     f = (float) (p_185960_3_ - i * 2);
                     f1 = (float) (p_185960_4_ - j * 2);
-                    float f4 = 100.0F - MathHelper.sqrt(f * f + f1 * f1) * f3;
+                    float f4 = 100.0F - Mth.sqrt(f * f + f1 * f1) * f3;
 
                     if (f4 > 80.0F) {
                         f4 = 80.0F;
@@ -249,7 +247,7 @@ public class ChunkProviderAnu implements IChunkGenerator {
 
                     if (j1 > p_185963_6_ / 2 - k1) {
                         double d6 = (float) (j1 - (p_185963_6_ / 2 - k1)) / 64.0F;
-                        d6 = MathHelper.clamp(d6, 0.0D, 1.0D);
+                        d6 = Mth.clamp(d6, 0.0D, 1.0D);
                         d4 = d4 * (1.0D - d6) + -3000.0D * d6;
                     }
 
@@ -291,7 +289,7 @@ public class ChunkProviderAnu implements IChunkGenerator {
 
     @Nullable
     @Override
-    public BlockPos getNearestStructurePos(World worldIn, String structureName, BlockPos position, boolean findUnexplored) {
+    public BlockPos getNearestStructurePos(Level worldIn, String structureName, BlockPos position, boolean findUnexplored) {
         return null;
     }
 
@@ -300,7 +298,8 @@ public class ChunkProviderAnu implements IChunkGenerator {
     }
 
     @Override
-    public boolean isInsideStructure(World worldIn, String structureName, BlockPos pos) {
+    public boolean isInsideStructure(Level worldIn, String structureName, BlockPos pos) {
         return false;
     }
 }
+*/

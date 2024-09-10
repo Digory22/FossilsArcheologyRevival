@@ -1,25 +1,24 @@
 package fossilsarcheology.server.entity.prehistoric;
 
-import net.minecraft.entity.ai.EntityAIBase;
-import net.minecraft.init.Items;
-import net.minecraft.item.ItemStack;
-import net.minecraft.world.World;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.item.ItemStack;
 
-public class DinoAIMakeFish extends EntityAIBase {
+public class DinoAIMakeFish extends Goal {
 
     private final EntityPrehistoricSwimming dinosaur;
 
     public DinoAIMakeFish(EntityPrehistoricSwimming dinosaur) {
         this.dinosaur = dinosaur;
-        World world = dinosaur.world;
     }
 
     @Override
-    public boolean shouldExecute() {
+    public boolean canUse() {
         if (!this.dinosaur.isHungry()) {
             return false;
         }
-        if (this.dinosaur.getRNG().nextInt(205) != 0) {
+        if (this.dinosaur.getRandom().nextInt(205) != 0) {
             return false;
         }
         if (!this.dinosaur.isInWater()) {
@@ -29,7 +28,7 @@ public class DinoAIMakeFish extends EntityAIBase {
     }
 
     @Override
-    public boolean shouldContinueExecuting() {
+    public boolean canContinueToUse() {
         if (!this.dinosaur.isHungry()) {
             return false;
         }
@@ -37,7 +36,7 @@ public class DinoAIMakeFish extends EntityAIBase {
     }
 
     @Override
-    public void startExecuting() {
+    public void start() {
         if (this.dinosaur.isInWater()) {
             if (this.dinosaur.getAnimation() != this.dinosaur.FISH_ANIMATION) {
                 this.dinosaur.setAnimation(this.dinosaur.FISH_ANIMATION);
@@ -46,12 +45,17 @@ public class DinoAIMakeFish extends EntityAIBase {
     }
 
     @Override
-    public void updateTask() {
+    public void tick() {
         if (this.dinosaur.getAnimation() == this.dinosaur.FISH_ANIMATION) {
             if (this.dinosaur.getAnimationTick() == 20) {
-                ItemStack stack2 = new ItemStack(Items.FISH, 1 + this.dinosaur.getRNG().nextInt(2), this.dinosaur.getRNG().nextInt(2));
-                this.dinosaur.entityDropItem(stack2, 1);
-                resetTask();
+                var item = BuiltInRegistries.ITEM.getRandomElementOf(ConventionalItemTags.RAW_FISHES_FOODS, this.dinosaur.getRandom()).orElse(null);
+
+                if (item == null)
+                    return;
+
+                ItemStack stack2 = new ItemStack(item.value(), 1 + this.dinosaur.getRandom().nextInt(2));
+                this.dinosaur.spawnAtLocation(stack2, 1);
+                stop();
             }
         }
     }

@@ -1,40 +1,42 @@
 package fossilsarcheology.client.render.entity;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import fossilsarcheology.client.model.ModelFriendlyPigZombie;
 import fossilsarcheology.server.entity.monster.EntityFriendlyPigZombie;
-import net.minecraft.client.model.ModelBase;
-import net.minecraft.client.model.ModelZombie;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.entity.RenderLiving;
-import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.client.renderer.entity.layers.LayerBipedArmor;
-import net.minecraft.client.renderer.entity.layers.LayerHeldItem;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.ZombieModel;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
+import net.minecraft.resources.ResourceLocation;
 
-public class RenderFriendlyPigZombie extends RenderLiving<EntityFriendlyPigZombie> {
+public class RenderFriendlyPigZombie extends LivingEntityRenderer<EntityFriendlyPigZombie, ModelFriendlyPigZombie> {
 
-    private static final ResourceLocation ZOMBIE_PIGMAN_TEXTURE = new ResourceLocation("textures/entity/zombie_pigman.png");
+    private static final ResourceLocation ZOMBIE_PIGMAN_TEXTURE = ResourceLocation.parse("textures/entity/zombie_pigman.png");
 
-    public RenderFriendlyPigZombie(ModelBase model, RenderManager renderer) {
+    public RenderFriendlyPigZombie(ModelFriendlyPigZombie model, EntityRendererProvider.Context renderer) {
         super(renderer, model, 0.5F);
-        this.addLayer(new LayerHeldItem(this));
-        this.addLayer(new LayerBipedArmor(this) {
+        this.addLayer(new ItemInHandLayer<>(this, renderer.getItemInHandRenderer()));
+        // TODO: armor
+        /*this.addLayer(new HumanoidArmorLayer<EntityFriendlyPigZombie, ModelFriendlyPigZombie, ModelFriendlyPigZombie>(this, new ZombieModel<>()) {
             @Override
             protected void initArmor() {
                 this.modelLeggings = new ModelZombie(0.5F, true);
                 this.modelArmor = new ModelZombie(1.0F, true);
             }
-        });
+        });*/
     }
 
     @Override
-    protected void preRenderCallback(EntityFriendlyPigZombie fpz, float par2) {
-        if (fpz.isSitting()) {
-            GlStateManager.translate(0F, fpz.isChild() ? 0.2F : 0.4F, 0F);
+    protected void setupRotations(EntityFriendlyPigZombie entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale) {
+        if (entity.isInSittingPose()) {
+            poseStack.translate(0f, entity.isBaby() ? 0.2f : 0.4f, 0f);
         }
     }
 
     @Override
-    protected ResourceLocation getEntityTexture(EntityFriendlyPigZombie entity) {
+    public ResourceLocation getTextureLocation(EntityFriendlyPigZombie entity) {
         return ZOMBIE_PIGMAN_TEXTURE;
     }
 

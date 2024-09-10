@@ -2,17 +2,11 @@ package fossilsarcheology.server.world.anu;
 
 
 import fossilsarcheology.server.world.FAWorldRegistry;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.DimensionType;
-import net.minecraft.world.WorldProvider;
-import net.minecraft.world.biome.BiomeProviderSingle;
-import net.minecraft.world.gen.IChunkGenerator;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.core.BlockPos;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
-public class WorldProviderAnu extends WorldProvider {
+/*public class WorldProviderAnu extends WorldProvider {
 
     @Override
     public void init() {
@@ -39,9 +33,9 @@ public class WorldProviderAnu extends WorldProvider {
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
-    public Vec3d getFogColor(float p_76562_1_, float p_76562_2_) {
-        return new Vec3d(0.2, 0.03, 0.03);
+    @Environment(EnvType.CLIENT)
+    public Vec3 getFogColor(float p_76562_1_, float p_76562_2_) {
+        return new Vec3(0.2, 0.03, 0.03);
     }
 
     @Override
@@ -60,13 +54,13 @@ public class WorldProviderAnu extends WorldProvider {
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
+    @Environment(EnvType.CLIENT)
     public float[] calcSunriseSunsetColors(float celestialAngle, float partialTicks) {
         return null;
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
+    @Environment(EnvType.CLIENT)
     public float getCloudHeight() {
         return 8.0F;
     }
@@ -82,13 +76,13 @@ public class WorldProviderAnu extends WorldProvider {
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
+    @Environment(EnvType.CLIENT)
     public boolean doesXZShowFog(int x, int z) {
         return false;
     }
 
     @Override
-    public int getRespawnDimension(EntityPlayerMP player) {
+    public int getRespawnDimension(ServerPlayer player) {
         return 0;
     }
 
@@ -109,3 +103,4 @@ public class WorldProviderAnu extends WorldProvider {
         return getSpawnPoint();
     }
 }
+*/

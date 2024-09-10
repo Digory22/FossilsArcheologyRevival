@@ -1,55 +1,37 @@
 package fossilsarcheology.client.render.entity;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import fossilsarcheology.server.entity.projectile.EntityBirdEgg;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.RenderItem;
-import net.minecraft.client.renderer.block.model.ItemCameraTransforms;
-import net.minecraft.client.renderer.entity.Render;
-import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.client.renderer.texture.TextureMap;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.resources.ResourceLocation;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
-@SideOnly(Side.CLIENT)
-public class RenderBirdEgg extends Render<EntityBirdEgg> {
-    private final RenderItem itemRenderer;
+@Environment(EnvType.CLIENT)
+public class RenderBirdEgg extends EntityRenderer<EntityBirdEgg> {
+    private final ItemRenderer itemRenderer;
 
-    public RenderBirdEgg(RenderManager renderManagerIn, RenderItem itemRendererIn) {
-        super(renderManagerIn);
-        this.itemRenderer = itemRendererIn;
+    public RenderBirdEgg(EntityRendererProvider.Context ctx) {
+        super(ctx);
+        this.itemRenderer = ctx.getItemRenderer();
     }
 
     @Override
-    public void doRender(EntityBirdEgg entity, double x, double y, double z, float entityYaw, float partialTicks) {
-        GlStateManager.pushMatrix();
-        GlStateManager.translate((float) x, (float) y, (float) z);
-        GlStateManager.enableRescaleNormal();
-        GlStateManager.rotate(-this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotate((float) (this.renderManager.options.thirdPersonView == 2 ? -1 : 1) * this.renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
-        GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
-        this.bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
+    public void render(EntityBirdEgg entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+        this.itemRenderer.renderStatic(new ItemStack(entity.getEnumType().birdEggItem), ItemDisplayContext.GROUND, packedLight, OverlayTexture.NO_OVERLAY, poseStack, bufferSource, entity.level(), 0);
 
-        if (this.renderOutlines) {
-            GlStateManager.enableColorMaterial();
-            GlStateManager.enableOutlineMode(this.getTeamColor(entity));
-        }
-
-        this.itemRenderer.renderItem(new ItemStack(entity.getEnumType().birdEggItem), ItemCameraTransforms.TransformType.GROUND);
-
-        if (this.renderOutlines) {
-            GlStateManager.disableOutlineMode();
-            GlStateManager.disableColorMaterial();
-        }
-
-        GlStateManager.disableRescaleNormal();
-        GlStateManager.popMatrix();
-        super.doRender(entity, x, y, z, entityYaw, partialTicks);
+        super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
     }
 
     @Override
-    protected ResourceLocation getEntityTexture(EntityBirdEgg entity) {
-        return TextureMap.LOCATION_BLOCKS_TEXTURE;
+    public ResourceLocation getTextureLocation(EntityBirdEgg entity) {
+        return TextureAtlas.LOCATION_BLOCKS;
     }
 }

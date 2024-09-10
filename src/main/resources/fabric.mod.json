@@ -1,0 +1,48 @@
+{
+    "schemaVersion": 1,
+    "id": "fossil",
+    "version": "${version}",
+    "name": "Fossils & Archaeology: Revival (Unofficial Port)",
+    "description": "Adding dinosaurs, fossils, and more to Minecraft. Unofficial Fabric 1.21 port for Crimecraft, from 1.12.2.",
+    "authors": [
+        "Microjunk",
+        "Shadowbeast007",
+        "tyranno66",
+        "4f6f3b",
+        "Cannibal Vox",
+        "JTGhawk137",
+        "Alexthe666",
+        "iLexiconn",
+        "gegy1000",
+        "Sunconure11",
+        "BluSpring"
+    ],
+    "contact": {
+        "sources": "https://git.devos.one/BluSpring/FossilsArchaeologyRevival"
+    },
+    "license": "LGPL",
+    "icon": "fossils.png",
+    "environment": "*",
+    "depends": {
+        "fabricloader": ">=${loader_version}",
+        "fabric": ">=${fabric_version}",
+        "minecraft": "${minecraft_version}",
+        "architectury": ">=${architectury_version}",
+        "citadel": ">=2.4.1"
+    },
+    "entrypoints": {
+        "main": [
+            "fossilsarcheology.Revival"
+        ],
+        "client": [
+            "fossilsarcheology.client.ClientProxy"
+        ],
+        "fabric-datagen": [
+            "fossilsarcheology.datagen.RevivalDatagen"
+        ]
+    },
+    "mixins": [
+        "fossil.mixins.json"
+    ],
+    "accessWidener": "fossil.accesswidener"
+}

@@ -1,67 +1,59 @@
 package fossilsarcheology.server.block;
 
+import com.mojang.serialization.MapCodec;
 import fossilsarcheology.server.api.DefaultRenderedItem;
+import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.BlockHorizontal;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.BlockStateContainer;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.Mirror;
-import net.minecraft.util.Rotation;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.StateDefinition;
+import org.jetbrains.annotations.Nullable;
 
-public class SkullBlock extends BlockHorizontal implements DefaultRenderedItem {
+public class SkullBlock extends HorizontalDirectionalBlock implements DefaultRenderedItem {
 
     public SkullBlock(boolean isActive) {
-        super(Material.ROCK);
-        this.setTickRandomly(true);
-        this.setHardness(4F);
-        this.setResistance(15F);
-        this.setHarvestLevel("pickaxe", 0);
-        this.setDefaultState(this.blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH));
-        this.setCreativeTab(FATabRegistry.BLOCKS);
-        this.setTranslationKey(isActive ? "skull_lantern" : "skull_block");
-        this.setRegistryName(isActive ? "skull_lantern" : "skull_block");
-        if (isActive) {
-            this.setLightLevel(0.9375F);
-        }
+        super(Properties.ofFullCopy(Blocks.STONE)
+            .randomTicks()
+            .strength(4f, 15f)
+            .lightLevel(value -> isActive ? 15 : 0)
+        );
+        this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.NORTH));
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
+        FAItemRegistry.setItemId(this, isActive ? "skull_lantern" : "skull_block");
+        //this.setRegistryName(isActive ? "skull_lantern" : "skull_block");
+    }
+
+    @Override
+    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+        return null;
     }
 
     @SuppressWarnings("deprecation")
     @Override
-    public IBlockState withRotation(IBlockState state, Rotation rot) {
-        return state.withProperty(FACING, rot.rotate(state.getValue(FACING)));
+    public BlockState rotate(BlockState state, Rotation rot) {
+        return state.setValue(FACING, rot.rotate(state.getValue(FACING)));
     }
 
     @SuppressWarnings("deprecation")
     @Override
-    public IBlockState withMirror(IBlockState state, Mirror mirrorIn) {
-        return state.withRotation(mirrorIn.toRotation(state.getValue(FACING)));
+    public BlockState mirror(BlockState state, Mirror mirrorIn) {
+        return state.rotate(mirrorIn.getRotation(state.getValue(FACING)));
     }
 
-    @SuppressWarnings("deprecation")
+    @Nullable
     @Override
-    public IBlockState getStateForPlacement(World worldIn, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
-        return this.getDefaultState().withProperty(FACING, placer.getHorizontalFacing().getOpposite());
-    }
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public IBlockState getStateFromMeta(int meta) {
-        return this.getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta));
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    public int getMetaFromState(IBlockState state) {
-        return state.getValue(FACING).getHorizontalIndex();
-    }
-
-    @Override
-    protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, FACING);
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
     }
 
 }

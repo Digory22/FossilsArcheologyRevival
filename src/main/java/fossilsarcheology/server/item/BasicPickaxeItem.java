@@ -2,13 +2,14 @@ package fossilsarcheology.server.item;
 
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.item.ItemPickaxe;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.Tier;
 
-public class BasicPickaxeItem extends ItemPickaxe implements DefaultRenderedItem {
+public class BasicPickaxeItem extends PickaxeItem implements DefaultRenderedItem {
 
-    public BasicPickaxeItem(ToolMaterial toolmaterial, String name) {
-        super(toolmaterial);
-        this.setTranslationKey(name);
-        this.setCreativeTab(FATabRegistry.ITEMS);
+    public BasicPickaxeItem(Tier toolmaterial, String name) {
+        super(toolmaterial, new Properties());
+        FAItemRegistry.setItemId(this, name);
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.ITEMS);
     }
 }

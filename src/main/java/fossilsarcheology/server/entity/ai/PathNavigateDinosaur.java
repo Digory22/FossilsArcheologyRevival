@@ -3,91 +3,97 @@ package fossilsarcheology.server.entity.ai;
 import fossilsarcheology.Revival;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.entity.utility.FossilsPlayerProperties;
-import net.minecraft.block.Block;
-import net.minecraft.entity.Entity;
-import net.minecraft.init.Blocks;
-import net.minecraft.pathfinding.*;
-import net.minecraft.util.EnumParticleTypes;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.*;
+import net.minecraft.world.phys.Vec3;
 
-public class PathNavigateDinosaur extends PathNavigateGround {
+public class PathNavigateDinosaur extends GroundPathNavigation {
     public BlockPos targetPosition;
     private EntityPrehistoric dinosaur;
     private int ticksAtLastPos;
-    private Vec3d lastPosCheck = Vec3d.ZERO;
-    private Vec3d timeoutCachedNode = Vec3d.ZERO;
+    private Vec3 lastPosCheck = Vec3.ZERO;
+    private Vec3 timeoutCachedNode = Vec3.ZERO;
     private long timeoutTimer;
     private long lastTimeoutCheck;
     private double timeoutLimit;
 
-    public PathNavigateDinosaur(EntityPrehistoric dinosaur, World worldIn) {
+    public PathNavigateDinosaur(EntityPrehistoric dinosaur, Level worldIn) {
         super(dinosaur, worldIn);
         this.dinosaur = dinosaur;
     }
 
-    protected PathFinder getPathFinder() {
-        this.nodeProcessor = new NodeProcessorDinosaur();
-        this.nodeProcessor.setCanEnterDoors(true);
-        this.nodeProcessor.setCanSwim(true);
-        return new PathFinder(this.nodeProcessor);
+    @Override
+    protected PathFinder createPathFinder(int maxVisitedNodes) {
+        this.nodeEvaluator = new NodeProcessorDinosaur();
+        this.nodeEvaluator.setCanOpenDoors(true);
+        this.nodeEvaluator.setCanFloat(true);
+        return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
     }
 
-    public Path getPathToPos(BlockPos pos) {
+    @Override
+    public Path createPath(BlockPos pos, int accuracy) {
         this.targetPosition = pos;
-        return super.getPathToPos(pos);
+        return super.createPath(pos, accuracy);
     }
 
-    public Path getPathToEntityLiving(Entity entityIn) {
-        this.targetPosition = new BlockPos(entityIn);
-        return super.getPathToEntityLiving(entityIn);
+    @Override
+    public Path createPath(Entity entity, int accuracy) {
+        this.targetPosition = entity.blockPosition();
+        return super.createPath(entity, accuracy);
     }
 
-    public boolean getCanSwim() {
+    @Override
+    public boolean canFloat() {
         return true;
     }
-
-    public boolean tryMoveToEntityLiving(Entity entityIn, double speedIn) {
-        Path path = this.getPathToEntityLiving(entityIn);
+    
+    @Override
+    public boolean moveTo(Entity entityIn, double speedIn) {
+        Path path = this.createPath(entityIn, 1);
         if (path != null) {
-            return this.setPath(path, speedIn);
+            return this.moveTo(path, speedIn);
         } else {
-            this.targetPosition = new BlockPos(entityIn);
-            this.speed = speedIn;
+            this.targetPosition = entityIn.blockPosition();
+            this.speedModifier = speedIn;
             return true;
         }
     }
 
-    protected void pathFollow() {
-        Vec3d vec3d = this.getEntityPosition();
-        int i = this.currentPath.getCurrentPathLength();
-        for (int j = this.currentPath.getCurrentPathIndex(); j < this.currentPath.getCurrentPathLength(); ++j) {
-            if ((double) this.currentPath.getPathPointFromIndex(j).y != Math.floor(vec3d.y)) {
+    @Override
+    public void stop() {
+        Vec3 vec3d = this.getTempMobPos();
+        int i = this.path.getNodeCount();
+        for (int j = this.path.getNextNodeIndex(); j < this.path.getNodeCount(); ++j) {
+            if ((double) this.path.getNode(j).y != Math.floor(vec3d.y)) {
                 i = j;
                 break;
             }
         }
 
         this.maxDistanceToWaypoint = dinosaur.getProximityToNextPathSkip();
-        float maxYDist = Math.max((this.entity.height * 0.25F) + 1, 1);
-        Vec3d vec3d1 = this.currentPath.getCurrentPos();
-        float distX = MathHelper.abs((float) (this.entity.posX - (vec3d1.x + 0.5D)));
-        float distZ = MathHelper.abs((float) (this.entity.posZ - (vec3d1.z + 0.5D)));
-        float distY = (float) Math.abs(this.entity.posY - vec3d1.y);
+        float maxYDist = Math.max((this.mob.getBbHeight() * 0.25F) + 1, 1);
+        Vec3 vec3d1 = this.path.getNextNodePos().getCenter();
+        float distX = Mth.abs((float) (this.mob.xo - (vec3d1.x + 0.5D)));
+        float distZ = Mth.abs((float) (this.mob.zo - (vec3d1.z + 0.5D)));
+        float distY = (float) Math.abs(this.mob.yo - vec3d1.y);
 
         if (distX < this.maxDistanceToWaypoint && distZ < this.maxDistanceToWaypoint && distY < maxYDist) {
-            this.currentPath.setCurrentPathIndex(this.currentPath.getCurrentPathIndex() + 1);
+            this.path.setNextNodeIndex(this.path.getNextNodeIndex() + 1);
         }
 
-        int k = MathHelper.ceil(this.entity.width);
-        int l = MathHelper.ceil(this.entity.height);
+        int k = Mth.ceil(this.mob.getBbWidth());
+        int l = Mth.ceil(this.mob.getBbHeight());
         int i1 = k;
 
-        for (int j1 = i - 1; j1 >= this.currentPath.getCurrentPathIndex(); --j1) {
-            if (this.isDirectPathBetweenPoints(vec3d, this.currentPath.getVectorFromIndex(this.entity, j1), k, l, i1)) {
-                this.currentPath.setCurrentPathIndex(j1);
+        for (int j1 = i - 1; j1 >= this.path.getNextNodeIndex(); --j1) {
+            if (this.isDirectPathBetweenPoints(vec3d, this.path.getEntityPosAtNode(this.mob, j1), k, l, i1)) {
+                this.path.setNextNodeIndex(j1);
                 break;
             }
         }
@@ -95,46 +101,41 @@ public class PathNavigateDinosaur extends PathNavigateGround {
         this.checkForStuck(vec3d);
     }
 
-    protected void checkForStuck(Vec3d positionVec3) {
-        if (this.totalTicks - this.ticksAtLastPos > 100) {
-            if (positionVec3.squareDistanceTo(this.lastPosCheck) < 2.25D) {
-                this.clearPath();
+    protected void checkForStuck(Vec3 positionVec3) {
+        if (this.tick - this.ticksAtLastPos > 100) {
+            if (positionVec3.distanceToSqr(this.lastPosCheck) < 2.25D) {
+                this.stop();
             }
 
-            this.ticksAtLastPos = this.totalTicks;
+            this.ticksAtLastPos = this.tick;
             this.lastPosCheck = positionVec3;
         }
 
-        if (this.currentPath != null && !this.currentPath.isFinished()) {
-            Vec3d vec3d = this.currentPath.getCurrentPos();
+        if (this.path != null && !this.path.isDone()) {
+            Vec3 vec3d = this.path.getNextNodePos().getCenter();
 
             if (vec3d.equals(this.timeoutCachedNode)) {
                 this.timeoutTimer += System.currentTimeMillis() - this.lastTimeoutCheck;
             } else {
                 this.timeoutCachedNode = vec3d;
                 double d0 = positionVec3.distanceTo(this.timeoutCachedNode);
-                this.timeoutLimit = this.entity.getAIMoveSpeed() > 0.0F ? d0 / (double) this.entity.getAIMoveSpeed() * 1000.0D : 0.0D;
+                this.timeoutLimit = this.mob.getSpeed() > 0.0F ? d0 / (double) this.mob.getSpeed() * 1000.0D : 0.0D;
             }
 
             if (this.timeoutLimit > 0.0D && (double) this.timeoutTimer > this.timeoutLimit * 3.0D) {
-                this.timeoutCachedNode = Vec3d.ZERO;
+                this.timeoutCachedNode = Vec3.ZERO;
                 this.timeoutTimer = 0L;
                 this.timeoutLimit = 0.0D;
-                this.clearPath();
+                this.stop();
             }
 
             this.lastTimeoutCheck = System.currentTimeMillis();
         }
     }
 
-    public void clearPath() {
-        super.clearPath();
-    }
-
-    @Override
-    protected boolean isDirectPathBetweenPoints(Vec3d posVec31, Vec3d posVec32, int sizeX, int sizeY, int sizeZ) {
-        int i = MathHelper.floor(posVec31.x);
-        int j = MathHelper.floor(posVec31.z);
+    protected boolean isDirectPathBetweenPoints(Vec3 posVec31, Vec3 posVec32, int sizeX, int sizeY, int sizeZ) {
+        int i = Mth.floor(posVec31.x);
+        int j = Mth.floor(posVec31.z);
         double d0 = posVec32.x - posVec31.x;
         double d1 = posVec32.z - posVec31.z;
         double d2 = d0 * d0 + d1 * d1;
@@ -174,8 +175,8 @@ public class PathNavigateDinosaur extends PathNavigateGround {
                 d7 = d7 / d1;
                 int k = d0 < 0.0D ? -1 : 1;
                 int l = d1 < 0.0D ? -1 : 1;
-                int i1 = MathHelper.floor(posVec32.x);
-                int j1 = MathHelper.floor(posVec32.z);
+                int i1 = Mth.floor(posVec32.x);
+                int j1 = Mth.floor(posVec32.z);
                 int k1 = i1 - i;
                 int l1 = j1 - j;
 
@@ -200,7 +201,7 @@ public class PathNavigateDinosaur extends PathNavigateGround {
         }
     }
 
-    private boolean isSafeToStandAt(int x, int y, int z, int sizeX, int sizeY, int sizeZ, Vec3d vec31, double p_179683_8_, double p_179683_10_) {
+    private boolean isSafeToStandAt(int x, int y, int z, int sizeX, int sizeY, int sizeZ, Vec3 vec31, double p_179683_8_, double p_179683_10_) {
         int i = x - sizeX / 2;
         int j = z - sizeZ / 2;
 
@@ -213,28 +214,28 @@ public class PathNavigateDinosaur extends PathNavigateGround {
                     double d1 = (double) l + 0.5D - vec31.z;
 
                     if (d0 * p_179683_8_ + d1 * p_179683_10_ >= 0.0D) {
-                        PathNodeType pathnodetype = this.nodeProcessor.getPathNodeType(this.world, k, y - 1, l, this.entity, sizeX, sizeY, sizeZ, true, true);
+                        PathType pathnodetype = this.nodeEvaluator.getPathTypeOfMob(new PathfindingContext(this.level, this.mob), k, y - 1, l, this.mob);
 
-                        if (pathnodetype == PathNodeType.WATER) {
+                        if (pathnodetype == PathType.WATER) {
                             return false;
                         }
 
-                        if (pathnodetype == PathNodeType.LAVA) {
+                        if (pathnodetype == PathType.LAVA) {
                             return false;
                         }
 
-                        if (pathnodetype == PathNodeType.OPEN) {
+                        if (pathnodetype == PathType.OPEN) {
                             return false;
                         }
 
-                        pathnodetype = this.nodeProcessor.getPathNodeType(this.world, k, y, l, this.entity, sizeX, sizeY, sizeZ, true, true);
-                        float f = this.entity.getPathPriority(pathnodetype);
+                        pathnodetype = this.nodeEvaluator.getPathTypeOfMob(new PathfindingContext(this.level, this.mob), k, y, l, this.mob);
+                        float f = this.mob.getPathfindingMalus(pathnodetype);
 
                         if (f < 0.0F || f >= 8.0F) {
                             return false;
                         }
 
-                        if (pathnodetype == PathNodeType.DAMAGE_FIRE || pathnodetype == PathNodeType.DANGER_FIRE || pathnodetype == PathNodeType.DAMAGE_OTHER) {
+                        if (pathnodetype == PathType.DAMAGE_FIRE || pathnodetype == PathType.DANGER_FIRE || pathnodetype == PathType.DAMAGE_OTHER) {
                             return false;
                         }
                     }
@@ -248,15 +249,15 @@ public class PathNavigateDinosaur extends PathNavigateGround {
     /**
      * Returns true if an entity does not collide with any solid blocks at the position.
      */
-    private boolean isPositionClear(int x, int y, int z, int sizeX, int sizeY, int sizeZ, Vec3d p_179692_7_, double p_179692_8_, double p_179692_10_) {
-        for (BlockPos blockpos : BlockPos.getAllInBox(new BlockPos(x, y, z), new BlockPos(x + sizeX - 1, y + sizeY - 1, z + sizeZ - 1))) {
+    private boolean isPositionClear(int x, int y, int z, int sizeX, int sizeY, int sizeZ, Vec3 p_179692_7_, double p_179692_8_, double p_179692_10_) {
+        for (BlockPos blockpos : BlockPos.betweenClosed(new BlockPos(x, y, z), new BlockPos(x + sizeX - 1, y + sizeY - 1, z + sizeZ - 1))) {
             double d0 = (double) blockpos.getX() + 0.5D - p_179692_7_.x;
             double d1 = (double) blockpos.getZ() + 0.5D - p_179692_7_.z;
 
             if (d0 * p_179692_8_ + d1 * p_179692_10_ >= 0.0D) {
-                Block block = this.world.getBlockState(blockpos).getBlock();
+                BlockState block = this.level.getBlockState(blockpos);
 
-                if (!block.isPassable(this.world, blockpos)) {
+                if (!block.isViewBlocking(this.level, blockpos)) {
                     return false;
                 }
             }

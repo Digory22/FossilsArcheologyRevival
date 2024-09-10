@@ -1,60 +1,62 @@
 package fossilsarcheology.server.item;
 
 import fossilsarcheology.server.api.DefaultRenderedItem;
+import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.entity.monster.EntityFriendlyPigZombie;
-import fossilsarcheology.server.entity.utility.EntityAncientLightning;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.entity.EntityAgeable;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.effect.EntityLightningBolt;
-import net.minecraft.entity.monster.EntityPigZombie;
-import net.minecraft.entity.passive.EntityPig;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Items;
-import net.minecraft.inventory.EntityEquipmentSlot;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemSword;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.monster.ZombifiedPiglin;
+import net.minecraft.world.entity.monster.piglin.Piglin;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tiers;
 
 import java.util.Random;
 
-public class AncientSwordItem extends ItemSword implements DefaultRenderedItem {
+public class AncientSwordItem extends SwordItem implements DefaultRenderedItem {
 
     public AncientSwordItem() {
-        super(ToolMaterial.IRON);
-        this.maxStackSize = 1;
-        this.setMaxDamage(250);
-        this.setCreativeTab(FATabRegistry.ITEMS);
-        this.setTranslationKey("ancient_sword");
+        super(Tiers.IRON, new Properties()
+            .stacksTo(1)
+            .durability(250)
+        );
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.ITEMS);
+        FAItemRegistry.setItemId(this, "ancient_sword");
     }
 
     @Override
-    public boolean hitEntity(ItemStack heldItem, EntityLivingBase targetEntity, EntityLivingBase player) {
-        if (player instanceof EntityPlayer) {
-            if (this.checkHelmet((EntityPlayer) player)) {
-                if (targetEntity instanceof EntityPig || targetEntity instanceof EntityPigZombie) {
-                    EntityFriendlyPigZombie fpz = new EntityFriendlyPigZombie(targetEntity.world);
-                    fpz.setLocationAndAngles(targetEntity.posX, targetEntity.posY, targetEntity.posZ, targetEntity.rotationYaw, targetEntity.rotationPitch);
-                    fpz.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
-                    if (!targetEntity.world.isRemote) {
-                        targetEntity.world.spawnEntity(fpz);
+    public boolean hurtEnemy(ItemStack heldItem, LivingEntity targetEntity, LivingEntity player) {
+        if (player instanceof Player) {
+            if (this.checkHelmet((Player) player)) {
+                if (targetEntity instanceof Pig || targetEntity instanceof ZombifiedPiglin || targetEntity instanceof Piglin) {
+                    EntityFriendlyPigZombie fpz = new EntityFriendlyPigZombie(targetEntity.level());
+                    fpz.absMoveTo(targetEntity.xo, targetEntity.yo, targetEntity.zo, targetEntity.getYRot(), targetEntity.getXRot());
+                    fpz.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GOLDEN_SWORD));
+                    if (!targetEntity.level().isClientSide) {
+                        targetEntity.level().addFreshEntity(fpz);
                     }
-                    fpz.setTamedBy((EntityPlayer) player);
-                    if(targetEntity instanceof EntityAgeable){
-                        fpz.setGrowingAge(((EntityAgeable)targetEntity).getGrowingAge());
+                    fpz.tame((Player) player);
+                    if(targetEntity instanceof AgeableMob){
+                        fpz.setAge(((AgeableMob) targetEntity).getAge());
                     }
                     fpz.sendMessageToOwner("pigman.summon");
-                    targetEntity.setDead();
-                    targetEntity.world.spawnEntity(new EntityLightningBolt(targetEntity.world, targetEntity.posX, targetEntity.posY, targetEntity.posZ, true));
+                    targetEntity.discard();
+                    targetEntity.level().addFreshEntity(EntityType.LIGHTNING_BOLT.spawn((ServerLevel) targetEntity.level(), targetEntity.blockPosition(), MobSpawnType.EVENT));
                 } else if (targetEntity != null && (new Random()).nextInt(5) == 0) {
-                    targetEntity.world.addWeatherEffect(new EntityAncientLightning(targetEntity.world, targetEntity.posX, targetEntity.posY, targetEntity.posZ));
+                    targetEntity.level().addFreshEntity(FAEntityRegistry.ANCIENT_LIGHTNING.spawn((ServerLevel) targetEntity.level(), targetEntity.blockPosition(), MobSpawnType.EVENT));
                 }
             }
-            heldItem.damageItem(1, player);
+            heldItem.hurtAndBreak(1, player, player.getUsedItemHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
         }
         return true;
     }
 
-    private boolean checkHelmet(EntityPlayer player) {
-        return player.getItemStackFromSlot(EntityEquipmentSlot.HEAD).getItem() == FAItemRegistry.ANCIENT_HELMET;
+    private boolean checkHelmet(Player player) {
+        return player.getItemBySlot(EquipmentSlot.HEAD).getItem() == FAItemRegistry.ANCIENT_HELMET;
     }
 }

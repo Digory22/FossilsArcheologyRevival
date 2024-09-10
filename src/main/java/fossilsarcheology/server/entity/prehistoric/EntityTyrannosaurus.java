@@ -1,27 +1,29 @@
 package fossilsarcheology.server.entity.prehistoric;
 
+import com.github.alexthe666.citadel.animation.Animation;
 import com.google.common.base.Predicate;
 import fossilsarcheology.client.sound.FASoundRegistry;
+import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.entity.ai.*;
 import fossilsarcheology.server.item.FAItemRegistry;
-import net.ilexiconn.llibrary.server.animation.Animation;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.ai.EntityAISit;
-import net.minecraft.entity.ai.EntityAISwimming;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.Item;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.world.World;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.Level;
 
 public class EntityTyrannosaurus extends EntityPrehistoric implements IScaryDinosaur {
 
     public static final Animation ROAR_ANIMATION = Animation.create(100);
 
-    public EntityTyrannosaurus(World world) {
-        super(world, PrehistoricEntityType.TYRANNOSAURUS, 2, 14, 15, 82, 0.2, 0.3, 0, 7);
+    public EntityTyrannosaurus(Level world) {
+        super(FAEntityRegistry.getSingleTypeFromClass(EntityTyrannosaurus.class), world, PrehistoricEntityType.TYRANNOSAURUS, 2, 14, 15, 82, 0.2, 0.3, 0, 7);
         this.setActualSize(1.3F, 1.25F);
         this.pediaScale = 40F;
         minSize = 0.2F;
@@ -32,24 +34,24 @@ public class EntityTyrannosaurus extends EntityPrehistoric implements IScaryDino
         this.nearByMobsAllowed = 2;
         this.ridingY = 1.625F;
         this.ridingXZ = -0.05F;
-        this.stepHeight = 1;
+        this.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1);
     }
 
     public void initEntityAI() {
-        this.tasks.addTask(1, new DinoMeleeAttackAI(this, 1.5D, false));
-        this.tasks.addTask(1, new EntityAISwimming(this));
-        this.tasks.addTask(2, this.aiSit = new EntityAISit(this));
-        this.tasks.addTask(3, new DinoAIWander(this, 1.0D));
-        this.tasks.addTask(3, new DinoAIEatFeedersAndBlocks(this));
-        this.targetTasks.addTask(0, new DinoAIEatItems(this));
-        this.tasks.addTask(4, new DinoAIRiding(this, 1.0F));
-        this.tasks.addTask(5, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
-        this.tasks.addTask(8, new DinoAIWatchClosest(this, EntityPlayer.class, 8.0F));
-        this.tasks.addTask(8, new DinoAILookIdle(this));
-        this.targetTasks.addTask(1, new DinoAIOwnerHurtByTarget(this));
-        this.targetTasks.addTask(2, new DinoAIOwnerHurtTarget(this));
-        this.targetTasks.addTask(3, new DinoAIHurtByTarget(this));
-        this.targetTasks.addTask(4, new DinoAIHunt(this, EntityLivingBase.class, true, (Predicate<Entity>) entity -> entity instanceof EntityLivingBase));
+        this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.5D, false));
+        this.goalSelector.addGoal(1, new FloatGoal(this));
+        this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
+        this.goalSelector.addGoal(3, new DinoAIWander(this, 1.0D));
+        this.goalSelector.addGoal(3, new DinoAIEatFeedersAndBlocks(this));
+        this.targetSelector.addGoal(0, new DinoAIEatItems(this));
+        this.goalSelector.addGoal(4, new DinoAIRiding(this, 1.0F));
+        this.goalSelector.addGoal(5, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
+        this.goalSelector.addGoal(8, new DinoAIWatchClosest(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(8, new DinoAILookIdle(this));
+        this.targetSelector.addGoal(1, new DinoAIOwnerHurtByTarget(this));
+        this.targetSelector.addGoal(2, new DinoAIOwnerHurtTarget(this));
+        this.targetSelector.addGoal(3, new DinoAIHurtByTarget(this));
+        this.targetSelector.addGoal(4, new DinoAIHunt(this, LivingEntity.class, true, (Predicate<Entity>) entity -> entity instanceof LivingEntity));
     }
 
     public float getTargetScale() {
@@ -67,16 +69,16 @@ public class EntityTyrannosaurus extends EntityPrehistoric implements IScaryDino
     }
 
     @Override
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
-        if (this.getAnimation() == ATTACK_ANIMATION && this.canReachPrey() && this.getAnimationTick() == 12 && this.getAttackTarget() != null) {
+    public void tick() {
+        super.tick();
+        if (this.getAnimation() == ATTACK_ANIMATION && this.canReachPrey() && this.getAnimationTick() == 12 && this.getTarget() != null) {
             doAttack();
             doAttackKnockback(1F);
         }
     }
 
     @Override
-    public boolean attackEntityAsMob(Entity entity) {
+    public boolean doHurtTarget(Entity entity) {
         if (this.getAnimation() != ATTACK_ANIMATION) {
             this.setAnimation(ATTACK_ANIMATION);
         }
@@ -121,7 +123,7 @@ public class EntityTyrannosaurus extends EntityPrehistoric implements IScaryDino
     @Override
     public PrehistoricEntityTypeAI.Response aiResponseType() {
 
-        return isChild() ? PrehistoricEntityTypeAI.Response.SCARED : PrehistoricEntityTypeAI.Response.AGRESSIVE;
+        return isBaby() ? PrehistoricEntityTypeAI.Response.SCARED : PrehistoricEntityTypeAI.Response.AGRESSIVE;
     }
 
     @Override
@@ -167,26 +169,26 @@ public class EntityTyrannosaurus extends EntityPrehistoric implements IScaryDino
     }
 
     @Override
-    public void onUpdate() {
-        super.onUpdate();
-        if (!this.isSleeping() && this.rand.nextInt(1500) == 0 && !world.isRemote && !this.isSkeleton() && !this.isActuallyWeak() && !this.isSitting() && this.getAttackTarget() == null) {
+    public void baseTick() {
+        super.baseTick();
+        if (!this.isSleeping() && this.random.nextInt(1500) == 0 && !level().isClientSide && !this.isSkeleton() && !this.isActuallyWeak() && !this.isInSittingPose() && this.getTarget() == null) {
             if (this.getAnimation() == NO_ANIMATION) {
                 this.setAnimation(ROAR_ANIMATION);
             }
         }
         if (getAnimation() == EntityTyrannosaurus.ROAR_ANIMATION && getAnimationTick() == 10) {
-            this.playSound(FASoundRegistry.TYRANNOSAURUS_ROAR, this.getSoundPitch(), this.getSoundVolume());
+            this.playSound(FASoundRegistry.TYRANNOSAURUS_ROAR, this.getVoicePitch(), this.getSoundVolume());
         }
     }
 
-    private void triggerTamingAcheivement(EntityPlayer player) {
+    private void triggerTamingAcheivement(Player player) {
         // player.addStat(FossilAchievements.THE_KING);
 
     }
 
-    public AxisAlignedBB getAttackBounds() {
-        float size = this.getRenderSizeModifier() * 0.25F;
-        return this.getEntityBoundingBox().grow(4.0F + size, 2.0F + size, 4.0F + size);
+    public AABB getAttackBoundingBox() {
+        float size = (float) this.getAttributeValue(Attributes.SCALE) * 0.25F;
+        return this.getAttackBoundingBox().inflate(4.0F + size, 2.0F + size, 4.0F + size);
     }
 
 
@@ -211,11 +213,11 @@ public class EntityTyrannosaurus extends EntityPrehistoric implements IScaryDino
     }
 
     @Override
-    public void onDeath(DamageSource source) {
-        if (source.getTrueSource() != null && source.getTrueSource() instanceof EntityPlayer) {
-            //((EntityPlayer) source.getTrueSource()).addStat(FossilAchievements.TREX_KILL);
+    public void die(DamageSource source) {
+        if (source.getDirectEntity() != null && source.getDirectEntity() instanceof Player) {
+            //((Player) source.getDirectEntity()).addStat(FossilAchievements.TREX_KILL);
         }
-        super.onDeath(source);
+        super.die(source);
     }
 
     @Override
@@ -239,6 +241,6 @@ public class EntityTyrannosaurus extends EntityPrehistoric implements IScaryDino
     }
 
     public float getProximityToNextPathSkip() {
-        return (float) this.getEntityBoundingBox().getAverageEdgeLength() * 0.8F;
+        return (float) this.getAttackBoundingBox().getSize() * 0.8F;
     }
 }

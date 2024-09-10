@@ -1,130 +1,133 @@
 package fossilsarcheology.client.model;
 
+import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityMegalograptus;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
-import net.ilexiconn.llibrary.client.model.ModelAnimator;
-import net.ilexiconn.llibrary.client.model.tools.AdvancedModelRenderer;
-import net.ilexiconn.llibrary.server.animation.IAnimatedEntity;
-import net.minecraft.entity.Entity;
+import com.github.alexthe666.citadel.client.model.ModelAnimator;
+import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
+import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import net.minecraft.world.entity.Entity;
 
 public class ModelMegalograptus extends ModelPrehistoric {
     private final ModelAnimator animator;
-    public AdvancedModelRenderer head;
-    public AdvancedModelRenderer body;
-    public AdvancedModelRenderer leftLeg3_1;
-    public AdvancedModelRenderer leftLeg1;
-    public AdvancedModelRenderer leftLeg2;
-    public AdvancedModelRenderer rightLeg3_1;
-    public AdvancedModelRenderer rightPincer;
-    public AdvancedModelRenderer leftPincer;
-    public AdvancedModelRenderer leftPincer1_1;
-    public AdvancedModelRenderer rightPincer1_1;
-    public AdvancedModelRenderer rightLeg1;
-    public AdvancedModelRenderer rightLeg2;
-    public AdvancedModelRenderer bodyArmor;
-    public AdvancedModelRenderer tail;
-    public AdvancedModelRenderer tailPincer;
-    public AdvancedModelRenderer leftLeg3_2;
-    public AdvancedModelRenderer rightLeg3_2;
-    public AdvancedModelRenderer leftPincer1_2;
-    public AdvancedModelRenderer leftPincerProngs1_1;
-    public AdvancedModelRenderer leftPincerProngs1_2;
-    public AdvancedModelRenderer rightPincer1_2;
-    public AdvancedModelRenderer rightPincerProngs1_1;
-    public AdvancedModelRenderer rightPincerProngs1_2;
+    public AdvancedModelBox head;
+    public AdvancedModelBox body;
+    public AdvancedModelBox leftLeg3_1;
+    public AdvancedModelBox leftLeg1;
+    public AdvancedModelBox leftLeg2;
+    public AdvancedModelBox rightLeg3_1;
+    public AdvancedModelBox rightPincer;
+    public AdvancedModelBox leftPincer;
+    public AdvancedModelBox leftPincer1_1;
+    public AdvancedModelBox rightPincer1_1;
+    public AdvancedModelBox rightLeg1;
+    public AdvancedModelBox rightLeg2;
+    public AdvancedModelBox bodyArmor;
+    public AdvancedModelBox tail;
+    public AdvancedModelBox tailPincer;
+    public AdvancedModelBox leftLeg3_2;
+    public AdvancedModelBox rightLeg3_2;
+    public AdvancedModelBox leftPincer1_2;
+    public AdvancedModelBox leftPincerProngs1_1;
+    public AdvancedModelBox leftPincerProngs1_2;
+    public AdvancedModelBox rightPincer1_2;
+    public AdvancedModelBox rightPincerProngs1_1;
+    public AdvancedModelBox rightPincerProngs1_2;
 
     public ModelMegalograptus() {
         this.textureWidth = 64;
         this.textureHeight = 32;
-        this.rightLeg1 = new AdvancedModelRenderer(this, 26, 0);
+        this.rightLeg1 = new AdvancedModelBox(this, 26, 0);
         this.rightLeg1.mirror = true;
         this.rightLeg1.setRotationPoint(-1.0F, -0.1F, -3.0F);
         this.rightLeg1.addBox(-4.0F, 0.0F, -0.5F, 4, 1, 1, 0.0F);
         this.setRotateAngle(rightLeg1, 0.0F, -0.06981317007977318F, 0.0F);
-        this.rightLeg2 = new AdvancedModelRenderer(this, 32, 5);
+        this.rightLeg2 = new AdvancedModelBox(this, 32, 5);
         this.rightLeg2.mirror = true;
         this.rightLeg2.setRotationPoint(-2.0F, -0.1F, -1.9F);
         this.rightLeg2.addBox(-5.0F, 0.0F, -0.5F, 5, 1, 1, 0.0F);
         this.setRotateAngle(rightLeg2, 0.0F, -0.017453292519943295F, 0.0F);
-        this.body = new AdvancedModelRenderer(this, 0, 8);
+        this.body = new AdvancedModelBox(this, 0, 8);
         this.body.setRotationPoint(0.0F, -1.0F, 0.0F);
         this.body.addBox(-1.5F, 0.0F, 0.0F, 3, 2, 5, 0.0F);
-        this.rightLeg3_1 = new AdvancedModelRenderer(this, 51, 13);
+        this.rightLeg3_1 = new AdvancedModelBox(this, 51, 13);
         this.rightLeg3_1.mirror = true;
         this.rightLeg3_1.setRotationPoint(-1.5F, -0.6F, -0.4F);
         this.rightLeg3_1.addBox(-3.0F, 0.0F, -1.0F, 3, 1, 2, 0.0F);
         this.setRotateAngle(rightLeg3_1, 0.0F, 0.24434609527920614F, -6.981317007977319E-4F);
-        this.leftPincerProngs1_2 = new AdvancedModelRenderer(this, 25, 24);
+        this.leftPincerProngs1_2 = new AdvancedModelBox(this, 25, 24);
         this.leftPincerProngs1_2.setRotationPoint(2.9F, 0.5F, 0.0F);
         this.leftPincerProngs1_2.addBox(-2.0F, 0.0F, -3.0F, 4, 0, 3, 0.0F);
-        this.rightPincer = new AdvancedModelRenderer(this, 24, 3);
+        this.rightPincer = new AdvancedModelBox(this, 24, 3);
         this.rightPincer.setRotationPoint(-0.3F, 0.0F, -4.0F);
         this.rightPincer.addBox(0.0F, -0.5F, -0.5F, 3, 1, 1, 0.0F);
         this.setRotateAngle(rightPincer, 0.0F, 2.007128639793479F, 0.0F);
-        this.leftLeg3_2 = new AdvancedModelRenderer(this, 36, 18);
+        this.leftLeg3_2 = new AdvancedModelBox(this, 36, 18);
         this.leftLeg3_2.setRotationPoint(2.7F, -0.03F, -0.1F);
         this.leftLeg3_2.addBox(0.0F, 0.0F, -1.0F, 5, 1, 2, 0.0F);
         this.setRotateAngle(leftLeg3_2, 0.0F, -0.2617993877991494F, 0.0F);
-        this.rightPincerProngs1_1 = new AdvancedModelRenderer(this, 33, 28);
+        this.rightPincerProngs1_1 = new AdvancedModelBox(this, 33, 28);
         this.rightPincerProngs1_1.mirror = true;
         this.rightPincerProngs1_1.setRotationPoint(-3.5F, 0.4F, -1.0F);
         this.rightPincerProngs1_1.addBox(-1.5F, 0.0F, -4.0F, 3, 0, 4, 0.0F);
-        this.leftLeg3_1 = new AdvancedModelRenderer(this, 51, 18);
+        this.leftLeg3_1 = new AdvancedModelBox(this, 51, 18);
         this.leftLeg3_1.setRotationPoint(1.5F, -0.6F, -0.4F);
         this.leftLeg3_1.addBox(0.0F, 0.0F, -1.0F, 3, 1, 2, 0.0F);
         this.setRotateAngle(leftLeg3_1, 0.0F, -0.24434609527920614F, 6.981317007977319E-4F);
-        this.leftPincer1_2 = new AdvancedModelRenderer(this, 15, 27);
+        this.leftPincer1_2 = new AdvancedModelBox(this, 15, 27);
         this.leftPincer1_2.setRotationPoint(4.8F, 0.02F, -0.3F);
         this.leftPincer1_2.addBox(0.0F, 0.0F, -0.5F, 5, 1, 1, 0.0F);
         this.setRotateAngle(leftPincer1_2, 0.0F, 0.4363323129985824F, 0.0F);
-        this.leftLeg1 = new AdvancedModelRenderer(this, 15, 0);
+        this.leftLeg1 = new AdvancedModelBox(this, 15, 0);
         this.leftLeg1.setRotationPoint(1.0F, -0.1F, -3.0F);
         this.leftLeg1.addBox(0.0F, 0.0F, -0.5F, 4, 1, 1, 0.0F);
         this.setRotateAngle(leftLeg1, 0.0F, 0.06981317007977318F, 0.0F);
-        this.rightPincer1_1 = new AdvancedModelRenderer(this, 0, 29);
+        this.rightPincer1_1 = new AdvancedModelBox(this, 0, 29);
         this.rightPincer1_1.mirror = true;
         this.rightPincer1_1.setRotationPoint(-1.0F, -0.02F, -4.0F);
         this.rightPincer1_1.addBox(-5.0F, 0.0F, -1.0F, 5, 1, 2, 0.0F);
         this.setRotateAngle(rightPincer1_1, 0.0F, -0.47123889803846897F, 0.0F);
-        this.bodyArmor = new AdvancedModelRenderer(this, 16, 8);
+        this.bodyArmor = new AdvancedModelBox(this, 16, 8);
         this.bodyArmor.setRotationPoint(0.0F, 0.5F, 0.02F);
         this.bodyArmor.addBox(-2.0F, 0.0F, 0.0F, 4, 1, 5, 0.0F);
-        this.leftLeg2 = new AdvancedModelRenderer(this, 19, 5);
+        this.leftLeg2 = new AdvancedModelBox(this, 19, 5);
         this.leftLeg2.setRotationPoint(2.0F, -0.1F, -1.9F);
         this.leftLeg2.addBox(0.0F, 0.0F, -0.5F, 5, 1, 1, 0.0F);
         this.setRotateAngle(leftLeg2, 0.0F, 0.017453292519943295F, 0.0F);
-        this.head = new AdvancedModelRenderer(this, 0, 0);
+        this.head = new AdvancedModelBox(this, 0, 0);
         this.head.setRotationPoint(0.0F, 23.0F, -2.1F);
         this.head.addBox(-2.0F, -1.0F, -5.0F, 4, 2, 5, 0.0F);
-        this.leftPincer1_1 = new AdvancedModelRenderer(this, 0, 26);
+        this.leftPincer1_1 = new AdvancedModelBox(this, 0, 26);
         this.leftPincer1_1.setRotationPoint(1.0F, -0.02F, -4.0F);
         this.leftPincer1_1.addBox(0.0F, 0.0F, -1.0F, 5, 1, 2, 0.0F);
         this.setRotateAngle(leftPincer1_1, 0.0F, 0.47123889803846897F, 0.0F);
-        this.leftPincer = new AdvancedModelRenderer(this, 15, 3);
+        this.leftPincer = new AdvancedModelBox(this, 15, 3);
         this.leftPincer.setRotationPoint(0.3F, 0.0F, -4.0F);
         this.leftPincer.addBox(0.0F, -0.5F, -0.5F, 3, 1, 1, 0.0F);
         this.setRotateAngle(leftPincer, 0.0F, 1.0471975511965976F, 0.0F);
-        this.rightLeg3_2 = new AdvancedModelRenderer(this, 36, 13);
+        this.rightLeg3_2 = new AdvancedModelBox(this, 36, 13);
         this.rightLeg3_2.mirror = true;
         this.rightLeg3_2.setRotationPoint(-2.7F, -0.03F, -0.1F);
         this.rightLeg3_2.addBox(-5.0F, 0.0F, -1.0F, 5, 1, 2, 0.0F);
         this.setRotateAngle(rightLeg3_2, 0.0F, 0.2617993877991494F, 0.0F);
-        this.rightPincer1_2 = new AdvancedModelRenderer(this, 15, 30);
+        this.rightPincer1_2 = new AdvancedModelBox(this, 15, 30);
         this.rightPincer1_2.mirror = true;
         this.rightPincer1_2.setRotationPoint(-4.8F, 0.02F, -0.3F);
         this.rightPincer1_2.addBox(-5.0F, 0.0F, -0.5F, 5, 1, 1, 0.0F);
         this.setRotateAngle(rightPincer1_2, 0.0F, -0.4363323129985824F, 0.0F);
-        this.leftPincerProngs1_1 = new AdvancedModelRenderer(this, 33, 23);
+        this.leftPincerProngs1_1 = new AdvancedModelBox(this, 33, 23);
         this.leftPincerProngs1_1.setRotationPoint(3.5F, 0.4F, -1.0F);
         this.leftPincerProngs1_1.addBox(-1.5F, 0.0F, -4.0F, 3, 0, 4, 0.0F);
-        this.tail = new AdvancedModelRenderer(this, 0, 15);
+        this.tail = new AdvancedModelBox(this, 0, 15);
         this.tail.setRotationPoint(0.0F, 0.1F, 4.8F);
         this.tail.addBox(-1.0F, 0.0F, 0.0F, 2, 1, 7, 0.0F);
-        this.rightPincerProngs1_2 = new AdvancedModelRenderer(this, 25, 29);
+        this.rightPincerProngs1_2 = new AdvancedModelBox(this, 25, 29);
         this.rightPincerProngs1_2.mirror = true;
         this.rightPincerProngs1_2.setRotationPoint(-2.9F, 0.5F, 0.0F);
         this.rightPincerProngs1_2.addBox(-2.0F, 0.0F, -3.0F, 4, 0, 3, 0.0F);
-        this.tailPincer = new AdvancedModelRenderer(this, 38, 0);
+        this.tailPincer = new AdvancedModelBox(this, 38, 0);
         this.tailPincer.setRotationPoint(0.0F, 0.5F, 6.5F);
         this.tailPincer.addBox(-2.5F, 0.0F, 0.0F, 5, 0, 5, 0.0F);
         this.head.addChild(this.rightLeg1);
@@ -154,16 +157,24 @@ public class ModelMegalograptus extends ModelPrehistoric {
     }
 
     @Override
-    public void render(Entity entity, float f, float f1, float f2, float f3, float f4, float f5) {
-        animate((IAnimatedEntity) entity, f, f1, f2, f3, f4, f5);
-        this.head.render(f5);
+    public Iterable<BasicModelPart> parts() {
+        return null;
+    }
+
+    @Override
+    public Iterable<AdvancedModelBox> getAllParts() {
+        return null;
+    }
+
+    @Override
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        this.head.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         EntityMegalograptus prehistoric = (EntityMegalograptus) entity;
         animator.update(entity);
-        this.resetToDefaultPose();
-        setRotationAngles(f, f1, f2, f3, f4, f5, (Entity) entity);
+
         animator.resetKeyframe(10);
         animator.setAnimation(prehistoric.ATTACK_ANIMATION);
         animator.startKeyframe(5);
@@ -182,13 +193,14 @@ public class ModelMegalograptus extends ModelPrehistoric {
     }
 
     @Override
-    public void setRotationAngles(float f, float f1, float f2, float f3, float f4, float f5, Entity entity) {
-        AdvancedModelRenderer[] tailParts = {body, tail, tailPincer};
-        AdvancedModelRenderer[] leftLegs = {leftLeg1, leftLeg2, leftLeg3_1, leftLeg3_2};
-        AdvancedModelRenderer[] rightLegs = {rightLeg1, rightLeg2, rightLeg3_1, rightLeg3_2};
-        if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isAIDisabled()) {
+    public void setupAnim(Entity entity, float f, float f1, float f2, float f3, float f4) {
+        AdvancedModelBox[] tailParts = {body, tail, tailPincer};
+        AdvancedModelBox[] leftLegs = {leftLeg1, leftLeg2, leftLeg3_1, leftLeg3_2};
+        AdvancedModelBox[] rightLegs = {rightLeg1, rightLeg2, rightLeg3_1, rightLeg3_2};
+        if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isNoAi()) {
             return;
         }
+        resetToDefaultPose();
         EntityMegalograptus prehistoric = (EntityMegalograptus) entity;
         float speed_swim = 0.9F;
         float speed_walk = 1.7F;
@@ -218,6 +230,6 @@ public class ModelMegalograptus extends ModelPrehistoric {
         this.sitAnimationRotation(leftLeg3_1, sleepProgress, 0, (float) Math.toRadians(-41), 0);
         this.sitAnimationRotation(rightPincer1_1, sleepProgress, 0, (float) Math.toRadians(-55), 0);
         this.sitAnimationRotation(leftPincer1_1, sleepProgress, 0, (float) Math.toRadians(55), 0);
-
+        animate((IAnimatedEntity) entity, f, f1, f2, f3, f4, 1f);
     }
 }

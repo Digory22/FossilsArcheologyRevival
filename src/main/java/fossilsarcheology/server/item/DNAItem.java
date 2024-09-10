@@ -4,25 +4,25 @@ import fossilsarcheology.server.advancement.DNATrigger;
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.entity.prehistoric.PrehistoricEntityType;
 import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.item.ItemStack;
-import net.minecraft.world.World;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
-public class DNAItem extends PrehistoricEntityItem implements DefaultRenderedItem {
-    public static final DNATrigger DNA_TRIGGER = CriteriaTriggers.register(new DNATrigger());
+public class DNAItem extends PrehistoricItemEntity implements DefaultRenderedItem {
+    public static final DNATrigger DNA_TRIGGER = CriteriaTriggers.register("fossil:dna", new DNATrigger());
 
     public DNAItem(PrehistoricEntityType type) {
-        super("dna", type);
+        super("dna", type, new Properties());
     }
 
     public boolean isBugDNA() {
         return type == PrehistoricEntityType.NAUTILUS || type == PrehistoricEntityType.MEGANEURA || type == PrehistoricEntityType.ARTHROPLEURA;
     }
 
-    public void onUpdate(ItemStack stack, World worldIn, Entity entityIn, int itemSlot, boolean isSelected) {
-        if (!worldIn.isRemote && entityIn instanceof EntityPlayerMP) {
-            DNA_TRIGGER.trigger((EntityPlayerMP) entityIn);
+    public void baseTick(ItemStack stack, Level worldIn, Entity entityIn, int itemSlot, boolean isSelected) {
+        if (!worldIn.isClientSide && entityIn instanceof ServerPlayer) {
+            DNA_TRIGGER.trigger((ServerPlayer) entityIn);
         }
     }
 }

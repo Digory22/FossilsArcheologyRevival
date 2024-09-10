@@ -1,0 +1,16 @@
+{
+    "feature": "fossil:anu_castle",
+    "placement": [
+      {
+        "type": "minecraft:fixed_placement",
+        "positions": [
+          [
+            70,
+            63,
+            -70
+          ]
+        ]
+      }
+    ]
+  }
+  

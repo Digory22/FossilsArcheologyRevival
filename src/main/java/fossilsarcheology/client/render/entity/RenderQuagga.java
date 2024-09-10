@@ -2,18 +2,18 @@ package fossilsarcheology.client.render.entity;
 
 import fossilsarcheology.client.model.ModelQuagga;
 import fossilsarcheology.server.entity.prehistoric.EntityQuagga;
-import net.minecraft.client.renderer.entity.RenderLiving;
-import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.resources.ResourceLocation;
 
-public class RenderQuagga extends RenderLiving<EntityQuagga> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation("fossil:textures/model/quagga_0/quagga.png");
+public class RenderQuagga extends LivingEntityRenderer<EntityQuagga, ModelQuagga> {
+    private static final ResourceLocation TEXTURE = ResourceLocation.parse("fossil:textures/model/quagga_0/quagga.png");
 
-    public RenderQuagga(RenderManager renderManager) {
+    public RenderQuagga(EntityRendererProvider.Context renderManager) {
         super(renderManager, new ModelQuagga(), 0.75F);
     }
 
-    protected ResourceLocation getEntityTexture(EntityQuagga entity) {
+    public ResourceLocation getTextureLocation(EntityQuagga entity) {
         return TEXTURE;
     }
 

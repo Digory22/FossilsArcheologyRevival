@@ -1,20 +1,20 @@
 package fossilsarcheology.client.render.obj;
 
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 public interface IModelCustom {
     String getType();
 
-    @SideOnly(Side.CLIENT)
+    @Environment(EnvType.CLIENT)
     void renderAll();
 
-    @SideOnly(Side.CLIENT)
+    @Environment(EnvType.CLIENT)
     void renderOnly(String... groupNames);
 
-    @SideOnly(Side.CLIENT)
+    @Environment(EnvType.CLIENT)
     void renderPart(String partName);
 
-    @SideOnly(Side.CLIENT)
+    @Environment(EnvType.CLIENT)
     void renderAllExcept(String... excludedGroupNames);
 }

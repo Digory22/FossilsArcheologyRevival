@@ -1,23 +1,21 @@
 package fossilsarcheology.server.message;
 
+import com.github.alexthe666.citadel.server.message.CitadelPacket;
 import fossilsarcheology.server.block.entity.TileEntityFeeder;
-import io.netty.buffer.ByteBuf;
-import net.ilexiconn.llibrary.server.network.AbstractMessage;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.math.BlockPos;
-import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
 
-public class MessageUpdateFeeder extends AbstractMessage<MessageUpdateFeeder> {
+public class MessageUpdateFeeder implements CitadelPacket {
 
-    public long blockPos;
+    public BlockPos blockPos;
     public int meat;
     public int plant;
 
-    public MessageUpdateFeeder(long blockPos, int meat, int plant) {
+    public MessageUpdateFeeder(BlockPos blockPos, int meat, int plant) {
         this.blockPos = blockPos;
         this.meat = meat;
         this.plant = plant;
@@ -27,38 +25,42 @@ public class MessageUpdateFeeder extends AbstractMessage<MessageUpdateFeeder> {
     public MessageUpdateFeeder() {
     }
 
-    @Override
-    public void fromBytes(ByteBuf buf) {
-        blockPos = buf.readLong();
-        meat = buf.readInt();
-        plant = buf.readInt();
+    public BlockPos getBlockPos() {
+        return blockPos;
+    }
+
+    public int getMeat() {
+        return meat;
+    }
+
+    public int getPlant() {
+        return plant;
     }
 
     @Override
-    public void toBytes(ByteBuf buf) {
-        buf.writeLong(blockPos);
-        buf.writeInt(meat);
-        buf.writeInt(plant);
-    }
-
-    @Override
-    @SideOnly(Side.CLIENT)
-    public void onClientReceived(Minecraft client, MessageUpdateFeeder message, EntityPlayer player, MessageContext messageContext) {
-        BlockPos pos = BlockPos.fromLong(message.blockPos);
-        if (client.world.getTileEntity(pos) != null && client.world.getTileEntity(pos) instanceof TileEntityFeeder) {
-            TileEntityFeeder feeder = (TileEntityFeeder) client.world.getTileEntity(pos);
-            feeder.setField(0, message.meat);
-            feeder.setField(1, message.plant);
+    @Environment(EnvType.CLIENT)
+    public void handleClient() {
+        var client = Minecraft.getInstance();
+        BlockPos pos = this.blockPos;
+        if (client.level.getBlockEntity(pos) != null && client.level.getBlockEntity(pos) instanceof TileEntityFeeder) {
+            TileEntityFeeder feeder = (TileEntityFeeder) client.level.getBlockEntity(pos);
+            feeder.setField(0, this.meat);
+            feeder.setField(1, this.plant);
         }
     }
 
     @Override
-    public void onServerReceived(MinecraftServer server, MessageUpdateFeeder message, EntityPlayer player, MessageContext messageContext) {
-        BlockPos pos = BlockPos.fromLong(message.blockPos);
-        if (player.world.getTileEntity(pos) != null && player.world.getTileEntity(pos) instanceof TileEntityFeeder) {
-            TileEntityFeeder feeder = (TileEntityFeeder) player.world.getTileEntity(pos);
-            feeder.setField(0, message.meat);
-            feeder.setField(1, message.plant);
+    public void handleServer(ServerPlayer player) {
+        BlockPos pos = this.blockPos;
+        if (player.level().getBlockEntity(pos) != null && player.level().getBlockEntity(pos) instanceof TileEntityFeeder) {
+            TileEntityFeeder feeder = (TileEntityFeeder) player.level().getBlockEntity(pos);
+            feeder.setField(0, this.meat);
+            feeder.setField(1, this.plant);
         }
+    }
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return RevivalMessages.UPDATE_FEEDER_TYPE;
     }
 }

@@ -1,44 +1,49 @@
 package fossilsarcheology.server.block.entity;
 
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.NetworkManager;
-import net.minecraft.network.play.server.SPacketUpdateTileEntity;
-import net.minecraft.tileentity.TileEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 
-public class TileEntityFigurine extends TileEntity {
+public class TileEntityFigurine extends BlockEntity {
 
     private int figurineType;
     private int figurineRotation;
 
-    @Override
-    public NBTTagCompound writeToNBT(NBTTagCompound par1NBTTagCompound) {
-        super.writeToNBT(par1NBTTagCompound);
-        par1NBTTagCompound.setInteger("FigurineType", figurineType);
-        par1NBTTagCompound.setInteger("Rot", figurineRotation);
-        return par1NBTTagCompound;
+    public TileEntityFigurine(BlockPos pos, BlockState blockState) {
+        super(FABlockEntityRegistry.getBlockEntityByClass(TileEntityFigurine.class), pos, blockState);
     }
 
     @Override
-    public void readFromNBT(NBTTagCompound par1NBTTagCompound) {
-        super.readFromNBT(par1NBTTagCompound);
-        this.figurineType = par1NBTTagCompound.getInteger("FigurineType");
-        this.figurineRotation = par1NBTTagCompound.getInteger("Rot");
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putInt("FigurineType", figurineType);
+        tag.putInt("Rot", figurineRotation);
     }
 
     @Override
-    public SPacketUpdateTileEntity getUpdatePacket() {
-        NBTTagCompound tag = new NBTTagCompound();
-        return new SPacketUpdateTileEntity(pos, 0, this.writeToNBT(tag));
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        this.figurineType = tag.getInt("FigurineType");
+        this.figurineRotation = tag.getInt("Rot");
     }
 
     @Override
-    public void onDataPacket(NetworkManager netManager, net.minecraft.network.play.server.SPacketUpdateTileEntity packet) {
-        readFromNBT(packet.getNbtCompound());
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
-    public NBTTagCompound getUpdateTag() {
-        return this.writeToNBT(new NBTTagCompound());
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        var tag = new CompoundTag();
+        this.saveAdditional(tag, registries);
+        return tag;
     }
 
 

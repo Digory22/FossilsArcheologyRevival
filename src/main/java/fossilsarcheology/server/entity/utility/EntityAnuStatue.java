@@ -2,46 +2,49 @@ package fossilsarcheology.server.entity.utility;
 
 import fossilsarcheology.client.sound.FASoundRegistry;
 import fossilsarcheology.server.block.FABlockRegistry;
-import net.minecraft.entity.EntityLiving;
-import net.minecraft.entity.ai.EntityAIWatchClosest;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import fossilsarcheology.server.entity.FAEntityRegistry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 
-public class EntityAnuStatue extends EntityLiving {
+public class EntityAnuStatue extends Mob {
 
-    public EntityAnuStatue(World worldIn) {
-        super(worldIn);
-        this.setSize(0.9F, 1.8F);
+    public EntityAnuStatue(Level worldIn) {
+        super(FAEntityRegistry.getSingleTypeFromClass(EntityAnuStatue.class), worldIn);
     }
 
     protected void initEntityAI() {
-        this.tasks.addTask(0, new EntityAIWatchClosest(this, EntityPlayer.class, 64.0F));
+        this.goalSelector.addGoal(0, new LookAtPlayerGoal(this, Player.class, 64.0F));
     }
 
-    public boolean attackEntityFrom(DamageSource source, float amount) {
+    public boolean hurt(DamageSource source, float amount) {
         return false;
     }
 
-    public void onUpdate() {
-        super.onUpdate();
-        this.motionY += 0.095;
-        this.motionY *= 0.6F;
-        if (this.ticksExisted > 200) {
-            this.world.createExplosion(this, this.posX, this.posY, this.posZ, 5, net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.world, this));
+    public void baseTick() {
+        super.baseTick();
+        this.setDeltaMovement(
+            this.getDeltaMovement().x,
+            this.getDeltaMovement().y + 0.095 * 0.6,
+            this.getDeltaMovement().z
+        );
+        if (this.tickCount > 200) {
+            this.level().explode(this, this.xo, this.yo, this.zo, 5, Level.ExplosionInteraction.MOB);
             this.createPortal();
         }
     }
 
     private void createPortal() {
-        BlockPos pos = new BlockPos(this);
-        world.setBlockState(pos.down(), Blocks.OBSIDIAN.getDefaultState());
-        world.setBlockState(pos, FABlockRegistry.ANU_PORTAL.getDefaultState());
-        world.setBlockState(pos.up(), FABlockRegistry.ANU_PORTAL.getDefaultState());
-        world.setBlockState(pos.up(2), Blocks.OBSIDIAN.getDefaultState());
-        this.setDead();
+        BlockPos pos = this.blockPosition();
+        level().setBlockAndUpdate(pos.below(), Blocks.OBSIDIAN.defaultBlockState());
+        level().setBlockAndUpdate(pos, FABlockRegistry.ANU_PORTAL.defaultBlockState());
+        level().setBlockAndUpdate(pos.above(), FABlockRegistry.ANU_PORTAL.defaultBlockState());
+        level().setBlockAndUpdate(pos.above(2), Blocks.OBSIDIAN.defaultBlockState());
+        this.discard();
     }
 
 

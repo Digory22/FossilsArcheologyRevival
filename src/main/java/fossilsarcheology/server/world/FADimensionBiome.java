@@ -1,16 +1,16 @@
 package fossilsarcheology.server.world;
 
 
-import fossilsarcheology.server.entity.monster.EntitySentryPigman;
-import net.minecraft.block.Block;
-import net.minecraft.entity.monster.EntityPigZombie;
+/*import fossilsarcheology.server.entity.monster.EntitySentryPigman;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.entity.monster.EntityPigZombie;
 import net.minecraft.world.biome.Biome;
 
 public class FADimensionBiome extends Biome {
     public FADimensionBiome(boolean anu, BiomeProperties props, Block block) {
         super(props);
-        this.topBlock = block.getDefaultState();
-        this.fillerBlock = block.getDefaultState();
+        this.topBlock = block.defaultBlockState();
+        this.fillerBlock = block.defaultBlockState();
         this.spawnableMonsterList.clear();
         this.spawnableCreatureList.clear();
         this.spawnableWaterCreatureList.clear();
@@ -22,3 +22,4 @@ public class FADimensionBiome extends Biome {
         }
     }
 }
+*/

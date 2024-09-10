@@ -2,23 +2,26 @@ package fossilsarcheology.client.render.entity;
 
 import fossilsarcheology.Revival;
 import fossilsarcheology.client.model.ModelAnubite;
-import net.minecraft.client.renderer.entity.RenderBiped;
-import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.entity.EntityLiving;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.resources.ResourceLocation;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
-@SideOnly(Side.CLIENT)
-public class RenderAnubite extends RenderBiped {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Revival.MODID, "textures/model/anubite.png");
+@Environment(EnvType.CLIENT)
+public class RenderAnubite extends HumanoidMobRenderer<Mob, ModelAnubite> {
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/model/anubite.png");
 
-    public RenderAnubite(RenderManager render) {
-        super(render, new ModelAnubite(), 0.3F);
+    public RenderAnubite(EntityRendererProvider.Context ctx) {
+        super(ctx, new ModelAnubite(ModelAnubite.createMesh(CubeDeformation.NONE)), 0.3F);
     }
 
     @Override
-    protected ResourceLocation getEntityTexture(EntityLiving entity) {
+    public ResourceLocation getTextureLocation(Mob entity) {
         return TEXTURE;
     }
 

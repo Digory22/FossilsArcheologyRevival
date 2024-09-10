@@ -1,21 +1,22 @@
 package fossilsarcheology.server.block;
 
 import fossilsarcheology.server.api.DefaultRenderedItem;
+import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.BlockTrapDoor;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.state.IBlockState;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
 
-public class FossilTrapdoorBlock extends BlockTrapDoor implements DefaultRenderedItem {
+public class FossilTrapdoorBlock extends TrapDoorBlock implements DefaultRenderedItem {
 
-    protected FossilTrapdoorBlock(IBlockState parent, String name) {
-        super(parent.getMaterial());
-        this.setTranslationKey(name);
-        this.setRegistryName(name);
-        this.setCreativeTab(FATabRegistry.BLOCKS);
-        this.setHardness(2.0F);
-        this.setResistance(5.0F);
-        this.setSoundType(SoundType.WOOD);
+    protected FossilTrapdoorBlock(BlockSetType type, BlockState parent, String name) {
+        super(type, Properties.ofFullCopy(parent.getBlock())
+            .strength(2f, 5f)
+            .sound(SoundType.WOOD)
+        );
+        FAItemRegistry.setItemId(this, name);
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
     }
 
 

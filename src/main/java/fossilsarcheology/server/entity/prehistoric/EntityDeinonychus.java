@@ -1,34 +1,37 @@
 package fossilsarcheology.server.entity.prehistoric;
 
+import com.github.alexthe666.citadel.animation.Animation;
 import com.google.common.base.Predicate;
 import fossilsarcheology.Revival;
 import fossilsarcheology.client.sound.FASoundRegistry;
+import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.entity.ai.*;
 import fossilsarcheology.server.entity.utility.EntityToyBase;
-import net.ilexiconn.llibrary.server.animation.Animation;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.ai.EntityAIFleeSun;
-import net.minecraft.entity.ai.EntityAIRestrictSun;
-import net.minecraft.entity.ai.EntityAISit;
-import net.minecraft.entity.ai.EntityAISwimming;
-import net.minecraft.entity.ai.attributes.IAttributeInstance;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Items;
-import net.minecraft.item.Item;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FleeSunGoal;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.RestrictSunGoal;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 public class EntityDeinonychus extends EntityPrehistoric implements IScaryDinosaur {
 
     public static Animation ANIMATION_JUMPAT = Animation.create(35);
     private boolean attackDecision = true;
 
-    public EntityDeinonychus(World world) {
-        super(world, PrehistoricEntityType.DEINONYCHUS, 2, 6, 10, 32, 0.23, 0.35, 0, 2);
+    public EntityDeinonychus(Level world) {
+        super(FAEntityRegistry.getSingleTypeFromClass(EntityDeinonychus.class), world, PrehistoricEntityType.DEINONYCHUS, 2, 6, 10, 32, 0.23, 0.35, 0, 2);
         this.nearByMobsAllowed = 9;
         this.hasFeatherToggle = true;
         this.featherToggle = Revival.CONFIG_OPTIONS.featheredDeinonychus;
@@ -43,24 +46,24 @@ public class EntityDeinonychus extends EntityPrehistoric implements IScaryDinosa
     }
 
     public void initEntityAI() {
-        this.tasks.addTask(0, new DinoMeleeAttackAI(this, 1.0F, false));
-        this.tasks.addTask(0, new DinoAILeapAtTarget(this));
-        this.tasks.addTask(1, new EntityAISwimming(this));
-        this.tasks.addTask(2, this.aiSit = new EntityAISit(this));
-        this.tasks.addTask(3, new DinoAIWander(this, 1.0D));
-        this.tasks.addTask(3, new DinoAIEatFeedersAndBlocks(this));
-        this.targetTasks.addTask(0, new DinoAIEatItems(this));
-        this.tasks.addTask(4, new DinoAIRiding(this, 1.0F));
-        this.tasks.addTask(4, new DinoAILeapAtTarget(this));
-        this.tasks.addTask(5, new EntityAIRestrictSun(this));
-        this.tasks.addTask(6, new EntityAIFleeSun(this, 1.0D));
-        this.tasks.addTask(7, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
-        this.tasks.addTask(10, new DinoAIWatchClosest(this, EntityPlayer.class, 8.0F));
-        this.tasks.addTask(10, new DinoAILookIdle(this));
-        this.targetTasks.addTask(1, new DinoAIOwnerHurtByTarget(this));
-        this.targetTasks.addTask(2, new DinoAIOwnerHurtTarget(this));
-        this.targetTasks.addTask(3, new DinoAIHurtByTarget(this));
-        this.targetTasks.addTask(4, new DinoAIHunt(this, EntityLivingBase.class, true, (Predicate<Entity>) entity -> entity instanceof EntityLivingBase));
+        this.goalSelector.addGoal(0, new DinoMeleeAttackAI(this, 1.0F, false));
+        this.goalSelector.addGoal(0, new DinoAILeapAtTarget(this));
+        this.goalSelector.addGoal(1, new FloatGoal(this));
+        this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
+        this.goalSelector.addGoal(3, new DinoAIWander(this, 1.0D));
+        this.goalSelector.addGoal(3, new DinoAIEatFeedersAndBlocks(this));
+        this.targetSelector.addGoal(0, new DinoAIEatItems(this));
+        this.goalSelector.addGoal(4, new DinoAIRiding(this, 1.0F));
+        this.goalSelector.addGoal(4, new DinoAILeapAtTarget(this));
+        this.goalSelector.addGoal(5, new RestrictSunGoal(this));
+        this.goalSelector.addGoal(6, new FleeSunGoal(this, 1.0D));
+        this.goalSelector.addGoal(7, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
+        this.goalSelector.addGoal(10, new DinoAIWatchClosest(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(10, new DinoAILookIdle(this));
+        this.targetSelector.addGoal(1, new DinoAIOwnerHurtByTarget(this));
+        this.targetSelector.addGoal(2, new DinoAIOwnerHurtTarget(this));
+        this.targetSelector.addGoal(3, new DinoAIHurtByTarget(this));
+        this.targetSelector.addGoal(4, new DinoAIHunt(this, LivingEntity.class, true, (Predicate<Entity>) entity -> entity instanceof LivingEntity));
     }
 
     @Override
@@ -156,42 +159,44 @@ public class EntityDeinonychus extends EntityPrehistoric implements IScaryDinosa
     }
 
     @Override
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
+    public void tick() {
+        super.tick();
         if (attackDecision) {
-            if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 12 && this.getAttackTarget() != null && this.getDistance(this.getAttackTarget()) < 6) {
+            if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 12 && this.getTarget() != null && this.distanceTo(this.getTarget()) < 6) {
                 doAttack();
-                attackDecision = rand.nextBoolean();
-                this.getAttackTarget().knockBack(this, 0.5F, MathHelper.sin(this.rotationYaw * 0.017453292F), -MathHelper.cos(this.rotationYaw * 0.017453292F));
+                attackDecision = random.nextBoolean();
+                this.getTarget().knockback(0.5F, Mth.sin(this.getYRot() * 0.017453292F), -Mth.cos(this.getYRot() * 0.017453292F));
             }
         } else {
-            if (this.getAttackTarget() != null) {
-                if (this.getRidingEntity() != null) {
-                    if (this.getRidingEntity() == this.getAttackTarget() && this.ticksExisted % 20 == 0) {
-                        IAttributeInstance iattributeinstance = this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
-                        this.getAttackTarget().attackEntityFrom(DamageSource.causeMobDamage(this), (float) iattributeinstance.getAttributeValue());
+            if (this.getTarget() != null) {
+                if (this.getVehicle() != null) {
+                    if (this.getVehicle() == this.getTarget() && this.tickCount % 20 == 0) {
+                        AttributeInstance iattributeinstance = this.getAttribute(Attributes.ATTACK_DAMAGE);
+                        this.getTarget().hurt(this.damageSources().mobAttack(this), (float) iattributeinstance.getValue());
                     }
                 }
-                double d0 = this.getDistanceSq(this.getAttackTarget());
+                double d0 = this.distanceToSqr(this.getTarget());
                 if (d0 < 20 && this.getAnimation() != this.getExtraAnimation(0)) {
                     this.setAnimation(this.getExtraAnimation(0));
                 }
             }
 
-            if (this.getAttackTarget() != null && this.getAttackTarget().isEntityAlive() && this.getAnimation() == ANIMATION_JUMPAT && (this.getAnimationTick() >= 17 && this.getAnimationTick() <= 20) && this.onGround) {
-                double d0 = this.getAttackTarget().posX - this.posX;
-                double d1 = this.getAttackTarget().posZ - this.posZ;
-                double d2 = this.getAttackTarget().posY - this.posY + this.getAttackTarget().height;
-                float f = MathHelper.sqrt(d0 * d0 + d1 * d1);
-                this.motionX += d0 / (double) f * 0.800000011920929D + this.motionX * 0.20000000298023224D;
-                this.motionZ += d1 / (double) f * 0.800000011920929D + this.motionZ * 0.20000000298023224D;
-                this.motionY += d2 / (double) f * 0.800000011920929D + this.motionY * 0.20000000298023224D;
+            if (this.getTarget() != null && this.getTarget().isAlive() && this.getAnimation() == ANIMATION_JUMPAT && (this.getAnimationTick() >= 17 && this.getAnimationTick() <= 20) && this.onGround()) {
+                double d0 = this.getTarget().xo - this.xo;
+                double d1 = this.getTarget().zo - this.zo;
+                double d2 = this.getTarget().yo - this.yo + this.getTarget().getBbHeight();
+                float f = Mth.sqrt((float) (d0 * d0 + d1 * d1));
+                this.addDeltaMovement(new Vec3(
+                    d0 / (double) f * 0.800000011920929D + this.getDeltaMovement().x * 0.20000000298023224D,
+                    d2 / (double) f * 0.800000011920929D + this.getDeltaMovement().x * 0.20000000298023224D,
+                    d1 / (double) f * 0.800000011920929D + this.getDeltaMovement().x * 0.20000000298023224D
+                ));
             }
         }
     }
 
     @Override
-    public boolean attackEntityAsMob(Entity entity) {
+    public boolean doHurtTarget(Entity entity) {
         if (attackDecision) {
             if (this.getAnimation() != ATTACK_ANIMATION) {
                 this.setAnimation(ATTACK_ANIMATION);
@@ -201,35 +206,35 @@ public class EntityDeinonychus extends EntityPrehistoric implements IScaryDinosa
     }
 
     @Override
-    public void applyEntityCollision(Entity entity) {
-        super.applyEntityCollision(entity);
-        if (this.getAttackTarget() != null) {
-            if (this.getAttackTarget() == entity && this.getAnimation() == ATTACK_ANIMATION && !onGround && this.getRidingEntity() != entity && (entity instanceof EntityToyBase)) {
-                entity.attackEntityFrom(DamageSource.causeMobDamage(this), 1);
-            } else if (this.getAttackTarget() == entity && this.getAnimation() == ANIMATION_JUMPAT && !onGround && this.getRidingEntity() != entity) {
-                attackDecision = rand.nextBoolean();
+    public void push(Entity entity) {
+        super.push(entity);
+        if (this.getTarget() != null) {
+            if (this.getTarget() == entity && this.getAnimation() == ATTACK_ANIMATION && !onGround() && this.getVehicle() != entity && (entity instanceof EntityToyBase)) {
+                entity.hurt(this.damageSources().mobAttack(this), 1);
+            } else if (this.getTarget() == entity && this.getAnimation() == ANIMATION_JUMPAT && !onGround() && this.getVehicle() != entity) {
+                attackDecision = random.nextBoolean();
                 this.startRiding(entity);
             }
         }
     }
 
     @Override
-    public boolean canAttackClass(Class clazz) {
-        return (clazz != EntityVelociraptor.class) && super.canAttackClass(clazz);
+    public boolean canAttackType(EntityType<?> entityType) {
+        return entityType.getBaseClass() != EntityVelociraptor.class && super.canAttackType(entityType);
     }
 
     @Override
-    public boolean attackEntityFrom(DamageSource dmg, float i) {
-        if (this.getRidingEntity() != null) {
-            if (this.getLastAttackedEntity() != null) {
-                if (this.getLastAttackedEntity() == this.getRidingEntity()) {
-                    if (this.getRNG().nextInt(2) == 0) {
-                        this.dismountRidingEntity();
+    public boolean hurt(DamageSource dmg, float i) {
+        if (this.getVehicle() != null) {
+            if (this.getLastHurtMob() != null) {
+                if (this.getLastHurtMob() == this.getVehicle()) {
+                    if (this.getRandom().nextInt(2) == 0) {
+                        this.ejectPassengers();
                     }
                 }
             }
         }
-        return super.attackEntityFrom(dmg, i);
+        return super.hurt(dmg, i);
     }
 
     public Animation getExtraAnimation(int i) {

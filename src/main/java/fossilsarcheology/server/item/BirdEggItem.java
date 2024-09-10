@@ -1,46 +1,46 @@
 package fossilsarcheology.server.item;
 
 import fossilsarcheology.server.api.DefaultRenderedItem;
+import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.entity.prehistoric.PrehistoricEntityType;
 import fossilsarcheology.server.entity.projectile.EntityBirdEgg;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.EnumActionResult;
-import net.minecraft.util.EnumHand;
-import net.minecraft.world.World;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
-public class BirdEggItem extends PrehistoricEntityItem implements DefaultRenderedItem {
+public class BirdEggItem extends PrehistoricItemEntity implements DefaultRenderedItem {
     private final boolean cultivated;
 
     public BirdEggItem(PrehistoricEntityType type, boolean cultivated) {
-        super(cultivated ? "egg_cultivated" : "egg", type);
+        super(cultivated ? "egg_cultivated" : "egg", type, new Properties().component(DataComponents.MAX_STACK_SIZE, 16));
         this.cultivated = cultivated;
-        this.maxStackSize = 16;
     }
 
-    public void onUpdate(ItemStack stack, World worldIn, Entity entityIn, int itemSlot, boolean isSelected) {
-        if (!worldIn.isRemote && entityIn instanceof EntityPlayerMP) {
-            DinoEggItem.EGG_TRIGGER.trigger((EntityPlayerMP) entityIn);
+    public void baseTick(ItemStack stack, Level worldIn, Entity entityIn, int itemSlot, boolean isSelected) {
+        if (!worldIn.isClientSide && entityIn instanceof ServerPlayer) {
+            DinoEggItem.EGG_TRIGGER.trigger((ServerPlayer) entityIn);
         }
     }
 
     @Override
-    public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand) {
-        ItemStack stack = player.getHeldItem(hand);
-        if (!player.capabilities.isCreativeMode) {
+    public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!player.isCreative()) {
             stack.shrink(1);
         }
-        EntityBirdEgg egg = new EntityBirdEgg(world, player, this.cultivated);
-        player.playSound(SoundEvents.ENTITY_ARROW_SHOOT, 0.5F, 0.4F / (itemRand.nextFloat() * 0.4F + 0.8F));
-        egg.shoot(player, player.rotationPitch, player.rotationYaw, 0.0F, 1.5F, 1.0F);
-        if (!world.isRemote) {
-            world.spawnEntity(egg);
+        EntityBirdEgg egg = new EntityBirdEgg(FAEntityRegistry.getSingleTypeFromClass(EntityBirdEgg.class), world, player, this.cultivated);
+        player.playSound(SoundEvents.ARROW_SHOOT, 0.5F, 0.4F / (world.random.nextFloat() * 0.4F + 0.8F));
+        egg.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.5F, 1.0F);
+        if (!world.isClientSide) {
+            world.addFreshEntity(egg);
         }
         egg.setEnumType(this.type);
-        return ActionResult.newResult(EnumActionResult.SUCCESS, stack);
+        return InteractionResultHolder.success(stack);
     }
 }

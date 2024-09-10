@@ -1,43 +1,49 @@
 package fossilsarcheology.server.entity.prehistoric;
 
 import com.google.common.base.Predicate;
-import fossilsarcheology.Revival;
 import fossilsarcheology.client.render.ArthropleuraBuffer;
 import fossilsarcheology.client.sound.FASoundRegistry;
+import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.entity.ai.*;
-import net.ilexiconn.llibrary.client.model.tools.ChainBuffer;
-import net.minecraft.block.Block;
-import net.minecraft.entity.*;
-import net.minecraft.entity.ai.EntityAISit;
-import net.minecraft.entity.ai.EntityAISwimming;
-import net.minecraft.entity.ai.EntityMoveHelper;
-import net.minecraft.entity.monster.EntityShulker;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Items;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.item.Item;
-import net.minecraft.pathfinding.NodeProcessor;
-import net.minecraft.pathfinding.PathNavigate;
-import net.minecraft.pathfinding.PathNodeType;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.common.FMLCommonHandler;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
-
-import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.BodyRotationControl;
+import net.minecraft.world.entity.ai.control.MoveControl;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.NodeEvaluator;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.PathfindingContext;
+import net.minecraft.world.level.storage.loot.LootTable;
+import org.jetbrains.annotations.Nullable;
 
 public class EntityArthropleura extends EntityPrehistoric {
 
-    @SideOnly(Side.CLIENT)
+    @Environment(EnvType.CLIENT)
     public ArthropleuraBuffer bodyBuffer;
 
-    public EntityArthropleura(World world) {
-        super(world, PrehistoricEntityType.ARTHROPLEURA, 1, 4, 10, 34, 0.15, 0.2, 5, 15);
+    public EntityArthropleura(Level world) {
+        super(FAEntityRegistry.getSingleTypeFromClass(EntityArthropleura.class), world, PrehistoricEntityType.ARTHROPLEURA, 1, 4, 10, 34, 0.15, 0.2, 5, 15);
         this.teenAge = 4;
         this.setActualSize(3F, 1.0F);
         minSize = 0.1F;
@@ -45,27 +51,23 @@ public class EntityArthropleura extends EntityPrehistoric {
         developsResistance = true;
         hasTeenTexture = true;
         pediaScale = 40;
-        if (FMLCommonHandler.instance().getSide().isClient()) {
+        if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
             bodyBuffer = new ArthropleuraBuffer();
         }
     }
 
-    protected EntityBodyHelper createBodyHelper() {
+    protected BodyRotationControl createBodyControl() {
         return new EntityArthropleura.BodyHelper(this);
     }
 
-    public EnumCreatureAttribute getCreatureAttribute() {
-        return EnumCreatureAttribute.ARTHROPOD;
-    }
-
     @Nullable
-    protected ResourceLocation getLootTable() {
-        return PrehistoricEntityType.BONELESS_LOOT;
+    protected ResourceKey<LootTable> getDefaultLootTable() {
+        return ResourceKey.create(Registries.LOOT_TABLE, PrehistoricEntityType.BONELESS_LOOT);
     }
 
     @Override
     public String getTexture() {
-        String gender = this.isChild() ? "_baby" : this.getGender() == 0 ? "_female" : "_male";
+        String gender = this.isBaby() ? "_baby" : this.getGender() == 0 ? "_female" : "_male";
         if (this.isTeen()) {
             gender = "_teen";
         }
@@ -76,18 +78,18 @@ public class EntityArthropleura extends EntityPrehistoric {
     }
 
     public void initEntityAI() {
-        this.tasks.addTask(0, new DinoAIFleeBattle(this, 1.0D));
-        this.tasks.addTask(1, new DinoMeleeAttackAI(this, 1.0D, false));
-        this.tasks.addTask(1, new EntityAISwimming(this));
-        this.tasks.addTask(2, this.aiSit = new EntityAISit(this));
-        this.tasks.addTask(3, new DinoAIWander(this, 1.0D, 5));
-        this.tasks.addTask(3, new DinoAIEatFeedersAndBlocks(this));
-        this.targetTasks.addTask(0, new DinoAIEatItems(this));
-        this.tasks.addTask(4, new DinoAIPanic(this, 1.5D));
-        this.tasks.addTask(6, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
-        this.tasks.addTask(7, new DinoAIWatchClosest(this, EntityPlayer.class, 8.0F));
-        this.tasks.addTask(7, new DinoAILookIdle(this));
-        this.targetTasks.addTask(4, new DinoAIHunt(this, EntityLivingBase.class, true, (Predicate<Entity>) entity -> entity instanceof EntityLivingBase));
+        this.goalSelector.addGoal(0, new DinoAIFleeBattle(this, 1.0D));
+        this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.0D, false));
+        this.goalSelector.addGoal(1, new FloatGoal(this));
+        this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
+        this.goalSelector.addGoal(3, new DinoAIWander(this, 1.0D, 5));
+        this.goalSelector.addGoal(3, new DinoAIEatFeedersAndBlocks(this));
+        this.targetSelector.addGoal(0, new DinoAIEatItems(this));
+        this.goalSelector.addGoal(4, new DinoAIPanic(this, 1.5D));
+        this.goalSelector.addGoal(6, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
+        this.goalSelector.addGoal(7, new DinoAIWatchClosest(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(7, new DinoAILookIdle(this));
+        this.targetSelector.addGoal(4, new DinoAIHunt(this, LivingEntity.class, true, (Predicate<Entity>) entity -> entity instanceof LivingEntity));
     }
 
     @Override
@@ -181,23 +183,23 @@ public class EntityArthropleura extends EntityPrehistoric {
     }
 
     @Override
-    public void onUpdate() {
-        super.onUpdate();
-        if (world.isRemote && !this.isAIDisabled()) {
+    public void baseTick() {
+        super.baseTick();
+        if (level().isClientSide && !this.isNoAi()) {
             bodyBuffer.calculateChainSwingBuffer(120, 10, 2.5F, this);
         }
     }
 
     @Override
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
-        if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 12 && this.getAttackTarget() != null) {
+    public void tick() {
+        super.tick();
+        if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 12 && this.getTarget() != null) {
             doAttack();
         }
     }
 
     @Override
-    public boolean attackEntityAsMob(Entity entity) {
+    public boolean doHurtTarget(Entity entity) {
         if (this.getAnimation() != ATTACK_ANIMATION) {
             this.setAnimation(ATTACK_ANIMATION);
         }
@@ -231,29 +233,45 @@ public class EntityArthropleura extends EntityPrehistoric {
     }
 
     @Override
-    protected void playStepSound(BlockPos pos, Block blockIn) {
+    protected void playStepSound(BlockPos pos, BlockState blockIn) {
         this.playSound(FASoundRegistry.ARTHROPLEURA_WALK, 0.15F, 1.0F);
     }
 
     public boolean isMoving() {
-        double d0 = this.posX - this.prevPosX;
-        double d1 = this.posZ - this.prevPosZ;
+        double d0 = this.xo - this.xOld;
+        double d1 = this.zo - this.zOld;
         return d0 * d0 + d1 * d1 > 0.500000277905201E-7D;
     }
 
-    class MoveHelper extends EntityMoveHelper {
+    @Override
+    public boolean isFood(ItemStack stack) {
+        return false;
+    }
 
-        public MoveHelper(EntityLiving entitylivingIn) {
-            super(entitylivingIn);
+    @Nullable
+    @Override
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        return null;
+    }
+
+    @Override
+    public void onPlayerJump(int jumpPower) {
+
+    }
+
+    class MoveHelper extends MoveControl {
+
+        public MoveHelper(Mob MobIn) {
+            super(MobIn);
         }
 
-        public void onUpdateMoveHelper() {
-            if (this.action == EntityMoveHelper.Action.STRAFE) {
-                float f = (float) this.entity.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getAttributeValue();
-                float f1 = (float) this.speed * f;
-                float f2 = this.moveForward;
-                float f3 = this.moveStrafe;
-                float f4 = MathHelper.sqrt(f2 * f2 + f3 * f3);
+        public void tick() {
+            if (this.operation == Operation.STRAFE) {
+                float f = (float) this.mob.getAttribute(Attributes.MOVEMENT_SPEED).getValue();
+                float f1 = (float) this.speedModifier * f;
+                float f2 = this.strafeForwards;
+                float f3 = this.strafeRight;
+                float f4 = Mth.sqrt(f2 * f2 + f3 * f3);
 
                 if (f4 < 1.0F) {
                     f4 = 1.0F;
@@ -262,60 +280,60 @@ public class EntityArthropleura extends EntityPrehistoric {
                 f4 = f1 / f4;
                 f2 = f2 * f4;
                 f3 = f3 * f4;
-                float f5 = MathHelper.sin(this.entity.rotationYaw * 0.017453292F);
-                float f6 = MathHelper.cos(this.entity.rotationYaw * 0.017453292F);
+                float f5 = Mth.sin(this.mob.getYRot() * 0.017453292F);
+                float f6 = Mth.cos(this.mob.getYRot() * 0.017453292F);
                 float f7 = f2 * f6 - f3 * f5;
                 float f8 = f3 * f6 + f2 * f5;
-                PathNavigate pathnavigate = this.entity.getNavigator();
+                PathNavigation pathnavigate = this.mob.getNavigation();
 
                 if (pathnavigate != null) {
-                    NodeProcessor nodeprocessor = pathnavigate.getNodeProcessor();
+                    NodeEvaluator nodeprocessor = pathnavigate.getNodeEvaluator();
 
-                    if (nodeprocessor != null && nodeprocessor.getPathNodeType(this.entity.world, MathHelper.floor(this.entity.posX + (double) f7), MathHelper.floor(this.entity.posY), MathHelper.floor(this.entity.posZ + (double) f8)) != PathNodeType.WALKABLE) {
-                        this.moveForward = 1.0F;
-                        this.moveStrafe = 0.0F;
+                    if (nodeprocessor != null && nodeprocessor.getPathType(new PathfindingContext(this.mob.level(), this.mob), Mth.floor(this.mob.xo + (double) f7), Mth.floor(this.mob.yo), Mth.floor(this.mob.zo + (double) f8)) != PathType.WALKABLE) {
+                        this.strafeForwards = 1.0F;
+                        this.strafeRight = 0.0F;
                         f1 = f;
                     }
                 }
 
-                this.entity.setAIMoveSpeed(f1);
-                this.entity.setMoveForward(this.moveForward);
-                this.entity.setMoveStrafing(this.moveStrafe);
-                this.action = EntityMoveHelper.Action.WAIT;
-            } else if (this.action == EntityMoveHelper.Action.MOVE_TO) {
-                this.action = EntityMoveHelper.Action.WAIT;
-                double d0 = this.posX - this.entity.posX;
-                double d1 = this.posZ - this.entity.posZ;
-                double d2 = this.posY - this.entity.posY;
+                this.mob.setSpeed(f1);
+                this.mob.setZza(this.strafeForwards);
+                this.mob.setXxa(this.strafeRight);
+                this.operation = Operation.WAIT;
+            } else if (this.operation == Operation.MOVE_TO) {
+                this.operation = Operation.WAIT;
+                double d0 = this.wantedX - this.mob.xo;
+                double d1 = this.wantedZ - this.mob.zo;
+                double d2 = this.wantedY - this.mob.yo;
                 double d3 = d0 * d0 + d2 * d2 + d1 * d1;
 
                 if (d3 < 2.500000277905201E-7D) {
-                    this.entity.setMoveForward(0.0F);
+                    this.mob.setZza(0.0F);
                     return;
                 }
 
-                float f9 = (float) (MathHelper.atan2(d1, d0) * (180D / Math.PI)) - 90.0F;
-                this.entity.rotationYaw = this.limitAngle(this.entity.rotationYaw, f9, 90.0F);
-                this.entity.setAIMoveSpeed((float) (this.speed * this.entity.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getAttributeValue()));
+                float f9 = (float) (Mth.atan2(d1, d0) * (180D / Math.PI)) - 90.0F;
+                this.mob.setYRot(this.rotlerp(this.mob.getYRot(), f9, 90.0F));
+                this.mob.setSpeed((float) (this.getSpeedModifier() * this.mob.getAttribute(Attributes.MOVEMENT_SPEED).getValue()));
 
-                if (d2 > (double) this.entity.stepHeight && d0 * d0 + d1 * d1 < (double) Math.max(1.0F, this.entity.width)) {
-                    this.entity.getJumpHelper().setJumping();
-                    this.action = EntityMoveHelper.Action.JUMPING;
+                if (d2 > (double) this.mob.maxUpStep() && d0 * d0 + d1 * d1 < (double) Math.max(1.0F, this.mob.getBbWidth())) {
+                    this.mob.getJumpControl().jump();
+                    this.operation = Operation.JUMPING;
                 }
-            } else if (this.action == EntityMoveHelper.Action.JUMPING) {
-                this.entity.setAIMoveSpeed((float) (this.speed * this.entity.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getAttributeValue()));
+            } else if (this.operation == Operation.JUMPING) {
+                this.mob.setSpeed((float) (this.getSpeedModifier() * this.mob.getAttribute(Attributes.MOVEMENT_SPEED).getValue()));
 
-                if (this.entity.onGround) {
-                    this.action = EntityMoveHelper.Action.WAIT;
+                if (this.mob.onGround()) {
+                    this.operation = Operation.WAIT;
                 }
             } else {
-                this.entity.setMoveForward(0.0F);
+                this.mob.setZza(0.0F);
             }
         }
 
     }
 
-    public class BodyHelper extends EntityBodyHelper {
+    public class BodyHelper extends BodyRotationControl {
         private EntityArthropleura living;
         /**
          * Used to progressively ajust the rotation of the body to the rotation of the head
@@ -327,22 +345,23 @@ public class EntityArthropleura extends EntityPrehistoric {
             this.living = arthropleura;
         }
 
-        public void updateRenderAngles() {
-            double d0 = this.living.posX - this.living.prevPosX;
-            double d1 = this.living.posZ - this.living.prevPosZ;
+        @Override
+        public void clientTick() {
+            double d0 = this.living.xo - this.living.xOld;
+            double d1 = this.living.zo - this.living.zOld;
 
             if (d0 * d0 + d1 * d1 > 1.500000277905201E-7D) {
-                this.living.renderYawOffset = this.living.rotationYaw;
-                this.living.rotationYawHead = this.computeAngleWithBound(this.living.renderYawOffset, this.living.rotationYawHead, 100.0F);
-                this.prevRenderYawHead = this.living.rotationYawHead;
+                this.living.yBodyRot = this.living.getYRot();
+                this.living.setYHeadRot(this.computeAngleWithBound(this.living.yBodyRot, this.living.getYHeadRot(), 100.0F));
+                this.prevRenderYawHead = this.living.getYHeadRot();
                 this.rotationTickCounter = 0;
             } else {
-                if (this.living.getPassengers().isEmpty() || !(this.living.getPassengers().get(0) instanceof EntityLiving)) {
+                if (this.living.getPassengers().isEmpty() || !(this.living.getPassengers().get(0) instanceof Mob)) {
                     float f = 75.0F;
 
-                    if (Math.abs(this.living.rotationYawHead - this.prevRenderYawHead) > 15.0F) {
+                    if (Math.abs(this.living.getYHeadRot() - this.prevRenderYawHead) > 15.0F) {
                         this.rotationTickCounter = 0;
-                        this.prevRenderYawHead = this.living.rotationYawHead;
+                        this.prevRenderYawHead = this.living.getYHeadRot();
                     } else {
                         ++this.rotationTickCounter;
                         int i = 10;
@@ -352,13 +371,13 @@ public class EntityArthropleura extends EntityPrehistoric {
                         }
                     }
 
-                    this.living.renderYawOffset = this.computeAngleWithBound(this.living.rotationYawHead, this.living.renderYawOffset, f);
+                    this.living.yBodyRot = this.computeAngleWithBound(this.living.getYHeadRot(), this.living.yBodyRot, f);
                 }
             }
         }
 
         private float computeAngleWithBound(float p_75665_1_, float p_75665_2_, float p_75665_3_) {
-            float f = MathHelper.wrapDegrees(p_75665_1_ - p_75665_2_);
+            float f = Mth.wrapDegrees(p_75665_1_ - p_75665_2_);
 
             if (f < -p_75665_3_) {
                 f = -p_75665_3_;

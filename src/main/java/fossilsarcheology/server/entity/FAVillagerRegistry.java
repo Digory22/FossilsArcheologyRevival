@@ -1,109 +1,154 @@
 package fossilsarcheology.server.entity;
 
+import com.google.common.collect.ImmutableSet;
+import dev.architectury.registry.level.entity.trade.TradeRegistry;
+import fossilsarcheology.Revival;
 import fossilsarcheology.server.block.FABlockRegistry;
+import fossilsarcheology.server.block.FigurineBlock;
 import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.item.enchantment.FAEnchantmentRegistry;
-import fossilsarcheology.server.world.village.VillageArcheologistHouseCreator;
-import fossilsarcheology.server.world.village.VillageComponentArcheologistHouse;
-import fossilsarcheology.server.world.village.VillageComponentPaleontologistHouse;
-import fossilsarcheology.server.world.village.VillagePaleontologistHouseCreator;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentData;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.IMerchant;
-import net.minecraft.entity.passive.EntityVillager;
-import net.minecraft.init.Items;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemEnchantedBook;
-import net.minecraft.item.ItemStack;
-import net.minecraft.village.MerchantRecipe;
-import net.minecraft.village.MerchantRecipeList;
-import net.minecraft.world.gen.structure.MapGenStructureIO;
-import net.minecraftforge.fml.common.registry.VillagerRegistry;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.village.poi.PoiType;
+import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.item.enchantment.providers.EnchantmentProvider;
+import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.Random;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class FAVillagerRegistry {
-    public static final VillagerRegistry.VillagerProfession ARCHEOLOGIST_PROFESSION = new VillagerRegistry.VillagerProfession("fossil:archeologist", "fossil:textures/model/archaeologist.png", "fossil:textures/model/archaeologist_zombie.png");
-    public static final VillagerRegistry.VillagerProfession PALAEONTOLOGIST_PROFESSION = new VillagerRegistry.VillagerProfession("fossil:palaeontologist", "fossil:textures/model/palaeontologist.png", "fossil:textures/model/palaeontologist_zombie.png");
+    public static final ResourceKey<PoiType> ARCHEOLOGIST_POI = registerPoi("archeology_workbench", FABlockRegistry.WORKTABLE_IDLE, FABlockRegistry.WORKTABLE_ACTIVE);
+    public static final ResourceKey<PoiType> PALAEONTOLOGIST_POI = registerPoi("archeology_workbench", FABlockRegistry.SIFTER_IDLE, FABlockRegistry.SIFTER_ACTIVE, FABlockRegistry.ANALYZER, FABlockRegistry.ANALYZER_ACTIVE);
 
-    public static void register() {
-        VillagerRegistry.VillagerCareer archeoCareer = new VillagerRegistry.VillagerCareer(ARCHEOLOGIST_PROFESSION, "archeologist");
-        archeoCareer.addTrade(1, new EntityVillager.ListItemForEmeralds(FAItemRegistry.RELIC_SCRAP, new EntityVillager.PriceInfo(1, 6)));
-        archeoCareer.addTrade(1, new EntityVillager.EmeraldForItems(FAItemRegistry.POTTERY_SHARD, new EntityVillager.PriceInfo(1, 3)));
-        archeoCareer.addTrade(1, new EntityVillager.ListItemForEmeralds(Item.getItemFromBlock(FABlockRegistry.WORKTABLE_IDLE), new EntityVillager.PriceInfo(1, 3)));
-
-        archeoCareer.addTrade(2, new EntityVillager.ListItemForEmeralds(FAItemRegistry.STONE_TABLET, new EntityVillager.PriceInfo(1, 8)));
-        archeoCareer.addTrade(2, new EntityVillager.ListItemForEmeralds(Items.BOOK, new EntityVillager.PriceInfo(2, 4)));
-        archeoCareer.addTrade(3, new EntityVillager.ListItemForEmeralds(FAItemRegistry.WOODEN_JAVELIN, new EntityVillager.PriceInfo(1, 1)));
-
-        archeoCareer.addTrade(3, new EntityVillager.ListItemForEmeralds(FAItemRegistry.BROKEN_SWORD, new EntityVillager.PriceInfo(1, 8)));
-        archeoCareer.addTrade(3, new EntityVillager.ListItemForEmeralds(FAItemRegistry.BROKEN_HELMET, new EntityVillager.PriceInfo(1, 8)));
-        archeoCareer.addTrade(3, new EntityVillager.ListItemForEmeralds(FAItemRegistry.STONE_JAVELIN, new EntityVillager.PriceInfo(1, 2)));
-        archeoCareer.addTrade(3, new EntityVillager.ListItemForEmeralds(Item.getItemFromBlock(FABlockRegistry.VOLUTE_VASE), new EntityVillager.PriceInfo(1, 2)));
-        archeoCareer.addTrade(3, new EntityVillager.ListItemForEmeralds(Item.getItemFromBlock(FABlockRegistry.AMPHORA_VASE), new EntityVillager.PriceInfo(1, 3)));
-
-        archeoCareer.addTrade(4, new EntityVillager.ListItemForEmeralds(Item.getItemFromBlock(FABlockRegistry.KYLIX_VASE), new EntityVillager.PriceInfo(1, 3)));
-        archeoCareer.addTrade(4, new EntityVillager.ListItemForEmeralds(Item.getItemFromBlock(FABlockRegistry.FIGURINE), new EntityVillager.PriceInfo(1, 6)));
-        archeoCareer.addTrade(4, new EntityVillager.ListItemForEmeralds(Item.getItemFromBlock(FABlockRegistry.ANCIENT_GLASS), new EntityVillager.PriceInfo(2, 6)));
-        archeoCareer.addTrade(4, new EntityVillager.ListItemForEmeralds(Item.getItemFromBlock(FABlockRegistry.ANCIENT_WOOD), new EntityVillager.PriceInfo(2, 20)));
-
-        archeoCareer.addTrade(5, new ListEnchantedBookForEmeralds(FAEnchantmentRegistry.ENCHANTMENT_ARCHEOLOGY, new EntityVillager.PriceInfo(1, 10)));
-        archeoCareer.addTrade(5, new EntityVillager.ItemAndEmeraldToItem(FAItemRegistry.BROKEN_HELMET, new EntityVillager.PriceInfo(1, 1), FAItemRegistry.ANCIENT_HELMET, new EntityVillager.PriceInfo(1, 1)));
-        archeoCareer.addTrade(5, new EntityVillager.ItemAndEmeraldToItem(FAItemRegistry.BROKEN_SWORD, new EntityVillager.PriceInfo(1, 1), FAItemRegistry.ANCIENT_SWORD, new EntityVillager.PriceInfo(1, 1)));
-        archeoCareer.addTrade(5, new EntityVillager.ListItemForEmeralds(Item.getItemFromBlock(FABlockRegistry.ANCIENT_STONE), new EntityVillager.PriceInfo(2, 20)));
-        archeoCareer.addTrade(5, new EntityVillager.ListItemForEmeralds(new ItemStack(FABlockRegistry.FIGURINE, 1, 15), new EntityVillager.PriceInfo(1, 19)));
-
-        VillagerRegistry.VillagerCareer paleoCareer = new VillagerRegistry.VillagerCareer(PALAEONTOLOGIST_PROFESSION, "palaeontologist");
-        paleoCareer.addTrade(1, new EntityVillager.ListItemForEmeralds(FAItemRegistry.BIOFOSSIL, new EntityVillager.PriceInfo(1, 2)));
-        paleoCareer.addTrade(1, new EntityVillager.EmeraldForItems(Item.getItemFromBlock(FABlockRegistry.SKULL_BLOCK), new EntityVillager.PriceInfo(1, 3)));
-        paleoCareer.addTrade(1, new EntityVillager.EmeraldForItems(Items.BONE, new EntityVillager.PriceInfo(1, 17)));
-
-        paleoCareer.addTrade(2, new EntityVillager.ListItemForEmeralds(FAItemRegistry.TARDROP, new EntityVillager.PriceInfo(1, 2)));
-        paleoCareer.addTrade(2, new EntityVillager.ListItemForEmeralds(FAItemRegistry.PLANT_FOSSIL, new EntityVillager.PriceInfo(1, 3)));
-
-        paleoCareer.addTrade(3, new EntityVillager.ListItemForEmeralds(FAItemRegistry.ICED_MEAT, new EntityVillager.PriceInfo(1, 6)));
-        paleoCareer.addTrade(3, new EntityVillager.ListItemForEmeralds(FAItemRegistry.TAR_FOSSIL, new EntityVillager.PriceInfo(1, 4)));
-
-        paleoCareer.addTrade(4, new EntityVillager.ListItemForEmeralds(FAItemRegistry.CHICKEN_ESSENCE, new EntityVillager.PriceInfo(1, 2)));
-        paleoCareer.addTrade(4, new EntityVillager.ListItemForEmeralds(FAItemRegistry.FAILURESAURUS_FLESH, new EntityVillager.PriceInfo(1, 10)));
-        paleoCareer.addTrade(4, new EntityVillager.ListItemForEmeralds(Item.getItemFromBlock(FABlockRegistry.PERMAFROST), new EntityVillager.PriceInfo(1, 3)));
-
-        paleoCareer.addTrade(5, new EntityVillager.ListItemForEmeralds(FAItemRegistry.SKULL_HELMET, new EntityVillager.PriceInfo(1, 5)));
-        paleoCareer.addTrade(5, new EntityVillager.ListItemForEmeralds(FAItemRegistry.RIBCAGE_CHESTPLATE, new EntityVillager.PriceInfo(1, 6)));
-        paleoCareer.addTrade(5, new EntityVillager.ListItemForEmeralds(FAItemRegistry.SHIN_LEGGINGS, new EntityVillager.PriceInfo(1, 4)));
-        paleoCareer.addTrade(5, new EntityVillager.ListItemForEmeralds(FAItemRegistry.FEET_BOOTS, new EntityVillager.PriceInfo(1, 3)));
-        paleoCareer.addTrade(5, new ListEnchantedBookForEmeralds(FAEnchantmentRegistry.ENCHANTMENT_PALEONTOLOGY, new EntityVillager.PriceInfo(1, 10)));
-
-        MapGenStructureIO.registerStructureComponent(VillageComponentArcheologistHouse.class, "archeologist_house");
-        VillagerRegistry.instance().registerVillageCreationHandler(new VillageArcheologistHouseCreator());
-
-        MapGenStructureIO.registerStructureComponent(VillageComponentPaleontologistHouse.class, "paleontologist_house");
-        VillagerRegistry.instance().registerVillageCreationHandler(new VillagePaleontologistHouseCreator());
+    private static ResourceKey<PoiType> registerPoi(String id, Block... blocks) {
+        var loc = Revival.id(id);
+        var states = Arrays.stream(blocks).map(Block::defaultBlockState).collect(Collectors.toSet());
+        Registry.register(BuiltInRegistries.POINT_OF_INTEREST_TYPE, loc, new PoiType(states, 15, 15));
+        return ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, loc);
     }
 
-    public static class ListEnchantedBookForEmeralds implements EntityVillager.ITradeList {
-        public ItemStack enchantedItemStack;
-        public EntityVillager.PriceInfo priceInfo;
-        private Enchantment enchantment;
+    public static final VillagerProfession ARCHEOLOGIST_PROFESSION = register("archeologist", ARCHEOLOGIST_POI);
+    public static final VillagerProfession PALAEONTOLOGIST_PROFESSION = register("palaeontologist", PALAEONTOLOGIST_POI);
 
-        public ListEnchantedBookForEmeralds(Enchantment enchant, EntityVillager.PriceInfo p_i45814_2_) {
+    private static VillagerProfession register(String id, ResourceKey<PoiType> poi) {
+        return Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, Revival.id(id), new VillagerProfession(id, holder -> holder.is(poi), holder -> holder.is(poi), ImmutableSet.of(), ImmutableSet.of(), SoundEvents.VILLAGER_WORK_WEAPONSMITH));
+    }
+    
+    private record PriceInfo(int min, int max) {}
+    
+    private static VillagerTrades.ItemListing forEmeralds(ItemLike item, PriceInfo info) {
+        return new VillagerTrades.ItemsForEmeralds(item.asItem(), info.min, 1, 12, 2, (float) info.max / (float) info.min);
+    }
+
+    private static VillagerTrades.ItemListing forEmeralds(ItemStack item, PriceInfo info) {
+        return new VillagerTrades.ItemsForEmeralds(item, info.min, 1, 12, 2, (float) info.max / (float) info.min);
+    }
+    
+    private static VillagerTrades.ItemListing emeraldForItems(ItemLike item, PriceInfo info) {
+        return new VillagerTrades.EmeraldForItems(item.asItem(), info.min, 1, 1);
+    }
+
+    private static VillagerTrades.ItemListing itemsAndEmeralds(ItemLike item, PriceInfo info, ItemLike result, PriceInfo resultItem) {
+        return new VillagerTrades.ItemsAndEmeraldsToItems(item, info.min, 1, result.asItem(), resultItem.min, 16, 1, 0.0f);
+    }
+
+    public static void register() {
+        TradeRegistry.registerVillagerTrade(ARCHEOLOGIST_PROFESSION, 1, forEmeralds(FAItemRegistry.RELIC_SCRAP, new PriceInfo(1, 6)));
+        TradeRegistry.registerVillagerTrade(ARCHEOLOGIST_PROFESSION, 1, emeraldForItems(FAItemRegistry.POTTERY_SHARD, new PriceInfo(1, 3)));
+        TradeRegistry.registerVillagerTrade(ARCHEOLOGIST_PROFESSION, 1, forEmeralds(Item.byBlock(FABlockRegistry.WORKTABLE_IDLE), new PriceInfo(1, 3)));
+
+        TradeRegistry.registerVillagerTrade(ARCHEOLOGIST_PROFESSION, 2, forEmeralds(FAItemRegistry.STONE_TABLET, new PriceInfo(1, 8)));
+        TradeRegistry.registerVillagerTrade(ARCHEOLOGIST_PROFESSION, 2, forEmeralds(Items.BOOK, new PriceInfo(2, 4)));
+        TradeRegistry.registerVillagerTrade(ARCHEOLOGIST_PROFESSION, 3, forEmeralds(FAItemRegistry.WOODEN_JAVELIN, new PriceInfo(1, 1)));
+
+        TradeRegistry.registerVillagerTrade(ARCHEOLOGIST_PROFESSION, 3, forEmeralds(FAItemRegistry.BROKEN_SWORD, new PriceInfo(1, 8)));
+        TradeRegistry.registerVillagerTrade(ARCHEOLOGIST_PROFESSION, 3, forEmeralds(FAItemRegistry.BROKEN_HELMET, new PriceInfo(1, 8)));
+        TradeRegistry.registerVillagerTrade(ARCHEOLOGIST_PROFESSION, 3, forEmeralds(FAItemRegistry.STONE_JAVELIN, new PriceInfo(1, 2)));
+        TradeRegistry.registerVillagerTrade(ARCHEOLOGIST_PROFESSION, 3, forEmeralds(Item.byBlock(FABlockRegistry.VOLUTE_VASE), new PriceInfo(1, 2)));
+        TradeRegistry.registerVillagerTrade(ARCHEOLOGIST_PROFESSION, 3, forEmeralds(Item.byBlock(FABlockRegistry.AMPHORA_VASE), new PriceInfo(1, 3)));
+
+        TradeRegistry.registerVillagerTrade(ARCHEOLOGIST_PROFESSION, 4, forEmeralds(Item.byBlock(FABlockRegistry.KYLIX_VASE), new PriceInfo(1, 3)));
+        TradeRegistry.registerVillagerTrade(ARCHEOLOGIST_PROFESSION, 4, forEmeralds(Item.byBlock(FABlockRegistry.FIGURINE), new PriceInfo(1, 6)));
+        TradeRegistry.registerVillagerTrade(ARCHEOLOGIST_PROFESSION, 4, forEmeralds(Item.byBlock(FABlockRegistry.ANCIENT_GLASS), new PriceInfo(2, 6)));
+        TradeRegistry.registerVillagerTrade(ARCHEOLOGIST_PROFESSION, 4, forEmeralds(Item.byBlock(FABlockRegistry.ANCIENT_WOOD), new PriceInfo(2, 20)));
+
+        TradeRegistry.registerVillagerTrade(ARCHEOLOGIST_PROFESSION, 5, new ListEnchantedBookForEmeralds(FAEnchantmentRegistry.ENCHANTMENT_ARCHEOLOGY, new PriceInfo(1, 10)));
+        TradeRegistry.registerVillagerTrade(ARCHEOLOGIST_PROFESSION, 5, itemsAndEmeralds(FAItemRegistry.BROKEN_HELMET, new PriceInfo(1, 1), FAItemRegistry.ANCIENT_HELMET, new PriceInfo(1, 1)));
+        TradeRegistry.registerVillagerTrade(ARCHEOLOGIST_PROFESSION, 5, itemsAndEmeralds(FAItemRegistry.BROKEN_SWORD, new PriceInfo(1, 1), FAItemRegistry.ANCIENT_SWORD, new PriceInfo(1, 1)));
+        TradeRegistry.registerVillagerTrade(ARCHEOLOGIST_PROFESSION, 5, forEmeralds(Item.byBlock(FABlockRegistry.ANCIENT_STONE), new PriceInfo(2, 20)));
+        TradeRegistry.registerVillagerTrade(ARCHEOLOGIST_PROFESSION, 5, forEmeralds(new ItemStack(FABlockRegistry.FIGURINE.asItem().builtInRegistryHolder(), 1, DataComponentPatch.builder()
+            .set(DataComponents.BLOCK_STATE, new BlockItemStateProperties(new HashMap<>())
+                .with(FigurineBlock.VARIANT, FigurineBlock.EnumType.FIGURINE_MYSTERIOUS))
+            .build()), new PriceInfo(1, 19)));
+        
+        TradeRegistry.registerVillagerTrade(PALAEONTOLOGIST_PROFESSION, 1, forEmeralds(FAItemRegistry.BIOFOSSIL, new PriceInfo(1, 2)));
+        TradeRegistry.registerVillagerTrade(PALAEONTOLOGIST_PROFESSION, 1, emeraldForItems(Item.byBlock(FABlockRegistry.SKULL_BLOCK), new PriceInfo(1, 3)));
+        TradeRegistry.registerVillagerTrade(PALAEONTOLOGIST_PROFESSION, 1, emeraldForItems(Items.BONE, new PriceInfo(1, 17)));
+
+        TradeRegistry.registerVillagerTrade(PALAEONTOLOGIST_PROFESSION, 2, forEmeralds(FAItemRegistry.TARDROP, new PriceInfo(1, 2)));
+        TradeRegistry.registerVillagerTrade(PALAEONTOLOGIST_PROFESSION, 2, forEmeralds(FAItemRegistry.PLANT_FOSSIL, new PriceInfo(1, 3)));
+
+        TradeRegistry.registerVillagerTrade(PALAEONTOLOGIST_PROFESSION, 3, forEmeralds(FAItemRegistry.ICED_MEAT, new PriceInfo(1, 6)));
+        TradeRegistry.registerVillagerTrade(PALAEONTOLOGIST_PROFESSION, 3, forEmeralds(FAItemRegistry.TAR_FOSSIL, new PriceInfo(1, 4)));
+
+        TradeRegistry.registerVillagerTrade(PALAEONTOLOGIST_PROFESSION, 4, forEmeralds(FAItemRegistry.CHICKEN_ESSENCE, new PriceInfo(1, 2)));
+        TradeRegistry.registerVillagerTrade(PALAEONTOLOGIST_PROFESSION, 4, forEmeralds(FAItemRegistry.FAILURESAURUS_FLESH, new PriceInfo(1, 10)));
+        TradeRegistry.registerVillagerTrade(PALAEONTOLOGIST_PROFESSION, 4, forEmeralds(Item.byBlock(FABlockRegistry.PERMAFROST), new PriceInfo(1, 3)));
+
+        TradeRegistry.registerVillagerTrade(PALAEONTOLOGIST_PROFESSION, 5, forEmeralds(FAItemRegistry.SKULL_HELMET, new PriceInfo(1, 5)));
+        TradeRegistry.registerVillagerTrade(PALAEONTOLOGIST_PROFESSION, 5, forEmeralds(FAItemRegistry.RIBCAGE_CHESTPLATE, new PriceInfo(1, 6)));
+        TradeRegistry.registerVillagerTrade(PALAEONTOLOGIST_PROFESSION, 5, forEmeralds(FAItemRegistry.SHIN_LEGGINGS, new PriceInfo(1, 4)));
+        TradeRegistry.registerVillagerTrade(PALAEONTOLOGIST_PROFESSION, 5, forEmeralds(FAItemRegistry.FEET_BOOTS, new PriceInfo(1, 3)));
+        TradeRegistry.registerVillagerTrade(PALAEONTOLOGIST_PROFESSION, 5, new ListEnchantedBookForEmeralds(FAEnchantmentRegistry.ENCHANTMENT_PALEONTOLOGY, new PriceInfo(1, 10)));
+
+        //MapGenStructureIO.registerStructureComponent(VillageComponentArcheologistHouse.class, "archeologist_house");
+        //VillagerRegistry.instance().registerVillageCreationHandler(new VillageArcheologistHouseCreator());
+
+        //MapGenStructureIO.registerStructureComponent(VillageComponentPaleontologistHouse.class, "paleontologist_house");
+        //VillagerRegistry.instance().registerVillageCreationHandler(new VillagePaleontologistHouseCreator());
+    }
+
+    public static class ListEnchantedBookForEmeralds implements VillagerTrades.ItemListing {
+        public ItemStack enchantedItemStack;
+        public PriceInfo priceInfo;
+        private ResourceKey<Enchantment> enchantment;
+
+        public ListEnchantedBookForEmeralds(ResourceKey<Enchantment> enchant, PriceInfo p_i45814_2_) {
             this.enchantedItemStack = new ItemStack(Items.ENCHANTED_BOOK);
             this.priceInfo = p_i45814_2_;
             this.enchantment = enchant;
         }
 
-        public void addMerchantRecipe(IMerchant merchant, MerchantRecipeList recipeList, Random random) {
-            int i = 1;
+        @Nullable
+        @Override
+        public MerchantOffer getOffer(Entity trader, RandomSource random) {
+            var price = random.nextInt(this.priceInfo.min, this.priceInfo.max);
 
-            if (this.priceInfo != null) {
-                i = this.priceInfo.getPrice(random);
-            }
-
-            ItemStack itemstack = new ItemStack(Items.EMERALD, i, 0);
-            ItemStack soldBook = this.enchantedItemStack.copy();
-            ItemEnchantedBook.addEnchantment(soldBook, new EnchantmentData(enchantment, 1 + random.nextInt(2)));
-            recipeList.add(new MerchantRecipe(itemstack, soldBook));
+            ItemStack soldBook = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(trader.level().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(enchantment), 1 + random.nextInt(2)));
+            return new MerchantOffer(new ItemCost(Items.EMERALD, price), soldBook, 12, 1, 0);
         }
     }
 }

@@ -2,63 +2,63 @@ package fossilsarcheology.server.block;
 
 import fossilsarcheology.Revival;
 import fossilsarcheology.server.api.DefaultRenderedItem;
-import fossilsarcheology.server.dimension.AnuTeleporter;
-import net.minecraft.block.Block;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.item.Item;
-import net.minecraft.util.BlockRenderLayer;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumParticleTypes;
-import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import fossilsarcheology.server.fabric.CustomRenderLayerBlock;
+import fossilsarcheology.server.item.FAItemRegistry;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Portal;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
 import java.util.List;
-import java.util.Random;
 
-public class HomePortalBlock extends Block implements DefaultRenderedItem {
+public class HomePortalBlock extends Block implements DefaultRenderedItem, CustomRenderLayerBlock, Portal {
     public HomePortalBlock() {
-        super(Material.PORTAL);
-        this.setResistance(60000000.0F);
-        this.setHardness(60000000.0F);
-        this.setSoundType(SoundType.GLASS);
-        this.setTranslationKey("home_portal");
+        super(Properties.ofFullCopy(Blocks.NETHER_PORTAL)
+            .strength(60000000.0F, 60000000.0F)
+            .sound(SoundType.GLASS));
+        FAItemRegistry.setItemId(this, "home_portal");
     }
 
     @SuppressWarnings("deprecation")
-    public boolean isOpaqueCube(IBlockState state) {
+    public boolean isOpaqueCube(BlockState state) {
         return false;
     }
 
-    @SideOnly(Side.CLIENT)
-    public BlockRenderLayer getRenderLayer() {
-        return BlockRenderLayer.TRANSLUCENT;
+    @Environment(EnvType.CLIENT)
+    public RenderType getRenderLayer() {
+        return RenderType.translucent();
     }
 
     @SuppressWarnings("deprecation")
-    public boolean isFullCube(IBlockState state) {
+    public boolean isFullCube(BlockState state) {
         return false;
     }
 
     @SuppressWarnings("deprecation")
     @Deprecated
-    public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos, AxisAlignedBB entityBox, List<AxisAlignedBB> collidingBoxes, @Nullable Entity entityIn, boolean isActualState) {
+    public void addCollisionBoxToList(BlockState state, Level worldIn, BlockPos pos, AABB entityBox, List<AABB> collidingBoxes, @Nullable Entity entityIn, boolean isActualState) {
     }
 
-    @SuppressWarnings("deprecation")
-    @SideOnly(Side.CLIENT)
-    public boolean shouldSideBeRendered(IBlockState blockState, IBlockAccess blockAccess, BlockPos pos, EnumFacing side) {
-        IBlockState iblockstate = blockAccess.getBlockState(pos.offset(side));
+    @Override
+    protected boolean skipRendering(BlockState blockState, BlockState iblockstate, Direction direction) {
         Block block = iblockstate.getBlock();
 
         if (blockState != iblockstate) {
@@ -67,33 +67,22 @@ public class HomePortalBlock extends Block implements DefaultRenderedItem {
         if (block == this) {
             return false;
         }
-        return super.shouldSideBeRendered(blockState, blockAccess, pos, side);
+        return super.skipRendering(blockState, iblockstate, direction);
     }
 
     @Override
-    public Item getItemDropped(IBlockState state, Random rand, int fortune) {
-        return null;
-    }
-
-    @Override
-    public void onEntityCollision(World world, BlockPos pos, IBlockState state, Entity entity) {
-        if ((!entity.isBeingRidden()) && (entity.getPassengers().isEmpty()) && (entity instanceof EntityPlayerMP)) {
-            EntityPlayerMP thePlayer = (EntityPlayerMP) entity;
-            if (thePlayer.timeUntilPortal > 0) {
-                thePlayer.timeUntilPortal = 10;
-            } else if (thePlayer.dimension != 0) {
-                thePlayer.timeUntilPortal = 10;
-                thePlayer.changeDimension(Revival.CONFIG_OPTIONS.homePortalExitDimension, new AnuTeleporter(Revival.CONFIG_OPTIONS.homePortalExitDimension));
-            }
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        if (entity.canUsePortal(false)) {
+            entity.setAsInsidePortal(this, pos);
         }
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
-    public void randomDisplayTick(IBlockState stateIn, World world, BlockPos pos, Random rand) {
-        super.randomDisplayTick(stateIn, world, pos, rand);
+    @Environment(EnvType.CLIENT)
+    public void animateTick(BlockState stateIn, Level world, BlockPos pos, RandomSource rand) {
+        super.animateTick(stateIn, world, pos, rand);
         if (rand.nextInt(100) == 0) {
-            world.playSound((double) pos.getX() + 0.5D, (double) pos.getY() + 0.5D, (double) pos.getZ() + 0.5D, SoundEvents.BLOCK_PORTAL_AMBIENT, SoundCategory.BLOCKS, 1.5F, rand.nextFloat() * 0.4F + 0.8F, false);
+            world.playLocalSound((double) pos.getX() + 0.5D, (double) pos.getY() + 0.5D, (double) pos.getZ() + 0.5D, SoundEvents.PORTAL_AMBIENT, SoundSource.BLOCKS, 1.5F, rand.nextFloat() * 0.4F + 0.8F, false);
         }
         int x = pos.getX();
         int y = pos.getY();
@@ -105,14 +94,39 @@ public class HomePortalBlock extends Block implements DefaultRenderedItem {
                 }
                 if (rand.nextInt(16) == 0) {
                     for (int j1 = y; j1 <= y + 1; ++j1) {
-                        if (!world.isAirBlock(new BlockPos((l - x) / 2 + x, j1, (i1 - z) / 2 + z))) {
+                        if (!world.isEmptyBlock(new BlockPos((l - x) / 2 + x, j1, (i1 - z) / 2 + z))) {
                             break;
                         }
-                        world.spawnParticle(EnumParticleTypes.PORTAL, x + 0.5D, y + 0.5D, z + 0.5D, (double) ((float) (l - x) + rand.nextFloat()) - 0.5D, (float) (j1 - y) - rand.nextFloat() - 1.0F, (double) ((float) (i1 - z) + rand.nextFloat()) - 0.5D);
+                        world.addParticle(ParticleTypes.PORTAL, x + 0.5D, y + 0.5D, z + 0.5D, (double) ((float) (l - x) + rand.nextFloat()) - 0.5D, (float) (j1 - y) - rand.nextFloat() - 1.0F, (double) ((float) (i1 - z) + rand.nextFloat()) - 0.5D);
                     }
                 }
             }
         }
     }
 
+    @Nullable
+    @Override
+    public DimensionTransition getPortalDestination(ServerLevel level, Entity e, BlockPos pos) {
+        if (!level.dimension().equals(Revival.CONFIG_OPTIONS.homePortalExitDimension)) {
+            return new DimensionTransition(level.getServer().getLevel(Revival.CONFIG_OPTIONS.homePortalExitDimension), e, entity -> {
+                if (entity instanceof ServerPlayer serverPlayer && serverPlayer.getRespawnPosition() != null && serverPlayer.getRespawnDimension().equals(Revival.CONFIG_OPTIONS.homePortalExitDimension)) {
+                    BlockPos bedPos = ((ServerPlayer) entity).getRespawnPosition();
+                    entity.absMoveTo(bedPos.getX() + 0.5D, bedPos.getY() + 1.5D, bedPos.getZ() + 0.5D, 0.0F, 0.0F);
+
+                } else {
+                    BlockPos height = entity.level().getHeightmapPos(Heightmap.Types.WORLD_SURFACE, entity.blockPosition());
+                    entity.absMoveTo(height.getX() + 0.5D, Math.max(height.getY(), 64) + 0.5D, height.getZ() + 0.5D, entity.getYRot(), 0.0F);
+                }
+
+                entity.setDeltaMovement(0.0, 0.0, 0.0);
+            });
+        }
+
+        return null;
+    }
+
+    @Override
+    public int getPortalTransitionTime(ServerLevel level, Entity entity) {
+        return 10;
+    }
 }

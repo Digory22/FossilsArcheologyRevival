@@ -2,9 +2,9 @@ package fossilsarcheology.server.entity.ai;
 
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.entity.prehistoric.PrehistoricEntityTypeAI;
-import net.minecraft.entity.ai.EntityAIPanic;
+import net.minecraft.world.entity.ai.goal.PanicGoal;
 
-public class DinoAIPanic extends EntityAIPanic {
+public class DinoAIPanic extends PanicGoal {
     EntityPrehistoric prehistoric;
 
     public DinoAIPanic(EntityPrehistoric prehistoric, double speed) {
@@ -12,15 +12,15 @@ public class DinoAIPanic extends EntityAIPanic {
         this.prehistoric = prehistoric;
     }
 
-    public boolean shouldExecute() {
+    public boolean canUse() {
         if (prehistoric.aiResponseType() != PrehistoricEntityTypeAI.Response.SCARED) {
             return false;
         }
-        return super.shouldExecute();
+        return super.canUse();
     }
 
-    public void startExecuting() {
-        super.startExecuting();
+    public void start() {
+        super.start();
         prehistoric.isRunningAway = true;
     }
 }

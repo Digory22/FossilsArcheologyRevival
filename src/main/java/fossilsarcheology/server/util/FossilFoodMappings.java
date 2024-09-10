@@ -3,20 +3,31 @@ package fossilsarcheology.server.util;
 import fossilsarcheology.server.block.FABlockRegistry;
 import fossilsarcheology.server.entity.prehistoric.*;
 import fossilsarcheology.server.item.FAItemRegistry;
-import net.minecraft.entity.monster.*;
-import net.minecraft.entity.passive.*;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.init.Blocks;
-import net.minecraft.init.Items;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.animal.*;
+import net.minecraft.world.entity.animal.horse.Horse;
+import net.minecraft.world.entity.animal.horse.Llama;
+import net.minecraft.world.entity.monster.CaveSpider;
+import net.minecraft.world.entity.monster.Guardian;
+import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 
 @SuppressWarnings({"ConstantConditions"})
 public class FossilFoodMappings {
 
     public static void register() {
-        FoodMappings.INSTANCE.addPlant(new ItemStack(Items.REEDS), 15);
+        FoodMappings.INSTANCE.addPlant(new ItemStack(Items.SUGAR_CANE), 15);
         FoodMappings.INSTANCE.addPlant(new ItemStack(Items.WHEAT), 13);
         FoodMappings.INSTANCE.addPlant(new ItemStack(Items.MELON), 10);
         FoodMappings.INSTANCE.addPlant(new ItemStack(Items.APPLE), 20);
@@ -37,30 +48,44 @@ public class FossilFoodMappings {
         FoodMappings.INSTANCE.addPlant(Blocks.CARROTS, 20);
         FoodMappings.INSTANCE.addPlant(Blocks.WHEAT, 10);
         FoodMappings.INSTANCE.addPlant(Blocks.HAY_BLOCK, 90);
-        FoodMappings.INSTANCE.addPlant(Blocks.LEAVES, 20);
-        FoodMappings.INSTANCE.addPlant(Blocks.MELON_BLOCK, 65);
+        for (Holder<Block> leaves : BuiltInRegistries.BLOCK.getTagOrEmpty(BlockTags.LEAVES)) {
+            if (leaves.isBound()) {
+                FoodMappings.INSTANCE.addPlant(leaves.value(), 20);
+            }
+        }
+        FoodMappings.INSTANCE.addPlant(Blocks.MELON, 65);
         FoodMappings.INSTANCE.addPlant(Blocks.BROWN_MUSHROOM, 15);
         FoodMappings.INSTANCE.addPlant(Blocks.RED_MUSHROOM, 15);
-        FoodMappings.INSTANCE.addPlant(Blocks.RED_FLOWER, 5);
-        FoodMappings.INSTANCE.addPlant(Blocks.YELLOW_FLOWER, 5);
+        FoodMappings.INSTANCE.addPlant(Blocks.POPPY, 5);
+        FoodMappings.INSTANCE.addPlant(Blocks.DANDELION, 5);
         FoodMappings.INSTANCE.addPlant(Blocks.POTATOES, 25);
         FoodMappings.INSTANCE.addPlant(Blocks.PUMPKIN, 30);
-        FoodMappings.INSTANCE.addPlant(Blocks.REEDS, 15);
-        FoodMappings.INSTANCE.addPlant(Blocks.SAPLING, 15);
-        FoodMappings.INSTANCE.addPlant(Blocks.TALLGRASS, 5);
-        FoodMappings.INSTANCE.addPlant(Blocks.WATERLILY, 15);
+        FoodMappings.INSTANCE.addPlant(Blocks.SUGAR_CANE, 15);
+        for (Holder<Block> block : BuiltInRegistries.BLOCK.getTagOrEmpty(BlockTags.SAPLINGS)) {
+            if (block.isBound()) {
+                FoodMappings.INSTANCE.addPlant(block.value(), 15);
+            }
+        }
+        FoodMappings.INSTANCE.addPlant(Blocks.TALL_GRASS, 5);
+        FoodMappings.INSTANCE.addPlant(Blocks.LILY_PAD, 15);
         FoodMappings.INSTANCE.addPlant(FABlockRegistry.FERNS, 10);
         FoodMappings.INSTANCE.addPlant(FABlockRegistry.PALM_LEAVES, 40);
         FoodMappings.INSTANCE.addPlant(Blocks.CHORUS_FLOWER, 20);
         FoodMappings.INSTANCE.addPlant(Blocks.CHORUS_PLANT, 10);
         FoodMappings.INSTANCE.addPlant(new ItemStack(Items.CHORUS_FRUIT), 15);
 
-        FoodMappings.INSTANCE.addFish(new ItemStack(Items.FISH), 20);
-        FoodMappings.INSTANCE.addFish(new ItemStack(Items.FISH, 1, 1), 20);
-        FoodMappings.INSTANCE.addFish(new ItemStack(Items.FISH, 1, 2), 15);
-        FoodMappings.INSTANCE.addFish(new ItemStack(Items.FISH, 1, 3), 15);
-        FoodMappings.INSTANCE.addFish(new ItemStack(Items.COOKED_FISH), 45);
-        FoodMappings.INSTANCE.addFish(new ItemStack(Items.COOKED_FISH, 1, 1), 45);
+        for (Holder<Item> item : BuiltInRegistries.ITEM.getTagOrEmpty(ConventionalItemTags.RAW_FISHES_FOODS)) {
+            if (item.isBound()) {
+                FoodMappings.INSTANCE.addFish(new ItemStack(item), 20);
+            }
+        }
+
+        for (Holder<Item> item : BuiltInRegistries.ITEM.getTagOrEmpty(ConventionalItemTags.COOKED_FISHES_FOODS)) {
+            if (item.isBound()) {
+                FoodMappings.INSTANCE.addFish(new ItemStack(item), 45);
+            }
+        }
+
         FoodMappings.INSTANCE.addFish(new ItemStack(FAItemRegistry.SJL), 65);
 
         FoodMappings.INSTANCE.addMeat(new ItemStack(Items.COOKED_BEEF), 60);
@@ -98,23 +123,23 @@ public class FossilFoodMappings {
             }
         }
 
-        FoodMappings.INSTANCE.addMeat(EntityPlayer.class, 27);
-        FoodMappings.INSTANCE.addMeat(EntityPlayerMP.class, 27);
-        FoodMappings.INSTANCE.addMeat(EntityVillager.class, 27);
-        FoodMappings.INSTANCE.addMeat(EntityZombie.class, 23);
-        FoodMappings.INSTANCE.addMeat(EntityChicken.class, 5);
-        FoodMappings.INSTANCE.addMeat(EntityRabbit.class, 7);
-        FoodMappings.INSTANCE.addMeat(EntityParrot.class, 1);
-        FoodMappings.INSTANCE.addMeat(EntityLlama.class, 35);
-        FoodMappings.INSTANCE.addMeat(EntityPolarBear.class, 60);
-        FoodMappings.INSTANCE.addMeat(EntityCow.class, 40);
-        FoodMappings.INSTANCE.addMeat(EntityHorse.class, 55);
-        FoodMappings.INSTANCE.addMeat(EntityPig.class, 20);
-        FoodMappings.INSTANCE.addMeat(EntitySheep.class, 35);
-        FoodMappings.INSTANCE.addMeat(EntitySquid.class, 30);
-        FoodMappings.INSTANCE.addMeat(EntityWolf.class, 15);
-        FoodMappings.INSTANCE.addMeat(EntityOcelot.class, 10);
-        FoodMappings.INSTANCE.addMeat(EntityGuardian.class, 65);
+        FoodMappings.INSTANCE.addMeat(Player.class, 27);
+        FoodMappings.INSTANCE.addMeat(ServerPlayer.class, 27);
+        FoodMappings.INSTANCE.addMeat(Villager.class, 27);
+        FoodMappings.INSTANCE.addMeat(Zombie.class, 23);
+        FoodMappings.INSTANCE.addMeat(Chicken.class, 5);
+        FoodMappings.INSTANCE.addMeat(Rabbit.class, 7);
+        FoodMappings.INSTANCE.addMeat(Parrot.class, 1);
+        FoodMappings.INSTANCE.addMeat(Llama.class, 35);
+        FoodMappings.INSTANCE.addMeat(PolarBear.class, 60);
+        FoodMappings.INSTANCE.addMeat(Cow.class, 40);
+        FoodMappings.INSTANCE.addMeat(Horse.class, 55);
+        FoodMappings.INSTANCE.addMeat(Pig.class, 20);
+        FoodMappings.INSTANCE.addMeat(Sheep.class, 35);
+        FoodMappings.INSTANCE.addMeat(Squid.class, 30);
+        FoodMappings.INSTANCE.addMeat(Wolf.class, 15);
+        FoodMappings.INSTANCE.addMeat(Ocelot.class, 10);
+        FoodMappings.INSTANCE.addMeat(Guardian.class, 65);
         FoodMappings.INSTANCE.addMeat(EntityNautilus.class, 100);
         FoodMappings.INSTANCE.addMeat(EntityTriceratops.class, 120);
         FoodMappings.INSTANCE.addMeat(EntityVelociraptor.class, 20);
@@ -165,13 +190,13 @@ public class FossilFoodMappings {
         FoodMappings.INSTANCE.addFish(EntityCoelacanth.class, 40);
         FoodMappings.INSTANCE.addFish(EntityAlligatorGar.class, 50);
         FoodMappings.INSTANCE.addFish(EntitySturgeon.class, 50);
-        FoodMappings.INSTANCE.addFish(EntitySquid.class, 40);
+        FoodMappings.INSTANCE.addFish(Squid.class, 40);
         FoodMappings.INSTANCE.addFish(EntityTiktaalik.class, 40);
         FoodMappings.INSTANCE.addFish(EntityCrassigyrinus.class, 35);
         FoodMappings.INSTANCE.addMeat(EntityDiplocaulus.class, 20);
         FoodMappings.INSTANCE.addFish(EntityDiplocaulus.class, 20);
-        FoodMappings.INSTANCE.addInsect(EntitySpider.class, 30);
-        FoodMappings.INSTANCE.addInsect(EntityCaveSpider.class, 15);
+        FoodMappings.INSTANCE.addInsect(Spider.class, 30);
+        FoodMappings.INSTANCE.addInsect(CaveSpider.class, 15);
         FoodMappings.INSTANCE.addMeatEntity("rats:rat", 5);
         FoodMappings.INSTANCE.addMeatEntity("historicizedmedicine:rat", 5);
         FoodMappings.INSTANCE.addMeatEntity("bewitchment:lizard", 3);
@@ -509,7 +534,8 @@ public class FossilFoodMappings {
         FoodMappings.INSTANCE.addEgg("foodEgg", 7);
         FoodMappings.INSTANCE.addEgg("eggCookable", 7);
         FoodMappings.INSTANCE.addEgg("listAllEgg", 7);
-    
+
+        /*
         FoodMappings.INSTANCE.addFish(new ItemStack(Item.getByNameOrId("abyssaldepths:cooked_butterflyfish")), 7);
         FoodMappings.INSTANCE.addFish(new ItemStack(Item.getByNameOrId("abyssaldepths:spotfin_butterflyfish")), 5);
         FoodMappings.INSTANCE.addFish(new ItemStack(Item.getByNameOrId("abyssaldepths:raccoon_butterflyfish")), 5);
@@ -519,5 +545,6 @@ public class FossilFoodMappings {
     
         FoodMappings.INSTANCE.addFish(new ItemStack(Item.getByNameOrId("betteranimalsplus:eel_meat_raw")), 6);
         FoodMappings.INSTANCE.addFish(new ItemStack(Item.getByNameOrId("betteranimalsplus:eel_meat_cooked")), 8);
+         */
     }
 }

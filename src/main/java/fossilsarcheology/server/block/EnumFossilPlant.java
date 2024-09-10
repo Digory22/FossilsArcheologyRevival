@@ -1,13 +1,17 @@
 package fossilsarcheology.server.block;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+
+import java.util.Locale;
 
 import static fossilsarcheology.server.block.FourTallFlowerBlock.LAYER;
 
-public enum EnumFossilPlant {
+public enum EnumFossilPlant implements StringRepresentable {
     DILLHOFFIA(Type.SINGLE, FABlockRegistry.DILLHOFFIA_FLOWER),
     SARRACINA(Type.SINGLE, FABlockRegistry.SARRACENIA_FLOWER),
     CEPHALOTAXUS(Type.SINGLE, FABlockRegistry.CEPHALOTAXUS_FLOWER),
@@ -37,17 +41,17 @@ public enum EnumFossilPlant {
         this.placeBlock = placeBlock;
     }
 
-    public void onPlace(World world, BlockPos pos) {
+    public void onPlace(Level world, BlockPos pos) {
         if (type == Type.DOUBLE) {
-            world.setBlockState(pos, placeBlock[0].getDefaultState().withProperty(TallFlowerBlock.HALF, TallFlowerBlock.EnumBlockHalf.LOWER));
-            world.setBlockState(pos.up(), placeBlock[0].getDefaultState().withProperty(TallFlowerBlock.HALF, TallFlowerBlock.EnumBlockHalf.UPPER));
+            world.setBlockAndUpdate(pos, placeBlock[0].defaultBlockState().setValue(TallFlowerBlock.HALF, DoubleBlockHalf.LOWER));
+            world.setBlockAndUpdate(pos.above(), placeBlock[0].defaultBlockState().setValue(TallFlowerBlock.HALF, DoubleBlockHalf.UPPER));
         } else if (type == Type.FOUR) {
-            world.setBlockState(pos, placeBlock[0].getDefaultState().withProperty(LAYER, 0), 2);
-            world.setBlockState(pos.up(), placeBlock[0].getDefaultState().withProperty(LAYER, 1), 2);
-            world.setBlockState(pos.up(2), placeBlock[0].getDefaultState().withProperty(LAYER, 2), 2);
-            world.setBlockState(pos.up(3), placeBlock[0].getDefaultState().withProperty(LAYER, 3), 2);
+            world.setBlock(pos, placeBlock[0].defaultBlockState().setValue(LAYER, 0), 2);
+            world.setBlock(pos.above(), placeBlock[0].defaultBlockState().setValue(LAYER, 1), 2);
+            world.setBlock(pos.above(2), placeBlock[0].defaultBlockState().setValue(LAYER, 2), 2);
+            world.setBlock(pos.above(3), placeBlock[0].defaultBlockState().setValue(LAYER, 3), 2);
         } else {
-            world.setBlockState(pos, placeBlock[0].getDefaultState());
+            world.setBlockAndUpdate(pos, placeBlock[0].defaultBlockState());
         }
     }
 
@@ -65,8 +69,13 @@ public enum EnumFossilPlant {
         return 1;
     }
 
-    public IBlockState defaultState() {
-        return placeBlock[0].getDefaultState();
+    public BlockState defaultState() {
+        return placeBlock[0].defaultBlockState();
+    }
+
+    @Override
+    public String getSerializedName() {
+        return this.name().toLowerCase(Locale.ENGLISH);
     }
 
     enum Type {

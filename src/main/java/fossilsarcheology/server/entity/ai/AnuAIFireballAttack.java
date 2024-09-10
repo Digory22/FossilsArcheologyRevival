@@ -1,15 +1,17 @@
 package fossilsarcheology.server.entity.ai;
 
 import fossilsarcheology.server.entity.monster.EntityAnu;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.IRangedAttackMob;
-import net.minecraft.entity.ai.EntityAIBase;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.monster.RangedAttackMob;
 
-public class AnuAIFireballAttack extends EntityAIBase {
+import java.util.EnumSet;
+
+public class AnuAIFireballAttack extends Goal {
     private final EntityAnu entityHost;
-    private final IRangedAttackMob rangedAttackEntityHost;
-    private EntityLivingBase attackTarget;
+    private final RangedAttackMob rangedAttackEntityHost;
+    private LivingEntity attackTarget;
     private int rangedAttackTime;
     private double entityMoveSpeed;
     private int field_75318_f;
@@ -25,7 +27,7 @@ public class AnuAIFireballAttack extends EntityAIBase {
     public AnuAIFireballAttack(EntityAnu anu, double d, int i0, int i1, float f) {
         this.rangedAttackTime = -1;
 
-        if (!(anu instanceof EntityLivingBase)) {
+        if (!(anu instanceof LivingEntity)) {
             throw new IllegalArgumentException("ArrowAttackGoal requires Mob implements RangedAttackMob");
         } else {
             this.rangedAttackEntityHost = anu;
@@ -35,35 +37,32 @@ public class AnuAIFireballAttack extends EntityAIBase {
             this.maxRangedAttackTime = i1;
             this.field_96562_i = f;
             this.field_82642_h = f * f;
-            this.setMutexBits(3);
+            this.setFlags(EnumSet.of(Flag.TARGET));
         }
     }
 
     /**
-     * Returns whether the EntityAIBase should begin execution.
+     * Returns whether the Goal should begin execution.
      */
     @Override
-    public boolean shouldExecute() {
-        EntityLivingBase entitylivingbase = this.entityHost.getAttackTarget();
+    public boolean canUse() {
+        LivingEntity LivingEntity = this.entityHost.getTarget();
 
-        if (entitylivingbase == null) {
+        if (LivingEntity == null) {
             return false;
         } else {
-            this.attackTarget = entitylivingbase;
+            this.attackTarget = LivingEntity;
             return entityHost.getAttackMode() == 1;
         }
     }
 
     @Override
-    public boolean shouldContinueExecuting() {
-        return this.shouldExecute() || !this.entityHost.getNavigator().noPath();
+    public boolean canContinueToUse() {
+        return this.canUse() || !this.entityHost.getNavigation().isDone();
     }
 
-    /**
-     * Resets the task
-     */
     @Override
-    public void resetTask() {
+    public void stop() {
         this.attackTarget = null;
         this.field_75318_f = 0;
         this.rangedAttackTime = -1;
@@ -73,9 +72,9 @@ public class AnuAIFireballAttack extends EntityAIBase {
      * Updates the task
      */
     @Override
-    public void updateTask() {
-        double d0 = this.entityHost.getDistanceSq(this.attackTarget.posX, this.attackTarget.getEntityBoundingBox().minY, this.attackTarget.posZ);
-        boolean flag = this.entityHost.getEntitySenses().canSee(this.attackTarget);
+    public void tick() {
+        double d0 = this.entityHost.distanceToSqr(this.attackTarget.getX(), this.attackTarget.getBoundingBox().minY, this.attackTarget.getZ());
+        boolean flag = this.entityHost.getSensing().hasLineOfSight(this.attackTarget);
 
         if (flag) {
             ++this.field_75318_f;
@@ -84,12 +83,12 @@ public class AnuAIFireballAttack extends EntityAIBase {
         }
 
         if (d0 <= (double) this.field_82642_h && this.field_75318_f >= 20) {
-            this.entityHost.getNavigator().clearPath();
+            this.entityHost.getNavigation().stop();
         } else {
-            this.entityHost.getNavigator().tryMoveToEntityLiving(this.attackTarget, this.entityMoveSpeed);
+            this.entityHost.getNavigation().moveTo(this.attackTarget, this.entityMoveSpeed);
         }
 
-        this.entityHost.getLookHelper().setLookPositionWithEntity(this.attackTarget, 30.0F, 30.0F);
+        this.entityHost.getLookControl().setLookAt(this.attackTarget, 30.0F, 30.0F);
         float f;
 
         if (--this.rangedAttackTime == 0) {
@@ -97,7 +96,7 @@ public class AnuAIFireballAttack extends EntityAIBase {
                 return;
             }
 
-            f = MathHelper.sqrt(d0) / this.field_96562_i;
+            f = Mth.sqrt((float) d0) / this.field_96562_i;
             float f1 = f;
 
             if (f < 0.1F) {
@@ -108,11 +107,11 @@ public class AnuAIFireballAttack extends EntityAIBase {
                 f1 = 1.0F;
             }
 
-            this.rangedAttackEntityHost.attackEntityWithRangedAttack(this.attackTarget, f1);
-            this.rangedAttackTime = MathHelper.floor(f * (float) (this.maxRangedAttackTime - this.field_96561_g) + (float) this.field_96561_g);
+            this.rangedAttackEntityHost.performRangedAttack(this.attackTarget, f1);
+            this.rangedAttackTime = Mth.floor(f * (float) (this.maxRangedAttackTime - this.field_96561_g) + (float) this.field_96561_g);
         } else if (this.rangedAttackTime < 0) {
-            f = MathHelper.sqrt(d0) / this.field_96562_i;
-            this.rangedAttackTime = MathHelper.floor(f * (float) (this.maxRangedAttackTime - this.field_96561_g) + (float) this.field_96561_g);
+            f = Mth.sqrt((float) d0) / this.field_96562_i;
+            this.rangedAttackTime = Mth.floor(f * (float) (this.maxRangedAttackTime - this.field_96561_g) + (float) this.field_96561_g);
         }
     }
 }

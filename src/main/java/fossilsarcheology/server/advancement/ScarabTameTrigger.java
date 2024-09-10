@@ -5,25 +5,26 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
-import net.minecraft.advancements.ICriterionTrigger;
-import net.minecraft.advancements.PlayerAdvancements;
-import net.minecraft.advancements.critereon.AbstractCriterionInstance;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.util.ResourceLocation;
+import com.mojang.serialization.Codec;
+import fossilsarcheology.server.fabric.advancements.AbstractCriterionInstance;
+import net.minecraft.advancements.CriterionTrigger;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.PlayerAdvancements;
+import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public class ScarabTameTrigger implements ICriterionTrigger<ScarabTameTrigger.Instance> {
-    private static final ResourceLocation ID = new ResourceLocation("fossil:scarab_tame");
+public class ScarabTameTrigger implements CriterionTrigger<ScarabTameTrigger.Instance> {
+    private static final ResourceLocation ID = ResourceLocation.parse("fossil:scarab_tame");
     private final Map<PlayerAdvancements, ScarabTameTrigger.Listeners> listeners = Maps.newHashMap();
 
     public ResourceLocation getId() {
         return ID;
     }
 
-    public void addListener(PlayerAdvancements playerAdvancementsIn, Listener<ScarabTameTrigger.Instance> listener) {
+    public void addPlayerListener(PlayerAdvancements playerAdvancementsIn, Listener<ScarabTameTrigger.Instance> listener) {
         ScarabTameTrigger.Listeners dNATrigger$listeners = this.listeners.get(playerAdvancementsIn);
 
         if (dNATrigger$listeners == null) {
@@ -34,7 +35,7 @@ public class ScarabTameTrigger implements ICriterionTrigger<ScarabTameTrigger.In
         dNATrigger$listeners.add(listener);
     }
 
-    public void removeListener(PlayerAdvancements playerAdvancementsIn, Listener<ScarabTameTrigger.Instance> listener) {
+    public void removePlayerListener(PlayerAdvancements playerAdvancementsIn, Listener<ScarabTameTrigger.Instance> listener) {
         ScarabTameTrigger.Listeners dNATrigger$listeners = this.listeners.get(playerAdvancementsIn);
 
         if (dNATrigger$listeners != null) {
@@ -46,7 +47,7 @@ public class ScarabTameTrigger implements ICriterionTrigger<ScarabTameTrigger.In
         }
     }
 
-    public void removeAllListeners(PlayerAdvancements playerAdvancementsIn) {
+    public void removePlayerListeners(PlayerAdvancements playerAdvancementsIn) {
         this.listeners.remove(playerAdvancementsIn);
     }
 
@@ -54,7 +55,12 @@ public class ScarabTameTrigger implements ICriterionTrigger<ScarabTameTrigger.In
         return new ScarabTameTrigger.Instance();
     }
 
-    public void trigger(EntityPlayerMP player) {
+    @Override
+    public Codec<Instance> codec() {
+        return Codec.unit(Instance::new);
+    }
+
+    public void trigger(ServerPlayer player) {
         ScarabTameTrigger.Listeners dNATrigger$listeners = this.listeners.get(player.getAdvancements());
         if (dNATrigger$listeners != null) {
             dNATrigger$listeners.trigger(player);
@@ -92,11 +98,11 @@ public class ScarabTameTrigger implements ICriterionTrigger<ScarabTameTrigger.In
             this.listeners.remove(listener);
         }
 
-        public void trigger(EntityPlayerMP player) {
+        public void trigger(ServerPlayer player) {
             List<Listener<ScarabTameTrigger.Instance>> list = null;
 
             for (Listener<ScarabTameTrigger.Instance> listener : this.listeners) {
-                if (listener.getCriterionInstance().test()) {
+                if (listener.trigger().test()) {
                     if (list == null) {
                         list = Lists.newArrayList();
                     }
@@ -107,7 +113,7 @@ public class ScarabTameTrigger implements ICriterionTrigger<ScarabTameTrigger.In
 
             if (list != null) {
                 for (Listener<ScarabTameTrigger.Instance> listener1 : list) {
-                    listener1.grantCriterion(this.playerAdvancements);
+                    listener1.run(this.playerAdvancements);
                 }
             }
         }

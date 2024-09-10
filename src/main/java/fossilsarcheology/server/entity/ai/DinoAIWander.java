@@ -2,13 +2,15 @@ package fossilsarcheology.server.entity.ai;
 
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoricFlocking;
-import net.minecraft.entity.ai.EntityAIBase;
-import net.minecraft.entity.ai.RandomPositionGenerator;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.entity.ai.util.LandRandomPos;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
+import java.util.EnumSet;
 
-public class DinoAIWander extends EntityAIBase {
+public class DinoAIWander extends Goal {
     protected final EntityPrehistoric entity;
     protected final double speed;
     protected double x;
@@ -25,13 +27,13 @@ public class DinoAIWander extends EntityAIBase {
         this.entity = creatureIn;
         this.speed = speedIn;
         this.executionChance = chance;
-        this.setMutexBits(1);
+        this.setFlags(EnumSet.of(Flag.MOVE));
     }
 
     /**
-     * Returns whether the EntityAIBase should begin execution.
+     * Returns whether the Goal should begin execution.
      */
-    public boolean shouldExecute() {
+    public boolean canUse() {
         if (!entity.shouldWander || entity.isMovementBlockedSoft()) {
             return false;
         }
@@ -39,16 +41,16 @@ public class DinoAIWander extends EntityAIBase {
             return false;
         }
         if (!this.mustUpdate) {
-            if (this.entity.getIdleTime() >= 100) {
+            if (this.entity.getNoActionTime() >= 100) {
                 return false;
             }
 
-            if (this.entity.getRNG().nextInt(this.executionChance) != 0) {
+            if (this.entity.getRandom().nextInt(this.executionChance) != 0) {
                 return false;
             }
         }
 
-        Vec3d vec3d = this.getPosition();
+        Vec3 vec3d = this.getPosition();
 
         if (vec3d == null) {
             return false;
@@ -57,33 +59,33 @@ public class DinoAIWander extends EntityAIBase {
             this.y = vec3d.y;
             this.z = vec3d.z;
             this.mustUpdate = false;
-            this.entity.getNavigator().tryMoveToXYZ(this.x, this.y, this.z, this.speed);
+            this.entity.getNavigation().moveTo(this.x, this.y, this.z, this.speed);
             return true;
         }
     }
 
     @Nullable
-    protected Vec3d getPosition() {
+    protected Vec3 getPosition() {
         if (this.entity.isInWater()) {
-            Vec3d vec3d = RandomPositionGenerator.getLandPos(this.entity, 30, 8);
-            return vec3d == null ? RandomPositionGenerator.findRandomTarget(this.entity, 10, 7) : vec3d;
+            Vec3 vec3d = LandRandomPos.getPos(this.entity, 30, 8);
+            return vec3d == null ? DefaultRandomPos.getPos(this.entity, 10, 7) : vec3d;
         } else {
-            return this.entity.getRNG().nextFloat() >= 0.001D ? RandomPositionGenerator.getLandPos(this.entity, 10, 7) : RandomPositionGenerator.findRandomTarget(this.entity, 10, 7);
+            return this.entity.getRandom().nextFloat() >= 0.001D ? LandRandomPos.getPos(this.entity, 10, 7) : DefaultRandomPos.getPos(this.entity, 10, 7);
         }
     }
 
     /**
-     * Returns whether an in-progress EntityAIBase should continue executing
+     * Returns whether an in-progress Goal should continue executing
      */
-    public boolean shouldContinueExecuting() {
-        return !this.entity.getNavigator().noPath();
+    public boolean canContinueToUse() {
+        return !this.entity.getNavigation().isDone();
     }
 
     /**
      * Execute a one shot task or start executing a continuous task
      */
-    public void startExecuting() {
-        this.entity.getNavigator().tryMoveToXYZ(this.x, this.y, this.z, this.speed);
+    public void start() {
+        this.entity.getNavigation().moveTo(this.x, this.y, this.z, this.speed);
     }
 
     /**

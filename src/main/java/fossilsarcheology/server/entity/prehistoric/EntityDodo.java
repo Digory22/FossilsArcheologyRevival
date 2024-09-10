@@ -2,22 +2,23 @@ package fossilsarcheology.server.entity.prehistoric;
 
 import com.google.common.base.Predicate;
 import fossilsarcheology.client.sound.FASoundRegistry;
+import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.entity.ai.*;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.ai.EntityAISit;
-import net.minecraft.entity.ai.EntityAISwimming;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Items;
-import net.minecraft.item.Item;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.world.World;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 
 public class EntityDodo extends EntityPrehistoric {
 
-    public EntityDodo(World world) {
-        super(world, PrehistoricEntityType.DODO, 1, 1, 4, 10, 0.15, 0.25, 0, 0);
+    public EntityDodo(Level world) {
+        super(FAEntityRegistry.getSingleTypeFromClass(EntityDodo.class), world, PrehistoricEntityType.DODO, 1, 1, 4, 10, 0.15, 0.25, 0, 0);
         this.setActualSize(0.8F, 0.7F);
         this.nearByMobsAllowed = 10;
         minSize = 0.4F;
@@ -30,17 +31,17 @@ public class EntityDodo extends EntityPrehistoric {
     }
 
     public void initEntityAI() {
-        this.tasks.addTask(1, new DinoMeleeAttackAI(this, 1.0D, false));
-        this.tasks.addTask(1, new EntityAISwimming(this));
-        this.tasks.addTask(2, this.aiSit = new EntityAISit(this));
-        this.tasks.addTask(3, new DinoAIWander(this, 1.0D));
-        this.tasks.addTask(3, new DinoAIEatFeedersAndBlocks(this));
-        this.targetTasks.addTask(0, new DinoAIEatItems(this));
-        this.tasks.addTask(4, new DinoAIPanic(this, 1.5D));
-        this.tasks.addTask(6, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
-        this.tasks.addTask(7, new DinoAIWatchClosest(this, EntityPlayer.class, 8.0F));
-        this.tasks.addTask(7, new DinoAILookIdle(this));
-        this.targetTasks.addTask(4, new DinoAIHunt(this, EntityLivingBase.class, true, (Predicate<Entity>) entity -> entity instanceof EntityLivingBase));
+        this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.0D, false));
+        this.goalSelector.addGoal(1, new FloatGoal(this));
+        this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
+        this.goalSelector.addGoal(3, new DinoAIWander(this, 1.0D));
+        this.goalSelector.addGoal(3, new DinoAIEatFeedersAndBlocks(this));
+        this.targetSelector.addGoal(0, new DinoAIEatItems(this));
+        this.goalSelector.addGoal(4, new DinoAIPanic(this, 1.5D));
+        this.goalSelector.addGoal(6, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
+        this.goalSelector.addGoal(7, new DinoAIWatchClosest(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(7, new DinoAILookIdle(this));
+        this.targetSelector.addGoal(4, new DinoAIHunt(this, LivingEntity.class, true, (Predicate<Entity>) entity -> entity instanceof LivingEntity));
     }
 
     @Override
@@ -135,8 +136,8 @@ public class EntityDodo extends EntityPrehistoric {
     }
 
     @Override
-    public boolean isChild() {
-        return !this.isSkeleton() && super.isChild();
+    public boolean isBaby() {
+        return !this.isSkeleton() && super.isBaby();
     }
 
     @Override
@@ -145,18 +146,18 @@ public class EntityDodo extends EntityPrehistoric {
     }
 
     @Override
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
-        if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 12 && this.getAttackTarget() != null) {
+    public void tick() {
+        super.tick();
+        if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 12 && this.getTarget() != null) {
             doAttack();
         }
-        if (!this.onGround && this.motionY < 0.0D) {
-            this.motionY *= 0.6D;
+        if (!this.onGround() && this.getDeltaMovement().y < 0.0D) {
+            this.setDeltaMovement(this.getDeltaMovement().multiply(1, 0.6, 1));
         }
     }
 
     @Override
-    public boolean attackEntityAsMob(Entity entity) {
+    public boolean doHurtTarget(Entity entity) {
         if (this.getAnimation() != ATTACK_ANIMATION) {
             this.setAnimation(ATTACK_ANIMATION);
         }
@@ -169,11 +170,11 @@ public class EntityDodo extends EntityPrehistoric {
     }
 
     @Override
-    public void onDeath(DamageSource source) {
-        if (source.getTrueSource() != null && source.getTrueSource() instanceof EntityPlayer) {
-            //((EntityPlayer) source.getTrueSource()).addStat(FossilAchievements.DEAD_DODO);
+    public void die(DamageSource source) {
+        if (source.getDirectEntity() != null && source.getDirectEntity() instanceof Player) {
+            //((Player) source.getDirectEntity()).addStat(FossilAchievements.DEAD_DODO);
         }
-        super.onDeath(source);
+        super.die(source);
     }
 
     @Override

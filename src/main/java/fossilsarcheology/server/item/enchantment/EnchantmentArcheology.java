@@ -1,11 +1,6 @@
 package fossilsarcheology.server.item.enchantment;
 
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnumEnchantmentType;
-import net.minecraft.init.Enchantments;
-import net.minecraft.inventory.EntityEquipmentSlot;
-
-public class EnchantmentArcheology extends Enchantment {
+/*public class EnchantmentArcheology extends Enchantment {
 
     private boolean archeology;
 
@@ -31,4 +26,4 @@ public class EnchantmentArcheology extends Enchantment {
     public boolean canApplyTogether(Enchantment ench) {
         return super.canApplyTogether(ench) && ench != Enchantments.SILK_TOUCH && (this.archeology && ench != FAEnchantmentRegistry.ENCHANTMENT_PALEONTOLOGY || !this.archeology && ench != FAEnchantmentRegistry.ENCHANTMENT_ARCHEOLOGY);
     }
-}
+}*/

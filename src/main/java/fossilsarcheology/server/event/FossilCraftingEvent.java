@@ -1,29 +1,25 @@
 package fossilsarcheology.server.event;
 
 import fossilsarcheology.server.block.FABlockRegistry;
-import net.minecraft.item.Item;
-import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.fabricmc.fabric.api.registry.FuelRegistry;
 
 public class FossilCraftingEvent {
 
-    @SubscribeEvent
-    public void onFurnaceFuelEvent(FurnaceFuelBurnTimeEvent event) {
-        if (event.getItemStack().getItem() == Item.getItemFromBlock(FABlockRegistry.PALM_SAPLING)) {
-            event.setBurnTime(100);
-        }
+
+    public FossilCraftingEvent() {
+        FuelRegistry.INSTANCE.add(FABlockRegistry.PALM_SAPLING, 100);
     }
 
    /* @SubscribeEvent
     public void onCraftEvent(PlayerEvent.ItemCraftedEvent event) {
-        EntityPlayer player = event.player;
-        if (event.crafting.getItem() == Item.getItemFromBlock(FABlockRegistry.ANALYZER)) {
+        Player player = event.player;
+        if (event.crafting.getItem() == Item.byBlock(FABlockRegistry.ANALYZER)) {
             player.addStat(FossilAchievements.ANALYZER, 1);
-        } else if (event.crafting.getItem() == Item.getItemFromBlock(FABlockRegistry.CULTIVATE_IDLE)) {
+        } else if (event.crafting.getItem() == Item.byBlock(FABlockRegistry.CULTIVATE_IDLE)) {
             player.addStat(FossilAchievements.CULTIVATE, 1);
-        } else if (event.crafting.getItem() == Item.getItemFromBlock(FABlockRegistry.SIFTER_IDLE)) {
+        } else if (event.crafting.getItem() == Item.byBlock(FABlockRegistry.SIFTER_IDLE)) {
             player.addStat(FossilAchievements.SIFTER, 1);
-        } else if (event.crafting.getItem() == Item.getItemFromBlock(FABlockRegistry.WORKTABLE_IDLE)) {
+        } else if (event.crafting.getItem() == Item.byBlock(FABlockRegistry.WORKTABLE_IDLE)) {
             player.addStat(FossilAchievements.ARC_WORKBENCH, 1);
         } else if (event.crafting.getItem() == FAItemRegistry.AQUATIC_SCARAB_GEM) {
             player.addStat(FossilAchievements.BLUE_SCARAB, 1);
@@ -36,13 +32,13 @@ public class FossilCraftingEvent {
 
     @SubscribeEvent
     public void onItemEvent(PlayerEvent.ItemPickupEvent event) {
-        if (event.pickedUp.getEntityItem().getItem() == FAItemRegistry.SCARAB_GEM) {
+        if (event.pickedUp.getItemEntity().getItem() == FAItemRegistry.SCARAB_GEM) {
             event.player.addStat(FossilAchievements.SCARAB, 1);
         }
-        if (event.pickedUp.getEntityItem().getItem() == FAItemRegistry.ANCIENT_KEY) {
+        if (event.pickedUp.getItemEntity().getItem() == FAItemRegistry.ANCIENT_KEY) {
             event.player.addStat(FossilAchievements.KEY, 1);
         }
-        if (event.pickedUp.getEntityItem().getItem() == FAItemRegistry.ANCIENT_CLOCK) {
+        if (event.pickedUp.getItemEntity().getItem() == FAItemRegistry.ANCIENT_CLOCK) {
             event.player.addStat(FossilAchievements.CLOCK, 1);
         }
     }*/

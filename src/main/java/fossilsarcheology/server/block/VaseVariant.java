@@ -1,10 +1,10 @@
 package fossilsarcheology.server.block;
 
 import fossilsarcheology.Revival;
-import net.minecraft.util.IStringSerializable;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.StringRepresentable;
 
-public enum VaseVariant implements IStringSerializable {
+public enum VaseVariant implements StringRepresentable {
     DAMAGED("damaged"),
     RESTORED("restored"),
     RED_FIGURE("red_figure"),
@@ -18,9 +18,9 @@ public enum VaseVariant implements IStringSerializable {
 
     VaseVariant(String name) {
         this.name = name;
-        this.voluteTexture = new ResourceLocation(Revival.MODID, "textures/blocks/vases/vase_" + name + "_volute.png");
-        this.amphoraTexture = new ResourceLocation(Revival.MODID, "textures/blocks/vases/vase_" + name + "_amphora.png");
-        this.kylixTexture = new ResourceLocation(Revival.MODID, "textures/blocks/vases/vase_" + name + "_kylix.png");
+        this.voluteTexture = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/blocks/vases/vase_" + name + "_volute.png");
+        this.amphoraTexture = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/blocks/vases/vase_" + name + "_amphora.png");
+        this.kylixTexture = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/blocks/vases/vase_" + name + "_kylix.png");
     }
 
     public static VaseVariant get(int meta) {
@@ -28,7 +28,7 @@ public enum VaseVariant implements IStringSerializable {
     }
 
     @Override
-    public String getName() {
+    public String getSerializedName() {
         return this.name;
     }
 

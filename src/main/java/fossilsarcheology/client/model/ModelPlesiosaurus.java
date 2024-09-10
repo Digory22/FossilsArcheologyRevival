@@ -1,111 +1,114 @@
 package fossilsarcheology.client.model;
 
+import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityPlesiosaurus;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
-import net.ilexiconn.llibrary.client.model.ModelAnimator;
-import net.ilexiconn.llibrary.client.model.tools.AdvancedModelRenderer;
-import net.ilexiconn.llibrary.server.animation.IAnimatedEntity;
-import net.minecraft.client.model.ModelRenderer;
-import net.minecraft.entity.Entity;
+import com.github.alexthe666.citadel.client.model.ModelAnimator;
+import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
+import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.world.entity.Entity;
 
 public class ModelPlesiosaurus extends ModelPrehistoric {
-    public final AdvancedModelRenderer uppperBody;
-    public final AdvancedModelRenderer lowerBody;
-    public final AdvancedModelRenderer neck1;
-    public final AdvancedModelRenderer tail1;
-    public final AdvancedModelRenderer rightBackFlipper;
-    public final AdvancedModelRenderer leftBackFlipper;
-    public final AdvancedModelRenderer tail2;
-    public final AdvancedModelRenderer tail3;
-    public final AdvancedModelRenderer neck2;
-    public final AdvancedModelRenderer rightFrontFlipper;
-    public final AdvancedModelRenderer leftFrontFlipper;
-    public final AdvancedModelRenderer neck3;
-    public final AdvancedModelRenderer neck4;
-    public final AdvancedModelRenderer neck5;
-    public final AdvancedModelRenderer neck6;
-    public final AdvancedModelRenderer head;
-    public final AdvancedModelRenderer upperJaw;
-    public final AdvancedModelRenderer bottomJawBase;
-    public final AdvancedModelRenderer lowerJaw;
+    public final AdvancedModelBox uppperBody;
+    public final AdvancedModelBox lowerBody;
+    public final AdvancedModelBox neck1;
+    public final AdvancedModelBox tail1;
+    public final AdvancedModelBox rightBackFlipper;
+    public final AdvancedModelBox leftBackFlipper;
+    public final AdvancedModelBox tail2;
+    public final AdvancedModelBox tail3;
+    public final AdvancedModelBox neck2;
+    public final AdvancedModelBox rightFrontFlipper;
+    public final AdvancedModelBox leftFrontFlipper;
+    public final AdvancedModelBox neck3;
+    public final AdvancedModelBox neck4;
+    public final AdvancedModelBox neck5;
+    public final AdvancedModelBox neck6;
+    public final AdvancedModelBox head;
+    public final AdvancedModelBox upperJaw;
+    public final AdvancedModelBox bottomJawBase;
+    public final AdvancedModelBox lowerJaw;
     private final ModelAnimator animator;
 
     public ModelPlesiosaurus() {
         this.textureWidth = 128;
         this.textureHeight = 64;
-        this.neck1 = new AdvancedModelRenderer(this, 1, 25);
+        this.neck1 = new AdvancedModelBox(this, 1, 25);
         this.neck1.setRotationPoint(0.0F, -0.5F, 1.0F);
         this.neck1.addBox(-3.5F, -2.5F, -4.0F, 7, 6, 4, 0.0F);
         this.setRotateAngle(neck1, 0.02775073510670984F, -0.0F, 0.0F);
-        this.rightBackFlipper = new AdvancedModelRenderer(this, 55, 26);
+        this.rightBackFlipper = new AdvancedModelBox(this, 55, 26);
         this.rightBackFlipper.mirror = true;
         this.rightBackFlipper.setRotationPoint(-3.5F, 0.3787422154456124F, 3.416151847227249F);
         this.rightBackFlipper.addBox(-7.0F, 0.0F, -1.5F, 7, 1, 3, 0.0F);
         this.setRotateAngle(rightBackFlipper, -0.24666041589909668F, 0.45513945393926325F, -0.5619057775621842F);
-        this.lowerJaw = new AdvancedModelRenderer(this, 84, 55);
+        this.lowerJaw = new AdvancedModelBox(this, 84, 55);
         this.lowerJaw.setRotationPoint(0.0F, 0.0F, -2.8F);
         this.lowerJaw.addBox(-1.0F, 0.0F, -4.0F, 2, 1, 3, 0.0F);
-        this.head = new AdvancedModelRenderer(this, 0, 57);
+        this.head = new AdvancedModelBox(this, 0, 57);
         this.head.setRotationPoint(0.0F, 0.0F, -2.5F);
         this.head.addBox(-2.0F, -1.3F, -4.0F, 4, 2, 3, 0.0F);
         this.setRotateAngle(head, 0.136659280431156F, -0.0F, 0.0F);
-        this.tail2 = new AdvancedModelRenderer(this, 50, 55);
+        this.tail2 = new AdvancedModelBox(this, 50, 55);
         this.tail2.setRotationPoint(0.0F, 0.5F, 2.5F);
         this.tail2.addBox(-2.0F, -2.0F, 0.0F, 4, 3, 6, 0.0F);
         this.setRotateAngle(tail2, 0.02565634000431664F, -0.0F, 0.0F);
-        this.leftFrontFlipper = new AdvancedModelRenderer(this, 53, 30);
+        this.leftFrontFlipper = new AdvancedModelBox(this, 53, 30);
         this.leftFrontFlipper.setRotationPoint(3.5F, 0.8264630676893034F, -2.030542485355446F);
         this.leftFrontFlipper.addBox(0.0F, 0.0F, -2.0F, 8, 1, 4, 0.0F);
         this.setRotateAngle(leftFrontFlipper, 0.04785271903493329F, -0.11692272588150397F, 0.5286416686479887F);
-        this.tail1 = new AdvancedModelRenderer(this, 32, 57);
+        this.tail1 = new AdvancedModelBox(this, 32, 57);
         this.tail1.setRotationPoint(-0.5F, -0.5F, 4.5F);
         this.tail1.addBox(-3.0F, -2.0F, 0.0F, 6, 4, 3, 0.0F);
         this.setRotateAngle(tail1, -0.0445058959258554F, -0.0F, 0.0F);
-        this.neck2 = new AdvancedModelRenderer(this, 19, 36);
+        this.neck2 = new AdvancedModelBox(this, 19, 36);
         this.neck2.setRotationPoint(0.0F, 0.8F, -3.6F);
         this.neck2.addBox(-3.0F, -3.0F, -4.0F, 6, 5, 4, 0.0F);
         this.setRotateAngle(neck2, -0.03316125578789226F, -0.0F, 0.0F);
-        this.neck4 = new AdvancedModelRenderer(this, 26, 46);
+        this.neck4 = new AdvancedModelBox(this, 26, 46);
         this.neck4.setRotationPoint(-0.5F, 0.3F, -4.5F);
         this.neck4.addBox(-1.0F, -2.0F, -5.0F, 3, 3, 5, 0.0F);
         this.setRotateAngle(neck4, -0.02775073510670984F, -0.0F, 0.0F);
-        this.neck5 = new AdvancedModelRenderer(this, 12, 46);
+        this.neck5 = new AdvancedModelBox(this, 12, 46);
         this.neck5.setRotationPoint(0.5F, 0.0F, -4.5F);
         this.neck5.addBox(-1.0F, -2.0F, -5.0F, 2, 3, 5, 0.0F);
         this.setRotateAngle(neck5, -0.02809980095710871F, -0.0F, 0.0F);
-        this.leftBackFlipper = new AdvancedModelRenderer(this, 55, 26);
+        this.leftBackFlipper = new AdvancedModelBox(this, 55, 26);
         this.leftBackFlipper.setRotationPoint(2.5F, 0.3787422154456124F, 3.416151847227249F);
         this.leftBackFlipper.addBox(0.0F, 0.0F, -1.5F, 7, 1, 3, 0.0F);
         this.setRotateAngle(leftBackFlipper, -0.24666041589909668F, -0.45513945393926325F, 0.5619057775621842F);
-        this.uppperBody = new AdvancedModelRenderer(this, 24, 23);
+        this.uppperBody = new AdvancedModelBox(this, 24, 23);
         this.uppperBody.setRotationPoint(0.0F, 19.0F, -4.0F);
         this.uppperBody.addBox(-4.0F, -3.0F, 0.0F, 8, 6, 6, 0.0F);
         this.setRotateAngle(uppperBody, 0.017453292519943295F, 0.0F, 0.0F);
-        this.rightFrontFlipper = new AdvancedModelRenderer(this, 53, 30);
+        this.rightFrontFlipper = new AdvancedModelBox(this, 53, 30);
         this.rightFrontFlipper.mirror = true;
         this.rightFrontFlipper.setRotationPoint(-3.0F, 0.8264630676893034F, -2.030542485355446F);
         this.rightFrontFlipper.addBox(-8.0F, 0.0F, -2.0F, 8, 1, 4, 0.0F);
         this.setRotateAngle(rightFrontFlipper, 0.04785271903493329F, 0.11692272588150397F, -0.5286416686479887F);
-        this.neck3 = new AdvancedModelRenderer(this, 0, 36);
+        this.neck3 = new AdvancedModelBox(this, 0, 36);
         this.neck3.setRotationPoint(0.0F, -0.5F, -2.3F);
         this.neck3.addBox(-2.0F, -2.0F, -5.0F, 4, 4, 5, 0.0F);
         this.setRotateAngle(neck3, 0.008726646259971648F, -0.0F, 0.0F);
-        this.bottomJawBase = new AdvancedModelRenderer(this, 70, 54);
+        this.bottomJawBase = new AdvancedModelBox(this, 70, 54);
         this.bottomJawBase.setRotationPoint(0.0F, 0.7F, 0.1F);
         this.bottomJawBase.addBox(-1.5F, 0.0F, -4.0F, 3, 1, 3, 0.0F);
         this.setRotateAngle(bottomJawBase, -0.045553093477052F, -0.0F, 0.0017453292519943296F);
-        this.tail3 = new AdvancedModelRenderer(this, 42, 47);
+        this.tail3 = new AdvancedModelBox(this, 42, 47);
         this.tail3.setRotationPoint(0.0F, -0.5F, 5.5F);
         this.tail3.addBox(-1.0F, -1.0F, 0.0F, 2, 2, 6, 0.0F);
         this.setRotateAngle(tail3, 0.017976891295541593F, -0.0F, 0.0F);
-        this.neck6 = new AdvancedModelRenderer(this, 0, 48);
+        this.neck6 = new AdvancedModelBox(this, 0, 48);
         this.neck6.setRotationPoint(0.01F, -0.81F, -4.5F);
         this.neck6.addBox(-1.0F, -1.2F, -3.9F, 2, 3, 4, 0.0F);
         this.setRotateAngle(neck6, 0.04363323129985824F, -0.0F, 0.0F);
-        this.upperJaw = new AdvancedModelRenderer(this, 17, 58);
+        this.upperJaw = new AdvancedModelBox(this, 17, 58);
         this.upperJaw.setRotationPoint(0.0F, -0.9F, -2.9F);
         this.upperJaw.addBox(-1.5F, -0.4F, -4.0F, 3, 2, 3, 0.0F);
-        this.lowerBody = new AdvancedModelRenderer(this, 40, 36);
+        this.lowerBody = new AdvancedModelBox(this, 40, 36);
         this.lowerBody.setRotationPoint(0.5F, 0.0F, 5.6F);
         this.lowerBody.addBox(-4.0F, -3.0F, 0.0F, 7, 6, 5, 0.0F);
         this.setRotateAngle(lowerBody, -0.05235987755982988F, -0.0F, 0.0F);
@@ -132,17 +135,25 @@ public class ModelPlesiosaurus extends ModelPrehistoric {
     }
 
     @Override
-    public void render(Entity entity, float f, float f1, float f2, float f3, float f4, float f5) {
-        animate((IAnimatedEntity) entity, f, f1, f2, f3, f4, f5);
-        this.uppperBody.render(f5);
+    public Iterable<BasicModelPart> parts() {
+        return null;
+    }
+
+    @Override
+    public Iterable<AdvancedModelBox> getAllParts() {
+        return null;
+    }
+
+    @Override
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        this.uppperBody.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         EntityPlesiosaurus prehistoric = (EntityPlesiosaurus) entity;
         animator.update(entity);
         blockMovement(f, f1, f2, f3, f4, f5, (Entity) entity);
-        this.resetToDefaultPose();
-        setRotationAngles(f, f1, f2, f3, f4, f5, (Entity) entity);
+
         animator.setAnimation(prehistoric.SPEAK_ANIMATION);
         animator.startKeyframe(10);
         ModelUtils.rotate(animator, bottomJawBase, 29, 0, 0);
@@ -188,12 +199,13 @@ public class ModelPlesiosaurus extends ModelPrehistoric {
     }
 
     @Override
-    public void setRotationAngles(float f, float f1, float f2, float f3, float f4, float f5, Entity entity) {
-        AdvancedModelRenderer[] tailParts = {this.tail1, this.tail2, this.tail3};
-        AdvancedModelRenderer[] neckParts = {this.neck1, this.neck2, this.neck3, this.neck4, this.neck5, this.neck5, this.head};
-        if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isAIDisabled()) {
+    public void setupAnim(Entity entity, float f, float f1, float f2, float f3, float f4) {
+        AdvancedModelBox[] tailParts = {this.tail1, this.tail2, this.tail3};
+        AdvancedModelBox[] neckParts = {this.neck1, this.neck2, this.neck3, this.neck4, this.neck5, this.neck5, this.head};
+        if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isNoAi()) {
             return;
         }
+        resetToDefaultPose();
         ModelUtils.faceTargetMod(neck1, f3, f4, 0.14F);
         ModelUtils.faceTargetMod(neck2, f3, f4, 0.14F);
         ModelUtils.faceTargetMod(neck3, f3, f4, 0.14F);
@@ -214,5 +226,6 @@ public class ModelPlesiosaurus extends ModelPrehistoric {
         this.flap(leftBackFlipper, speed2, 0.6F, false, 0, 0, f, f1);
         this.flap(rightBackFlipper, speed2, 0.6F, true, 0, 0, f, f1);
         ((EntityPrehistoric) entity).chainBuffer.applyChainSwingBuffer(tailParts);
+        animate((IAnimatedEntity) entity, f, f1, f2, f3, f4, 1f);
     }
 }

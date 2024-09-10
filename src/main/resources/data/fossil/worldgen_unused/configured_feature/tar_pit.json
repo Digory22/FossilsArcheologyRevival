@@ -1,0 +1,7 @@
+{
+    "type": "fossil:tar_pit",
+    "config": {
+        "block": "fossil:tar"
+    }
+}
+  

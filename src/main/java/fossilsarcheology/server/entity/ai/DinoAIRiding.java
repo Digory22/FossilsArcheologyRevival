@@ -3,40 +3,42 @@ package fossilsarcheology.server.entity.ai;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoricSwimming;
 import fossilsarcheology.server.item.FAItemRegistry;
-import net.minecraft.entity.ai.EntityAIBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
-public class DinoAIRiding extends EntityAIBase {
+import java.util.EnumSet;
+
+public class DinoAIRiding extends Goal {
     private static final float PLAYER_SPEED = 0.98f;
     public final int FollowTimeWithoutWhip = 120;
     private final EntityPrehistoric prehistoric;
     private int lastTimeSeenWhip = -1;
-    private EntityPlayer rider;
+    private Player rider;
 
     public DinoAIRiding(EntityPrehistoric dinosaur, double speed) {
         super();
         this.prehistoric = dinosaur;
-        setMutexBits(-1);
+        this.setFlags(EnumSet.allOf(Flag.class));
 
     }
 
-    public static boolean hasEquipped(EntityPlayer player, Item item) {
+    public static boolean hasEquipped(Player player, Item item) {
         if (player == null) {
             return false;
         }
-        ItemStack itemStack = player.getActiveItemStack();
+        ItemStack itemStack = player.getUseItem();
 
         return itemStack != null && itemStack.getItem() == item;
 
     }
 
     @Override
-    public boolean shouldExecute() {
-        if (prehistoric.getControllingPassenger() != null && prehistoric.getControllingPassenger() instanceof EntityPlayer) {
+    public boolean canUse() {
+        if (prehistoric.getControllingPassenger() != null && prehistoric.getControllingPassenger() instanceof Player) {
 
             rider = prehistoric.getRidingPlayer();
             if (rider == null) {
@@ -52,50 +54,53 @@ public class DinoAIRiding extends EntityAIBase {
     }
 
     @Override
-    public void startExecuting() {
-        if (prehistoric.getControllingPassenger() != null && prehistoric.getControllingPassenger() instanceof EntityPlayer) {
-            prehistoric.getNavigator().clearPath();
+    public void start() {
+        if (prehistoric.getControllingPassenger() != null && prehistoric.getControllingPassenger() instanceof Player) {
+            prehistoric.getNavigation().stop();
             this.lastTimeSeenWhip = -1;
         }
     }
 
     @Override
-    public void resetTask() {
-        if (prehistoric.getControllingPassenger() != null && prehistoric.getControllingPassenger() instanceof EntityPlayer) {
+    public void stop() {
+        if (prehistoric.getControllingPassenger() != null && prehistoric.getControllingPassenger() instanceof Player) {
             this.lastTimeSeenWhip = -1;
         }
     }
 
     @Override
-    public void updateTask() {
-        super.updateTask();
-        if (prehistoric.getControllingPassenger() != null && prehistoric.getControllingPassenger() instanceof EntityPlayer) {
+    public void tick() {
+        super.tick();
+        if (prehistoric.getControllingPassenger() != null && prehistoric.getControllingPassenger() instanceof Player) {
             if (rider != null) {
-                float speedX = rider.moveForward / PLAYER_SPEED * (prehistoric.getRidingPlayer().isSprinting() ? 4 : 1);
-                float speedZ = rider.moveStrafing / PLAYER_SPEED * (prehistoric.getRidingPlayer().isSprinting() ? 4 : 1);
+                float speedX = rider.zza / PLAYER_SPEED * (prehistoric.getRidingPlayer().isSprinting() ? 4 : 1);
+                float speedZ = rider.xxa / PLAYER_SPEED * (prehistoric.getRidingPlayer().isSprinting() ? 4 : 1);
 
                 if (hasEquipped(rider, FAItemRegistry.WHIP) || (this.lastTimeSeenWhip < FollowTimeWithoutWhip && this.lastTimeSeenWhip != -1)) {
                     float speedPlayer = Math.max(Math.abs(speedX), Math.abs(speedZ));
-                    Vec3d look = rider.getLookVec();
+                    Vec3 look = rider.getLookAngle();
                     float dir = Math.min(speedX, 0) * -1;
                     dir += speedZ / (speedX * 2 + (speedX < 0 ? -2 : 2));
                     if (dir != 0) {
-                        look.rotateYaw((float) Math.PI * dir);
+                        look.yRot((float) Math.PI * dir);
                     }
                     double waterAddition = 0;
                     if (speedPlayer > 0) {
-                        if (!prehistoric.shouldDismountInWater(rider) && prehistoric.isInWater()) {
-                            prehistoric.motionX = -MathHelper.sin(rider.rotationYaw / 180.0F * (float) Math.PI) * MathHelper.cos(rider.rotationPitch / 180.0F * (float) Math.PI);
-                            prehistoric.motionZ = MathHelper.cos(rider.rotationYaw / 180.0F * (float) Math.PI) * MathHelper.cos(rider.rotationPitch / 180.0F * (float) Math.PI);
+                        if (!rider.dismountsUnderwater() && prehistoric.isInWater()) {
+                            prehistoric.setDeltaMovement(
+                                -Mth.sin(rider.getYRot() / 180.0F * (float) Math.PI) * Mth.cos(rider.getXRot() / 180.0F * (float) Math.PI),
+                                prehistoric.getDeltaMovement().y,
+                                Mth.cos(rider.getYRot() / 180.0F * (float) Math.PI) * Mth.cos(rider.getXRot() / 180.0F * (float) Math.PI)
+                            );
                         } else {
-                            //prehistoric.getMoveHelper().setMoveTo(prehistoric.posX + look.x, prehistoric.posY, prehistoric.posZ + look.z, speed);
+                            //prehistoric.getMoveControl().setMoveTo(prehistoric.posX + look.x, prehistoric.posY, prehistoric.posZ + look.z, speed);
                         }
                     }
-                    if (!prehistoric.shouldDismountInWater(rider) && prehistoric.isInWater()) {
+                    if (!rider.dismountsUnderwater() && prehistoric.isInWater()) {
                         if (Math.abs(look.y) > 0.4 && prehistoric instanceof EntityPrehistoricSwimming) {
                             waterAddition = look.y > 0 ? Math.min(0.15, Math.abs(look.y)) : -Math.min(0.15, Math.abs(look.y));
                         }
-                        //prehistoric.motionY = waterAddition;
+                        //prehistoric.getDeltaMovement().y = waterAddition;
                     }
                     this.lastTimeSeenWhip++;
                 }

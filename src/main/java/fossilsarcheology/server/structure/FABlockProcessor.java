@@ -1,25 +1,45 @@
 package fossilsarcheology.server.structure;
 
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraft.world.gen.structure.template.ITemplateProcessor;
-import net.minecraft.world.gen.structure.template.PlacementSettings;
-import net.minecraft.world.gen.structure.template.Template;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
+import net.minecraft.world.level.levelgen.structure.templatesystem.*;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
 import java.util.Random;
 
-public class FABlockProcessor implements ITemplateProcessor {
-    public final float chance;
-    public final Random random;
+public class FABlockProcessor extends StructureProcessor {
+    public static final MapCodec<FABlockProcessor> CODEC = RecordCodecBuilder.mapCodec(instance ->
+        instance.group(
+            Codec.floatRange(0.0F, 1.0F)
+                .fieldOf("integrity")
+                .forGetter(processor -> processor.chance)
+            )
+            .apply(instance, FABlockProcessor::new)
+    );
+    public static final StructureProcessorType<FABlockProcessor> TYPE = () -> CODEC;
 
-    public FABlockProcessor(BlockPos pos, PlacementSettings settings) {
-        this.chance = settings.getIntegrity();
-        this.random = settings.getRandom(pos);
+    public final float chance;
+
+    public FABlockProcessor(float integrity) {
+        this.chance = integrity;
     }
 
     @Nullable
-    public Template.BlockInfo processBlock(World worldIn, BlockPos pos, Template.BlockInfo blockInfoIn) {
-        return this.chance < 1.0F && this.random.nextFloat() > this.chance ? null : blockInfoIn;
+    @Override
+    public StructureTemplate.StructureBlockInfo processBlock(LevelReader level, BlockPos offset, BlockPos pos, StructureTemplate.StructureBlockInfo blockInfo, StructureTemplate.StructureBlockInfo relativeBlockInfo, StructurePlaceSettings settings) {
+        var random = settings.getRandom(pos);
+        return this.chance < 1.0F && random.nextFloat() > this.chance ? null : relativeBlockInfo;
+    }
+
+    @Override
+    protected StructureProcessorType<?> getType() {
+        return TYPE;
     }
 }

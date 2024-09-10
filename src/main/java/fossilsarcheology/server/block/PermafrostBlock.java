@@ -1,89 +1,94 @@
 package fossilsarcheology.server.block;
 
 import fossilsarcheology.server.api.DefaultRenderedItem;
+import fossilsarcheology.server.fabric.CustomRenderLayerBlock;
 import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockBreakable;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
-import net.minecraft.init.Items;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.BlockRenderLayer;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.EnumSkyBlock;
-import net.minecraft.world.World;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.loot.LootParams;
 
+import java.util.List;
 import java.util.Random;
 
-public class PermafrostBlock extends BlockBreakable implements DefaultRenderedItem {
+public class PermafrostBlock extends HalfTransparentBlock implements DefaultRenderedItem, CustomRenderLayerBlock {
     public PermafrostBlock() {
-        super(Material.ICE, false);
-        this.setTickRandomly(true);
-        this.setHarvestLevel("shovel", 2);
-        this.setHardness(0.5F);
-        this.setLightOpacity(3);
-        this.setSoundType(SoundType.GROUND);
-        this.setTranslationKey("permafrost");
-        this.setCreativeTab(FATabRegistry.BLOCKS);
+        super(Properties.ofFullCopy(Blocks.ICE)
+            .randomTicks()
+            .strength(0.5f)
+            .sound(SoundType.GRAVEL)
+        );
+        //this.setLightOpacity(3);
+        FAItemRegistry.setItemId(this, "permafrost");
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
     }
 
     @Override
-    public void harvestBlock(World world, EntityPlayer player, BlockPos pos, IBlockState state, TileEntity entity, ItemStack stack) {
-        super.harvestBlock(world, player, pos, state, entity, stack);
-        //player.addStat(FossilAchievements.FIRST_FOSSIL);
+    protected int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
+        return 3;
     }
 
     @Override
-    public BlockRenderLayer getRenderLayer() {
-        return BlockRenderLayer.SOLID;
+    public RenderType getRenderLayer() {
+        return RenderType.solid();
     }
 
     @Override
-    public void updateTick(World world, BlockPos pos, IBlockState state, Random rand) {
+    protected void randomTick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
         this.spread(world, pos);
     }
 
-    private void spread(World world, BlockPos pos) {
-        if (world.getLightFor(EnumSkyBlock.BLOCK, pos) <= 11 - this.lightOpacity && (!world.canBlockSeeSky(pos.up()) || !world.isDaytime())) {
-            Random random = new Random();
+    private void spread(Level world, BlockPos pos) {
+        if (world.getBrightness(LightLayer.BLOCK, pos) <= 11 - this.getLightBlock(world.getBlockState(pos), world, pos) && (!world.canSeeSky(pos.above()) || !world.isDay())) {
+            RandomSource random = RandomSource.create();
             int runs = 0;
             while (runs < 20) {
                 int offsetX = random.nextInt(3) - 1;
                 int offsetY = random.nextInt(3) - 1;
                 int offsetZ = random.nextInt(3) - 1;
-                BlockPos offsetPos = pos.add(offsetX, offsetY, offsetZ);
-                IBlockState offsetState = world.getBlockState(offsetPos);
+                BlockPos offsetPos = pos.offset(offsetX, offsetY, offsetZ);
+                BlockState offsetState = world.getBlockState(offsetPos);
                 Block offsetBlock = offsetState.getBlock();
-                if (offsetBlock != Blocks.FLOWING_WATER && offsetBlock != Blocks.WATER) {
-                    if (offsetBlock != Blocks.FLOWING_LAVA && offsetBlock != Blocks.LAVA && offsetBlock != Blocks.FIRE) {
+                if (offsetBlock != Blocks.WATER) {
+                    if (offsetBlock != Blocks.LAVA && offsetBlock != Blocks.FIRE) {
                         ++runs;
                         continue;
                     }
-                    world.setBlockState(pos, Blocks.STONE.getDefaultState());
+                    world.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
                     return;
                 }
-                world.setBlockState(offsetPos, Blocks.ICE.getDefaultState());
+                world.setBlockAndUpdate(offsetPos, Blocks.ICE.defaultBlockState());
                 return;
             }
         } else {
-            world.setBlockState(pos, Blocks.DIRT.getDefaultState());
+            world.setBlockAndUpdate(pos, Blocks.DIRT.defaultBlockState());
         }
     }
 
     @Override
-    public Item getItemDropped(IBlockState state, Random rand, int fortune) {
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        return List.of(new ItemStack(getItemDropped(state, RandomSource.create(), 0)));
+    }
+
+    public Item getItemDropped(BlockState state, RandomSource rand, int fortune) {
         int selection = rand.nextInt(20000);
         if (selection >= 0 && selection < 4000) {
             return FAItemRegistry.FOSSIL_SEED_FERN;
         } else {
             if (selection >= 4000 && selection < 8000) {
-                return Item.getItemFromBlock(FABlockRegistry.SKULL_BLOCK);
+                return Item.byBlock(FABlockRegistry.SKULL_BLOCK);
             } else {
                 if (selection >= 8000 && selection < 12000) {
                     return FAItemRegistry.ICED_MEAT;
@@ -94,7 +99,7 @@ public class PermafrostBlock extends BlockBreakable implements DefaultRenderedIt
                         if (selection >= 16000 && selection < 20000) {
                             return Items.BOOK;
                         } else {
-                            return Item.getItemFromBlock(Blocks.DIRT);
+                            return Item.byBlock(Blocks.DIRT);
                         }
                     }
                 }

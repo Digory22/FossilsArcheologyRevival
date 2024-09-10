@@ -4,13 +4,14 @@ import fossilsarcheology.server.block.FABlockRegistry;
 import fossilsarcheology.server.block.entity.TileEntityFeeder;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.util.FoodMappings;
-import net.minecraft.block.Block;
-import net.minecraft.entity.Entity;
-import net.minecraft.init.Blocks;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
+import java.util.EnumSet;
 
 public class DinoAIEatFeedersAndBlocks extends DinoAIMoveToBlock {
     private static final int RADIUS = 8;
@@ -20,18 +21,18 @@ public class DinoAIEatFeedersAndBlocks extends DinoAIMoveToBlock {
     public DinoAIEatFeedersAndBlocks(EntityPrehistoric entity) {
         super(entity, 1.0F, 35);
         this.entity = entity;
-        this.setMutexBits(1);
+        this.setFlags(EnumSet.of(Flag.MOVE));
     }
 
     @Override
-    public boolean shouldExecute() {
+    public boolean canUse() {
         if (this.entity.getHunger() >= this.entity.getMaxHunger()) {
             return false;
         }
         if (this.entity.isMovementBlockedSoft()) {
             return false;
         }
-        boolean execute = super.shouldExecute();
+        boolean execute = super.canUse();
         if (execute) {
             entity.shouldWander = false;
         }
@@ -39,7 +40,7 @@ public class DinoAIEatFeedersAndBlocks extends DinoAIMoveToBlock {
     }
 
     @Override
-    public boolean shouldContinueExecuting() {
+    public boolean canContinueToUse() {
         if (this.entity.getHunger() >= this.entity.getMaxHunger()) {
             return false;
         }
@@ -47,22 +48,22 @@ public class DinoAIEatFeedersAndBlocks extends DinoAIMoveToBlock {
     }
 
     @Override
-    public void updateTask() {
-        super.updateTask();
+    public void tick() {
+        super.tick();
         boolean isFeeder = false;
         if(this.destinationBlock != null){
-            this.entity.getNavigator().tryMoveToXYZ((double) ((float) this.destinationBlock.getX()) + 0.5D, this.destinationBlock.getY() + 1, (double) ((float) this.destinationBlock.getZ()) + 0.5D, 1);
+            this.entity.getNavigation().moveTo((double) ((float) this.destinationBlock.getX()) + 0.5D, this.destinationBlock.getY() + 1, (double) ((float) this.destinationBlock.getZ()) + 0.5D, 1);
         }
         if (this.getIsAboveDestination() && this.destinationBlock != null) {
             BlockPos up = this.destinationBlock;
-            Block block = this.entity.world.getBlockState(up).getBlock();
+            Block block = this.entity.level().getBlockState(up).getBlock();
             if (shouldTarget(destinationBlock)) {
                 double distance = this.getDistance(up);
                 double check = Math.max(this.getRequiredDistance(1.5F), 1.5F);
                 if (distance < check) {
-                    if(entity.world.getBlockState(destinationBlock).getBlock() == FABlockRegistry.FEEDER){
+                    if(entity.level().getBlockState(destinationBlock).getBlock() == FABlockRegistry.FEEDER){
                         isFeeder = true;
-                        TileEntity entity = this.entity.world.getTileEntity(destinationBlock);
+                        BlockEntity entity = this.entity.level().getBlockEntity(destinationBlock);
                         TileEntityFeeder feeder = (TileEntityFeeder)entity;
                         if (this.entity.getHunger() < this.entity.getMaxHunger() && !feeder.isEmpty(this.entity.type)) {
                             this.feedingTicks++;
@@ -71,24 +72,24 @@ public class DinoAIEatFeedersAndBlocks extends DinoAIMoveToBlock {
                             this.entity.doFoodEffect();
                         } else {
                             this.feedingTicks = 0;
-                            this.resetTask();
+                            this.stop();
                             return;
                         }
-                    }else if(FoodMappings.INSTANCE.getBlockFoodAmount(this.entity.world.getBlockState(destinationBlock).getBlock(), this.entity.type.diet) > 0){
+                    }else if(FoodMappings.INSTANCE.getBlockFoodAmount(this.entity.level().getBlockState(destinationBlock).getBlock(), this.entity.type.diet) > 0){
                         this.entity.setHunger(Math.min(this.entity.getMaxHunger(), this.entity.getHunger() + FoodMappings.INSTANCE.getBlockFoodAmount(block, this.entity.type.diet)));
                         this.entity.setHealth(Math.min(this.entity.getMaxHealth(), (int) (this.entity.getHealth() + FoodMappings.INSTANCE.getBlockFoodAmount(block, this.entity.type.diet) / 10)));
-                        this.entity.playSound(SoundEvents.ENTITY_GENERIC_EAT, 1, 1);
-                        this.entity.world.destroyBlock(up, false);
-                        this.resetTask();
+                        this.entity.playSound(SoundEvents.GENERIC_EAT, 1, 1);
+                        this.entity.level().destroyBlock(up, false);
+                        this.stop();
                     }else{
-                        this.resetTask();
+                        this.stop();
                     }
 
                     return;
                 }
                if(!isFeeder){
-                   if (!this.entity.rayTraceFeeder(up, true) || FoodMappings.INSTANCE.getBlockFoodAmount(this.entity.world.getBlockState(up).getBlock(), this.entity.type.diet) == 0 || !canReachBlock(this.entity, up)) {
-                       this.resetTask();
+                   if (!this.entity.rayTraceFeeder(up, true) || FoodMappings.INSTANCE.getBlockFoodAmount(this.entity.level().getBlockState(up).getBlock(), this.entity.type.diet) == 0 || !canReachBlock(this.entity, up)) {
+                       this.stop();
                    }
                }
 
@@ -97,30 +98,30 @@ public class DinoAIEatFeedersAndBlocks extends DinoAIMoveToBlock {
     }
 
     private boolean shouldTarget(BlockPos pos){
-        TileEntity entity = this.entity.world.getTileEntity(pos);
+        BlockEntity entity = this.entity.level().getBlockEntity(pos);
         if (entity instanceof TileEntityFeeder) {
             TileEntityFeeder feeder = (TileEntityFeeder) entity;
             return !feeder.isEmpty(this.entity.type) && this.entity.rayTraceFeeder(pos, false);
         }
-        return FoodMappings.INSTANCE.getBlockFoodAmount(this.entity.world.getBlockState(pos).getBlock(), this.entity.type.diet) > 0 && this.entity.rayTraceFeeder(pos, true);
+        return FoodMappings.INSTANCE.getBlockFoodAmount(this.entity.level().getBlockState(pos).getBlock(), this.entity.type.diet) > 0 && this.entity.rayTraceFeeder(pos, true);
     }
 
     @Override
-    protected boolean shouldMoveTo(World worldIn, BlockPos below) {
+    protected boolean shouldMoveTo(Level worldIn, BlockPos below) {
         BlockPos pos = below;
         return shouldTarget(pos) && canReachBlock(entity, pos);
     }
 
-    public void resetTask() {
+    public void stop() {
         this.entity.shouldWander = true;
         this.runDelay = 0;
         this.feedingTicks = 0;
     }
 
     private double getDistance(BlockPos pos) {
-        double deltaX = this.entity.posX - (pos.getX() + 0.5);
-        double deltaY = this.entity.posY - (pos.getY() + 0.5);
-        double deltaZ = this.entity.posZ - (pos.getZ() + 0.5);
+        double deltaX = this.entity.getX() - (pos.getX() + 0.5);
+        double deltaY = this.entity.getY() - (pos.getY() + 0.5);
+        double deltaZ = this.entity.getZ() - (pos.getZ() + 0.5);
         return deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ;
     }
 

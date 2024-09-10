@@ -1,26 +1,33 @@
 package fossilsarcheology.server.item;
 
+import com.google.common.collect.ArrayListMultimap;
+import com.google.common.collect.Multimap;
+import com.google.common.collect.Multimaps;
 import fossilsarcheology.Revival;
 import fossilsarcheology.client.sound.FASoundRegistry;
 import fossilsarcheology.server.block.FABlockRegistry;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.inventory.EntityEquipmentSlot;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemArmor;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.common.util.EnumHelper;
-import net.minecraftforge.event.RegistryEvent;
+import fossilsarcheology.server.block.FAFluidRegistry;
+import fossilsarcheology.server.tab.FATabRegistry;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.ItemLike;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class FAItemRegistry {
     public static final List<Item> ITEMS = new ArrayList<>();
-    public static final ItemArmor.ArmorMaterial ANCIENT_HELMET_MATERIAL = EnumHelper.addArmorMaterial("AncientHelmet", "fossil:armor_ancient_helmet", 15, new int[]{2, 5, 6, 2}, 9, SoundEvents.ITEM_ARMOR_EQUIP_IRON, 0.0F);
-    public static final ItemArmor.ArmorMaterial BONE = EnumHelper.addArmorMaterial("Bone", "fossil:armor_bone", 25, new int[]{2, 7, 6, 2}, 15, SoundEvents.ITEM_ARMOR_EQUIP_CHAIN, 0F);
-    public static final Item.ToolMaterial SCARAB_MATERIAL = EnumHelper.addToolMaterial("Scarab", 3, 1861, 8.0F, 4.0F, 25);
-    public static final Item.ToolMaterial TOOTH_DAGGER_MATERIAL = EnumHelper.addToolMaterial("toothDagger", 3, 250, 70.0F, 1.5F, 25);
-    public static final Item.ToolMaterial ICED_MEAT_MATERIAL = EnumHelper.addToolMaterial("IcedMeat", 1, 2, 1.0F, 3.5F, 10);
+
+    public static final Tier TOOTH_DAGGER_MATERIAL = new CustomTier(3, 250, 70.0F, 1.5F, 25);
+    public static final Tier ICED_MEAT_MATERIAL = new CustomTier(1, 2, 1.0F, 3.5F, 10);
 
     public static final BioFossilItem BIOFOSSIL = new BioFossilItem(false);
     public static final BioFossilItem TAR_FOSSIL = new BioFossilItem(true);
@@ -33,15 +40,40 @@ public class FAItemRegistry {
     public static final BasicItem STUNTED_ESSENCE = new BasicItem("stunted_essence");
     public static final BasicItem SCARAB_GEM = new BasicItem("scarab_gem");
     public static final BasicItem AQUATIC_SCARAB_GEM = new BasicItem("aquatic_scarab_gem");
+    public static final Tier SCARAB_MATERIAL = new CustomTier(3, 1861, 8.0F, 4.0F, 25, SCARAB_GEM);
     public static final BasicAxeItem SCARAB_AXE = new BasicAxeItem(SCARAB_MATERIAL, "scarab_axe");
     public static final BasicPickaxeItem SCARAB_PICKAXE = new BasicPickaxeItem(SCARAB_MATERIAL, "scarab_pickaxe");
     public static final BasicSwordItem SCARAB_SWORD = new BasicSwordItem(SCARAB_MATERIAL, "scarab_sword");
     public static final BasicHoeItem SCARAB_HOE = new BasicHoeItem(SCARAB_MATERIAL, "scarab_hoe");
     public static final BasicShovelItem SCARAB_SHOVEL = new BasicShovelItem(SCARAB_MATERIAL, "scarab_shovel");
-    public static final BasicArmorItem SKULL_HELMET = new BasicArmorItem(BONE, 0, EntityEquipmentSlot.HEAD, "skull_helmet");
-    public static final BasicArmorItem RIBCAGE_CHESTPLATE = new BasicArmorItem(BONE, 1, EntityEquipmentSlot.CHEST, "skull_chestplate");
-    public static final BasicArmorItem SHIN_LEGGINGS = new BasicArmorItem(BONE, 2, EntityEquipmentSlot.LEGS, "shin_leggings");
-    public static final BasicArmorItem FEET_BOOTS = new BasicArmorItem(BONE, 3, EntityEquipmentSlot.FEET, "feet_boots");
+
+    public static final ArmorMaterial ANCIENT_HELMET_MATERIAL = registerArmor(new ArmorMaterial(Map.of(
+        ArmorItem.Type.HELMET, 2,
+        ArmorItem.Type.CHESTPLATE, 6,
+        ArmorItem.Type.LEGGINGS, 5,
+        ArmorItem.Type.BOOTS, 2
+    ), 9,
+        SoundEvents.ARMOR_EQUIP_IRON,
+        () -> Ingredient.of(SCARAB_GEM),
+        List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath("fossil", "ancient"), "", false)),
+        15f, 0f
+    ), "ancient");
+    public static final ArmorMaterial BONE = registerArmor(new ArmorMaterial(Map.of(
+        ArmorItem.Type.HELMET, 2,
+        ArmorItem.Type.CHESTPLATE, 6,
+        ArmorItem.Type.LEGGINGS, 7,
+        ArmorItem.Type.BOOTS, 2
+    ), 15,
+        SoundEvents.ARMOR_EQUIP_CHAIN,
+        () -> Ingredient.of(Items.BONE),
+        List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath("fossil", "bone"), "", false)),
+        25f, 0f
+    ), "bone");
+
+    public static final BasicArmorItem SKULL_HELMET = new BasicArmorItem(BONE, 0, EquipmentSlot.HEAD, "skull_helmet");
+    public static final BasicArmorItem RIBCAGE_CHESTPLATE = new BasicArmorItem(BONE, 1, EquipmentSlot.CHEST, "skull_chestplate");
+    public static final BasicArmorItem SHIN_LEGGINGS = new BasicArmorItem(BONE, 2, EquipmentSlot.LEGS, "shin_leggings");
+    public static final BasicArmorItem FEET_BOOTS = new BasicArmorItem(BONE, 3, EquipmentSlot.FEET, "feet_boots");
     public static final BasicItem ANCIENT_KEY = new BasicItem("ancient_key");
     public static final BasicItem ANCIENT_CLOCK = new BasicItem("ancient_clock");
     public static final BasicItem SHELL = new BasicItem("shell");
@@ -60,11 +92,11 @@ public class FAItemRegistry {
     public static final ToyBallItem TOY_BALL = new ToyBallItem();
     public static final ToyScratchingPost TOY_SCRATCHING_POST = new ToyScratchingPost();
     public static final ToyTetheredLog TOY_TETHERED_LOG = new ToyTetheredLog();
-    public static final JavelinItem WOODEN_JAVELIN = new JavelinItem(Item.ToolMaterial.WOOD, "wooden_javelin", false);
-    public static final JavelinItem STONE_JAVELIN = new JavelinItem(Item.ToolMaterial.STONE, "stone_javelin", false);
-    public static final JavelinItem IRON_JAVELIN = new JavelinItem(Item.ToolMaterial.IRON, "iron_javelin", false);
-    public static final JavelinItem GOLD_JAVELIN = new JavelinItem(Item.ToolMaterial.GOLD, "gold_javelin", false);
-    public static final JavelinItem DIAMOND_JAVELIN = new JavelinItem(Item.ToolMaterial.DIAMOND, "diamond_javelin", false);
+    public static final JavelinItem WOODEN_JAVELIN = new JavelinItem(Tiers.WOOD, "wooden_javelin", false);
+    public static final JavelinItem STONE_JAVELIN = new JavelinItem(Tiers.STONE, "stone_javelin", false);
+    public static final JavelinItem IRON_JAVELIN = new JavelinItem(Tiers.IRON, "iron_javelin", false);
+    public static final JavelinItem GOLD_JAVELIN = new JavelinItem(Tiers.GOLD, "gold_javelin", false);
+    public static final JavelinItem DIAMOND_JAVELIN = new JavelinItem(Tiers.DIAMOND, "diamond_javelin", false);
     public static final JavelinItem ANCIENT_JAVELIN = new JavelinItem(null, "ancient_javelin", true);
     public static final BasicItem BROKEN_SWORD = new BasicItem("broken_sword");
     public static final BasicItem BROKEN_HELMET = new BasicItem("broken_helmet");
@@ -79,12 +111,12 @@ public class FAItemRegistry {
     public static final BasicItem CORDAITES_SAPLING_FOSSIL = new BasicItem("fossil_sapling_cordaites");
     public static final FossilSeedsItem SEED = new FossilSeedsItem(false);
     public static final FernSeedItem FERN_SEED = new FernSeedItem();
-    //public static final Item TAR_BUCKET = new ItemBucket(FABlockRegistry.TAR).setTranslationKey("tar_bucket").setContainerItem(Items.BUCKET).setCreativeTab(FATabRegistry.ITEMS);
+    public static final Item TAR_BUCKET = new BucketItem(FAFluidRegistry.TAR_FLUID, new Item.Properties());
     public static final BasicItem TARDROP = new BasicItem("tardrop");
-    public static final FossilRecordItem FOSSIL_RECORD_BONES = new FossilRecordItem("record_bones_desc", FASoundRegistry.RECORD_BONES, "record_bones");
-    public static final FossilRecordItem FOSSIL_RECORD_NANO_ANU = new FossilRecordItem("music.anu", FASoundRegistry.MUSIC_ANU, "record_anu");
-    public static final FossilRecordItem FOSSIL_RECORD_NANO_SCARAB = new FossilRecordItem("music.scarab", FASoundRegistry.MUSIC_SCARAB, "record_scarab");
-    public static final FossilRecordItem FOSSIL_RECORD_NANO_DISCOVERING = new FossilRecordItem("music.discovery", FASoundRegistry.MUSIC_DISCOVERY, "record_discovering");
+    public static final FossilRecordItem FOSSIL_RECORD_BONES = new FossilRecordItem("record_bones_desc", FASoundRegistry.BONES_JUKEBOX, "record_bones");
+    public static final FossilRecordItem FOSSIL_RECORD_NANO_ANU = new FossilRecordItem("music.anu", FASoundRegistry.ANU_JUKEBOX, "record_anu");
+    public static final FossilRecordItem FOSSIL_RECORD_NANO_SCARAB = new FossilRecordItem("music.scarab", FASoundRegistry.SCARAB_JUKEBOX, "record_scarab");
+    public static final FossilRecordItem FOSSIL_RECORD_NANO_DISCOVERING = new FossilRecordItem("music.discovery", FASoundRegistry.DISCOVER_JUKEBOX, "record_discovering");
     public static final DinosaurBoneItem LEG_BONE = new DinosaurBoneItem("leg_bone");
     public static final DinosaurBoneItem UNIQUE_ITEM = new DinosaurBoneItem("unique_item");
     public static final DinosaurBoneItem FOOT = new DinosaurBoneItem("foot");
@@ -98,19 +130,51 @@ public class FAItemRegistry {
     public static final ItemFossilDoor CORDAITES_DOOR_ITEM = new ItemFossilDoor(FABlockRegistry.CORDAITES_DOOR, "cordaites_door_item");
     public static final HiddenItem PINKERTON = new HiddenItem();
 
-    public static Item registerItem(RegistryEvent.Register<Item> event, Item item) {
-        String name = item.getTranslationKey().substring("item.".length());
-        item.setRegistryName(new ResourceLocation(Revival.MODID, name));
-        event.getRegistry().register(item);
+    private static final Map<Item, String> ITEM_ID_MAP = new HashMap<>();
+    private static final Multimap<CreativeModeTab, ItemStack> TAB_MAP = ArrayListMultimap.create();
+
+    public static void setItemId(ItemLike item, String path) {
+        ITEM_ID_MAP.put(item.asItem(), path);
+    }
+
+    public static void addItemToCreativeTab(ItemStack item, CreativeModeTab tab) {
+        TAB_MAP.put(tab, item);
+    }
+
+    public static void addItemToCreativeTab(ItemLike item, CreativeModeTab tab) {
+        TAB_MAP.put(tab, new ItemStack(item));
+    }
+
+    public static Item registerItem(Item item) {
+        String name = ITEM_ID_MAP.get(item);
+        if (name == null)
+            throw new IllegalStateException("Failed to get ID for item " + item + "!");
+
+        Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(Revival.MODID, name), item);
+
         ITEMS.add(item);
         return item;
     }
 
-
-    public static Item registerItem(RegistryEvent.Register<Item> event, Item item, String registryName) {
-        item.setRegistryName(new ResourceLocation(Revival.MODID, registryName));
-        event.getRegistry().register(item);
+    public static Item registerItem(Item item, String registryName) {
+        Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(Revival.MODID, registryName), item);
         ITEMS.add(item);
         return item;
+    }
+
+    public static ArmorMaterial registerArmor(ArmorMaterial material, String id) {
+        return Registry.register(BuiltInRegistries.ARMOR_MATERIAL, ResourceLocation.fromNamespaceAndPath(Revival.MODID, id), material);
+    }
+
+    static {
+        ItemGroupEvents.MODIFY_ENTRIES_ALL.register((group, entries) -> {
+            if (TAB_MAP.containsKey(group)) {
+                for (ItemStack item : TAB_MAP.get(group)) {
+                    entries.accept(item);
+                }
+
+                entries.accept(TAR_BUCKET);
+            }
+        });
     }
 }

@@ -1,33 +1,60 @@
 package fossilsarcheology.server.world.gen;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fossilsarcheology.server.block.FABlockRegistry;
-import net.minecraft.block.Block;
-import net.minecraft.init.Blocks;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraft.world.gen.feature.WorldGenerator;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
 import java.util.Random;
 
-public class WorldGenAshPath extends WorldGenerator {
-    private final Block block = FABlockRegistry.VOLCANIC_ASH;
-    private final int basePathWidth;
-    private boolean magma;
-
-    public WorldGenAshPath(int basePathWidthIn, boolean magma) {
-        this.basePathWidth = basePathWidthIn;
-        this.magma = magma;
+public class WorldGenAshPath extends Feature<WorldGenAshPath.AshPathConfiguration> {
+    public record AshPathConfiguration(
+        int basePathWidth, boolean magma
+    ) implements FeatureConfiguration {
+        public static final Codec<AshPathConfiguration> CODEC = RecordCodecBuilder.create(instance ->
+            instance.group(
+                Codec.INT
+                    .fieldOf("basePathWidth")
+                    .forGetter(AshPathConfiguration::basePathWidth),
+                Codec.BOOL
+                    .fieldOf("magma")
+                    .forGetter(AshPathConfiguration::magma)
+            )
+                .apply(instance, AshPathConfiguration::new)
+        );
     }
 
-    public boolean generate(World worldIn, Random rand, BlockPos position) {
-        while (worldIn.isAirBlock(position) && position.getY() > 2) {
-            position = position.down();
+    private final Block block = FABlockRegistry.VOLCANIC_ASH;
+
+    public WorldGenAshPath(Codec<AshPathConfiguration> codec) {
+        super(codec);
+    }
+
+    @Override
+    public boolean place(FeaturePlaceContext<AshPathConfiguration> context) {
+        Level worldIn = context.level().getLevel();
+        BlockPos position = context.origin();
+        AshPathConfiguration config = context.config();
+        RandomSource rand = context.random();
+
+        int basePathWidth = config.basePathWidth();
+        boolean magma = config.magma();
+
+        while (worldIn.isEmptyBlock(position) && position.getY() > 2) {
+            position = position.below();
         }
 
         if (worldIn.getBlockState(position).getBlock() != FABlockRegistry.VOLCANIC_ROCK) {
             return false;
         } else {
-            int i = rand.nextInt(this.basePathWidth) + 2;
+            int i = rand.nextInt(basePathWidth) + 2;
             int j = 1;
 
             for (int k = position.getX() - i - (int) (rand.nextFloat() * i); k <= position.getX() + i + (int) (rand.nextFloat() * i); ++k) {
@@ -42,14 +69,14 @@ public class WorldGenAshPath extends WorldGenerator {
                             if (block == Blocks.DIRT || block == FABlockRegistry.VOLCANIC_ROCK || block == Blocks.OBSIDIAN) {
                                 float chance = rand.nextFloat();
                                 if (magma) {
-                                    worldIn.setBlockState(blockpos, Blocks.MAGMA.getDefaultState(), 2);
+                                    worldIn.setBlock(blockpos, Blocks.MAGMA_BLOCK.defaultBlockState(), 2);
                                 } else {
                                     if (chance < 0.8F) {
-                                        worldIn.setBlockState(blockpos, this.block.getDefaultState(), 2);
+                                        worldIn.setBlock(blockpos, this.block.defaultBlockState(), 2);
                                     } else if (chance < 0.85F) {
-                                        worldIn.setBlockState(blockpos, FABlockRegistry.FOSSIL.getDefaultState(), 2);
+                                        worldIn.setBlock(blockpos, FABlockRegistry.FOSSIL.defaultBlockState(), 2);
                                     } else {
-                                        worldIn.setBlockState(blockpos, Blocks.STONE.getDefaultState(), 2);
+                                        worldIn.setBlock(blockpos, Blocks.STONE.defaultBlockState(), 2);
                                     }
                                 }
 

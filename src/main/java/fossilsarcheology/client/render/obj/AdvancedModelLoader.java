@@ -1,10 +1,11 @@
 package fossilsarcheology.client.render.obj;
 
 import com.google.common.collect.Maps;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.common.FMLLog;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.resources.ResourceLocation;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Collection;
 import java.util.Map;
@@ -17,8 +18,9 @@ import java.util.Map;
  *
  * @author cpw
  */
-@SideOnly(Side.CLIENT)
+@Environment(EnvType.CLIENT)
 public class AdvancedModelLoader {
+    private static final Logger LOGGER = LoggerFactory.getLogger("Revival AdvancedModelLoader");
     private static Map<String, IModelCustomLoader> instances = Maps.newHashMap();
 
     static {
@@ -48,13 +50,13 @@ public class AdvancedModelLoader {
         String name = resource.getPath();
         int i = name.lastIndexOf('.');
         if (i == -1) {
-            FMLLog.severe("The resource name %s is not valid", resource);
+            LOGGER.error("The resource name %s is not valid", resource);
             throw new IllegalArgumentException("The resource name is not valid");
         }
         String suffix = name.substring(i + 1);
         IModelCustomLoader loader = instances.get(suffix);
         if (loader == null) {
-            FMLLog.severe("The resource name %s is not supported", resource);
+            LOGGER.error("The resource name %s is not supported", resource);
             throw new IllegalArgumentException("The resource name is not supported");
         }
 

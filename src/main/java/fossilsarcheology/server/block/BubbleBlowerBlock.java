@@ -1,122 +1,102 @@
 package fossilsarcheology.server.block;
 
+import com.mojang.serialization.MapCodec;
 import fossilsarcheology.Revival;
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.block.entity.TileEntityBubbleBlower;
+import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockContainer;
-import net.minecraft.block.BlockHorizontal;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.properties.PropertyDirection;
-import net.minecraft.block.state.BlockStateContainer;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.item.ItemStack;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.*;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
-import java.util.Random;
-
-public class BubbleBlowerBlock extends BlockContainer implements IDinoUnbreakable, DefaultRenderedItem {
-    public static final PropertyDirection FACING = BlockHorizontal.FACING;
+public class BubbleBlowerBlock extends BaseEntityBlock implements IDinoUnbreakable, DefaultRenderedItem {
+    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
     public BubbleBlowerBlock() {
-        super(Material.IRON);
-        this.setHardness(3.0F);
-        this.setDefaultState(this.blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH));
-        setSoundType(SoundType.METAL);
-        this.setTranslationKey("bubble_blower");
-        setCreativeTab(FATabRegistry.BLOCKS);
+        super(Properties.ofFullCopy(Blocks.IRON_BLOCK)
+            .strength(3f)
+            .sound(SoundType.METAL)
+        );
+        this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.NORTH));
+        FAItemRegistry.setItemId(this, "bubble_blower");
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
     }
 
     @SuppressWarnings("deprecation")
-    public IBlockState getStateForPlacement(World worldIn, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
-        return this.getDefaultState().withProperty(FACING, placer.getHorizontalFacing().getOpposite());
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
-    private void setDefaultFacing(World world, BlockPos pos, IBlockState state) {
-        if (!world.isRemote) {
-            IBlockState northState = world.getBlockState(pos.north());
-            IBlockState southState = world.getBlockState(pos.south());
-            IBlockState westState = world.getBlockState(pos.west());
-            IBlockState eastState = world.getBlockState(pos.east());
-            EnumFacing facing = state.getValue(FACING);
+    private void setDefaultFacing(Level world, BlockPos pos, BlockState state) {
+        if (!world.isClientSide) {
+            BlockState northState = world.getBlockState(pos.north());
+            BlockState southState = world.getBlockState(pos.south());
+            BlockState westState = world.getBlockState(pos.west());
+            BlockState eastState = world.getBlockState(pos.east());
+            Direction facing = state.getValue(FACING);
 
-            if (facing == EnumFacing.NORTH && northState.isFullBlock() && !southState.isFullBlock()) {
-                facing = EnumFacing.SOUTH;
-            } else if (facing == EnumFacing.SOUTH && southState.isFullBlock() && !northState.isFullBlock()) {
-                facing = EnumFacing.NORTH;
-            } else if (facing == EnumFacing.WEST && westState.isFullBlock() && !eastState.isFullBlock()) {
-                facing = EnumFacing.EAST;
-            } else if (facing == EnumFacing.EAST && eastState.isFullBlock() && !westState.isFullBlock()) {
-                facing = EnumFacing.WEST;
+            if (facing == Direction.NORTH && northState.isCollisionShapeFullBlock(world, pos) && !southState.isCollisionShapeFullBlock(world, pos)) {
+                facing = Direction.SOUTH;
+            } else if (facing == Direction.SOUTH && southState.isCollisionShapeFullBlock(world, pos) && !northState.isCollisionShapeFullBlock(world, pos)) {
+                facing = Direction.NORTH;
+            } else if (facing == Direction.WEST && westState.isCollisionShapeFullBlock(world, pos) && !eastState.isCollisionShapeFullBlock(world, pos)) {
+                facing = Direction.EAST;
+            } else if (facing == Direction.EAST && eastState.isCollisionShapeFullBlock(world, pos) && !westState.isCollisionShapeFullBlock(world, pos)) {
+                facing = Direction.WEST;
             }
 
-            world.setBlockState(pos, state.withProperty(FACING, facing), 2);
+            world.setBlock(pos, state.setValue(FACING, facing), 2);
         }
     }
 
     @Override
-    public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer, EnumHand hand) {
-        return this.getDefaultState().withProperty(FACING, placer.getHorizontalFacing().getOpposite());
-    }
-
-    @Override
-    public void onBlockPlacedBy(World worldIn, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack) {
-        worldIn.setBlockState(pos, state.withProperty(FACING, placer.getHorizontalFacing().getOpposite()), 2);
+    public void setPlacedBy(Level worldIn, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        worldIn.setBlock(pos, state.setValue(FACING, placer.getDirection().getOpposite()), 2);
     }
 
     @SuppressWarnings("deprecation")
     @Override
-    public IBlockState getStateFromMeta(int meta) {
-        EnumFacing facing = EnumFacing.byIndex(meta);
-        if (facing.getAxis() == EnumFacing.Axis.Y) {
-            facing = EnumFacing.NORTH;
-        }
-        return this.getDefaultState().withProperty(FACING, facing);
-    }
-
-    @Override
-    public int getMetaFromState(IBlockState state) {
-        return state.getValue(FACING).getIndex();
+    public BlockState rotate(BlockState state, Rotation rot) {
+        return state.setValue(FACING, rot.rotate(state.getValue(FACING)));
     }
 
     @SuppressWarnings("deprecation")
     @Override
-    public IBlockState withRotation(IBlockState state, Rotation rot) {
-        return state.withProperty(FACING, rot.rotate(state.getValue(FACING)));
-    }
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public IBlockState withMirror(IBlockState state, Mirror mirrorIn) {
-        return state.withRotation(mirrorIn.toRotation(state.getValue(FACING)));
+    public BlockState mirror(BlockState state, Mirror mirrorIn) {
+        return state.rotate(mirrorIn.getRotation(state.getValue(FACING)));
     }
 
     @Override
-    protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, FACING);
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
-    public void randomDisplayTick(IBlockState stateIn, World world, BlockPos pos, Random rand) {
+    @Environment(EnvType.CLIENT)
+    public void animateTick(BlockState stateIn, Level world, BlockPos pos, RandomSource rand) {
 
-        super.randomDisplayTick(stateIn, world, pos, rand);
+        super.animateTick(stateIn, world, pos, rand);
         int x = pos.getX();
         int y = pos.getY();
         int z = pos.getZ();
-        if (world.getRedstonePowerFromNeighbors(pos) > 0) {
-            world.playSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.NEUTRAL, 0.5F, rand.nextFloat() * 0.7F + 0.4F, false);
-            EnumFacing enumfacing = stateIn.getValue(FACING);
+        if (world.getBestNeighborSignal(pos) > 0) {
+            world.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.5F, rand.nextFloat() * 0.7F + 0.4F, false);
+            Direction enumfacing = stateIn.getValue(FACING);
 
             switch (enumfacing) {
                 case NORTH:
@@ -149,13 +129,18 @@ public class BubbleBlowerBlock extends BlockContainer implements IDinoUnbreakabl
     }
 
     @Override
-    public EnumBlockRenderType getRenderType(IBlockState state) {
-        return EnumBlockRenderType.MODEL;
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return null;
+    }
+
+    @Override
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
     }
 
     @Nullable
     @Override
-    public TileEntity createNewTileEntity(World worldIn, int meta) {
-        return new TileEntityBubbleBlower();
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new TileEntityBubbleBlower(pos, state);
     }
 }

@@ -1,16 +1,17 @@
 package fossilsarcheology.client.render.entity;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import fossilsarcheology.Revival;
 import fossilsarcheology.client.model.ModelToyBall;
 import fossilsarcheology.server.entity.utility.EntityToyBall;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.entity.RenderLiving;
-import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.resources.ResourceLocation;
 
-public class RenderToyBall extends RenderLiving<EntityToyBall> {
+public class RenderToyBall extends LivingEntityRenderer<EntityToyBall, ModelToyBall> {
 
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Revival.MODID, "textures/model/toy/ball.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/model/toy/ball.png");
 
     private static final float[][] COLORS = new float[][]{
             {1.0F, 1.0F, 1.0F},
@@ -31,18 +32,18 @@ public class RenderToyBall extends RenderLiving<EntityToyBall> {
             {0.1F, 0.1F, 0.1F}
     };
 
-    public RenderToyBall(RenderManager manager) {
+    public RenderToyBall(EntityRendererProvider.Context manager) {
         super(manager, new ModelToyBall(), 0.3F);
     }
 
     @Override
-    protected void preRenderCallback(EntityToyBall ball, float f) {
+    protected void setupRotations(EntityToyBall ball, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale) {
         int color = ~ball.getColor() & 15;
-        GlStateManager.color(COLORS[color][0], COLORS[color][1], COLORS[color][2]);
+        RenderSystem.setShaderColor(COLORS[color][0], COLORS[color][1], COLORS[color][2], 1f);
     }
 
     @Override
-    protected ResourceLocation getEntityTexture(EntityToyBall entity) {
+    public ResourceLocation getTextureLocation(EntityToyBall entity) {
         return TEXTURE;
     }
 }

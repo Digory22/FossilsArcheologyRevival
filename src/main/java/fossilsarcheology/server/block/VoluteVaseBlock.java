@@ -1,34 +1,36 @@
 package fossilsarcheology.server.block;
 
 import fossilsarcheology.server.block.entity.TileEntityVolute;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class VoluteVaseBlock extends VaseBlock {
 
-    public static final AxisAlignedBB AABB = new AxisAlignedBB(0.1F, 0.0F, 0.1F, 0.9F, 0.9F, 0.9F);
+    public static final AABB AABB = new AABB(0.1F, 0.0F, 0.1F, 0.9F, 0.9F, 0.9F);
 
     protected VoluteVaseBlock() {
         super("volute");
     }
 
     @Override
-    public Class<? extends TileEntity> getEntity() {
+    public Class<? extends BlockEntity> getEntity() {
         return TileEntityVolute.class;
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
-        return AABB;
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return Shapes.create(AABB);
     }
 
     @Override
-    public TileEntity createNewTileEntity(World worldIn, int meta) {
-        return new TileEntityVolute();
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new TileEntityVolute(pos, state);
     }
 }

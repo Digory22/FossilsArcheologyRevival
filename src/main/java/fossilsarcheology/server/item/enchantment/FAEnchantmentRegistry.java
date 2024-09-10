@@ -1,16 +1,15 @@
 package fossilsarcheology.server.item.enchantment;
 
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentDigging;
-import net.minecraft.enchantment.EnumEnchantmentType;
-import net.minecraft.init.Enchantments;
-import net.minecraft.init.Items;
-import net.minecraft.inventory.EntityEquipmentSlot;
-import net.minecraft.item.ItemStack;
+import fossilsarcheology.Revival;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
 
 public class FAEnchantmentRegistry {
 
-    public static final Enchantment ENCHANTMENT_ARCHEOLOGY = new EnchantmentArcheology(true);
-    public static final Enchantment ENCHANTMENT_PALEONTOLOGY = new EnchantmentArcheology(false);
+    public static final ResourceKey<Enchantment> ENCHANTMENT_ARCHEOLOGY = ResourceKey.create(Registries.ENCHANTMENT, Revival.id("archeology"));
+    public static final ResourceKey<Enchantment> ENCHANTMENT_PALEONTOLOGY = ResourceKey.create(Registries.ENCHANTMENT, Revival.id("paleontology"));
 
 }

@@ -1,13 +1,20 @@
 package fossilsarcheology.client.gui.dinopedia;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.network.chat.Component;
 
-public class ButtonDinopedia extends GuiButton {
+import java.util.function.Consumer;
+
+public class ButtonDinopedia extends Button {
     private int iconIndexHeight;
+    public final int id;
 
-    public ButtonDinopedia(int id, int xPosition, int yPosition, int width) {
-        super(id, xPosition, yPosition, 32, 32, "");
+    public ButtonDinopedia(int id, int xPosition, int yPosition, int width, Consumer<ButtonDinopedia> buttonConsumer) {
+        super(xPosition, yPosition, 32, 32, Component.empty(), btn -> {
+            buttonConsumer.accept((ButtonDinopedia) btn);
+        }, $ -> Component.empty());
+        this.id = id;
 
         for (; width > 7; ) {
             width -= 8;
@@ -18,6 +25,6 @@ public class ButtonDinopedia extends GuiButton {
     }
 
     @Override
-    public void drawButton(Minecraft mc, int mouseX, int mouseY, float partialTicks) {
+    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
     }
 }

@@ -1,7 +1,7 @@
 package fossilsarcheology.server.api;
 
-import net.minecraft.block.properties.IProperty;
+import net.minecraft.world.level.block.state.properties.Property;
 
 public interface IgnoreRenderProperty {
-    IProperty<?>[] getIgnoredProperties();
+    Property<?>[] getIgnoredProperties();
 }

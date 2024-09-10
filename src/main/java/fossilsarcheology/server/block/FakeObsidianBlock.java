@@ -1,41 +1,50 @@
 package fossilsarcheology.server.block;
 
 import fossilsarcheology.server.api.DefaultRenderedItem;
-import net.minecraft.block.Block;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.RayTraceResult;
-import net.minecraft.world.World;
+import fossilsarcheology.server.item.FAItemRegistry;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.level.Level;
 
+import java.util.List;
 import java.util.Random;
 
 public class FakeObsidianBlock extends Block implements DefaultRenderedItem {
 
     public FakeObsidianBlock() {
-        super(Material.ROCK);
-        this.setHardness(50.0F);
-        this.setResistance(2000.0F);
-        this.setSoundType(SoundType.STONE);
-        this.setTranslationKey("fake_obsidian");
-        this.setHarvestLevel("pickaxe", 3);
+        super(Properties.ofFullCopy(Blocks.OBSIDIAN)
+            .strength(50f, 2000f)
+            .sound(SoundType.STONE)
+        );
+        FAItemRegistry.setItemId(this, "fake_obsidian");
     }
 
-    public Item getItemDropped(IBlockState state, Random rand, int fortune) {
-        return Item.getItemFromBlock(Blocks.OBSIDIAN);
+    @Override
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        return List.of(new ItemStack(Blocks.OBSIDIAN));
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+        return getItem(level, pos, state);
     }
 
     @SuppressWarnings("deprecation")
-    public ItemStack getItem(World worldIn, BlockPos pos, IBlockState state) {
+    public ItemStack getItem(LevelReader worldIn, BlockPos pos, BlockState state) {
         return new ItemStack(Blocks.OBSIDIAN);
     }
 
-    public ItemStack getPickBlock(IBlockState state, RayTraceResult target, World world, BlockPos pos, EntityPlayer player) {
+    public ItemStack getPickBlock(BlockState state, HitResult target, Level world, BlockPos pos, Player player) {
         return getItem(world, pos, state);
     }
 

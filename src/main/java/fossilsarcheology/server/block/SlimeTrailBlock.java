@@ -1,29 +1,37 @@
 package fossilsarcheology.server.block;
 
 import fossilsarcheology.server.api.DefaultRenderedItem;
+import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.BlockRail;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.init.Items;
-import net.minecraft.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.RailBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.storage.loot.LootParams;
 
+import java.util.List;
 import java.util.Random;
 
-public class SlimeTrailBlock extends BlockRail implements DefaultRenderedItem {
+public class SlimeTrailBlock extends RailBlock implements DefaultRenderedItem {
     @SuppressWarnings("deprecation")
     public SlimeTrailBlock() {
-        this.setHardness(0.3F);
-        this.setTranslationKey("slimetrail");
-        this.setCreativeTab(FATabRegistry.BLOCKS);
-        this.setSoundType(SoundType.SLIME);
-        this.setHarvestLevel("shovel", 0);
-        this.slipperiness = 1.12F;
+        super(Properties.of()
+            .strength(0.3f)
+            .sound(SoundType.SLIME_BLOCK)
+            .friction(1.12f)
+        );
+        FAItemRegistry.setItemId(this, "slimetrail");
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
     }
 
     @Override
-    public Item getItemDropped(IBlockState state, Random rand, int fortune) {
-        return rand.nextInt(3) == 0 ? Items.SLIME_BALL : null;
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        if (params.getLevel().random.nextInt(3) == 0)
+            return List.of(new ItemStack(Items.SLIME_BALL));
+
+        return List.of();
     }
 
 }

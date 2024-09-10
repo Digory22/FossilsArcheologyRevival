@@ -1,18 +1,22 @@
 package fossilsarcheology.client.render.tile;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import fossilsarcheology.client.model.ModelBlockBase;
 import fossilsarcheology.server.block.VaseBlock;
 import fossilsarcheology.server.block.VaseVariant;
 import fossilsarcheology.server.block.entity.TileEntityVase;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.state.BlockState;
+import org.joml.AxisAngle4f;
+import org.joml.Quaternionf;
 
 import java.util.function.Function;
 
-public class TileEntityVaseRenderer extends TileEntitySpecialRenderer<TileEntityVase> {
+public class TileEntityVaseRenderer implements BlockEntityRenderer<TileEntityVase> {
     private final ModelBlockBase vaseModel;
     private final Function<VaseVariant, ResourceLocation> texture;
 
@@ -22,27 +26,22 @@ public class TileEntityVaseRenderer extends TileEntitySpecialRenderer<TileEntity
     }
 
     @Override
-    public void render(TileEntityVase te, double x, double y, double z, float scale, int destroyProgress, float alpha) {
-        IBlockState state = te.getWorld().getBlockState(te.getPos());
+    public void render(TileEntityVase te, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        BlockState state = te.getLevel().getBlockState(te.getBlockPos());
         if (state.getBlock() instanceof VaseBlock) {
-            GlStateManager.pushMatrix();
-            GlStateManager.translate(x + 0.5F, y + 1.5F, z + 0.5F);
-            GlStateManager.rotate(180F, 1.0F, 0.0F, 1.0F);
-            this.renderBlock(state, te);
-            GlStateManager.popMatrix();
+            this.renderBlock(state, te, poseStack, bufferSource, packedLight, packedOverlay);
         }
     }
 
-    private void renderBlock(IBlockState state, TileEntityVase vase) {
-        EnumFacing dir = vase.getVaseRotation();
+    private void renderBlock(BlockState state, TileEntityVase vase, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        Direction dir = vase.getVaseRotation();
         VaseVariant variant = state.getValue(VaseBlock.VARIANT);
 
-        GlStateManager.pushMatrix();
-        GlStateManager.rotate(dir.getHorizontalAngle(), 0F, 1F, 0F);
+        poseStack.pushPose();
+        poseStack.mulPose(dir.getRotation());
 
-        this.bindTexture(this.texture.apply(variant));
-        this.vaseModel.render(0.0625F);
+        this.vaseModel.renderToBuffer(poseStack, bufferSource.getBuffer(RenderType.entityCutout(this.texture.apply(variant))), packedLight, packedOverlay);
 
-        GlStateManager.popMatrix();
+        poseStack.popPose();
     }
 }

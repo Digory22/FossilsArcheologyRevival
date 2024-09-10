@@ -1,119 +1,151 @@
 package fossilsarcheology.server.entity.projectile;
 
+import fossilsarcheology.server.entity.FAEntityRegistry;
+import fossilsarcheology.server.fabric.StackUtil;
 import fossilsarcheology.server.item.FAItemRegistry;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.monster.EntityEnderman;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.entity.projectile.EntityArrow;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.play.server.SPacketChangeGameState;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RayTraceResult;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.common.registry.IEntityAdditionalSpawnData;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
-public class JavelinEntity extends EntityArrow implements IEntityAdditionalSpawnData {
-    public Item.ToolMaterial material;
+public class JavelinEntity extends Arrow /*implements IEntityAdditionalSpawnData*/ {
+    private static final EntityDataAccessor<Byte> MATERIAL_ORDINAL = SynchedEntityData.defineId(JavelinEntity.class, EntityDataSerializers.BYTE);
+
+    public Tiers material;
     protected int itemDamage;
     protected int newKnockBackStrength;
 
-    public JavelinEntity(World world) {
-        super(world);
+    public JavelinEntity(EntityType<? extends JavelinEntity> type, Level world) {
+        super(type, world);
     }
 
-    public JavelinEntity(World world, Item.ToolMaterial material, int itemDamage, double x, double y, double z) {
-        this(world);
+    public Tiers getMaterial() {
+        return Tiers.values()[this.getEntityData().get(MATERIAL_ORDINAL)];
+    }
+
+    public void setMaterial(Tiers material) {
+        this.getEntityData().set(MATERIAL_ORDINAL, (byte) material.ordinal());
+    }
+
+    private static final String id = "fossil.javelin";
+
+    public JavelinEntity(Level world, Tiers material, int itemDamage, double x, double y, double z) {
+        this(FAEntityRegistry.getType(id), world, material, itemDamage, x, y, z);
+    }
+
+    public JavelinEntity(EntityType<? extends JavelinEntity> type, Level world, Tiers material, int itemDamage, double x, double y, double z) {
+        this(type, world);
         this.itemDamage = itemDamage;
         this.material = material;
-        this.setDamage(getDamageFromMaterial(material));
-        this.setPosition(x, y, z);
+        this.setBaseDamage(getDamageFromMaterial(material));
+        this.absMoveTo(x, y, z);
     }
 
-    public JavelinEntity(World world, Item.ToolMaterial material, int damage, EntityLivingBase shooter) {
-        this(world, material, damage, shooter.posX, shooter.posY + shooter.getEyeHeight() - 0.1, shooter.posZ);
-        this.shootingEntity = shooter;
-        if (shooter instanceof EntityPlayer) {
-            this.pickupStatus = EntityArrow.PickupStatus.ALLOWED;
+    public JavelinEntity(Level world, Tiers material, int damage, LivingEntity shooter) {
+        this(world, material, damage, shooter.xo, shooter.yo + shooter.getEyeHeight() - 0.1, shooter.zo);
+        this.setOwner(shooter);
+        if (shooter instanceof Player) {
+            this.pickup = Pickup.ALLOWED;
         }
-        this.setDamage(getDamageFromMaterial(material));
+        this.setBaseDamage(getDamageFromMaterial(material));
     }
 
     public void setKnockbackStrength(int knockbackStrengthIn) {
         this.newKnockBackStrength = knockbackStrengthIn;
     }
 
-    protected void onHit(RayTraceResult raytraceResultIn) {
-        Entity entity = raytraceResultIn.entityHit;
+    protected void onHit(HitResult raytraceResultIn) {
+        if (raytraceResultIn.getType() != HitResult.Type.ENTITY)
+            return;
+
+        Entity entity = ((EntityHitResult) raytraceResultIn).getEntity();
 
         if (entity != null) {
-            float f = MathHelper.sqrt(this.motionX * this.motionX + this.motionY * this.motionY + this.motionZ * this.motionZ);
-            int i = MathHelper.ceil((double) f * this.getDamageFromMaterial(material));
+            float f = Mth.sqrt((float) (this.getDeltaMovement().x * this.getDeltaMovement().x + this.getDeltaMovement().y * this.getDeltaMovement().y + this.getDeltaMovement().z * this.getDeltaMovement().z));
+            int i = Mth.ceil((double) f * this.getDamageFromMaterial(material));
 
-            if (this.getIsCritical()) {
-                i += this.rand.nextInt(i / 2 + 2);
+            if (this.isCritArrow()) {
+                i += this.random.nextInt(i / 2 + 2);
             }
 
             DamageSource damagesource;
 
-            if (this.shootingEntity == null) {
-                damagesource = DamageSource.causeArrowDamage(this, this);
+            if (this.getOwner() == null) {
+                damagesource = entity.level().damageSources().arrow(this, this);
             } else {
-                damagesource = DamageSource.causeArrowDamage(this, this.shootingEntity);
+                damagesource = entity.level().damageSources().arrow(this, this.getOwner());
             }
 
-            if (this.isBurning() && !(entity instanceof EntityEnderman)) {
-                entity.setFire(5);
+            if (this.isOnFire() && !(entity instanceof EnderMan)) {
+                entity.setRemainingFireTicks(5);
             }
 
-            if (entity.attackEntityFrom(damagesource, (float) i)) {
-                if (entity instanceof EntityLivingBase) {
-                    EntityLivingBase entitylivingbase = (EntityLivingBase) entity;
+            if (entity.hurt(damagesource, (float) i)) {
+                if (entity instanceof LivingEntity) {
+                    LivingEntity LivingEntity = (LivingEntity) entity;
 
-                    if (!this.world.isRemote) {
-                        entitylivingbase.setArrowCountInEntity(entitylivingbase.getArrowCountInEntity() + 1);
+                    if (!this.level().isClientSide) {
+                        LivingEntity.setArrowCount(LivingEntity.getArrowCount() + 1);
                     }
 
                     if (this.newKnockBackStrength > 0) {
-                        float f1 = MathHelper.sqrt(this.motionX * this.motionX + this.motionZ * this.motionZ);
+                        float f1 = Mth.sqrt((float) (this.getDeltaMovement().x * this.getDeltaMovement().x + this.getDeltaMovement().z * this.getDeltaMovement().z));
 
                         if (f1 > 0.0F) {
-                            entitylivingbase.addVelocity(this.motionX * (double) this.newKnockBackStrength * 0.6000000238418579D / (double) f1, 0.1D, this.motionZ * (double) this.newKnockBackStrength * 0.6000000238418579D / (double) f1);
+                            LivingEntity.addDeltaMovement(new Vec3(this.getDeltaMovement().x * (double) this.newKnockBackStrength * 0.6000000238418579D / (double) f1, 0.1D, this.getDeltaMovement().z * (double) this.newKnockBackStrength * 0.6000000238418579D / (double) f1));
                         }
                     }
 
-                    if (this.shootingEntity instanceof EntityLivingBase) {
-                        EnchantmentHelper.applyThornEnchantments(entitylivingbase, this.shootingEntity);
-                        EnchantmentHelper.applyArthropodEnchantments((EntityLivingBase) this.shootingEntity, entitylivingbase);
+                    if (this.getOwner() instanceof LivingEntity && !this.level().isClientSide()) {
+                        EnchantmentHelper.doPostAttackEffects((ServerLevel) LivingEntity.level(), LivingEntity, damagesource);
                     }
 
-                    this.arrowHit(entitylivingbase);
+                    this.doPostHurtEffects(LivingEntity);
 
-                    if (this.shootingEntity != null && entitylivingbase != this.shootingEntity && entitylivingbase instanceof EntityPlayer && this.shootingEntity instanceof EntityPlayerMP) {
-                        ((EntityPlayerMP) this.shootingEntity).connection.sendPacket(new SPacketChangeGameState(6, 0.0F));
+                    if (this.getOwner() != null && LivingEntity != this.getOwner() && LivingEntity instanceof Player && this.getOwner() instanceof ServerPlayer) {
+                        ((ServerPlayer) this.getOwner()).connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.ARROW_HIT_PLAYER, 0.0F));
                     }
                 }
 
-                this.playSound(SoundEvents.ENTITY_ARROW_HIT, 1.0F, 1.2F / (this.rand.nextFloat() * 0.2F + 0.9F));
+                this.playSound(SoundEvents.ARROW_HIT, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
             } else {
-                this.motionX *= -0.10000000149011612D;
-                this.motionY *= -0.10000000149011612D;
-                this.motionZ *= -0.10000000149011612D;
-                this.rotationYaw += 180.0F;
-                this.prevRotationYaw += 180.0F;
-                if (!this.world.isRemote && this.motionX * this.motionX + this.motionY * this.motionY + this.motionZ * this.motionZ < 0.0010000000474974513D) {
-                    if (this.pickupStatus == EntityArrow.PickupStatus.ALLOWED) {
-                        this.entityDropItem(this.getArrowStack(), 0.1F);
+                this.setDeltaMovement(this.getDeltaMovement().multiply(
+                    -0.10000000149011612D,
+                    -0.10000000149011612D,
+                    -0.10000000149011612D
+                ));
+                this.setYRot(this.getYRot() + 180f);
+
+                if (!this.level().isClientSide && this.getDeltaMovement().x * this.getDeltaMovement().x + this.getDeltaMovement().y * this.getDeltaMovement().y + this.getDeltaMovement().z * this.getDeltaMovement().z < 0.0010000000474974513D) {
+                    if (this.pickup == AbstractArrow.Pickup.ALLOWED) {
+                        var itemEntity = new ItemEntity(this.level(), this.xo, this.yo + 0.1, this.zo, this.getPickupItem());
+                        itemEntity.setDefaultPickUpDelay();
+
+                        this.level().addFreshEntity(itemEntity);
                     }
 
-                    this.setDead();
+                    this.kill();
                 }
             }
         } else {
@@ -121,7 +153,7 @@ public class JavelinEntity extends EntityArrow implements IEntityAdditionalSpawn
         }
     }
 
-    private double getDamageFromMaterial(Item.ToolMaterial material) {
+    private double getDamageFromMaterial(Tiers material) {
         switch (material) {
             case WOOD:
                 return 2D;
@@ -138,49 +170,39 @@ public class JavelinEntity extends EntityArrow implements IEntityAdditionalSpawn
     }
 
     @Override
-    public void onUpdate() {
-        super.onUpdate();
-        this.ticksInGround = 0;
+    public void tick() {
+        super.tick();
+        this.inGroundTime = 0;
     }
 
     @Override
-    public void writeEntityToNBT(NBTTagCompound compound) {
-        super.writeEntityToNBT(compound);
-        compound.setByte("Material", (byte) this.material.ordinal());
-        compound.setInteger("Damage", this.itemDamage);
+    public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        compound.putByte("Material", (byte) this.material.ordinal());
+        compound.putInt("Damage", this.itemDamage);
     }
 
     @Override
-    public void readEntityFromNBT(NBTTagCompound compound) {
-        super.readEntityFromNBT(compound);
-        this.material = Item.ToolMaterial.values()[compound.getByte("Material")];
-        this.itemDamage = compound.getInteger("Damage");
+    public void readAdditionalSaveData(CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
+        this.material = Tiers.values()[compound.getByte("Material")];
+        this.itemDamage = compound.getInt("Damage");
     }
 
     @Override
-    protected ItemStack getArrowStack() {
+    protected ItemStack getPickupItem() {
         switch (this.material) {
             case WOOD:
-                return new ItemStack(FAItemRegistry.WOODEN_JAVELIN, 1, FAItemRegistry.WOODEN_JAVELIN.getMaxDamage() - itemDamage);
+                return StackUtil.getStackWithDamage(FAItemRegistry.WOODEN_JAVELIN, 1, itemDamage);
             case STONE:
-                return new ItemStack(FAItemRegistry.STONE_JAVELIN, 1, FAItemRegistry.STONE_JAVELIN.getMaxDamage() - itemDamage);
+                return StackUtil.getStackWithDamage(FAItemRegistry.STONE_JAVELIN, 1, itemDamage);
             case IRON:
-                return new ItemStack(FAItemRegistry.IRON_JAVELIN, 1, FAItemRegistry.IRON_JAVELIN.getMaxDamage() - itemDamage);
+                return StackUtil.getStackWithDamage(FAItemRegistry.IRON_JAVELIN, 1, itemDamage);
             case GOLD:
-                return new ItemStack(FAItemRegistry.GOLD_JAVELIN, 1, FAItemRegistry.GOLD_JAVELIN.getMaxDamage() - itemDamage);
+                return StackUtil.getStackWithDamage(FAItemRegistry.GOLD_JAVELIN, 1, itemDamage);
             case DIAMOND:
-                return new ItemStack(FAItemRegistry.DIAMOND_JAVELIN, 1, FAItemRegistry.DIAMOND_JAVELIN.getMaxDamage() - itemDamage);
+                return StackUtil.getStackWithDamage(FAItemRegistry.DIAMOND_JAVELIN, 1, itemDamage);
         }
         return null;
-    }
-
-    @Override
-    public void writeSpawnData(ByteBuf buffer) {
-        buffer.writeByte(this.material.ordinal());
-    }
-
-    @Override
-    public void readSpawnData(ByteBuf buffer) {
-        this.material = Item.ToolMaterial.values()[buffer.readByte()];
     }
 }

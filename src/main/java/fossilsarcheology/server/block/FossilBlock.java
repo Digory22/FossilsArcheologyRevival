@@ -3,38 +3,41 @@ package fossilsarcheology.server.block;
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.item.DinosaurBoneItem;
 import fossilsarcheology.server.item.FAItemRegistry;
+import fossilsarcheology.server.item.enchantment.FAEnchantmentRegistry;
 import fossilsarcheology.server.item.variant.DinosaurBoneType;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.Block;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.init.Blocks;
-import net.minecraft.init.Items;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 public class FossilBlock extends Block implements DefaultRenderedItem {
     private int randomMeta;
 
     public FossilBlock() {
-        super(Material.ROCK);
-        this.setHardness(3.0F);
-        this.setResistance(5.0F);
-        this.setSoundType(SoundType.STONE);
-        this.setTranslationKey("fossil");
-        this.setCreativeTab(FATabRegistry.BLOCKS);
-        this.setHarvestLevel("pickaxe", 2);
+        super(Properties.ofFullCopy(Blocks.STONE)
+            .strength(3f, 5f)
+            .sound(SoundType.STONE)
+        );
+        FAItemRegistry.setItemId(this, "fossil");
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
         this.randomMeta = 0;
     }
 
-    public static ItemStack getItemDroppedWithEnchants(IBlockState state, Random rand, int paleo_level, int archeo_level) {
+    public static ItemStack getItemDroppedWithEnchants(BlockState state, RandomSource rand, int paleo_level, int archeo_level) {
         int i = rand.nextInt(1100);
         if (i < 1 + (archeo_level - 1) * 5) {
             return new ItemStack(FAItemRegistry.SCARAB_GEM);
@@ -44,25 +47,25 @@ public class FossilBlock extends Block implements DefaultRenderedItem {
             return new ItemStack(FAItemRegistry.BROKEN_HELMET);
         } else if (i < 13 * (paleo_level * 1.5F)) {
             int dropRandom = rand.nextInt(DinosaurBoneType.values().length);
-            return new ItemStack(FAItemRegistry.LEG_BONE, 1, dropRandom);
+            return FAItemRegistry.LEG_BONE.createFromBone(1, DinosaurBoneType.values()[dropRandom]);
         } else if (i < 15 * (paleo_level * 1.5F)) {
             int dropRandom = rand.nextInt(DinosaurBoneType.values().length);
-            return new ItemStack(FAItemRegistry.SKULL, 1, dropRandom);
+            return FAItemRegistry.SKULL.createFromBone(1, DinosaurBoneType.values()[dropRandom]);
         } else if (i < 17 * (paleo_level * 1.5F)) {
             int dropRandom = rand.nextInt(DinosaurBoneType.values().length);
-            return new ItemStack(FAItemRegistry.UNIQUE_ITEM, 1, dropRandom);
+            return FAItemRegistry.UNIQUE_ITEM.createFromBone(1, DinosaurBoneType.values()[dropRandom]);
         } else if (i < 19 * (paleo_level * 1.5F)) {
             int dropRandom = rand.nextInt(DinosaurBoneType.values().length);
-            return new ItemStack(FAItemRegistry.FOOT, 1, dropRandom);
+            return FAItemRegistry.FOOT.createFromBone(1, DinosaurBoneType.values()[dropRandom]);
         } else if (i < 21 * (paleo_level * 1.5F)) {
             int dropRandom = rand.nextInt(DinosaurBoneType.values().length);
-            return new ItemStack(FAItemRegistry.VERTEBRAE, 1, dropRandom);
+            return FAItemRegistry.VERTEBRAE.createFromBone(1, DinosaurBoneType.values()[dropRandom]);
         } else if (i < 23 * (paleo_level * 1.5F)) {
             int dropRandom = rand.nextInt(DinosaurBoneType.values().length);
-            return new ItemStack(FAItemRegistry.ARM_BONE, 1, dropRandom);
+            return FAItemRegistry.ARM_BONE.createFromBone(1, DinosaurBoneType.values()[dropRandom]);
         } else if (i < 25 * (paleo_level * 1.5F)) {
             int dropRandom = rand.nextInt(DinosaurBoneType.values().length);
-            return new ItemStack(FAItemRegistry.RIBCAGE, 1, dropRandom);
+            return FAItemRegistry.RIBCAGE.createFromBone(1, DinosaurBoneType.values()[dropRandom]);
         } else if (i < 50 * (Math.max(paleo_level, archeo_level) * 1.5F)) {
             return new ItemStack(FABlockRegistry.SKULL_BLOCK);
         } else if (i < 350 * (0.5F + paleo_level * 0.5F)) {
@@ -78,7 +81,25 @@ public class FossilBlock extends Block implements DefaultRenderedItem {
     }
 
     @Override
-    public Item getItemDropped(IBlockState state, Random rand, int fortune) {
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        var level = params.getLevel();
+        var random = level.random;
+        var tool = params.getOptionalParameter(LootContextParams.TOOL);
+        if (tool != null) {
+            var registry = params.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+
+            int arch_level = EnchantmentHelper.getItemEnchantmentLevel(registry.getHolderOrThrow(FAEnchantmentRegistry.ENCHANTMENT_ARCHEOLOGY), tool);
+            int paleo_level = EnchantmentHelper.getItemEnchantmentLevel(registry.getHolderOrThrow(FAEnchantmentRegistry.ENCHANTMENT_PALEONTOLOGY), tool);
+            if (arch_level != 0 || paleo_level != 0) {
+                var newDrop = getItemDroppedWithEnchants(state, random, 1 + paleo_level, 1 + arch_level);
+                return List.of(newDrop);
+            }
+        }
+
+        return getDrops(level, null, state, 0);
+    }
+
+    public Item getItemDropped(BlockState state, RandomSource rand, int fortune) {
         int i = rand.nextInt(1100);
         int paleo_level = 1;
         int archeo_level = 1;
@@ -121,7 +142,7 @@ public class FossilBlock extends Block implements DefaultRenderedItem {
             return FAItemRegistry.RIBCAGE;
         } else if (i < 50 * (Math.max(paleo_level, archeo_level) * 1.5F)) {
             this.randomMeta = 0;
-            return Item.getItemFromBlock(FABlockRegistry.SKULL_BLOCK);
+            return Item.byBlock(FABlockRegistry.SKULL_BLOCK);
         } else if (i < 350 * (0.5F + paleo_level * 0.5F)) {
             this.randomMeta = 0;
             return FAItemRegistry.BIOFOSSIL;
@@ -136,23 +157,24 @@ public class FossilBlock extends Block implements DefaultRenderedItem {
             return FAItemRegistry.PLANT_FOSSIL;
         }
         this.randomMeta = 0;
-        return Item.getItemFromBlock(Blocks.COBBLESTONE);
+        return Item.byBlock(Blocks.COBBLESTONE);
     }
 
     @SuppressWarnings("deprecation")
-    @Override
-    public List<ItemStack> getDrops(IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
+    public List<ItemStack> getDrops(Level world, BlockPos pos, BlockState state, int fortune) {
         ArrayList<ItemStack> drops = new ArrayList<>();
-        Random random = new Random();
-        int count = this.quantityDropped(state, fortune, random);
+        var random = world.getRandom();
+        int count = 1;
         for (int i = 0; i < count; i++) {
             Item item = this.getItemDropped(state, random, fortune);
             if (item != null) {
                 int meta = randomMeta;
-                if(item instanceof DinosaurBoneItem){
+                if(item instanceof DinosaurBoneItem boneItem){
                     meta = random.nextInt(DinosaurBoneType.values().length);
+                    drops.add(boneItem.createFromBone(1, DinosaurBoneType.values()[meta]));
+                } else {
+                    drops.add(new ItemStack(item, 1));
                 }
-                drops.add(new ItemStack(item, 1, meta));
             }
         }
         return drops;

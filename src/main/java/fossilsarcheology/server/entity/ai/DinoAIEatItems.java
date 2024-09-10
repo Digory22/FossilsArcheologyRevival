@@ -2,27 +2,28 @@ package fossilsarcheology.server.entity.ai;
 
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.util.FoodMappings;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.ai.EntityAIBase;
-import net.minecraft.entity.item.EntityItem;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.item.ItemEntity;
 
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.List;
 
-public class DinoAIEatItems extends EntityAIBase {
+public class DinoAIEatItems extends Goal {
     private final EntityPrehistoric prehistoric;
     private final ItemsSorter targetSorter;
-    private EntityItem targetItem;
+    private ItemEntity targetItem;
 
     public DinoAIEatItems(EntityPrehistoric prehistoric) {
         super();
         this.prehistoric = prehistoric;
         this.targetSorter = new ItemsSorter(prehistoric);
-        this.setMutexBits(1);
+        this.setFlags(EnumSet.of(Flag.MOVE));
     }
 
     @Override
-    public boolean shouldExecute() {
+    public boolean canUse() {
         if (this.prehistoric.getHunger() >= this.prehistoric.getMaxHunger()) {
             return false;
         } else if (this.prehistoric.isMovementBlockedSoft()) {
@@ -33,8 +34,8 @@ public class DinoAIEatItems extends EntityAIBase {
     }
 
     @Override
-    public boolean shouldContinueExecuting() {
-        if (this.targetItem == null || !this.targetItem.isEntityAlive()) {
+    public boolean canContinueToUse() {
+        if (this.targetItem == null || !this.targetItem.isAlive()) {
             return false;
         } else if (this.prehistoric.getHunger() >= this.prehistoric.getMaxHunger()) {
             return false;
@@ -43,25 +44,25 @@ public class DinoAIEatItems extends EntityAIBase {
     }
 
     @Override
-    public void updateTask() {
-        double distance = Math.sqrt(Math.pow(this.prehistoric.posX - this.targetItem.posX, 2.0D) + Math.pow(this.prehistoric.posZ - this.targetItem.posZ, 2.0D));
-        this.prehistoric.getNavigator().tryMoveToXYZ(this.targetItem.posX, this.targetItem.posY, this.targetItem.posZ, 1D);
-        if (distance < Math.max(this.prehistoric.getEntityBoundingBox().getAverageEdgeLength(), 2.5D)) {
+    public void tick() {
+        double distance = Math.sqrt(Math.pow(this.prehistoric.xo - this.targetItem.xo, 2.0D) + Math.pow(this.prehistoric.zo - this.targetItem.zo, 2.0D));
+        this.prehistoric.getNavigation().moveTo(this.targetItem.xo, this.targetItem.yo, this.targetItem.zo, 1D);
+        if (distance < Math.max(this.prehistoric.getAttackBoundingBox().getSize(), 2.5D)) {
             if (this.targetItem != null) {
                 this.prehistoric.eatItem(this.targetItem.getItem());
                 this.targetItem.getItem().shrink(1);
             }
         }
-        if (this.prehistoric.getNavigator().noPath()) {
-            resetTask();
+        if (this.prehistoric.getNavigation().isDone()) {
+            stop();
         }
     }
 
-    private EntityItem getNearestItem(int range) {
-        List<EntityItem> nearbyItems = this.prehistoric.world.getEntitiesWithinAABB(EntityItem.class, this.prehistoric.getEntityBoundingBox().grow(range, range, range));
+    private ItemEntity getNearestItem(int range) {
+        List<ItemEntity> nearbyItems = this.prehistoric.level().getEntitiesOfClass(ItemEntity.class, this.prehistoric.getAttackBoundingBox().inflate(range, range, range));
         nearbyItems.sort(this.targetSorter);
 
-        for (EntityItem currentItem : nearbyItems) {
+        for (ItemEntity currentItem : nearbyItems) {
             if (!currentItem.getItem().isEmpty()) {
                 int foodValue = FoodMappings.INSTANCE.getItemFoodAmount(currentItem.getItem(), this.prehistoric.type.diet);
                 if (foodValue > 0 && !this.prehistoric.isPreyBlocked(currentItem)) {
@@ -82,8 +83,8 @@ public class DinoAIEatItems extends EntityAIBase {
 
         @Override
         public int compare(Entity entity1, Entity entity2) {
-            double distance1 = this.entity.getDistanceSq(entity1);
-            double distance2 = this.entity.getDistanceSq(entity2);
+            double distance1 = this.entity.distanceToSqr(entity1);
+            double distance2 = this.entity.distanceToSqr(entity2);
             return Double.compare(distance1, distance2);
         }
     }

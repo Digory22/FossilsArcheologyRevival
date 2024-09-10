@@ -1,17 +1,9 @@
 package fossilsarcheology.server.event;
 
 
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.common.gameevent.PlayerEvent;
 
 public class FossilPickupItemEvent {
-    @SubscribeEvent
-    public void notifyPickup(PlayerEvent.ItemPickupEvent event) {
-    }
 
-    @SubscribeEvent
-    public void notifyPickup(PlayerEvent.ItemCraftedEvent event) {
-    }
 
   /*  @SubscribeEvent
     public void notifyPickup(PlayerEvent.ItemSmeltedEvent event) {
@@ -49,7 +41,7 @@ public class FossilPickupItemEvent {
         if (event.smelting.getItem() == FAItemRegistry.ANCIENT_HELMET) {
             event.player.addStat(FossilAchievements.FIXED_HELMET, 1);
         }
-        if (event.smelting.getItem() == Item.getItemFromBlock(FABlockRegistry.AMPHORA_VASE) || event.smelting.getItem() == Item.getItemFromBlock(FABlockRegistry.KYLIX_VASE) || event.smelting.getItem() == Item.getItemFromBlock(FABlockRegistry.VOLUTE_VASE)) {
+        if (event.smelting.getItem() == Item.byBlock(FABlockRegistry.AMPHORA_VASE) || event.smelting.getItem() == Item.byBlock(FABlockRegistry.KYLIX_VASE) || event.smelting.getItem() == Item.byBlock(FABlockRegistry.VOLUTE_VASE)) {
             event.player.addStat(FossilAchievements.FIXED_VASE, 1);
         }
     }*/

@@ -1,10 +1,8 @@
 package fossilsarcheology.client.render.obj;
 
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
-import org.lwjgl.opengl.GL11;
+import com.mojang.blaze3d.vertex.*;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.ArrayList;
 
@@ -26,18 +24,19 @@ public class GroupObject {
         this.glDrawingMode = glDrawingMode;
     }
 
-    @SideOnly(Side.CLIENT)
+    @Environment(EnvType.CLIENT)
     public void render() {
         if (faces.size() > 0) {
-            Tessellator tessellator = Tessellator.getInstance();
-            tessellator.getBuffer().begin(GL11.GL_TRIANGLES, DefaultVertexFormats.POSITION_TEX);
-            render(tessellator);
-            tessellator.draw();
+            var tesselator = Tesselator.getInstance();
+            var buffer = tesselator.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX);
+            render(buffer);
+            var data = buffer.buildOrThrow();
+            BufferUploader.draw(data);
         }
     }
 
-    @SideOnly(Side.CLIENT)
-    public void render(Tessellator tessellator) {
+    @Environment(EnvType.CLIENT)
+    public void render(VertexConsumer tessellator) {
         if (faces.size() > 0) {
             for (Face face : faces) {
                 face.addFaceForRender(tessellator);

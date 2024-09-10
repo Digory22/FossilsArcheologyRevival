@@ -1,24 +1,25 @@
 package fossilsarcheology.client.render.entity;
 
 import fossilsarcheology.Revival;
+import fossilsarcheology.client.model.ModelDeadAnu;
 import fossilsarcheology.server.entity.utility.EntityAnuDead;
-import net.minecraft.client.model.ModelBase;
-import net.minecraft.client.renderer.entity.RenderLiving;
-import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.resources.ResourceLocation;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
-@SideOnly(Side.CLIENT)
-public class RenderDeadAnu extends RenderLiving<EntityAnuDead> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Revival.MODID, "textures/model/anu.png");
+@Environment(EnvType.CLIENT)
+public class RenderDeadAnu extends LivingEntityRenderer<EntityAnuDead, ModelDeadAnu> {
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/model/anu.png");
 
-    public RenderDeadAnu(RenderManager render, ModelBase model, float shadowSize) {
+    public RenderDeadAnu(EntityRendererProvider.Context render, ModelDeadAnu model, float shadowSize) {
         super(render, model, shadowSize);
     }
 
     @Override
-    protected ResourceLocation getEntityTexture(EntityAnuDead entity) {
+    public ResourceLocation getTextureLocation(EntityAnuDead entity) {
         return TEXTURE;
     }
 }

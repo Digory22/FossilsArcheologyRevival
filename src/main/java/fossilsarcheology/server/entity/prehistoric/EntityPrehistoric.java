@@ -1,10 +1,12 @@
 package fossilsarcheology.server.entity.prehistoric;
 
+import com.github.alexthe666.citadel.animation.Animation;
+import com.github.alexthe666.citadel.animation.AnimationHandler;
+import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.google.common.base.Predicate;
 import fossilsarcheology.Revival;
+import fossilsarcheology.client.fabric.ChainBuffer;
 import fossilsarcheology.client.sound.FASoundRegistry;
-import fossilsarcheology.server.advancement.ScarabTameTrigger;
-import fossilsarcheology.server.advancement.UseScarabTrigger;
 import fossilsarcheology.server.block.FABlockRegistry;
 import fossilsarcheology.server.block.IDinoUnbreakable;
 import fossilsarcheology.server.block.entity.TileEntityFeeder;
@@ -14,76 +16,83 @@ import fossilsarcheology.server.entity.ai.DinoMoveHelper;
 import fossilsarcheology.server.entity.ai.PathNavigateDinosaur;
 import fossilsarcheology.server.entity.utility.EntityToyBase;
 import fossilsarcheology.server.entity.utility.FossilsPlayerProperties;
+import fossilsarcheology.server.fabric.EntityProperties;
 import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.message.MessageFoodParticles;
 import fossilsarcheology.server.message.MessageHappyParticles;
 import fossilsarcheology.server.message.MessageUpdateEgg;
 import fossilsarcheology.server.util.FoodMappings;
-import net.ilexiconn.llibrary.client.model.tools.ChainBuffer;
-import net.ilexiconn.llibrary.server.animation.Animation;
-import net.ilexiconn.llibrary.server.animation.AnimationHandler;
-import net.ilexiconn.llibrary.server.animation.IAnimatedEntity;
-import net.ilexiconn.llibrary.server.entity.EntityPropertiesHandler;
-import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockBush;
-import net.minecraft.block.BlockLiquid;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.*;
-import net.minecraft.entity.ai.EntityAINearestAttackableTarget;
-import net.minecraft.entity.ai.EntityAISit;
-import net.minecraft.entity.ai.attributes.IAttributeInstance;
-import net.minecraft.entity.item.EntityBoat;
-import net.minecraft.entity.item.EntityItem;
-import net.minecraft.entity.passive.EntityTameable;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.init.Blocks;
-import net.minecraft.init.Items;
-import net.minecraft.init.MobEffects;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemBlock;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.datasync.DataParameter;
-import net.minecraft.network.datasync.DataSerializers;
-import net.minecraft.network.datasync.EntityDataManager;
-import net.minecraft.pathfinding.PathNavigate;
-import net.minecraft.pathfinding.PathNavigateClimber;
-import net.minecraft.pathfinding.PathNodeType;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.*;
-import net.minecraft.util.math.*;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.TextComponentString;
-import net.minecraft.util.text.TextComponentTranslation;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.World;
-import net.minecraftforge.fluids.IFluidBlock;
-import net.minecraftforge.fml.common.FMLCommonHandler;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
 import java.util.*;
 
-public abstract class EntityPrehistoric extends EntityTameable implements IPrehistoricAI, IAnimatedEntity, IJumpingMount {
+public abstract class EntityPrehistoric extends TamableAnimal implements IPrehistoricAI, IAnimatedEntity, PlayerRideableJumping, ItemSteerable {
 
-    private static final DataParameter<Integer> AGETICK = EntityDataManager.createKey(EntityPrehistoric.class, DataSerializers.VARINT);
-    private static final DataParameter<Integer> HUNGER = EntityDataManager.createKey(EntityPrehistoric.class, DataSerializers.VARINT);
-    private static final DataParameter<Boolean> MODELIZED = EntityDataManager.createKey(EntityPrehistoric.class, DataSerializers.BOOLEAN);
-    private static final DataParameter<Boolean> ANGRY = EntityDataManager.createKey(EntityPrehistoric.class, DataSerializers.BOOLEAN);
-    private static final DataParameter<Boolean> FLEEING = EntityDataManager.createKey(EntityPrehistoric.class, DataSerializers.BOOLEAN);
-    private static final DataParameter<Integer> SUBSPECIES = EntityDataManager.createKey(EntityPrehistoric.class, DataSerializers.VARINT);
-    private static final DataParameter<Integer> GENDER = EntityDataManager.createKey(EntityPrehistoric.class, DataSerializers.VARINT);
-    private static final DataParameter<Boolean> SLEEPING = EntityDataManager.createKey(EntityPrehistoric.class, DataSerializers.BOOLEAN);
-    private static final DataParameter<Boolean> SITTING = EntityDataManager.createKey(EntityPrehistoric.class, DataSerializers.BOOLEAN);
-    private static final DataParameter<Integer> MOOD = EntityDataManager.createKey(EntityPrehistoric.class, DataSerializers.VARINT);
-    private static final DataParameter<String> OWNERDISPLAYNAME = EntityDataManager.createKey(EntityPrehistoric.class, DataSerializers.STRING);
-    private static final DataParameter<Byte> CLIMBING = EntityDataManager.createKey(EntityPrehistoric.class, DataSerializers.BYTE);
-    private static final DataParameter<Boolean> AGINGDISABLED = EntityDataManager.createKey(EntityPrehistoric.class, DataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> AGETICK = SynchedEntityData.defineId(EntityPrehistoric.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> HUNGER = SynchedEntityData.defineId(EntityPrehistoric.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> MODELIZED = SynchedEntityData.defineId(EntityPrehistoric.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> ANGRY = SynchedEntityData.defineId(EntityPrehistoric.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> FLEEING = SynchedEntityData.defineId(EntityPrehistoric.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> SUBSPECIES = SynchedEntityData.defineId(EntityPrehistoric.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> GENDER = SynchedEntityData.defineId(EntityPrehistoric.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> SLEEPING = SynchedEntityData.defineId(EntityPrehistoric.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SITTING = SynchedEntityData.defineId(EntityPrehistoric.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> MOOD = SynchedEntityData.defineId(EntityPrehistoric.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<String> OWNERDISPLAYNAME = SynchedEntityData.defineId(EntityPrehistoric.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Byte> CLIMBING = SynchedEntityData.defineId(EntityPrehistoric.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Boolean> AGINGDISABLED = SynchedEntityData.defineId(EntityPrehistoric.class, EntityDataSerializers.BOOLEAN);
     private static final Predicate PREHISTORIC_PREDICATE = new Predicate<Entity>() {
         public boolean apply(@Nullable Entity entity) {
             return entity != null && entity instanceof EntityPrehistoric;
@@ -115,7 +124,7 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     public float sleepProgress;
     public float climbProgress;
     public int ticksSlept;
-    @SideOnly(Side.CLIENT)
+    @Environment(EnvType.CLIENT)
     public ChainBuffer chainBuffer;
     public float pediaScale;
     public int pediaY = 0;
@@ -127,7 +136,7 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     public float actualWidth;
     public boolean shouldWander = true;
     public boolean isRunningAway = false;
-    protected boolean isSitting;
+    protected boolean isInSittingPose;
     protected boolean isSleeping;
     protected boolean developsResistance;
     protected boolean breaksBlocks;
@@ -142,10 +151,9 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     private int cathermalSleepCooldown = 0;
     private int ticksClimbing = 0;
 
-    public EntityPrehistoric(World world, PrehistoricEntityType type, double baseDamage, double maxDamage, double baseHealth, double maxHealth, double baseSpeed, double maxSpeed, double baseArmor, double maxArmor) {
-        super(world);
-        this.moveHelper = new DinoMoveHelper(this);
-        this.aiSit = new EntityAISit(this);
+    public EntityPrehistoric(EntityType<? extends EntityPrehistoric> entityType, Level world, PrehistoricEntityType type, double baseDamage, double maxDamage, double baseHealth, double maxHealth, double baseSpeed, double maxSpeed, double baseArmor, double maxArmor) {
+        super(entityType, world);
+        this.moveControl = new DinoMoveHelper(this);
         this.setHunger(this.getMaxHunger() / 2);
         this.setScaleForAge(false);
         SPEAK_ANIMATION = Animation.create(this.getSpeakLength());
@@ -156,9 +164,9 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
         this.nearByMobsAllowed = 15;
         this.currentOrder = OrderType.WANDER;
         if (ticksTillMate == 0) {
-            ticksTillMate = this.rand.nextInt(6000) + 6000;
+            ticksTillMate = this.getRandom().nextInt(6000) + 6000;
         }
-        if (FMLCommonHandler.instance().getSide().isClient()) {
+        if (level().isClientSide()) {
             this.chainBuffer = new ChainBuffer();
         }
         this.baseDamage = baseDamage;
@@ -171,9 +179,9 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
         this.maxArmor = maxArmor;
         this.updateAbilities();
         if (!(this instanceof EntityPrehistoricSwimming)) {
-            this.setPathPriority(PathNodeType.WATER, -1.0F);
-            this.getNavigator().getNodeProcessor().setCanSwim(true);
-            this.getNavigator().getNodeProcessor().setCanSwim(true);
+            this.setPathfindingMalus(PathType.WATER, -1.0F);
+            this.getNavigation().getNodeEvaluator().setCanFloat(true);
+            this.getNavigation().getNodeEvaluator().setCanFloat(true);
         }
     }
 
@@ -181,57 +189,43 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
         return false;
     }
 
+    @Override
+    public boolean boost() {
+        return false;
+    }
+
     public static boolean isEntitySmallerThan(Entity entity, float size) {
         if (entity instanceof EntityPrehistoric) {
             return ((EntityPrehistoric) entity).getActualWidth() <= size;
         } else {
-            return entity.width <= size;
+            return entity.getBbWidth() <= size;
         }
     }
 
-    public static void knockBackMob(Entity entity, double xMotion, double yMotion, double zMotion) {
-        entity.isAirBorne = true;
-        float f1 = MathHelper.sqrt(xMotion * xMotion + zMotion * zMotion);
-        entity.motionX /= 2.0D;
-        entity.motionY /= 2.0D;
-        entity.motionZ /= 2.0D;
-        entity.motionX -= xMotion / (double) f1;
-        entity.motionY += yMotion;
-        entity.motionZ -= zMotion / (double) f1;
+    public static void knockbackMob(Entity entity, double xMotion, double yMotion, double zMotion) {
+        entity.hasImpulse = true;
+        float f1 = Mth.sqrt((float) (xMotion * xMotion + zMotion * zMotion));
+        entity.setDeltaMovement(
+            entity.getDeltaMovement()
+                .multiply(0.5d, 0.5d, 0.5d)
+                .add(-(xMotion / (double) f1), yMotion, -(zMotion / (double) f1))
+        );
     }
 
     public static boolean canBreak(Block block) {
         return !(block instanceof IDinoUnbreakable) &&
-                block != net.minecraft.init.Blocks.BARRIER &&
-                block != net.minecraft.init.Blocks.OBSIDIAN &&
-                block != net.minecraft.init.Blocks.END_STONE &&
-                block != net.minecraft.init.Blocks.BEDROCK &&
-                block != net.minecraft.init.Blocks.END_PORTAL &&
-                block != net.minecraft.init.Blocks.END_PORTAL_FRAME &&
-                block != net.minecraft.init.Blocks.COMMAND_BLOCK &&
-                block != net.minecraft.init.Blocks.REPEATING_COMMAND_BLOCK &&
-                block != net.minecraft.init.Blocks.CHAIN_COMMAND_BLOCK &&
-                block != net.minecraft.init.Blocks.IRON_BARS &&
-                block != net.minecraft.init.Blocks.END_GATEWAY
-                || block == Blocks.WATERLILY;
-    }
-
-    public boolean handleWaterMovement() {
-        if (this.getRidingEntity() instanceof EntityBoat) {
-            this.inWater = false;
-        } else if (this.world.handleMaterialAcceleration(this.getEntityBoundingBox().shrink(0.001D), Material.WATER, this)) {
-            if (!this.inWater && !this.firstUpdate) {
-                this.doWaterSplashEffect();
-            }
-
-            this.fallDistance = 0.0F;
-            this.inWater = true;
-            this.extinguish();
-        } else {
-            this.inWater = false;
-        }
-
-        return this.inWater;
+                block != Blocks.BARRIER &&
+                block != Blocks.OBSIDIAN &&
+                block != Blocks.END_STONE &&
+                block != Blocks.BEDROCK &&
+                block != Blocks.END_PORTAL &&
+                block != Blocks.END_PORTAL_FRAME &&
+                block != Blocks.COMMAND_BLOCK &&
+                block != Blocks.REPEATING_COMMAND_BLOCK &&
+                block != Blocks.CHAIN_COMMAND_BLOCK &&
+                block != Blocks.IRON_BARS &&
+                block != Blocks.END_GATEWAY
+                || block == Blocks.LILY_PAD;
     }
 
     public int getSpeakLength() {
@@ -243,143 +237,138 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     @Override
-    protected void entityInit() {
-        super.entityInit();
-        this.dataManager.register(AGETICK, 0);
-        this.dataManager.register(HUNGER, 0);
-        this.dataManager.register(MODELIZED, false);
-        this.dataManager.register(ANGRY, false);
-        this.dataManager.register(FLEEING, false);
-        this.dataManager.register(SUBSPECIES, 0);
-        this.dataManager.register(GENDER, 0);
-        this.dataManager.register(SLEEPING, false);
-        this.dataManager.register(SITTING, false);
-        this.dataManager.register(CLIMBING, (byte) 0);
-        this.dataManager.register(MOOD, 0);
-        this.dataManager.register(OWNERDISPLAYNAME, "");
-        this.dataManager.register(AGINGDISABLED, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(AGETICK, 0);
+        builder.define(HUNGER, 0);
+        builder.define(MODELIZED, false);
+        builder.define(ANGRY, false);
+        builder.define(FLEEING, false);
+        builder.define(SUBSPECIES, 0);
+        builder.define(GENDER, 0);
+        builder.define(SLEEPING, false);
+        builder.define(SITTING, false);
+        builder.define(CLIMBING, (byte) 0);
+        builder.define(MOOD, 0);
+        builder.define(OWNERDISPLAYNAME, "");
+        builder.define(AGINGDISABLED, false);
     }
 
     @Override
-    public void writeEntityToNBT(NBTTagCompound compound) {
-        super.writeEntityToNBT(compound);
-        compound.setInteger("AgeTick", this.getAgeInTicks());
-        compound.setInteger("Hunger", this.getHunger());
-        compound.setBoolean("isModelized", this.isSkeleton());
-        compound.setBoolean("Angry", this.isAngry());
-        compound.setBoolean("DinoTamed", this.isTamed());
-        compound.setBoolean("Fleeing", this.isFleeingFlag());
-        compound.setInteger("SubSpecies", this.getSubSpecies());
-        compound.setInteger("Gender", this.getGender());
-        compound.setBoolean("Sleeping", this.isSleeping);
-        compound.setInteger("Mood", this.getMood());
-        compound.setBoolean("Sitting", this.isSitting);
-        compound.setInteger("TicksSincePlay", this.ticksTillPlay);
-        compound.setInteger("TicksSlept", this.ticksSlept);
-        compound.setInteger("TicksSinceMate", this.ticksTillMate);
-        compound.setInteger("TicksClimbing", this.ticksClimbing);
-        compound.setByte("currentOrder", (byte) this.currentOrder.ordinal());
-        compound.setString("OwnerDisplayName", this.getOwnerDisplayName());
-        compound.setFloat("YawRotation", this.rotationYaw);
-        compound.setFloat("HeadRotation", this.rotationYawHead);
-        compound.setBoolean("AgingDisabled", this.isAgingDisabled());
-        compound.setInteger("CathermalTimer", this.cathermalSleepCooldown);
+    public void addAdditionalSaveData(CompoundTag compound) {
+        compound.putInt("AgeTick", this.getAgeInTicks());
+        compound.putInt("Hunger", this.getHunger());
+        compound.putBoolean("isModelized", this.isSkeleton());
+        compound.putBoolean("Angry", this.isAngry());
+        compound.putBoolean("DinoTamed", this.isTame());
+        compound.putBoolean("Fleeing", this.isFleeingFlag());
+        compound.putInt("SubSpecies", this.getSubSpecies());
+        compound.putInt("Gender", this.getGender());
+        compound.putBoolean("Sleeping", this.isSleeping);
+        compound.putInt("Mood", this.getMood());
+        compound.putBoolean("Sitting", this.isInSittingPose);
+        compound.putInt("TicksSincePlay", this.ticksTillPlay);
+        compound.putInt("TicksSlept", this.ticksSlept);
+        compound.putInt("TicksSinceMate", this.ticksTillMate);
+        compound.putInt("TicksClimbing", this.ticksClimbing);
+        compound.putByte("currentOrder", (byte) this.currentOrder.ordinal());
+        compound.putString("OwnerDisplayName", this.getOwnerDisplayName());
+        compound.putFloat("YawRotation", this.getYRot());
+        compound.putFloat("HeadRotation", this.getYHeadRot());
+        compound.putBoolean("AgingDisabled", this.isAgingDisabled());
+        compound.putInt("CathermalTimer", this.cathermalSleepCooldown);
     }
 
 
     @Override
-    public void readEntityFromNBT(NBTTagCompound compound) {
-        super.readEntityFromNBT(compound);
-        this.setAgeinTicks(compound.getInteger("AgeTick"));
-        this.setHunger(compound.getInteger("Hunger"));
+    public void readAdditionalSaveData(CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
+        this.setAgeinTicks(compound.getInt("AgeTick"));
+        this.setHunger(compound.getInt("Hunger"));
         this.setFleeingFlag(compound.getBoolean("Fleeing"));
         this.setSkeleton(compound.getBoolean("isModelized"));
         this.setAngry(compound.getBoolean("Angry"));
-        this.setTamed(compound.getBoolean("DinoTamed"));
-        this.setSubSpecies(compound.getInteger("SubSpecies"));
-        this.setGender(compound.getInteger("Gender"));
+        this.setTame(compound.getBoolean("DinoTamed"), false);
+        this.setSubSpecies(compound.getInt("SubSpecies"));
+        this.setGender(compound.getInt("Gender"));
         this.setSleeping(compound.getBoolean("Sleeping"));
-        this.setSitting(compound.getBoolean("Sitting"));
+        this.setInSittingPose(compound.getBoolean("Sitting"));
         this.setAgingDisabled(compound.getBoolean("AgingDisabled"));
-        this.setMood(compound.getInteger("Mood"));
-        if (compound.hasKey("currentOrder")) {
+        this.setMood(compound.getInt("Mood"));
+        if (compound.contains("currentOrder")) {
             this.setOrder(OrderType.values()[compound.getByte("currentOrder")]);
         }
-        this.ticksTillPlay = compound.getInteger("TicksSincePlay");
-        this.ticksClimbing = compound.getInteger("TicksClimbing");
-        this.ticksTillMate = compound.getInteger("TicksSinceMate");
-        this.ticksSlept = compound.getInteger("TicksSlept");
-        this.rotationYaw = compound.getInteger("YawRotation");
-        this.rotationYawHead = compound.getInteger("HeadRotation");
+        this.ticksTillPlay = compound.getInt("TicksSincePlay");
+        this.ticksClimbing = compound.getInt("TicksClimbing");
+        this.ticksTillMate = compound.getInt("TicksSinceMate");
+        this.ticksSlept = compound.getInt("TicksSlept");
+        this.setYRot(compound.getInt("YawRotation"));
+        this.setYHeadRot(compound.getInt("HeadRotation"));
         String s = "";
-        if (compound.hasKey("Owner", 8)) {
+        if (compound.contains("Owner", 8)) {
             s = compound.getString("Owner");
             this.setOwnerDisplayName(s);
         } else {
             this.setOwnerDisplayName(compound.getString("OwnerDisplayName"));
         }
-        this.cathermalSleepCooldown = compound.getInteger("CathermalTimer");
+        this.cathermalSleepCooldown = compound.getInt("CathermalTimer");
     }
 
     public String getOwnerDisplayName() {
-        return this.dataManager.get(OWNERDISPLAYNAME);
+        return this.getEntityData().get(OWNERDISPLAYNAME);
     }
 
     public void setOwnerDisplayName(String displayName) {
-        this.dataManager.set(OWNERDISPLAYNAME, displayName);
+        this.entityData.set(OWNERDISPLAYNAME, displayName);
+    }
+
+    public static AttributeSupplier.Builder createPrehistoricEntityAttributes() {
+        return TamableAnimal.createMobAttributes()
+            .add(Attributes.MAX_HEALTH, 20)
+            .add(Attributes.ATTACK_DAMAGE, 1);
     }
 
     @Override
-    protected void applyEntityAttributes() {
-        super.applyEntityAttributes();
-        this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(this.maxSpeed);
-        this.getEntityAttribute(SharedMonsterAttributes.ARMOR).setBaseValue(this.maxArmor);
-        this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(20);
-        this.getAttributeMap().registerAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
-        this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).setBaseValue(1D);
-        this.getEntityAttribute(EntityLivingBase.SWIM_SPEED).setBaseValue(1D);
-    }
-
-    public AxisAlignedBB getAttackBounds() {
-        float size = this.getRenderSizeModifier() * 0.25F;
-        return this.getEntityBoundingBox().grow(2.0F + size, 2.0F + size, 2.0F + size);
+    public AABB getAttackBoundingBox() {
+        float size = this.getScale() * 0.25f;
+        return this.getBoundingBox().inflate(2f + size, 2f + size, 2f + size);
     }
 
     @Override
-    public IEntityLivingData onInitialSpawn(DifficultyInstance difficulty, @Nullable IEntityLivingData livingdata) {
-        livingdata = super.onInitialSpawn(difficulty, livingdata);
-        Random random = new Random();
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData) {
+        var data = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+        RandomSource random = RandomSource.create();
         this.setAgeInDays(this.getAdultAge());
         this.setSpawnValues();
         this.setGender(random.nextInt(2));
         this.updateAbilities();
         ticksTillPlay = 0;
         ticksTillMate = 24000;
-        this.onGround = true;
+        this.setOnGround(true);
         this.heal(this.getMaxHealth());
         this.currentOrder = OrderType.WANDER;
         this.grow(0);
-        this.setNoAI(false);
-        return livingdata;
+        this.setNoAi(false);
+        return data;
     }
 
     public void setActualSize(float width, float height) {
         this.actualWidth = width;
-        this.setSize(width, height);
+        //this.setSize(width, height);
     }
 
     @Override
-    public boolean isAIDisabled() {
-        return this.isSkeleton() || super.isAIDisabled();
+    public boolean isNoAi() {
+        return this.isSkeleton() || super.isNoAi();
     }
 
     public void doPlayBonus(int playBonus) {
         if(ticksTillPlay == 0){
             this.setMood(this.getMood() + playBonus);
-            if(!this.world.isRemote){
-                Revival.NETWORK_WRAPPER.sendToAll(new MessageHappyParticles(this.getEntityId()));
+            if(!this.level().isClientSide()){
+                Revival.NETWORK_WRAPPER.sendToAll(new MessageHappyParticles(this.getId()));
             }
-            ticksTillPlay = this.rand.nextInt(600) + 600;
+            ticksTillPlay = this.random.nextInt(600) + 600;
         }
     }
 
@@ -390,17 +379,17 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     @Override
-    public boolean isMovementBlocked() {
-        return this.getHealth() <= 0.0F || isSitting() || this.isSkeleton() || this.isActuallyWeak() || this.isBeingRidden();
+    public boolean isImmobile() {
+        return this.getHealth() <= 0.0F || isInSittingPose() || this.isSkeleton() || this.isActuallyWeak() || this.hasControllingPassenger();
     }
 
     public boolean isMovementBlockedSoft() {
-        return isMovementBlocked() || this.isSleeping();
+        return isImmobile() || this.isSleeping();
     }
 
     public boolean isSleeping() {
-        if (world.isRemote) {
-            boolean isSleeping = this.dataManager.get(SLEEPING);
+        if (level().isClientSide) {
+            boolean isSleeping = this.entityData.get(SLEEPING);
             this.isSleeping = isSleeping;
             return isSleeping;
         }
@@ -409,12 +398,12 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     public void setSleeping(boolean sleeping) {
-        this.dataManager.set(SLEEPING, sleeping);
-        if (!world.isRemote) {
+        this.entityData.set(SLEEPING, sleeping);
+        if (!level().isClientSide) {
             this.isSleeping = sleeping;
         }
         if(!sleeping){
-            cathermalSleepCooldown = 10000 + rand.nextInt(6000);
+            cathermalSleepCooldown = 10000 + random.nextInt(6000);
         }
     }
 
@@ -424,15 +413,15 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
         for (int r = 1; r <= range; r++) {
             for (int ds = -r; ds <= r; ds++) {
                 for (int dy = 4; dy > -5; dy--) {
-                    int x = MathHelper.floor(this.posX + ds);
-                    int y = MathHelper.floor(this.posY + dy);
-                    int z = MathHelper.floor(this.posZ - r);
-                    if (this.posY + dy >= 0 && this.posY + dy <= this.world.getHeight() && FoodMappings.INSTANCE.getBlockFoodAmount(this.world.getBlockState(new BlockPos(x, y, z)).getBlock(), type.diet) != 0) {
+                    int x = Mth.floor(this.xo + ds);
+                    int y = Mth.floor(this.yo + dy);
+                    int z = Mth.floor(this.zo - r);
+                    if (this.yo + dy >= 0 && this.yo + dy <= this.level().getHeight() && FoodMappings.INSTANCE.getBlockFoodAmount(this.level().getBlockState(new BlockPos(x, y, z)).getBlock(), type.diet) != 0) {
                         pos = new BlockPos(x, y, z);
                         return pos;
                     }
 
-                    if (this.posY + dy >= 0 && this.posY + dy <= this.world.getHeight() && FoodMappings.INSTANCE.getBlockFoodAmount(this.world.getBlockState(new BlockPos(x, y, z)).getBlock(), type.diet) != 0) {
+                    if (this.yo + dy >= 0 && this.yo + dy <= this.level().getHeight() && FoodMappings.INSTANCE.getBlockFoodAmount(this.level().getBlockState(new BlockPos(x, y, z)).getBlock(), type.diet) != 0) {
                         pos = new BlockPos(x, y, z);
                         return pos;
                     }
@@ -441,16 +430,16 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
 
             for (int ds = -r + 1; ds <= r - 1; ds++) {
                 for (int dy = 4; dy > -5; dy--) {
-                    int x = MathHelper.floor(this.posX + ds);
-                    int y = MathHelper.floor(this.posY + dy);
-                    int z = MathHelper.floor(this.posZ - r);
+                    int x = Mth.floor(this.xo + ds);
+                    int y = Mth.floor(this.yo + dy);
+                    int z = Mth.floor(this.zo - r);
 
-                    if (this.posY + dy >= 0 && this.posY + dy <= this.world.getHeight() && FoodMappings.INSTANCE.getBlockFoodAmount(this.world.getBlockState(new BlockPos(x, y, z)).getBlock(), type.diet) != 0) {
+                    if (this.yo + dy >= 0 && this.yo + dy <= this.level().getHeight() && FoodMappings.INSTANCE.getBlockFoodAmount(this.level().getBlockState(new BlockPos(x, y, z)).getBlock(), type.diet) != 0) {
                         pos = new BlockPos(x, y, z);
                         return pos;
                     }
 
-                    if (this.posY + dy >= 0 && this.posY + dy <= this.world.getHeight() && FoodMappings.INSTANCE.getBlockFoodAmount(this.world.getBlockState(new BlockPos(x, y, z)).getBlock(), type.diet) != 0) {
+                    if (this.yo + dy >= 0 && this.yo + dy <= this.level().getHeight() && FoodMappings.INSTANCE.getBlockFoodAmount(this.level().getBlockState(new BlockPos(x, y, z)).getBlock(), type.diet) != 0) {
                         pos = new BlockPos(x, y, z);
                         return pos;
                     }
@@ -465,17 +454,12 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
         this.currentOrder = var1;
     }
 
-    @Override
-    protected boolean canDespawn() {
-        return false;
-    }
-
     public TileEntityFeeder getNearestFeeder(int feederRange) {
         for (int dx = -2; dx != -(feederRange + 1); dx += (dx < 0) ? (dx * -2) : (-(2 * dx + 1))) {
             for (int dy = -5; dy < 4; dy++) {
                 for (int dz = -2; dz != -(feederRange + 1); dz += (dz < 0) ? (dz * -2) : (-(2 * dz + 1))) {
-                    if (this.posY + dy >= 0 && this.posY + dy <= this.world.getHeight()) {
-                        TileEntity feeder = this.world.getTileEntity(new BlockPos(MathHelper.floor(this.posX + dx), MathHelper.floor(this.posY + dy), MathHelper.floor(this.posZ + dz)));
+                    if (this.yo + dy >= 0 && this.yo + dy <= this.level().getHeight()) {
+                        BlockEntity feeder = this.level().getBlockEntity(new BlockPos(Mth.floor(this.xo + dx), Mth.floor(this.yo + dy), Mth.floor(this.zo + dz)));
 
                         if (feeder instanceof TileEntityFeeder && !((TileEntityFeeder) feeder).isEmpty(type)) {
                             return (TileEntityFeeder) feeder;
@@ -493,10 +477,10 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     public boolean arePlantsNearby(int range) {
-        for(int i = MathHelper.floor(this.posX - range); i < MathHelper.ceil(this.posX + range); i++){
-            for(int j = MathHelper.floor(this.posY - range / 2); j < MathHelper.ceil(this.posY + range / 2); j++){
-                for(int k = MathHelper.floor(this.posZ - range); k < MathHelper.ceil(this.posZ + range); k++) {
-                    if(j <= this.world.getHeight() + 1D && isPlantBlock(this.world.getBlockState(new BlockPos(i, j, k)))) {
+        for(int i = Mth.floor(this.xo - range); i < Mth.ceil(this.xo + range); i++){
+            for(int j = Mth.floor(this.yo - range / 2); j < Mth.ceil(this.yo + range / 2); j++){
+                for(int k = Mth.floor(this.zo - range); k < Mth.ceil(this.zo + range); k++) {
+                    if(j <= this.level().getHeight() + 1D && isPlantBlock(this.level().getBlockState(new BlockPos(i, j, k)))) {
                         return true;
                     }
                 }
@@ -506,19 +490,19 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     @Override
-    public boolean canBePushed() {
-        return !this.isSkeleton() && super.canBePushed();
+    public boolean isPushable() {
+        return !this.isSkeleton() && super.isPushable();
     }
 
-    public boolean isPlantBlock(IBlockState block) {
-        return block.getMaterial() == Material.GRASS || block.getMaterial() == Material.PLANTS || block.getMaterial() == Material.LEAVES;
+    public boolean isPlantBlock(BlockState block) {
+        return block.is(BlockTags.FLOWERS) || block.is(BlockTags.LEAVES) || block.is(BlockTags.CROPS);
     }
 
     public boolean canSleep() {
         if (this.aiActivityType() == PrehistoricEntityTypeAI.Activity.DIURINAL) {
             return !this.isDaytime();
         } else if (this.aiActivityType() == PrehistoricEntityTypeAI.Activity.NOCTURNAL) {
-            return this.isDaytime() && !this.world.canSeeSky(new BlockPos(MathHelper.floor(this.posX), MathHelper.floor(this.posY + 1), MathHelper.floor(this.posZ)));
+            return this.isDaytime() && !this.level().canSeeSky(new BlockPos(Mth.floor(this.xo), Mth.floor(this.yo + 1), Mth.floor(this.zo)));
         } else return this.aiActivityType() == PrehistoricEntityTypeAI.Activity.BOTH;
     }
 
@@ -526,28 +510,26 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
         if (this.aiActivityType() == PrehistoricEntityTypeAI.Activity.DIURINAL) {
             return this.isDaytime();
         } else if (this.aiActivityType() == PrehistoricEntityTypeAI.Activity.NOCTURNAL) {
-            return !this.isDaytime() || this.world.canSeeSky(new BlockPos(MathHelper.floor(this.posX), MathHelper.floor(this.posY + 1), MathHelper.floor(this.posZ)));
+            return !this.isDaytime() || this.level().canSeeSky(new BlockPos(Mth.floor(this.xo), Mth.floor(this.yo + 1), Mth.floor(this.zo)));
         } else {
             return this.ticksSlept > 4000;
         }
     }
 
     public boolean isDaytime() {
-        return this.world.isDaytime();
+        return this.level().isDay();
     }
 
     @Override
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
+    public void tick() {
+        super.tick();
         if (this.isSkeleton()) {
-            this.motionX *= 0;
-            this.motionY *= 0;
-            this.motionZ *= 0;
+            this.setDeltaMovement(0, 0, 0);
         }
-        if ((this.getAttackTarget() != null || this.getRevengeTarget() != null) && this.isSleeping()) {
+        if ((this.getTarget() != null || this.getLastHurtByMob() != null) && this.isSleeping()) {
             this.setSleeping(false);
         }
-        if (this.getOwner() != null && this.getOwnerDisplayName().equals("")) {
+        if (this.getOwner() != null && this.getOwnerDisplayName().isBlank()) {
             this.setOwnerDisplayName(this.getOwner().getDisplayName().toString());
         }
         if (this.getHunger() > this.getMaxHunger()) {
@@ -569,81 +551,81 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
             this.ticksTillMate--;
         }
         if (this.getRidingPlayer() != null) {
-            this.stepHeight = 1;
+            this.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1.0);
         }
-        if (Revival.CONFIG_OPTIONS.dinosaurBreeding && !world.isRemote && ticksTillMate == 0 && this.getGender() == 1 && this.getMood() > 50) {
+        if (Revival.CONFIG_OPTIONS.dinosaurBreeding && !level().isClientSide && ticksTillMate == 0 && this.getGender() == 1 && this.getMood() > 50) {
             float cramDist = 30;
-            List<EntityPrehistoric> crammedList = world.getEntitiesWithinAABB(this.getClass(), new AxisAlignedBB(this.posX - cramDist, this.posY - cramDist / 2, this.posZ - cramDist, this.posX + cramDist, this.posY + cramDist, this.posZ + cramDist));
+            List<? extends EntityPrehistoric> crammedList = level().getEntitiesOfClass(this.getClass(), new AABB(this.xo - cramDist, this.yo - cramDist / 2, this.zo - cramDist, this.xo + cramDist, this.yo + cramDist, this.zo + cramDist));
             if(crammedList.size() > this.getMaxPopulation()){
-                this.ticksTillMate = this.rand.nextInt(6000) + 6000;
+                this.ticksTillMate = this.random.nextInt(6000) + 6000;
             }else{
                 this.mate();
             }
         }
-        if (Revival.CONFIG_OPTIONS.healingDinos && !this.world.isRemote) {
-            if (this.rand.nextInt(500) == 0 && this.deathTime == 0) {
+        if (Revival.CONFIG_OPTIONS.healingDinos && !this.level().isClientSide) {
+            if (this.random.nextInt(500) == 0 && this.deathTime == 0) {
                 this.heal(1.0F);
             }
         }
         if(this.moodCheckCooldown-- <= 0){
             this.doMoodCheck();
-            this.moodCheckCooldown = 3000 + this.getRNG().nextInt(5000);
+            this.moodCheckCooldown = 3000 + this.getRandom().nextInt(5000);
         }
 
-        if (this.isSleeping() && (this.getAttackTarget() != null && this.getAttackTarget().isEntityAlive() || this.getRevengeTarget() != null && this.getRevengeTarget().isEntityAlive())) {
+        if (this.isSleeping() && (this.getTarget() != null && this.getTarget().isAlive() || this.getLastHurtByMob() != null && this.getLastHurtByMob().isAlive())) {
             this.setSleeping(false);
         }
-        if (this.isSitting()) {
+        if (this.isInSittingPose()) {
             ticksSitted++;
         }
-        if (!world.isRemote) {
+        if (!level().isClientSide()) {
             if (this.isSleeping()) {
                 ticksSlept++;
             } else {
                 ticksSlept = 0;
             }
         }
-        if (!world.isRemote && !this.isInWater() && !this.isBeingRidden() && !this.isSitting() && this.getRNG().nextInt(1000) == 1 && !this.isRiding() && (this.getAnimation() == NO_ANIMATION || this.getAnimation() == SPEAK_ANIMATION) && !this.isSleeping()) {
-            this.setSitting(true);
+        if (!level().isClientSide() && !this.isInWater() && !this.hasControllingPassenger() && !this.isInSittingPose() && this.getRandom().nextInt(1000) == 1 && !this.isPassenger() && (this.getAnimation() == NO_ANIMATION || this.getAnimation() == SPEAK_ANIMATION) && !this.isSleeping()) {
+            this.setInSittingPose(true);
             ticksSitted = 0;
         }
 
-        if (!world.isRemote && !this.isInWater() && (this.isSitting() && ticksSitted > 100 && this.getRNG().nextInt(100) == 1 || this.getAttackTarget() != null) && !this.isSleeping()) {
-            this.setSitting(false);
+        if (!level().isClientSide() && !this.isInWater() && (this.isInSittingPose() && ticksSitted > 100 && this.getRandom().nextInt(100) == 1 || this.getTarget() != null) && !this.isSleeping()) {
+            this.setInSittingPose(false);
             ticksSitted = 0;
         }
         if(cathermalSleepCooldown > 0){
             cathermalSleepCooldown--;
         }
-        if(!this.world.isRemote && this.wantsToSleep()){
+        if(!this.level().isClientSide && this.wantsToSleep()){
             if(this.aiActivityType() == PrehistoricEntityTypeAI.Activity.BOTH){
                 if(cathermalSleepCooldown == 0){
-                    if(this.getRNG().nextInt(1200) == 1 && !this.isSleeping()){
-                        this.setSitting(false);
+                    if(this.getRandom().nextInt(1200) == 1 && !this.isSleeping()){
+                        this.setInSittingPose(false);
                         this.setSleeping(true);
                     }
                 }
             }else if(this.aiActivityType() != PrehistoricEntityTypeAI.Activity.NOSLEEP){
-                if(this.getRNG().nextInt(200) == 1 && !this.isSleeping()){
-                    this.setSitting(false);
+                if(this.getRandom().nextInt(200) == 1 && !this.isSleeping()){
+                    this.setInSittingPose(false);
                     this.setSleeping(true);
                 }
             }
         }
-        if (!this.world.isRemote && (!this.wantsToSleep() || !this.canSleep() || canWakeUp())) {
-            this.setSitting(false);
+        if (!this.level().isClientSide && (!this.wantsToSleep() || !this.canSleep() || canWakeUp())) {
+            this.setInSittingPose(false);
             this.setSleeping(false);
         }
 
-        if (this.currentOrder == OrderType.STAY && !this.isSitting() && !this.isActuallyWeak()) {
-            this.setSitting(true);
+        if (this.currentOrder == OrderType.STAY && !this.isInSittingPose() && !this.isActuallyWeak()) {
+            this.setInSittingPose(true);
             this.setSleeping(false);
         }
         if (breaksBlocks && this.getMood() < 0) {
             this.breakBlock(5);
         }
-        if (this.getAttackTarget() != null && this.getAttackTarget() instanceof EntityToyBase && (isPreyBlocked(this.getAttackTarget()) || this.ticksTillPlay > 0)) {
-            this.setAttackTarget(null);
+        if (this.getTarget() != null && this.getTarget() instanceof EntityToyBase && (isPreyBlocked(this.getTarget()) || this.ticksTillPlay > 0)) {
+            this.setTarget(null);
         }
         if (isFleeingFlag()) {
             fleeTicks++;
@@ -677,105 +659,108 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     public boolean wantsToSleep() {
-        if (!world.isRemote && this.aiActivityType() == PrehistoricEntityTypeAI.Activity.BOTH && this.ticksSlept > 8000) {
+        if (!level().isClientSide() && this.aiActivityType() == PrehistoricEntityTypeAI.Activity.BOTH && this.ticksSlept > 8000) {
             return false;
         }
-        return !world.isRemote && this.getAttackTarget() == null && this.getRevengeTarget() == null && !this.isInWater() && !this.isBeingRidden() && !this.isActuallyWeak() && this.canSleep() && canSleepWhileHunting() && (this.getAnimation() == NO_ANIMATION || this.getAnimation() == SPEAK_ANIMATION) && this.getOrderType() != OrderType.FOLLOW;
+        return !level().isClientSide() && this.getTarget() == null && this.getLastHurtByMob() == null && !this.isInWater() && !this.hasControllingPassenger() && !this.isActuallyWeak() && this.canSleep() && canSleepWhileHunting() && (this.getAnimation() == NO_ANIMATION || this.getAnimation() == SPEAK_ANIMATION) && this.getOrderType() != OrderType.FOLLOW;
     }
 
     @Override
-    public void onDeath(DamageSource source) {
-        super.onDeath(source);
+    public void die(DamageSource source) {
+        super.die(source);
     }
 
     private boolean canSleepWhileHunting() {
-        return this.getAttackTarget() == null || this.getAttackTarget() instanceof EntityToyBase;
+        return this.getTarget() == null || this.getTarget() instanceof EntityToyBase;
     }
 
     @Override
-    public boolean isBreedingItem(ItemStack stack) {
+    public boolean isFood(ItemStack stack) {
         return false;
     }
 
     public Block getBlockUnder() {
-        int blockX = MathHelper.floor(this.posX);
-        int blockY = MathHelper.floor(this.getEntityBoundingBox().minY) - 1;
-        int blockZ = MathHelper.floor(this.posZ);
-        return this.world.getBlockState(new BlockPos(blockX, blockY, blockZ)).getBlock();
+        int blockX = Mth.floor(this.xo);
+        int blockY = Mth.floor(this.getAttackBoundingBox().minY) - 1;
+        int blockZ = Mth.floor(this.zo);
+        return this.level().getBlockState(new BlockPos(blockX, blockY, blockZ)).getBlock();
     }
-
-    public EntityPlayer getRidingPlayer() {
-        if (this.getControllingPassenger() instanceof EntityPlayer) {
-            return (EntityPlayer) getControllingPassenger();
+    
+    public Player getRidingPlayer() {
+        if (this.getControllingPassenger() instanceof Player) {
+            return (Player) getControllingPassenger();
         } else {
             return null;
         }
     }
 
-    public void setRidingPlayer(EntityPlayer player) {
-        player.rotationYaw = this.rotationYaw;
-        player.rotationPitch = this.rotationPitch;
+    public void setRidingPlayer(Player player) {
+        player.setYRot(this.getYRot());
+        player.setXRot(this.getXRot());
         player.startRiding(this);
     }
 
     @Override
-    public void travel(float strafe, float vertical, float forward) {
-        if ((this.isSitting() || this.isMovementBlockedSoft()) && !this.isBeingRidden()) {
-            super.travel(0, 0, 0);
+    public void travel(Vec3 travel) {
+        var strafe = travel.x;
+        var vertical = travel.y;
+        var forward = travel.z;
+
+        if ((this.isInSittingPose() || this.isMovementBlockedSoft()) && !this.hasControllingPassenger()) {
+            super.travel(Vec3.ZERO);
             return;
         }
-        if (this.isBeingRidden() && this.canBeSteered()) {
-            EntityLivingBase controller = (EntityLivingBase) this.getControllingPassenger();
+        if (this.hasControllingPassenger()) {
+            LivingEntity controller = (LivingEntity) this.getControllingPassenger();
             if (controller != null) {
-                if (this.getAttackTarget() != null) {
-                    this.setAttackTarget(null);
-                    this.getNavigator().clearPath();
+                if (this.getTarget() != null) {
+                    this.setTarget(null);
+                    this.getNavigation().stop();
                 }
-                strafe = controller.moveStrafing * 0.5F;
-                forward = controller.moveForward;
-                if (this.jumpPower > 0.0F && !this.isDinoJumping() && this.onGround) {
-                    this.motionY = this.getJumpStrength() * (double) this.jumpPower;
+                strafe = controller.xxa * 0.5F;
+                forward = controller.zza;
+                if (this.jumpPower > 0.0F && !this.isDinoJumping() && this.onGround()) {
+                    this.setDeltaMovement(this.getDeltaMovement().x, this.getJumpStrength() * (double) this.jumpPower, this.getDeltaMovement().z);
 
-                    if (this.isPotionActive(MobEffects.JUMP_BOOST)) {
-                        this.motionY += (float) (this.getActivePotionEffect(MobEffects.JUMP_BOOST).getAmplifier() + 1) * 0.1F;
+                    if (this.hasEffect(MobEffects.JUMP)) {
+                        this.addDeltaMovement(new Vec3(0, (float) (this.getEffect(MobEffects.JUMP).getAmplifier() + 1) * 0.1F, 0));
                     }
 
                     this.setDinoJumping(true);
-                    this.isAirBorne = true;
+                    this.hasImpulse = true;
 
                     if (forward > 0.0F) {
-                        float f = MathHelper.sin(this.rotationYaw * 0.017453292F);
-                        float f1 = MathHelper.cos(this.rotationYaw * 0.017453292F);
-                        this.motionX += -0.4F * f * this.jumpPower;
-                        this.motionZ += 0.4F * f1 * this.jumpPower;
-                        this.playSound(SoundEvents.ENTITY_HORSE_JUMP, 0.4F, 1.0F);
+                        float f = Mth.sin(this.getYRot() * 0.017453292F);
+                        float f1 = Mth.cos(this.getYRot() * 0.017453292F);
+                        this.addDeltaMovement(new Vec3(-0.4F * f * this.jumpPower, 0f, 0.4F * f1 * this.jumpPower));
+                        this.playSound(SoundEvents.HORSE_JUMP, 0.4F, 1.0F);
                     }
 
                     this.jumpPower = 0.0F;
                 }
-                this.jumpMovementFactor = this.getAIMoveSpeed() * 0.1F;
+                //this.jumpMovementFactor = this.getAIMoveSpeed() * 0.1F;
                 this.fallDistance = 0;
-                this.isJumping = false;
-                this.setAIMoveSpeed(onGround ? (float) this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getAttributeValue() : 2);
-                if (this.onGround) {
+                this.jumping = false;
+                this.setSpeed(onGround() ? (float) this.getAttribute(Attributes.MOVEMENT_SPEED).getValue() : 2);
+                if (this.onGround()) {
                     this.jumpPower = 0.0F;
                     this.setDinoJumping(false);
                 }
-                super.travel(strafe, vertical, forward);
+                super.travel(new Vec3(strafe, vertical, forward));
                 return;
             }
         }
-        this.jumpMovementFactor = 0.02F;
-        super.travel(strafe, vertical, forward);
+        //this.jumpMovementFactor = 0.02F;
+        super.travel(new Vec3(strafe, vertical, forward));
     }
 
     @Override
     @Nullable
-    public Entity getControllingPassenger() {
+    public LivingEntity getControllingPassenger() {
         for (Entity passenger : this.getPassengers()) {
-            if (passenger instanceof EntityPlayer && this.getAttackTarget() != passenger) {
-                EntityPlayer player = (EntityPlayer) passenger;
-                if (this.isTamed() && this.isOwner(player)) {
+            if (passenger instanceof Player && this.getTarget() != passenger) {
+                Player player = (Player) passenger;
+                if (this.isTame() && this.isOwnedBy(player)) {
                     return player;
                 }
             }
@@ -784,14 +769,14 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     @Override
-    public void onUpdate() {
-        super.onUpdate();
-        if (world.isRemote) {
+    public void baseTick() {
+        super.baseTick();
+        if (level().isClientSide()) {
             this.setScaleForAge(false);
         }
         //don't use the vanilla system
-        if (this.getGrowingAge() < 0) {
-            this.setGrowingAge(0);
+        if (this.getAge() < 0) {
+            this.setAge(0);
         }
         if (!this.isSkeleton()) {
             if (!this.isAgingDisabled()) {
@@ -801,14 +786,14 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
                     this.grow(0);
                 }
             }
-            if (this.ticksExisted % 1200 == 0 && this.getHunger() > 0 && Revival.CONFIG_OPTIONS.starvingDinos) {
+            if (this.tickCount % 1200 == 0 && this.getHunger() > 0 && Revival.CONFIG_OPTIONS.starvingDinos) {
                 this.setHunger(this.getHunger() - 1);
             }
-            if (this.getHealth() > this.getMaxHealth() / 2 && this.getHunger() == 0 && this.ticksExisted % 40 == 0) {
-                this.attackEntityFrom(DamageSource.STARVE, 1);
+            if (this.getHealth() > this.getMaxHealth() / 2 && this.getHunger() == 0 && this.tickCount % 40 == 0) {
+                this.hurt(this.damageSources().starve(), 1);
             }
         }
-        boolean sitting = isSitting();
+        boolean sitting = isInSittingPose();
         if (sitting && sitProgress < 20.0F) {
             sitProgress += 0.5F;
             if (sleepProgress != 0) {
@@ -832,7 +817,7 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
                 sitProgress = 0F;
             }
         }
-        boolean climbing = this.aiClimbType() == PrehistoricEntityTypeAI.Climbing.ARTHROPOD && (this.isBesideClimbableBlock() && !this.onGround);
+        boolean climbing = this.aiClimbType() == PrehistoricEntityTypeAI.Climbing.ARTHROPOD && (this.isBesideClimbableBlock() && !this.onGround());
         if (climbing && climbProgress < 20.0F) {
             climbProgress += 2F;
             if (sitProgress != 0) {
@@ -854,18 +839,18 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
             sitProgress = 0F;
             sleepProgress = 0F;
         }
-        if (!this.world.isRemote) {
+        if (!this.level().isClientSide) {
             if (this.aiClimbType() == PrehistoricEntityTypeAI.Climbing.ARTHROPOD && !this.wantsToSleep() && !this.isSleeping() && ticksClimbing >= 0 && ticksClimbing < 100) {
-                this.setBesideClimbableBlock(this.collidedHorizontally);
+                this.setBesideClimbableBlock(this.horizontalCollision);
             } else {
                 this.setBesideClimbableBlock(false);
                 if(ticksClimbing >= 100){
                     ticksClimbing = -900;
                 }
             }
-            if(this.isOnLadder() || ticksClimbing < 0){
+            if(this.onClimbable() || ticksClimbing < 0){
                 ticksClimbing++;
-                if(world.getBlockState(this.getPosition().up()).getMaterial().isSolid()){
+                if(level().getBlockState(this.blockPosition().above()).isSolid()){
                     ticksClimbing = 200;
                 }
             }
@@ -875,11 +860,11 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     private boolean isAboveGround() {
-        BlockPos blockPos = new BlockPos(this);
-        while (world.isAirBlock(blockPos) && blockPos.getY() > 1) {
-            blockPos = blockPos.down();
+        BlockPos blockPos = this.blockPosition();
+        while (level().isEmptyBlock(blockPos) && blockPos.getY() > 1) {
+            blockPos = blockPos.below();
         }
-        return this.getEntityBoundingBox().minY > blockPos.getY();
+        return this.getAttackBoundingBox().minY > blockPos.getY();
     }
 
     @Override
@@ -922,8 +907,8 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     @Override
-    public boolean canAttackClass(Class clazz) {
-        return this.getClass() != clazz && clazz != EntityDinosaurEgg.class;
+    public boolean canAttackType(EntityType<?> entityType) {
+        return this.getType() != entityType && entityType.getBaseClass() != EntityDinosaurEgg.class;
     }
 
     public float getAgeScale() {
@@ -935,11 +920,11 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     @Override
-    protected int getExperiencePoints(EntityPlayer par1EntityPlayer) {
+    protected int getBaseExperienceReward() {
         float base = 6 * this.getActualWidth() * (this.type.diet == Diet.HERBIVORE ? 1.0F : 2.0F)
-                * (this.aiTameType() == PrehistoricEntityTypeAI.Taming.GEM ? 1.0F : 2.0F)
-                * (this.aiAttackType() == PrehistoricEntityTypeAI.Attacking.BASIC ? 1.0F : 1.25F);
-        return MathHelper.floor((float) Math.min(this.getAdultAge(), this.getAgeInDays()) * base);
+            * (this.aiTameType() == PrehistoricEntityTypeAI.Taming.GEM ? 1.0F : 2.0F)
+            * (this.aiAttackType() == PrehistoricEntityTypeAI.Attacking.BASIC ? 1.0F : 1.25F);
+        return Mth.floor((float) Math.min(this.getAdultAge(), this.getAgeInDays()) * base);
     }
 
     public void updateAbilities() {
@@ -948,17 +933,17 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
         double speedStep = (maxSpeed - baseSpeed) / (this.getAdultAge());
         double armorStep = (maxArmor - baseArmor) / (this.getAdultAge());
         if (this.getAgeInDays() <= this.getAdultAge()) {
-            this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(Math.round(baseHealth + (healthStep * this.getAgeInDays())));
-            this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).setBaseValue(Math.round(baseDamage + (attackStep * this.getAgeInDays())));
-            this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(baseSpeed + (speedStep * this.getAgeInDays()));
-            this.getEntityAttribute(SharedMonsterAttributes.ARMOR).setBaseValue(baseArmor + (armorStep * this.getAgeInDays()));
+            this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(Math.round(baseHealth + (healthStep * this.getAgeInDays())));
+            this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(Math.round(baseDamage + (attackStep * this.getAgeInDays())));
+            this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(baseSpeed + (speedStep * this.getAgeInDays()));
+            this.getAttribute(Attributes.ARMOR).setBaseValue(baseArmor + (armorStep * this.getAgeInDays()));
             if (this.developsResistance) {
                 if (this.isTeen()) {
-                    this.getEntityAttribute(SharedMonsterAttributes.KNOCKBACK_RESISTANCE).setBaseValue(0.5D);
+                    this.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.5D);
                 } else if (this.isAdult()) {
-                    this.getEntityAttribute(SharedMonsterAttributes.KNOCKBACK_RESISTANCE).setBaseValue(2.0D);
+                    this.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(2.0D);
                 } else {
-                    this.getEntityAttribute(SharedMonsterAttributes.KNOCKBACK_RESISTANCE).setBaseValue(0.0D);
+                    this.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.0D);
                 }
             }
         }
@@ -967,19 +952,18 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
 
     public void breakBlock(float hardness) {
         if (Revival.CONFIG_OPTIONS.dinoBlockBreaking) {
-            if (!isSkeleton() && this.isAdult() && this.isHungry() && net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.world, this)) {
-                for (int a = (int) Math.round(this.getEntityBoundingBox().minX) - 1; a <= (int) Math.round(this.getEntityBoundingBox().maxX) + 1; a++) {
-                    for (int b = (int) Math.round(this.getEntityBoundingBox().minY) + 1; (b <= (int) Math.round(this.getEntityBoundingBox().maxY) + 2) && (b <= 127); b++) {
-                        for (int c = (int) Math.round(this.getEntityBoundingBox().minZ) - 1; c <= (int) Math.round(this.getEntityBoundingBox().maxZ) + 1; c++) {
+            if (!isSkeleton() && this.isAdult() && this.isHungry() && this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+                for (int a = (int) Math.round(this.getAttackBoundingBox().minX) - 1; a <= (int) Math.round(this.getAttackBoundingBox().maxX) + 1; a++) {
+                    for (int b = (int) Math.round(this.getAttackBoundingBox().minY) + 1; (b <= (int) Math.round(this.getAttackBoundingBox().maxY) + 2) && (b <= 127); b++) {
+                        for (int c = (int) Math.round(this.getAttackBoundingBox().minZ) - 1; c <= (int) Math.round(this.getAttackBoundingBox().maxZ) + 1; c++) {
                             BlockPos pos = new BlockPos(a, b, c);
-                            if (!world.isAirBlock(pos)) {
-                                IBlockState state = world.getBlockState(pos);
+                            if (!level().isEmptyBlock(pos)) {
+                                BlockState state = level().getBlockState(pos);
                                 Block block = state.getBlock();
-                                if (!(block instanceof BlockBush) && !(block instanceof BlockLiquid) && state.getBlockHardness(world, new BlockPos(a, b, c)) < hardness && canBreak(state.getBlock()) || block == Blocks.WATERLILY) {
-                                    this.motionX *= 0.6D;
-                                    this.motionZ *= 0.6D;
-                                    if (!world.isRemote) {
-                                        world.destroyBlock(new BlockPos(a, b, c), true);
+                                if (!(block instanceof BushBlock) && !(block instanceof LiquidBlock) && state.getDestroySpeed(level(), pos) < hardness && canBreak(state.getBlock()) || block == Blocks.LILY_PAD) {
+                                    this.setDeltaMovement(this.getDeltaMovement().multiply(new Vec3(0.6, 1, 0.6)));
+                                    if (!level().isClientSide()) {
+                                        level().destroyBlock(new BlockPos(a, b, c), true);
                                     }
                                 }
                             }
@@ -990,24 +974,23 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
         }
     }
 
-    @Override
     public void setScaleForAge(boolean child) {
-        this.setScale(Math.min(this.getAgeScale() * 0.85F, 4F));
+        this.getAttribute(Attributes.SCALE).setBaseValue(Math.min(this.getAgeScale() * 0.85F, 4F));
     }
 
-    public Entity createEgg(EntityAgeable entity) {
+    public Entity createEgg(AgeableMob entity) {
         Entity baby = null;
         if (this.type.mobType == MobType.MAMMAL) {
-            baby = this.type.invokeClass(this.world);
+            baby = this.type.invokeClass(this.level());
         }
         if (this.type.mobType == MobType.BIRD) {
-            baby = new EntityItem(this.world, this.posX, this.posY, this.posZ, new ItemStack(this.type.birdEggItem));
+            baby = new ItemEntity(this.level(), this.xo, this.yo, this.zo, new ItemStack(this.type.birdEggItem));
         }
         if (this.type.mobType == MobType.DINOSAUR || this.type.mobType == MobType.DINOSAUR_AQUATIC) {
             if (Revival.CONFIG_OPTIONS.eggsLikeChickens || this.type.isVivariousAquatic()) {
-                baby = new EntityItem(this.world, this.posX, this.posY, this.posZ, new ItemStack(this.type.eggItem));
+                baby = new ItemEntity(this.level(), this.xo, this.yo, this.zo, new ItemStack(this.type.eggItem));
             } else {
-                baby = new EntityDinosaurEgg(this.world, this.type);
+                baby = new EntityDinosaurEgg(this.level(), this.type);
                 ((EntityDinosaurEgg) baby).selfType = this.type;
             }
         }
@@ -1023,54 +1006,54 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     @Override
-    public boolean isChild() {
+    public boolean isBaby() {
         return this.getAgeInDays() < teenAge && !this.isSkeleton();
     }
 
     public abstract int getMaxHunger();
 
     public boolean isSkeleton() {
-        return this.dataManager.get(MODELIZED);
+        return this.entityData.get(MODELIZED);
     }
 
     public void setSkeleton(boolean skeleton) {
-        this.dataManager.set(MODELIZED, skeleton);
+        this.entityData.set(MODELIZED, skeleton);
     }
 
     public int getAgeInDays() {
-        return this.dataManager.get(AGETICK) / 24000;
+        return this.entityData.get(AGETICK) / 24000;
     }
 
     public void setAgeInDays(int days) {
-        this.dataManager.set(AGETICK, days * 24000);
+        this.entityData.set(AGETICK, days * 24000);
     }
 
     public int getAgeInTicks() {
-        return this.dataManager.get(AGETICK);
+        return this.entityData.get(AGETICK);
     }
 
     public void setAgeinTicks(int ticks) {
-        this.dataManager.set(AGETICK, ticks);
+        this.entityData.set(AGETICK, ticks);
     }
 
     public int getHunger() {
-        return this.dataManager.get(HUNGER);
+        return this.entityData.get(HUNGER);
     }
 
     public void setHunger(int hunger) {
         if (this.getHunger() > this.getMaxHunger()) {
-            this.dataManager.set(HUNGER, this.getMaxHunger());
+            this.entityData.set(HUNGER, this.getMaxHunger());
         } else {
-            this.dataManager.set(HUNGER, hunger);
+            this.entityData.set(HUNGER, hunger);
         }
     }
 
     public boolean isAgingDisabled() {
-        return this.dataManager.get(AGINGDISABLED).booleanValue();
+        return this.entityData.get(AGINGDISABLED).booleanValue();
     }
 
     public void setAgingDisabled(boolean isAgingDisabled) {
-        this.dataManager.set(AGINGDISABLED, isAgingDisabled);
+        this.entityData.set(AGINGDISABLED, isAgingDisabled);
     }
 
 
@@ -1082,18 +1065,20 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
         if (this.getHunger() > this.getMaxHunger()) {
             this.setHunger(this.getMaxHunger());
         }
-        this.world.playSound(null, this.getPosition(), SoundEvents.ENTITY_GENERIC_EAT, SoundCategory.NEUTRAL, this.getSoundVolume(), this.getSoundPitch());
+        this.level().playSound(null, this.blockPosition(), SoundEvents.GENERIC_EAT, SoundSource.NEUTRAL, this.getSoundVolume(), this.getVoicePitch());
         return true;
     }
 
+
     @Override
-    public void onKillEntity(EntityLivingBase var1) {
-        super.onKillEntity(var1);
+    public boolean killedEntity(ServerLevel level, LivingEntity var1) {
+        var result = super.killedEntity(level, var1);
         if (this.type.diet != Diet.HERBIVORE) {
             this.increaseHunger(FoodHelper.getMobFoodPoints(var1, this.type.diet));
             this.heal(FoodHelper.getMobFoodPoints(var1, this.type.diet) / 3);
             this.setMood(this.getMood() + 25);
         }
+        return result;
     }
 
     public boolean isHungry() {
@@ -1104,15 +1089,15 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
         return this.getHunger() < this.getMaxHunger() * 0.25F;
     }
 
-    public void sendStatusMessage(SituationType var1) {
-        if (this.getOwner() != null && this.getDistance(this.getOwner()) < 50.0F) {
-            ITextComponent itextcomponent = new TextComponentString(this.getName());
-            ((EntityPlayer) this.getOwner()).sendStatusMessage(new TextComponentTranslation(var1 == SituationType.Betrayed ? "prehistoric.betrayed" : "prehistoric.full", itextcomponent), true);
+    public void displayClientMessage(SituationType var1) {
+        if (this.getOwner() != null && this.distanceTo(this.getOwner()) < 50.0F) {
+            Component itextcomponent = this.getName();
+            ((Player) this.getOwner()).displayClientMessage(Component.translatable(var1 == SituationType.Betrayed ? "prehistoric.betrayed" : "prehistoric.full", itextcomponent), true);
         }
     }
 
     @Override
-    public boolean isOnLadder() {
+    public boolean onClimbable() {
         if (this.aiMovingType() == PrehistoricEntityTypeAI.Moving.AQUATIC || this.aiMovingType() == PrehistoricEntityTypeAI.Moving.SEMIAQUATIC) {
             return false;
         } else {
@@ -1121,35 +1106,35 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     public boolean isAngry() {
-        return this.dataManager.get(ANGRY);
+        return this.entityData.get(ANGRY);
     }
 
     public void setAngry(boolean angry) {
-        this.dataManager.set(ANGRY, angry);
+        this.entityData.set(ANGRY, angry);
     }
 
     public int getSubSpecies() {
-        return this.dataManager.get(SUBSPECIES);
+        return this.entityData.get(SUBSPECIES);
     }
 
     public void setSubSpecies(int subspecies) {
-        this.dataManager.set(SUBSPECIES, subspecies);
+        this.entityData.set(SUBSPECIES, subspecies);
     }
 
     public int getGender() {
-        return this.dataManager.get(GENDER);
+        return this.entityData.get(GENDER);
     }
 
     public void setGender(int gender) {
-        this.dataManager.set(GENDER, gender);
+        this.entityData.set(GENDER, gender);
     }
 
     public int getMood() {
-        return MathHelper.clamp(this.dataManager.get(MOOD), -100, 100);
+        return Mth.clamp(this.entityData.get(MOOD), -100, 100);
     }
 
     public void setMood(int mood) {
-        this.dataManager.set(MOOD, MathHelper.clamp(mood, -100, 100));
+        this.entityData.set(MOOD, Mth.clamp(mood, -100, 100));
     }
 
     public PrehistoricMoodType getMoodFace() {
@@ -1171,89 +1156,89 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     @Override
-    public boolean isSitting() {
-        if (world.isRemote) {
-            boolean isSitting = this.dataManager.get(SITTING);
-            if ((isSitting != this.isSitting)) {
+    public boolean isInSittingPose() {
+        if (level().isClientSide()) {
+            boolean isInSittingPose = this.entityData.get(SITTING);
+            if ((isInSittingPose != this.isInSittingPose)) {
                 ticksSitted = 0;
             }
-            this.isSitting = isSitting;
-            return isSitting;
+            this.isInSittingPose = isInSittingPose;
+            return isInSittingPose;
         }
 
-        return isSitting;
+        return isInSittingPose;
     }
 
     @Override
-    public void setSitting(boolean sitting) {
-        this.dataManager.set(SITTING, sitting);
-        if (!world.isRemote) {
-            this.isSitting = sitting;
+    public void setInSittingPose(boolean sitting) {
+        this.entityData.set(SITTING, sitting);
+        if (!level().isClientSide()) {
+            this.isInSittingPose = sitting;
         }
     }
 
     @Override
-    public boolean shouldDismountInWater(Entity rider) {
+    public boolean dismountsUnderwater() {
         return false;
     }
 
     @Override
-    public boolean attackEntityFrom(DamageSource dmg, float i) {
-        if (dmg == DamageSource.IN_WALL) {
+    public boolean hurt(DamageSource dmg, float i) {
+        if (dmg.is(DamageTypes.IN_WALL)) {
             return false;
         }
         if (i > 0 && this.isSkeleton()) {
-            this.world.playSound(null, this.getPosition(), SoundEvents.ENTITY_SKELETON_HURT, SoundCategory.NEUTRAL, this.getSoundVolume(), this.getSoundPitch());
-            if (!world.isRemote && !droppedBiofossil) {
+            this.level().playSound(null, this.blockPosition(), SoundEvents.SKELETON_HURT, SoundSource.NEUTRAL, this.getSoundVolume(), this.getVoicePitch());
+            if (!level().isClientSide() && !droppedBiofossil) {
                 if (this.type.timePeriod == TimePeriod.CENOZOIC) {
-                    this.dropItem(FAItemRegistry.TAR_FOSSIL, 1);
+                    this.spawnAtLocation(FAItemRegistry.TAR_FOSSIL, 1);
                 } else {
-                    this.dropItem(FAItemRegistry.BIOFOSSIL, 1);
+                    this.spawnAtLocation(FAItemRegistry.BIOFOSSIL, 1);
                 }
-                this.entityDropItem(new ItemStack(Items.BONE, Math.min(this.getAgeInDays(), this.getAdultAge())), 1);
+                this.spawnAtLocation(new ItemStack(Items.BONE, Math.min(this.getAgeInDays(), this.getAdultAge())), 1);
                 droppedBiofossil = true;
             }
-            if (dmg.getTrueSource() != null && dmg.getTrueSource() instanceof EntityPlayer) {
-                EntityPlayer player = (EntityPlayer) dmg.getTrueSource();
-                FossilsPlayerProperties properties = EntityPropertiesHandler.INSTANCE.getProperties(player, FossilsPlayerProperties.class);
+            if (dmg.getDirectEntity() != null && dmg.getDirectEntity() instanceof Player) {
+                Player player = (Player) dmg.getDirectEntity();
+                FossilsPlayerProperties properties = EntityProperties.getProperties(player, FossilsPlayerProperties.class);
                 if (properties != null) {
                     properties.killedBiofossilCooldown = 5;
                 }
             }
-            this.setDead();
+            this.discard();
             return true;
         }
-        if (this.getLastAttackedEntity() instanceof EntityPlayer) {
-            if (this.getOwner() == this.getLastAttackedEntity()) {
-                this.setTamed(false);
+        if (this.getLastHurtMob() instanceof Player) {
+            if (this.getOwner() == this.getLastHurtMob()) {
+                this.setTame(false, false);
                 this.setMood(this.getMood() - 15);
-                this.sendStatusMessage(SituationType.Betrayed);
+                this.displayClientMessage(SituationType.Betrayed);
             }
         }
 
         if (i > 0) {
-            this.setSitting(false);
+            this.setInSittingPose(false);
             this.setSleeping(false);
         }
-        if (dmg.getTrueSource() != null) {
+        if (dmg.getDirectEntity() != null) {
             this.setMood(this.getMood() - 5);
         }
-        if (this.getHurtSound(DamageSource.GENERIC) != null && i >= 1 && dmg != DamageSource.IN_WALL) {
+        if (this.getHurtSound(this.damageSources().generic()) != null && i >= 1 && !dmg.is(DamageTypes.IN_WALL)) {
             if (this.getAnimation() != null) {
-                if (this.getAnimation() == NO_ANIMATION && world.isRemote) {
+                if (this.getAnimation() == NO_ANIMATION && level().isClientSide()) {
                     this.setAnimation(SPEAK_ANIMATION);
                 }
             }
         }
-        return super.attackEntityFrom(dmg, i);
+        return super.hurt(dmg, i);
     }
 
     public boolean isBesideClimbableBlock() {
-        return (this.dataManager.get(CLIMBING) & 1) != 0;
+        return (this.entityData.get(CLIMBING) & 1) != 0;
     }
 
     public void setBesideClimbableBlock(boolean climbing) {
-        byte b0 = this.dataManager.get(CLIMBING);
+        byte b0 = this.entityData.get(CLIMBING);
 
         if (climbing) {
             b0 = (byte) (b0 | 1);
@@ -1261,85 +1246,86 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
             b0 = (byte) (b0 & -2);
         }
 
-        this.dataManager.set(CLIMBING, b0);
+        this.entityData.set(CLIMBING, b0);
     }
 
     @Override
-    public void fall(float distance, float damageMultiplier) {
+    protected int calculateFallDamage(float distance, float damageMultiplier) {
         if (this.aiClimbType() == PrehistoricEntityTypeAI.Climbing.ARTHROPOD || this.aiMovingType() == PrehistoricEntityTypeAI.Moving.WALKANDGLIDE || this.aiMovingType() == PrehistoricEntityTypeAI.Moving.FLIGHT) {
-        } else {
-            super.fall(distance, damageMultiplier);
+            return 0;
         }
+
+        return super.calculateFallDamage(fallDistance, damageMultiplier);
     }
 
     @Override
-    public boolean processInteract(EntityPlayer player, EnumHand hand) {
-        ItemStack itemstack = player.getHeldItem(hand);
+    public InteractionResult interactAt(Player player, Vec3 vec, InteractionHand hand) {
+        ItemStack itemstack = player.getItemInHand(hand);
         if (this.isSkeleton()) {
             if (itemstack.isEmpty()) {
-                if (player.isSneaking()) {
+                if (player.isShiftKeyDown()) {
                     this.nudgeEntity(player);
                 } else {
-                    double d0 = player.posX - this.posX;
-                    double d2 = player.posZ - this.posZ;
-                    double d3 = MathHelper.sqrt(d0 * d0 + d2 * d2);
-                    float f = (float) (MathHelper.atan2(d2, d0) * (180D / Math.PI)) - 90.0F;
-                    this.rotationYawHead = f;
-                    this.rotationYaw = f;
-                    this.renderYawOffset = f;
+                    double d0 = player.xo - this.xo;
+                    double d2 = player.zo - this.zo;
+                    double d3 = Math.sqrt(d0 * d0 + d2 * d2);
+                    float f = (float) (Mth.atan2(d2, d0) * (180D / Math.PI)) - 90.0F;
+                    this.setYHeadRot(f);
+                    this.setYRot(f);
+                    this.yBodyRot = f;
                 }
             } else {
                 if (itemstack.getItem() == Items.BONE && this.getAgeInDays() < this.getAdultAge()) {
-                    this.world.playSound(null, this.getPosition(), SoundEvents.ENTITY_SKELETON_AMBIENT, SoundCategory.NEUTRAL, 0.8F, 1);
+                    this.level().playSound(null, this.blockPosition(), SoundEvents.SKELETON_AMBIENT, SoundSource.NEUTRAL, 0.8F, 1);
                     this.setAgeInDays(this.getAgeInDays() + 1);
-                    if (!player.capabilities.isCreativeMode) {
+                    if (!player.isCreative()) {
                         itemstack.shrink(1);
                     }
-                    return true;
+                    return InteractionResult.SUCCESS;
                 }
             }
         } else {
 
             if (!itemstack.isEmpty()) {
                 if ((this.aiTameType() == PrehistoricEntityTypeAI.Taming.GEM && itemstack.getItem() == FAItemRegistry.SCARAB_GEM) || (this.aiTameType() == PrehistoricEntityTypeAI.Taming.BLUEGEM && itemstack.getItem() == FAItemRegistry.AQUATIC_SCARAB_GEM)) {
-                    if (!this.isTamed() && !this.isOwner(player) && this.isActuallyWeak()) {
+                    if (!this.isTame() && !this.isOwnedBy(player) && this.isActuallyWeak()) {
                         this.triggerTamingAcheivement(player);
                         this.heal(200);
                         this.setMood(100);
                         this.increaseHunger(500);
-                        this.getNavigator().clearPath();
-                        this.setAttackTarget(null);
-                        this.setRevengeTarget(null);
-                        this.setTamed(true);
-                        this.setOwnerId(player.getUniqueID());
-                        this.world.setEntityState(this, (byte) 35);
+                        this.getNavigation().stop();
+                        this.setTarget(null);
+                        this.setLastHurtByMob(null);
+                        this.setTame(true, true);
+                        this.setOwnerUUID(player.getUUID());
+                        this.level().broadcastEntityEvent(this, (byte) 35);
                         itemstack.shrink(1);
-                        return true;
+                        return InteractionResult.SUCCESS;
                     }
                 }
 
-                if (itemstack.getItem() == FAItemRegistry.CHICKEN_ESSENCE && this.aiTameType() != PrehistoricEntityTypeAI.Taming.GEM && this.aiTameType() != PrehistoricEntityTypeAI.Taming.BLUEGEM && !player.world.isRemote) {
+                if (itemstack.getItem() == FAItemRegistry.CHICKEN_ESSENCE && this.aiTameType() != PrehistoricEntityTypeAI.Taming.GEM && this.aiTameType() != PrehistoricEntityTypeAI.Taming.BLUEGEM && !player.level().isClientSide()) {
                     if (this.getAgeInDays() < this.getAdultAge() && this.getHunger() > 0) {
                         if (this.getHunger() > 0) {
                             itemstack.shrink(1);
-                            if (!player.capabilities.isCreativeMode) {
-                                player.inventory.addItemStackToInventory(new ItemStack(Items.GLASS_BOTTLE, 1));
+                            if (!player.isCreative()) {
+                                player.getInventory().add(new ItemStack(Items.GLASS_BOTTLE, 1));
                             }
-                            Revival.NETWORK_WRAPPER.sendToAll(new MessageFoodParticles(getEntityId(), Item.getIdFromItem(FAItemRegistry.CHICKEN_ESSENCE)));
+                            Revival.NETWORK_WRAPPER.sendToAll(new MessageFoodParticles(getId(), new ItemStack(FAItemRegistry.CHICKEN_ESSENCE)));
                             this.grow(1);
                             this.setHunger(1 + (new Random()).nextInt(this.getHunger()));
-                            return true;
+                            return InteractionResult.SUCCESS;
                         }
                     }
-                    if (!this.world.isRemote) {
-                        player.sendStatusMessage(new TextComponentTranslation("prehistoric.essencefail"), true);
+                    if (!this.level().isClientSide) {
+                        player.displayClientMessage(Component.translatable("prehistoric.essencefail"), true);
                     }
-                    return false;
+                    return InteractionResult.FAIL;
                 }
                 if (itemstack.getItem() == FAItemRegistry.STUNTED_ESSENCE && !isAgingDisabled()) {
                     this.setHunger(this.getHunger() + 20);
                     this.heal(this.getMaxHealth());
-                    this.playSound(SoundEvents.ENTITY_ZOMBIE_VILLAGER_CURE, this.getSoundVolume(), this.getSoundPitch());
+                    this.playSound(SoundEvents.ZOMBIE_VILLAGER_CURE, this.getSoundVolume(), this.getVoicePitch());
                     spawnItemCrackParticles(itemstack.getItem());
                     spawnItemCrackParticles(itemstack.getItem());
                     spawnItemCrackParticles(Items.POISONOUS_POTATO);
@@ -1349,107 +1335,107 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
                     if (!player.isCreative()) {
                         itemstack.shrink(1);
                     }
-                    return true;
+                    return InteractionResult.SUCCESS;
                 }
 
                 if (FoodMappings.INSTANCE.getItemFoodAmount(itemstack, this.type.diet) != 0) {
-                    if (!player.world.isRemote) {
-                        if (this.getHunger() < this.getMaxHunger() || this.getHealth() < this.getMaxHealth() && Revival.CONFIG_OPTIONS.healingDinos || !this.isTamed() && this.aiTameType() == PrehistoricEntityTypeAI.Taming.FEEDING) {
+                    if (!player.level().isClientSide()) {
+                        if (this.getHunger() < this.getMaxHunger() || this.getHealth() < this.getMaxHealth() && Revival.CONFIG_OPTIONS.healingDinos || !this.isTame() && this.aiTameType() == PrehistoricEntityTypeAI.Taming.FEEDING) {
                             this.setHunger(this.getHunger() + FoodMappings.INSTANCE.getItemFoodAmount(itemstack, this.type.diet));
-                            if (!world.isRemote) {
+                            if (!level().isClientSide()) {
                                 this.eatItem(itemstack);
                             }
                             if (Revival.CONFIG_OPTIONS.healingDinos) {
                                 this.heal(3);
                             }
                             if (this.getHunger() >= this.getMaxHunger()) {
-                                if (this.isTamed()) {
-                                    this.sendStatusMessage(SituationType.Full);
+                                if (this.isTame()) {
+                                    this.displayClientMessage(SituationType.Full);
                                 }
                             }
                             itemstack.shrink(1);
                             if (this.aiTameType() == PrehistoricEntityTypeAI.Taming.FEEDING) {
-                                if (!this.isTamed() && this.type.isTameable() && (new Random()).nextInt(10) == 1) {
-                                    this.setTamed(true);
-                                    this.setOwnerId(player.getUniqueID());
-                                    this.world.setEntityState(this, (byte) 35);
+                                if (!this.isTame() && this.type.isTameable() && (new Random()).nextInt(10) == 1) {
+                                    this.setTame(true, true);
+                                    this.setOwnerUUID(player.getUUID());
+                                    this.level().broadcastEntityEvent(this, (byte) 35);
                                 }
                             }
 
-                            return true;
+                            return InteractionResult.SUCCESS;
                         } else {
-                            return this.ItemInMouth.isEmpty();
+                            return this.ItemInMouth.isEmpty() ? InteractionResult.FAIL : InteractionResult.SUCCESS;
                         }
                     }
 
-                    return false;
+                    return InteractionResult.FAIL;
                 } else {
-                    if (itemstack.getItem() == Items.LEAD && this.isTamed()) {
-                        if (this.isOwner(player)) {
-                            this.setLeashHolder(player, true);
+                    if (itemstack.getItem() == Items.LEAD && this.isTame()) {
+                        if (this.isOwnedBy(player)) {
+                            this.setLeashedTo(player, true);
                             itemstack.shrink(1);
-                            return true;
+                            return InteractionResult.SUCCESS;
                         }
                     }
-                    if (FMLCommonHandler.instance().getSide().isClient() && itemstack.getItem() == FAItemRegistry.DINOPEDIA) {
+                    if (level().isClientSide() && itemstack.getItem() == FAItemRegistry.DINOPEDIA) {
                         this.setPedia();
-                        player.openGui(Revival.INSTANCE, 6, this.world, (int) this.posX, (int) this.posY, (int) this.posZ);
-                        return true;
+                        Revival.PROXY.openPedia();
+                        return InteractionResult.SUCCESS;
                     }
 
                     if (itemstack.getItem() == FAItemRegistry.WHIP && this.aiTameType() != PrehistoricEntityTypeAI.Taming.NONE && this.isAdult()) {
-                        if (this.isTamed() && isOwner(player) && this.canBeRidden()) {
+                        if (this.isTame() && isOwnedBy(player) && this.canBeRidden()) {
                             if (this.getRidingPlayer() == null) {
-                                if (!this.world.isRemote) {
-                                    Revival.NETWORK_WRAPPER.sendToAll(new MessageFoodParticles(getEntityId(), FABlockRegistry.VOLCANIC_ROCK));
+                                if (!this.level().isClientSide) {
+                                    Revival.NETWORK_WRAPPER.sendToAll(new MessageFoodParticles(getId(), new ItemStack(FABlockRegistry.VOLCANIC_ROCK)));
                                     setRidingPlayer(player);
                                 }
                                 this.setOrder(OrderType.WANDER);
-                                this.setSitting(false);
+                                this.setInSittingPose(false);
                                 this.setSleeping(false);
                             } else if (this.getRidingPlayer() == player) {
                                 this.setSprinting(true);
-                                if (!this.world.isRemote) {
-                                    Revival.NETWORK_WRAPPER.sendToAll(new MessageFoodParticles(getEntityId(), FABlockRegistry.VOLCANIC_ROCK));
+                                if (!this.level().isClientSide) {
+                                    Revival.NETWORK_WRAPPER.sendToAll(new MessageFoodParticles(getId(), new ItemStack(FABlockRegistry.VOLCANIC_ROCK)));
                                 }
                                 this.setMood(this.getMood() - 5);
                             }
-                        } else if (!this.isTamed() && this.aiTameType() != PrehistoricEntityTypeAI.Taming.BLUEGEM && this.aiTameType() != PrehistoricEntityTypeAI.Taming.GEM) {
+                        } else if (!this.isTame() && this.aiTameType() != PrehistoricEntityTypeAI.Taming.BLUEGEM && this.aiTameType() != PrehistoricEntityTypeAI.Taming.GEM) {
                             this.setMood(this.getMood() - 5);
-                            Revival.NETWORK_WRAPPER.sendToAll(new MessageFoodParticles(getEntityId(), FABlockRegistry.VOLCANIC_ROCK));
-                            if (getRNG().nextInt(5) == 0) {
-                                ITextComponent itextcomponent = new TextComponentString(this.getName());
-                                player.sendStatusMessage(new TextComponentTranslation("prehistoric.autotame", itextcomponent), true);
+                            Revival.NETWORK_WRAPPER.sendToAll(new MessageFoodParticles(getId(), new ItemStack(FABlockRegistry.VOLCANIC_ROCK)));
+                            if (getRandom().nextInt(5) == 0) {
+                                Component itextcomponent = this.getName();
+                                player.displayClientMessage(Component.translatable("prehistoric.autotame", itextcomponent), true);
                                 this.setMood(this.getMood() - 25);
-                                this.setTamed(true);
-                                Revival.NETWORK_WRAPPER.sendToAll(new MessageFoodParticles(getEntityId(), Item.getIdFromItem(Items.GOLD_INGOT)));
-                                this.setOwnerId(player.getUniqueID());
+                                this.setTame(true, true);
+                                Revival.NETWORK_WRAPPER.sendToAll(new MessageFoodParticles(getId(), new ItemStack(Items.GOLD_INGOT)));
+                                this.setOwnerUUID(player.getUUID());
                             }
                         }
-                        this.setSitting(false);
+                        this.setInSittingPose(false);
                         // this.setOrder(OrderType.WANDER);
 
                         // this.currentOrder = OrderType.FreeMove;
                         // setRidingPlayer(player);
                     }
-                    if (this.getOrderItem() != null && itemstack.getItem() == this.getOrderItem() && this.isTamed() && this.isOwner(player) && !player.isRiding()) {
-                        if (!this.world.isRemote) {
-                            this.isJumping = false;
-                            this.getNavigator().clearPath();
+                    if (this.getOrderItem() != null && itemstack.getItem() == this.getOrderItem() && this.isTame() && this.isOwnedBy(player) && !player.isPassenger()) {
+                        if (!this.level().isClientSide) {
+                            this.jumping = false;
+                            this.getNavigation().stop();
                             this.currentOrder = OrderType.values()[(this.currentOrder.ordinal() + 1) % 3];
                             this.sendOrderMessage(this.currentOrder);
                         }
-                        return true;
+                        return InteractionResult.SUCCESS;
                     }
                 }
             }
         }
-        return super.processInteract(player, hand);
+        return super.interactAt(player, vec, hand);
     }
 
     public abstract Item getOrderItem();
 
-    private void triggerTamingAcheivement(EntityPlayer player) {
+    private void triggerTamingAcheivement(Player player) {
         // player.triggerAchievement(FossilAchievementHandler.theKing);
 
     }
@@ -1461,21 +1447,21 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
         this.setAgeInDays(this.getAgeInDays() + ageInDays);
         this.setScaleForAge(false);
         for (int i = 0; i < this.getAgeScale() * 4; i++) {
-            double motionX = getRNG().nextGaussian() * 0.07D;
-            double motionY = getRNG().nextGaussian() * 0.07D;
-            double motionZ = getRNG().nextGaussian() * 0.07D;
-            float f = (float) (getRNG().nextFloat() * (this.getEntityBoundingBox().maxX - this.getEntityBoundingBox().minX) + this.getEntityBoundingBox().minX);
-            float f1 = (float) (getRNG().nextFloat() * (this.getEntityBoundingBox().maxY - this.getEntityBoundingBox().minY) + this.getEntityBoundingBox().minY);
-            float f2 = (float) (getRNG().nextFloat() * (this.getEntityBoundingBox().maxZ - this.getEntityBoundingBox().minZ) + this.getEntityBoundingBox().minZ);
-            if (world.isRemote) {
-                this.world.spawnParticle(EnumParticleTypes.VILLAGER_HAPPY, f, f1, f2, motionX, motionY, motionZ);
+            double motionX = getRandom().nextGaussian() * 0.07D;
+            double motionY = getRandom().nextGaussian() * 0.07D;
+            double motionZ = getRandom().nextGaussian() * 0.07D;
+            float f = (float) (getRandom().nextFloat() * (this.getAttackBoundingBox().maxX - this.getAttackBoundingBox().minX) + this.getAttackBoundingBox().minX);
+            float f1 = (float) (getRandom().nextFloat() * (this.getAttackBoundingBox().maxY - this.getAttackBoundingBox().minY) + this.getAttackBoundingBox().minY);
+            float f2 = (float) (getRandom().nextFloat() * (this.getAttackBoundingBox().maxZ - this.getAttackBoundingBox().minZ) + this.getAttackBoundingBox().minZ);
+            if (level().isClientSide()) {
+                this.level().addParticle(ParticleTypes.HAPPY_VILLAGER, f, f1, f2, motionX, motionY, motionZ);
             }
         }
         this.updateAbilities();
     }
 
     public boolean isWeak() {
-        return (this.getHealth() < 8) && (this.getAgeInDays() >= this.getAdultAge()) && !this.isTamed();
+        return (this.getHealth() < 8) && (this.getAgeInDays() >= this.getAdultAge()) && !this.isTame();
     }
 
     protected void setPedia() {
@@ -1484,14 +1470,14 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
 
     private void sendOrderMessage(OrderType var1) {
         String s = "dino.order." + var1.name().toLowerCase();
-        ITextComponent itextcomponent = new TextComponentString(this.getName());
-        if (this.getOwner() instanceof EntityPlayer) {
-            ((EntityPlayer) this.getOwner()).sendStatusMessage(new TextComponentTranslation(s, itextcomponent), true);
+        Component itextcomponent = (this.getName());
+        if (this.getOwner() instanceof Player) {
+            ((Player) this.getOwner()).displayClientMessage(Component.translatable(s, itextcomponent), true);
         }
     }
 
-    public void nudgeEntity(EntityPlayer player) {
-        this.setPositionAndUpdate(this.posX + (player.posX - this.posX) * 0.01F, this.posY, this.posZ + (player.posZ - this.posZ) * 0.01F);
+    public void nudgeEntity(Player player) {
+        this.absMoveTo(this.xo + (player.xo - this.xo) * 0.01F, this.yo, this.zo + (player.zo - this.zo) * 0.01F);
     }
 
     public ArrayList<Class<? extends Entity>> preyList() {
@@ -1502,19 +1488,19 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
         return new ArrayList<>();
     }
 
-    public void playerRoar(EntityPlayer player) {
+    public void playerRoar(Player player) {
     }
 
-    public void playerAttack(EntityPlayer player) {
+    public void playerAttack(Player player) {
     }
 
-    public void playerJump(EntityPlayer player) {
+    public void playerJump(Player player) {
     }
 
-    public void playerFlyUp(EntityPlayer player) {
+    public void playerFlyUp(Player player) {
     }
 
-    public void playerFlyDown(EntityPlayer player) {
+    public void playerFlyDown(Player player) {
     }
 
     public String getTexture() {
@@ -1523,8 +1509,8 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
         }
         if (this.hasBabyTexture) {
             String toggle = this.hasFeatherToggle ? this.featherToggle ? "feathered/" : "scaled/" : "";
-            boolean isBaby = this.isChild() && this.hasBabyTexture;
-            String gender = this.hasTeenTexture ? this.isTeen() ? "_teen" : isBaby ? "_baby" : this.getGender() == 0 ? "_female" : "_male" : this.isChild() ? "_baby" : this.getGender() == 0 ? "_female" : "_male";
+            boolean isBaby = this.isBaby() && this.hasBabyTexture;
+            String gender = this.hasTeenTexture ? this.isTeen() ? "_teen" : isBaby ? "_baby" : this.getGender() == 0 ? "_female" : "_male" : this.isBaby() ? "_baby" : this.getGender() == 0 ? "_female" : "_male";
             String sleeping = !this.isSleeping() ? this.isActuallyWeak() ? "_sleeping" : "" : "_sleeping";
             String toggleList = this.hasFeatherToggle ? this.featherToggle ? "_feathered" : "_scaled" : "";
             return "fossil:textures/model/" + type.toString().toLowerCase() + "_0/" + toggle + type.toString().toLowerCase() + gender + toggleList + sleeping + ".png";
@@ -1543,10 +1529,6 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
 
     public int getTailSegments() {
         return 3;
-    }
-
-    private double getSpeed() {
-        return 0.4D;
     }
 
     public float getMaleSize() {
@@ -1583,36 +1565,38 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     @Override
-    public void playLivingSound() {
+    public void playAmbientSound() {
         if (!this.isSleeping() && !this.isSkeleton()) {
-            super.playLivingSound();
+            super.playAmbientSound();
             if (this.getAnimation() != null) {
-                if (this.getAnimation() == NO_ANIMATION && !world.isRemote) {
+                if (this.getAnimation() == NO_ANIMATION && !level().isClientSide()) {
                     this.setAnimation(SPEAK_ANIMATION);
                 }
             }
         }
     }
 
-    public void knockbackEntity(Entity knockBackMob, float knockbackStrength, float knockbackStrengthUp) {
-        if (!(knockBackMob instanceof EntityToyBase) && knockBackMob instanceof EntityLivingBase) {
-            double resistance = ((EntityLivingBase) knockBackMob).getEntityAttribute(SharedMonsterAttributes.KNOCKBACK_RESISTANCE).getAttributeValue();
+    public void knockbackEntity(Entity knockbackMob, float knockbackStrength, float knockbackStrengthUp) {
+        if (!(knockbackMob instanceof EntityToyBase) && knockbackMob instanceof LivingEntity) {
+            double resistance = ((LivingEntity) knockbackMob).getAttribute(Attributes.KNOCKBACK_RESISTANCE).getValue();
             double reversed = 1 - resistance;
-            knockBackMob.motionY += 0.4000000059604645D * reversed + 0.1D;
+            knockbackMob.addDeltaMovement(new Vec3(0, 0.4000000059604645D * reversed + 0.1D, 0));
             if (resistance < 1) {
-                knockBackMob(knockBackMob, 0.25D, 0.2D, 0.25D);
+                knockbackMob(knockbackMob, 0.25D, 0.2D, 0.25D);
             }
         }
     }
 
     @Override
-    public void knockBack(Entity entity, float f, double x, double z) {
+    protected float getKnockback(Entity entity, DamageSource source) {
         if (entity instanceof EntityPrehistoric) {
-            if (this.getEntityAttribute(SharedMonsterAttributes.KNOCKBACK_RESISTANCE).getAttributeValue() <= 0 && this.onGround) {
-                this.velocityChanged = false;
+            if (this.getAttribute(Attributes.KNOCKBACK_RESISTANCE).getValue() <= 0 && this.onGround()) {
+                this.hasImpulse = false;
             }
+
+            return 0f;
         } else {
-            super.knockBack(entity, f, x, z);
+            return super.getKnockback(entity, source);
         }
     }
 
@@ -1622,11 +1606,11 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
         }
         boolean isAnotherDino = target instanceof EntityPrehistoric;
         boolean b = true;
-        if(target instanceof EntityLivingBase){
-            b = FoodHelper.getMobFoodPoints((EntityLivingBase) target, this.type.diet) > 0;
+        if(target instanceof LivingEntity){
+            b = FoodHelper.getMobFoodPoints((LivingEntity) target, this.type.diet) > 0;
         }
-        if (this.type.diet != Diet.HERBIVORE && this.type.diet != Diet.NONE && b && canAttackClass(target.getClass())) {
-            if (isAnotherDino ? this.getActualWidth() * getTargetScale() >= ((EntityPrehistoric) target).getActualWidth() : this.getActualWidth() * getTargetScale() >= target.width) {
+        if (this.type.diet != Diet.HERBIVORE && this.type.diet != Diet.NONE && b && canAttackType(target.getType())) {
+            if (isAnotherDino ? this.getActualWidth() * getTargetScale() >= ((EntityPrehistoric) target).getActualWidth() : this.getActualWidth() * getTargetScale() >= target.getBbWidth()) {
                 if (hunger) {
                     return isHungry();
                 } else {
@@ -1649,15 +1633,14 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     public void mate() {
-        EntityAINearestAttackableTarget.Sorter theNearestAttackableTargetSorter = new EntityAINearestAttackableTarget.Sorter(this);
         double d0 = 64;
-        List<Entity> list = world.getEntitiesInAABBexcluding(this, this.getEntityBoundingBox().expand(d0, 4.0D, d0), PREHISTORIC_PREDICATE);
-        list.sort(theNearestAttackableTargetSorter);
+        List<Entity> list = level().getEntities(this, this.getAttackBoundingBox().inflate(d0, 4.0D, d0), PREHISTORIC_PREDICATE);
+        list.sort((a, b) -> (int) (b.distanceToSqr(this) - a.distanceToSqr(this)));
         List<EntityPrehistoric> listOfFemales = new ArrayList<>();
         if (!list.isEmpty()) {
             for (Entity e : list) {
                 EntityPrehistoric mob = (EntityPrehistoric) e;
-                if (!mob.isEntityEqual(this) && mob.type == this.type && mob.isAdult() && mob.getGender() == 0 && mob.ticksTillMate == 0) {
+                if (!mob.is(this) && mob.type == this.type && mob.isAdult() && mob.getGender() == 0 && mob.ticksTillMate == 0) {
                     listOfFemales.add(mob);
                 }
             }
@@ -1665,63 +1648,63 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
         if (!listOfFemales.isEmpty() && this.ticksTillMate == 0) {
             EntityPrehistoric prehistoric = listOfFemales.get(0);
             if (prehistoric.ticksTillMate == 0) {
-                this.getNavigator().tryMoveToEntityLiving(prehistoric, 1);
-                double distance = this.width * 8.0F * this.width * 8.0F + prehistoric.width;
-                if (this.getDistanceSq(prehistoric.posX, prehistoric.getEntityBoundingBox().minY, prehistoric.posZ) <= distance && prehistoric.onGround && this.onGround && this.isAdult() && prehistoric.isAdult()) {
+                this.getNavigation().moveTo(prehistoric, 1);
+                double distance = this.getBbWidth() * 8.0F * this.getBbWidth() * 8.0F + prehistoric.getBbWidth();
+                if (this.distanceToSqr(prehistoric.xo, prehistoric.getAttackBoundingBox().minY, prehistoric.zo) <= distance && prehistoric.onGround() && this.onGround() && this.isAdult() && prehistoric.isAdult()) {
                     prehistoric.procreate(this);
-                    this.ticksTillMate = this.rand.nextInt(6000) + 6000;
-                    prehistoric.ticksTillMate = this.rand.nextInt(12000) + 24000;
+                    this.ticksTillMate = this.random.nextInt(6000) + 6000;
+                    prehistoric.ticksTillMate = this.random.nextInt(12000) + 24000;
                 }
             }
         }
     }
 
-    protected PathNavigate createNavigator(World worldIn) {
-        return this.aiClimbType() == PrehistoricEntityTypeAI.Climbing.ARTHROPOD ? new PathNavigateClimber(this, worldIn) : new PathNavigateDinosaur(this, worldIn);
+    protected PathNavigation createNavigation(Level worldIn) {
+        return this.aiClimbType() == PrehistoricEntityTypeAI.Climbing.ARTHROPOD ? new WallClimberNavigation(this, worldIn) : new PathNavigateDinosaur(this, worldIn);
     }
 
 
     public abstract boolean canBeRidden();
 
-    @Override
+    /*@Override
     public boolean canBeSteered() {
-        return canBeRidden() && this.getControllingPassenger() instanceof EntityLivingBase && this.isOwner((EntityLivingBase) this.getControllingPassenger());
-    }
+        return canBeRidden() && this.getControllingPassenger() instanceof LivingEntity && this.isOwnedBy((LivingEntity) this.getControllingPassenger());
+    }*/
 
     public void procreate(EntityPrehistoric mob) {
         for (int i = 0; i < 7; ++i) {
-            double dd = this.rand.nextGaussian() * 0.02D;
-            double dd1 = this.rand.nextGaussian() * 0.02D;
-            double dd2 = this.rand.nextGaussian() * 0.02D;
-            Revival.PROXY.spawnPacketHeartParticles(this.world, (float) (this.posX + (this.rand.nextFloat() * this.width * 2.0F) - this.width), (float) (this.posY + 0.5D + (this.rand.nextFloat() * this.height)), (float) (this.posZ + (this.rand.nextFloat() * this.width * 2.0F) - this.width), dd, dd1, dd2);
-            Revival.PROXY.spawnPacketHeartParticles(mob.world, (float) (mob.posX + (mob.rand.nextFloat() * mob.width * 2.0F) - mob.width), (float) (mob.posY + 0.5D + (mob.rand.nextFloat() * mob.height)), (float) (mob.posZ + (mob.rand.nextFloat() * mob.width * 2.0F) - mob.width), dd, dd1, dd2);
+            double dd = this.random.nextGaussian() * 0.02D;
+            double dd1 = this.random.nextGaussian() * 0.02D;
+            double dd2 = this.random.nextGaussian() * 0.02D;
+            Revival.PROXY.spawnPacketHeartParticles(this.level(), (float) (this.xo + (this.random.nextFloat() * this.getBbWidth() * 2.0F) - this.getBbWidth()), (float) (this.yo + 0.5D + (this.random.nextFloat() * this.getBbHeight())), (float) (this.zo + (this.random.nextFloat() * this.getBbWidth() * 2.0F) - this.getBbWidth()), dd, dd1, dd2);
+            Revival.PROXY.spawnPacketHeartParticles(mob.level(), (float) (mob.xo + (mob.random.nextFloat() * mob.getBbWidth() * 2.0F) - mob.getBbWidth()), (float) (mob.yo + 0.5D + (mob.random.nextFloat() * mob.getBbHeight())), (float) (mob.zo + (mob.random.nextFloat() * mob.getBbWidth() * 2.0F) - mob.getBbWidth()), dd, dd1, dd2);
         }
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(new Date());
-        if (this.rand.nextInt(100) == 0 || calendar.get(2) + 1 == 4 && calendar.get(5) == 1) {
+        if (this.random.nextInt(100) == 0 || calendar.get(2) + 1 == 4 && calendar.get(5) == 1) {
             this.playSound(FASoundRegistry.MUSIC_MATING, 1, 1);
         }
         Entity hatchling = this.createEgg(mob);
-        if (hatchling != null && !world.isRemote) {
-            this.setAttackTarget(null);
-            mob.setAttackTarget(null);
-            hatchling.setPositionAndRotation(mob.posX, mob.posY + 1, mob.posZ, mob.rotationYaw, 0);
+        if (hatchling != null && !level().isClientSide()) {
+            this.setTarget(null);
+            mob.setTarget(null);
+            hatchling.absMoveTo(mob.xo, mob.yo + 1, mob.zo, mob.getYRot(), 0);
             if (hatchling instanceof EntityDinosaurEgg) {
-                Revival.NETWORK_WRAPPER.sendToAll(new MessageUpdateEgg(hatchling.getEntityId(), this.type.ordinal()));
+                Revival.NETWORK_WRAPPER.sendToAll(new MessageUpdateEgg(hatchling.getId(), this.type.ordinal()));
             } else {
                 if (hatchling instanceof EntityPrehistoric) {
-                    ((EntityPrehistoric) hatchling).onInitialSpawn(null, null);
+                    ((EntityPrehistoric) hatchling).finalizeSpawn((ServerLevel) this.level(), this.level().getCurrentDifficultyAt(hatchling.blockPosition()), MobSpawnType.BREEDING, null);
                     ((EntityPrehistoric) hatchling).grow(1);
                     ((EntityPrehistoric) hatchling).setHealth((float) this.baseHealth);
                 }
             }
-            this.world.spawnEntity(hatchling);
+            this.level().addFreshEntity(hatchling);
         }
     }
 
     public boolean isThereNearbyTypes() {
         double d0 = 40;
-        List<EntityPrehistoric> list = world.getEntitiesWithinAABB(this.getClass(), this.getEntityBoundingBox().expand(d0, 4.0D, d0), null);
+        List<? extends EntityPrehistoric> list = level().getEntitiesOfClass(this.getClass(), this.getAttackBoundingBox().inflate(d0, 4.0D, d0), e -> true);
         if (list.isEmpty()) {
             return false;
         } else {
@@ -1736,9 +1719,9 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     public void doFoodEffect(Item item) {
-        this.world.playSound(null, this.getPosition(), SoundEvents.ENTITY_GENERIC_EAT, SoundCategory.NEUTRAL, this.getSoundVolume(), this.getSoundPitch());
+        this.level().playSound(null, this.blockPosition(), SoundEvents.GENERIC_EAT, SoundSource.NEUTRAL, this.getSoundVolume(), this.getVoicePitch());
         if (item != null) {
-            if (item instanceof ItemBlock) {
+            if (item instanceof BlockItem) {
                 spawnItemParticle(item, true);
             } else {
                 spawnItemParticle(item, false);
@@ -1747,7 +1730,7 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     public void doFoodEffect() {
-        this.world.playSound(null, this.getPosition(), SoundEvents.ENTITY_GENERIC_EAT, SoundCategory.NEUTRAL, this.getSoundVolume(), this.getSoundPitch());
+        this.level().playSound(null, this.blockPosition(), SoundEvents.GENERIC_EAT, SoundSource.NEUTRAL, this.getSoundVolume(), this.getVoicePitch());
         switch (this.type.diet) {
             case HERBIVORE:
                 spawnItemParticle(Items.WHEAT_SEEDS, false);
@@ -1756,7 +1739,7 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
                 spawnItemParticle(Items.BREAD, false);
                 break;
             case PISCIVORE:
-                spawnItemParticle(Items.FISH, false);
+                spawnItemParticle(Items.SALMON, false);
                 break;
             default:
                 spawnItemParticle(Items.BEEF, false);
@@ -1766,45 +1749,43 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
 
     public void spawnItemCrackParticles(Item item) {
         for (int i = 0; i < 15; i++) {
-            double motionX = getRNG().nextGaussian() * 0.07D;
-            double motionY = getRNG().nextGaussian() * 0.07D;
-            double motionZ = getRNG().nextGaussian() * 0.07D;
-            float f = (float) (getRNG().nextFloat() * (this.getEntityBoundingBox().maxX - this.getEntityBoundingBox().minX) + this.getEntityBoundingBox().minX);
-            float f1 = (float) (getRNG().nextFloat() * (this.getEntityBoundingBox().maxY - this.getEntityBoundingBox().minY) + this.getEntityBoundingBox().minY);
-            float f2 = (float) (getRNG().nextFloat() * (this.getEntityBoundingBox().maxZ - this.getEntityBoundingBox().minZ) + this.getEntityBoundingBox().minZ);
-            if (world.isRemote) {
-                this.world.spawnParticle(EnumParticleTypes.ITEM_CRACK, f, f1, f2, motionX, motionY, motionZ, Item.getIdFromItem(item));
+            double motionX = getRandom().nextGaussian() * 0.07D;
+            double motionY = getRandom().nextGaussian() * 0.07D;
+            double motionZ = getRandom().nextGaussian() * 0.07D;
+            float f = (float) (getRandom().nextFloat() * (this.getAttackBoundingBox().maxX - this.getAttackBoundingBox().minX) + this.getAttackBoundingBox().minX);
+            float f1 = (float) (getRandom().nextFloat() * (this.getAttackBoundingBox().maxY - this.getAttackBoundingBox().minY) + this.getAttackBoundingBox().minY);
+            float f2 = (float) (getRandom().nextFloat() * (this.getAttackBoundingBox().maxZ - this.getAttackBoundingBox().minZ) + this.getAttackBoundingBox().minZ);
+            if (level().isClientSide()) {
+                this.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(item)), f, f1, f2, motionX, motionY, motionZ);
             }
         }
     }
 
 
-    public void spawnItemParticle(Item item, boolean itemBlock) {
-        if (!world.isRemote) {
-            double motionX = rand.nextGaussian() * 0.07D;
-            double motionY = rand.nextGaussian() * 0.07D;
-            double motionZ = rand.nextGaussian() * 0.07D;
-            float f = (float) (getRNG().nextFloat() * (this.getEntityBoundingBox().maxX - this.getEntityBoundingBox().minX) + this.getEntityBoundingBox().minX);
-            float f1 = (float) (getRNG().nextFloat() * (this.getEntityBoundingBox().maxY - this.getEntityBoundingBox().minY) + this.getEntityBoundingBox().minY);
-            float f2 = (float) (getRNG().nextFloat() * (this.getEntityBoundingBox().maxZ - this.getEntityBoundingBox().minZ) + this.getEntityBoundingBox().minZ);
-            if (itemBlock && item instanceof ItemBlock) {
-                Revival.NETWORK_WRAPPER.sendToAll(new MessageFoodParticles(this.getEntityId(), Block.getIdFromBlock(((ItemBlock) item).getBlock())));
-            } else {
-                Revival.NETWORK_WRAPPER.sendToAll(new MessageFoodParticles(this.getEntityId(), Item.getIdFromItem(item)));
-            }
+    public void spawnItemParticle(Item item, boolean BlockItem) {
+        if (!level().isClientSide()) {
+            double motionX = random.nextGaussian() * 0.07D;
+            double motionY = random.nextGaussian() * 0.07D;
+            double motionZ = random.nextGaussian() * 0.07D;
+            float f = (float) (getRandom().nextFloat() * (this.getAttackBoundingBox().maxX - this.getAttackBoundingBox().minX) + this.getAttackBoundingBox().minX);
+            float f1 = (float) (getRandom().nextFloat() * (this.getAttackBoundingBox().maxY - this.getAttackBoundingBox().minY) + this.getAttackBoundingBox().minY);
+            float f2 = (float) (getRandom().nextFloat() * (this.getAttackBoundingBox().maxZ - this.getAttackBoundingBox().minZ) + this.getAttackBoundingBox().minZ);
+            Revival.NETWORK_WRAPPER.sendToAll(new MessageFoodParticles(this.getId(), new ItemStack(item)));
         }
     }
 
     public boolean isInWaterMaterial() {
-        double d0 = this.posY;
-        int i = MathHelper.floor(this.posX);
-        int j = MathHelper.floor((float) MathHelper.floor(d0));
-        int k = MathHelper.floor(this.posZ);
-        IBlockState blockState = this.world.getBlockState(new BlockPos(i, j, k));
-        if (blockState.getMaterial() == Material.WATER) {
+        double d0 = this.yo;
+        int i = Mth.floor(this.xo);
+        int j = Mth.floor((float) Mth.floor(d0));
+        int k = Mth.floor(this.zo);
+        BlockState blockState = this.level().getBlockState(new BlockPos(i, j, k));
+        if (blockState.getFluidState().is(FluidTags.WATER)) {
             double filled = 1.0f;
-            if (blockState.getBlock() instanceof IFluidBlock) {
-                filled = ((IFluidBlock) blockState.getBlock()).getFilledPercentage(world, new BlockPos(i, j, k));
+            if (blockState.hasProperty(BlockStateProperties.LEVEL_CAULDRON)) {
+                filled = (float) blockState.getValue(BlockStateProperties.LEVEL_CAULDRON).intValue() / 3f;
+            } else if (blockState.hasProperty(BlockStateProperties.LEVEL_FLOWING)) {
+                filled = (float) blockState.getValue(BlockStateProperties.LEVEL_FLOWING).intValue() / 8f;
             }
             if (filled < 0) {
                 filled *= -1;
@@ -1822,7 +1803,7 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
             if (FoodMappings.INSTANCE.getItemFoodAmount(stack, type.diet) != 0) {
                 this.setMood(this.getMood() + 5);
                 doFoodEffect(stack.getItem());
-                Revival.NETWORK_WRAPPER.sendToAll(new MessageFoodParticles(getEntityId(), Item.getIdFromItem(stack.getItem())));
+                Revival.NETWORK_WRAPPER.sendToAll(new MessageFoodParticles(getId(), new ItemStack(stack.getItem())));
                 this.setHunger(this.getHunger() + FoodMappings.INSTANCE.getItemFoodAmount(stack, type.diet));
                 stack.shrink(1);
                 if (this.getAnimation() == NO_ANIMATION) {
@@ -1847,14 +1828,14 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     public boolean canRunFrom(Entity entity) {
-        if (width <= entity.width) {
+        if (getBbWidth() <= entity.getBbWidth()) {
             if (entity instanceof EntityPrehistoric) {
                 EntityPrehistoric mob = (EntityPrehistoric) entity;
                 return mob.type.diet != Diet.HERBIVORE;
             } else {
-                if (entity instanceof EntityPlayer) {
-                    EntityPlayer player = (EntityPlayer) entity;
-                    return !this.isOwner(player);
+                if (entity instanceof Player) {
+                    Player player = (Player) entity;
+                    return !this.isOwnedBy(player);
                 }
                 return true;
             }
@@ -1863,42 +1844,41 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     @Nullable
-    protected ResourceLocation getLootTable() {
-        return PrehistoricEntityType.DINOSAUR_LOOT;
-    }
-
-
-    @Override
-    public double getMountedYOffset() {
-        return super.getMountedYOffset();
+    protected ResourceKey<LootTable> getDefaultLootTable() {
+        return ResourceKey.create(Registries.LOOT_TABLE, PrehistoricEntityType.DINOSAUR_LOOT);
     }
 
     @Override
-    public void updatePassenger(Entity passenger) {
-        super.updatePassenger(passenger);
-        if (this.isPassenger(passenger)) {
-            renderYawOffset = rotationYaw;
-            this.rotationYaw = passenger.rotationYaw;
+    public void onPassengerTurned(Entity entityToUpdate) {
+        super.onPassengerTurned(entityToUpdate);
+    }
+
+    @Override
+    protected void tickRidden(Player passenger, Vec3 travelVector) {
+        super.tickRidden(passenger, travelVector);
+        if (this.hasPassenger(passenger)) {
+            yBodyRot = getYRot();
+            this.setYRot(passenger.getYRot());
         }
-        if (this.getRidingPlayer() != null && this.getRidingPlayer() instanceof EntityPlayer && this.isOwner(this.getRidingPlayer()) && this.getAttackTarget() != this.getRidingPlayer()) {
-            rotationYaw = renderYawOffset;
-            rotationYaw = this.getRidingPlayer().rotationYaw;
-            rotationYawHead = this.getRidingPlayer().rotationYaw;
+        if (this.getRidingPlayer() != null && this.getRidingPlayer() instanceof Player && this.isOwnedBy(this.getRidingPlayer()) && this.getTarget() != this.getRidingPlayer()) {
+            setYRot(yBodyRot);
+            setYRot(this.getRidingPlayer().getYRot());
+            setYHeadRot(this.getRidingPlayer().getYRot());
             float radius = ridingXZ * (0.7F * getAgeScale()) * -3;
-            float angle = (0.01745329251F * this.renderYawOffset);
-            double extraX = radius * MathHelper.sin((float) (Math.PI + angle));
-            double extraZ = radius * MathHelper.cos(angle);
+            float angle = (0.01745329251F * this.yBodyRot);
+            double extraX = radius * Mth.sin((float) (Math.PI + angle));
+            double extraZ = radius * Mth.cos(angle);
             double extraY = ridingY * (getAgeScale());
             float spinosaurusAddition = 0;
             if (this instanceof EntitySpinosaurus) {
                 spinosaurusAddition = -(((EntitySpinosaurus) this).swimProgress * 0.1F);
             }
-            this.getRidingPlayer().setPosition(this.posX + extraX, this.posY + extraY + spinosaurusAddition - 1.75F, this.posZ + extraZ);
+            this.getRidingPlayer().moveTo(this.xo + extraX, this.yo + extraY + spinosaurusAddition - 1.75F, this.zo + extraZ);
         }
-        if (passenger instanceof EntityVelociraptor || passenger instanceof EntityDeinonychus) {
+        /*if (passenger instanceof EntityVelociraptor || passenger instanceof EntityDeinonychus) {
             double extraY = Math.min(ridingY * (getAgeScale()) - 1D, 0.5D);
-            passenger.setPosition(this.posX, this.posY + extraY, this.posZ);
-        }
+            passenger.moveTo(this.xo, this.yo + extraY, this.zo);
+        }*/
     }
 
     private double getJumpStrength() {
@@ -1913,16 +1893,17 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
         horseJumping = jump;
     }
 
+    @Nullable
     @Override
-    public EntityAgeable createChild(EntityAgeable entity) {
-        Entity baby = this.type.invokeClass(this.world);
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob entity) {
+        Entity baby = this.type.invokeClass(this.level());
         if (entity instanceof EntityPrehistoric) {
             EntityPrehistoric prehistoric = (EntityPrehistoric) baby;
-            prehistoric.onInitialSpawn(world.getDifficultyForLocation(new BlockPos(prehistoric)), null);
+            prehistoric.finalizeSpawn(level, level.getCurrentDifficultyAt(prehistoric.blockPosition()), MobSpawnType.BREEDING, null);
             prehistoric.setAgeInDays(0);
             prehistoric.grow(0);
             prehistoric.updateAbilities();
-            prehistoric.setNoAI(false);
+            prehistoric.setNoAi(false);
             return ((EntityPrehistoric) baby);
         }
         return null;
@@ -1952,32 +1933,32 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     public boolean canReachPrey() {
-        return this.getAttackTarget() != null && getAttackBounds().intersects(this.getAttackTarget().getEntityBoundingBox()) && !isPreyBlocked(this.getAttackTarget());
+        return this.getTarget() != null && getAttackBoundingBox().intersects(this.getTarget().getBoundingBox()) && !isPreyBlocked(this.getTarget());
     }
 
     public boolean isPreyBlocked(Entity prey) {
-        RayTraceResult rayTrace = world.rayTraceBlocks(this.getPositionVector().add(0, this.height / 2, 0), prey.getPositionVector().add(0, prey.height / 2, 0), false);
-        if (rayTrace != null && rayTrace.hitVec != null) {
+        BlockHitResult rayTrace = this.level().clip(new ClipContext(this.position().add(0, this.getBbHeight() / 2, 0), prey.position().add(0, prey.getBbHeight() / 2, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        if (rayTrace != null && rayTrace.getLocation() != null) {
             BlockPos sidePos = rayTrace.getBlockPos();
-            BlockPos pos = new BlockPos(rayTrace.hitVec);
-            if (!world.isAirBlock(pos) || !world.isAirBlock(sidePos)) {
+            BlockPos pos = BlockPos.containing(rayTrace.getLocation());
+            if (!level().isEmptyBlock(pos) || !level().isEmptyBlock(sidePos)) {
                 return true;
             } else {
-                return rayTrace.typeOfHit != RayTraceResult.Type.MISS;
+                return rayTrace.getType() != HitResult.Type.MISS;
             }
         }
         return false;
     }
 
     public boolean rayTraceFeeder(BlockPos position, boolean leaves) {
-        RayTraceResult rayTrace = world.rayTraceBlocks(this.getPositionVector(), new Vec3d(position.getX() + 0.5, position.getY() + 0.5, position.getZ() + 0.5), false);
-        if (rayTrace != null && rayTrace.hitVec != null) {
+        BlockHitResult rayTrace = level().clip(new ClipContext(this.position(), new Vec3(position.getX() + 0.5, position.getY() + 0.5, position.getZ() + 0.5), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        if (rayTrace != null && rayTrace.getLocation() != null) {
             BlockPos sidePos = rayTrace.getBlockPos();
-            BlockPos pos = new BlockPos(rayTrace.hitVec);
+            BlockPos pos = BlockPos.containing(rayTrace.getLocation());
             if (isFeeder(pos, leaves) || isFeeder(sidePos, leaves)) {
                 return true;
             } else {
-                return rayTrace.typeOfHit == RayTraceResult.Type.MISS;
+                return rayTrace.getType() == HitResult.Type.MISS;
             }
         }
         return true;
@@ -1985,11 +1966,11 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
 
     private boolean isFeeder(BlockPos pos, boolean leaves) {
         if (leaves) {
-            IBlockState state = world.getBlockState(pos);
+            BlockState state = level().getBlockState(pos);
             return FoodMappings.INSTANCE.getBlockFoodAmount(state.getBlock(), this.type.diet) > 0;
         } else {
-            IBlockState state = world.getBlockState(pos);
-            TileEntity entity = this.world.getTileEntity(pos);
+            BlockState state = level().getBlockState(pos);
+            BlockEntity entity = this.level().getBlockEntity(pos);
             return entity instanceof TileEntityFeeder;
         }
     }
@@ -1999,31 +1980,31 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     protected float getSoundVolume() {
-        return this.isChild() ? super.getSoundVolume() * 0.75F : 1.0F;
+        return this.isBaby() ? super.getSoundVolume() * 0.75F : 1.0F;
     }
 
     protected void doAttackKnockback(float strength) {
-        if (this.getAttackTarget() != null) {
-            if (this.getAttackTarget().getRidingEntity() != null) {
-                if (this.getAttackTarget().getRidingEntity() == this) {
-                    this.getAttackTarget().dismountRidingEntity();
+        if (this.getTarget() != null) {
+            if (this.getTarget().getVehicle() != null) {
+                if (this.getTarget().getVehicle() == this) {
+                    this.getTarget().removeVehicle();
                 }
             }
-            knockbackEntity(this.getAttackTarget(), strength, 0.1F);
-            this.getAttackTarget().isAirBorne = false;
+            knockbackEntity(this.getTarget(), strength, 0.1F);
+            this.getTarget().hasImpulse = false;
         }
     }
 
     public void doAttack() {
-        IAttributeInstance iattributeinstance = this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
-        if (getAttackTarget() != null) {
-            boolean b = this.getAttackTarget().attackEntityFrom(DamageSource.causeMobDamage(this), (float) iattributeinstance.getAttributeValue());
+        AttributeInstance iattributeinstance = this.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (getTarget() != null) {
+            boolean b = this.getTarget().hurt(this.damageSources().mobAttack(this), (float) iattributeinstance.getValue());
             this.setFleeingFlag(b);
         }
     }
 
-    @SideOnly(Side.CLIENT)
-    public void handleStatusUpdate(byte id) {
+    @Environment(EnvType.CLIENT)
+    public void handleEntityEvent(byte id) {
         if (id == 45) {
             spawnItemParticle(Items.WHEAT_SEEDS);
             spawnItemParticle(Items.WHEAT_SEEDS);
@@ -2037,28 +2018,27 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
             spawnItemParticle(Items.BEEF);
             spawnItemParticle(Items.BEEF);
         } else {
-            super.handleStatusUpdate(id);
+            super.handleEntityEvent(id);
         }
     }
 
     public void spawnItemParticle(Item item) {
-        Random rand = new Random();
-        double motionX = rand.nextGaussian() * 0.07D;
-        double motionY = rand.nextGaussian() * 0.07D;
-        double motionZ = rand.nextGaussian() * 0.07D;
-        float f = (float) (rand.nextFloat() * (this.getEntityBoundingBox().maxX - this.getEntityBoundingBox().minX) + this.getEntityBoundingBox().minX);
-        float f1 = (float) (rand.nextFloat() * (this.getEntityBoundingBox().maxY - this.getEntityBoundingBox().minY) + this.getEntityBoundingBox().minY);
-        float f2 = (float) (rand.nextFloat() * (this.getEntityBoundingBox().maxZ - this.getEntityBoundingBox().minZ) + this.getEntityBoundingBox().minZ);
-        this.world.spawnParticle(EnumParticleTypes.ITEM_CRACK, f, f1, f2, motionX, motionY, motionZ, Item.getIdFromItem(item));
+        RandomSource random = RandomSource.create();
+        double motionX = random.nextGaussian() * 0.07D;
+        double motionY = random.nextGaussian() * 0.07D;
+        double motionZ = random.nextGaussian() * 0.07D;
+        float f = (float) (random.nextFloat() * (this.getAttackBoundingBox().maxX - this.getAttackBoundingBox().minX) + this.getAttackBoundingBox().minX);
+        float f1 = (float) (random.nextFloat() * (this.getAttackBoundingBox().maxY - this.getAttackBoundingBox().minY) + this.getAttackBoundingBox().minY);
+        float f2 = (float) (random.nextFloat() * (this.getAttackBoundingBox().maxZ - this.getAttackBoundingBox().minZ) + this.getAttackBoundingBox().minZ);
+        this.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(item)), f, f1, f2, motionX, motionY, motionZ);
     }
 
     public float getMaxTurnDistancePerTick() {
-        return MathHelper.clamp(90 - this.getActualWidth() * 20, 10, 90);
+        return Mth.clamp(90 - this.getActualWidth() * 20, 10, 90);
     }
 
-    @SideOnly(Side.CLIENT)
-    public void setJumpPower(int jumpPowerIn) {
-        if (this.isBeingRidden()) {
+    public void onPlayerJump(int jumpPowerIn) {
+        if (this.hasControllingPassenger()) {
             if (jumpPowerIn < 0) {
                 jumpPowerIn = 0;
             }
@@ -2072,7 +2052,7 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     public boolean canJump() {
-        return this.isBeingRidden();
+        return this.hasControllingPassenger();
     }
 
     public void handleStartJump(int i) {
@@ -2082,7 +2062,7 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     public float getProximityToNextPathSkip() {
-        return this.width > 0.75F ? this.width / 2.0F : 0.75F - this.width / 2.0F;
+        return this.getBbWidth() > 0.75F ? this.getBbWidth() / 2.0F : 0.75F - this.getBbWidth() / 2.0F;
     }
 
     public Animation getExtraAnimation(int i) {
@@ -2094,11 +2074,11 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     public boolean isFleeingFlag() {
-        return this.dataManager.get(FLEEING);
+        return this.entityData.get(FLEEING);
     }
 
     public void setFleeingFlag(boolean fleeing) {
-        this.dataManager.set(FLEEING, fleeing);
+        this.entityData.set(FLEEING, fleeing);
     }
 
     public boolean isFleeing() {
@@ -2106,9 +2086,9 @@ public abstract class EntityPrehistoric extends EntityTameable implements IPrehi
     }
 
     protected int getFleeingCooldown() {
-        if (this.getRevengeTarget() != null) {
-            int i = (int) (Math.max(this.getRevengeTarget().width / 2F, 1) * 95);
-            int j = (int) (Math.min(this.width / 2F, 0.5D) * 50);
+        if (this.getLastHurtByMob() != null) {
+            int i = (int) (Math.max(this.getLastHurtByMob().getBbWidth() / 2F, 1) * 95);
+            int j = (int) (Math.min(this.getBbWidth() / 2F, 0.5D) * 50);
             return i - j;
         }
         return 100;

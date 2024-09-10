@@ -1,18 +1,14 @@
 package fossilsarcheology.server.entity.ai;
 
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.ai.EntityAIBase;
-import net.minecraft.entity.ai.RandomPositionGenerator;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.util.LandRandomPos;
+import net.minecraft.world.phys.Vec3;
 
-import javax.annotation.Nullable;
+import java.util.EnumSet;
 
-public class DinoAIFleeBattle extends EntityAIBase {
+public class DinoAIFleeBattle extends Goal {
     protected final EntityPrehistoric prehistoric;
     protected double speed;
     protected double randPosX;
@@ -22,11 +18,11 @@ public class DinoAIFleeBattle extends EntityAIBase {
     public DinoAIFleeBattle(EntityPrehistoric prehistoric, double speedIn) {
         this.prehistoric = prehistoric;
         this.speed = speedIn;
-        this.setMutexBits(0);
+        this.setFlags(EnumSet.noneOf(Flag.class));
     }
 
-    public boolean shouldExecute() {
-        if (this.prehistoric.getRevengeTarget() == null || !this.prehistoric.isFleeing()) {
+    public boolean canUse() {
+        if (this.prehistoric.getLastHurtByMob() == null || !this.prehistoric.isFleeing()) {
             return false;
         } else {
             return this.findRandomPosition();
@@ -34,8 +30,8 @@ public class DinoAIFleeBattle extends EntityAIBase {
     }
 
     protected boolean findRandomPosition() {
-        Entity e = this.prehistoric.getRevengeTarget();
-        Vec3d vec3d = RandomPositionGenerator.findRandomTargetBlockAwayFrom(this.prehistoric, 25, 10, new Vec3d(e.posX, e.posY, e.posZ));
+        Entity e = this.prehistoric.getLastHurtByMob();
+        Vec3 vec3d = LandRandomPos.getPosAway(this.prehistoric, 25, 10, new Vec3(e.xo, e.yo, e.zo));
 
         if (vec3d == null) {
             return false;
@@ -47,11 +43,11 @@ public class DinoAIFleeBattle extends EntityAIBase {
         }
     }
 
-    public void startExecuting() {
-        this.prehistoric.getNavigator().tryMoveToXYZ(this.randPosX, this.randPosY, this.randPosZ, this.speed + 0.25D);
+    public void start() {
+        this.prehistoric.getNavigation().moveTo(this.randPosX, this.randPosY, this.randPosZ, this.speed + 0.25D);
     }
 
-    public boolean shouldContinueExecuting() {
-        return !this.prehistoric.getNavigator().noPath() && prehistoric.isFleeing();
+    public boolean canContinueToUse() {
+        return !this.prehistoric.getNavigation().isDone() && prehistoric.isFleeing();
     }
 }

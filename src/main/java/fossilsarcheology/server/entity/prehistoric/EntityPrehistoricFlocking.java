@@ -1,12 +1,15 @@
 package fossilsarcheology.server.entity.prehistoric;
 
-import net.minecraft.entity.IEntityLivingData;
-import net.minecraft.entity.ai.RandomPositionGenerator;
-import net.minecraft.util.math.Vec3d;
+import fossilsarcheology.server.entity.FAEntityRegistry;
 import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.util.LandRandomPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -15,8 +18,8 @@ public abstract class EntityPrehistoricFlocking extends EntityPrehistoric {
     private int groupSize = 1;
     private EntityPrehistoricFlocking groupLeader;
 
-    public EntityPrehistoricFlocking(World world, PrehistoricEntityType type, double baseDamage, double maxDamage, double baseHealth, double maxHealth, double baseSpeed, double maxSpeed, double baseArmor, double maxArmor) {
-        super(world, type, baseDamage, maxDamage, baseHealth, maxHealth, baseSpeed, maxSpeed, baseArmor, maxArmor);
+    public EntityPrehistoricFlocking(Level world, PrehistoricEntityType type, double baseDamage, double maxDamage, double baseHealth, double maxHealth, double baseSpeed, double maxSpeed, double baseArmor, double maxArmor) {
+        super(FAEntityRegistry.getType(type.resourceName), world, type, baseDamage, maxDamage, baseHealth, maxHealth, baseSpeed, maxSpeed, baseArmor, maxArmor);
     }
 
     public boolean doesFlock() {
@@ -33,7 +36,7 @@ public abstract class EntityPrehistoricFlocking extends EntityPrehistoric {
     }
 
     public boolean hasGroupLeader() {
-        return this.groupLeader != null && this.groupLeader.isEntityAlive();
+        return this.groupLeader != null && this.groupLeader.isAlive();
     }
 
     private void increaseGroupSize() {
@@ -53,17 +56,17 @@ public abstract class EntityPrehistoricFlocking extends EntityPrehistoric {
     }
 
     public boolean inRangeOfGroupLeader() {
-        return this.getDistanceSq(this.groupLeader) <= 121.0D;
+        return this.distanceToSqr(this.groupLeader) <= 121.0D;
     }
 
     public void moveToGroupLeader() {
         if (this.hasGroupLeader() ) {
-            Vec3d vec = RandomPositionGenerator.getLandPos(this.groupLeader, 5, 7);
-            if(this.getDistanceSq(this.groupLeader) <= 44.0D){
-                vec = RandomPositionGenerator.getLandPos(this, 6, 7);
+            Vec3 vec = LandRandomPos.getPos(this.groupLeader, 5, 7);
+            if(this.distanceToSqr(this.groupLeader) <= 44.0D){
+                vec = LandRandomPos.getPos(this, 6, 7);
             }
             if(vec != null){
-                this.getNavigator().tryMoveToXYZ(vec.x, vec.y, vec.z, 1);
+                this.getNavigation().moveTo(vec.x, vec.y, vec.z, 1);
 
             }
         }
@@ -77,8 +80,8 @@ public abstract class EntityPrehistoricFlocking extends EntityPrehistoric {
     }
 
     @Override
-    public IEntityLivingData onInitialSpawn(DifficultyInstance difficulty, @Nullable IEntityLivingData livingdata) {
-        livingdata = super.onInitialSpawn(difficulty, livingdata);
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData livingdata) {
+        livingdata = super.finalizeSpawn(level, difficulty, spawnType, livingdata);
         if (livingdata == null) {
             livingdata = new EntityPrehistoricFlocking.GroupData(this);
         } else {
@@ -98,10 +101,10 @@ public abstract class EntityPrehistoricFlocking extends EntityPrehistoric {
 
     protected abstract int getMaxGroupSize();
 
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
-        if (this.isGroupLeader() && this.world.rand.nextInt(200) == 1) {
-            List<EntityPrehistoricFlocking> lvt_1_1_ = this.world.getEntitiesWithinAABB(this.getClass(), this.getEntityBoundingBox().grow(getGroupDist(), getGroupDist(), getGroupDist()));
+    public void tick() {
+        super.tick();
+        if (this.isGroupLeader() && this.level().random.nextInt(200) == 1) {
+            List<EntityPrehistoricFlocking> lvt_1_1_ = (List<EntityPrehistoricFlocking>) this.level().getEntitiesOfClass(this.getClass(), this.getAttackBoundingBox().inflate(getGroupDist(), getGroupDist(), getGroupDist()));
             if (lvt_1_1_.size() <= 1) {
                 this.groupSize = 1;
             }
@@ -113,14 +116,14 @@ public abstract class EntityPrehistoricFlocking extends EntityPrehistoric {
     }
 
     public boolean shouldFollowFlock() {
-        return !this.isSleeping() && !this.isSitting() && this.getOrderType() != OrderType.FOLLOW;
+        return !this.isSleeping() && !this.isInSittingPose() && this.getOrderType() != OrderType.FOLLOW;
     }
 
     public boolean shouldWanderInFlock() {
-        return shouldFollowFlock() && this.getAttackTarget() == null;
+        return shouldFollowFlock() && this.getTarget() == null;
     }
 
-    public static class GroupData implements IEntityLivingData {
+    public static class GroupData implements SpawnGroupData {
         public final EntityPrehistoricFlocking groupLeader;
 
         public GroupData(EntityPrehistoricFlocking groupLeaderIn) {

@@ -1,12 +1,11 @@
 package fossilsarcheology.server.entity.utility;
 
 import fossilsarcheology.server.entity.prehistoric.PrehistoricEntityType;
-import net.ilexiconn.llibrary.server.entity.EntityProperties;
-import net.minecraft.entity.passive.EntityAnimal;
-import net.minecraft.nbt.NBTTagCompound;
+import fossilsarcheology.server.fabric.EntityProperties;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.animal.Animal;
 
-public class FossilsMammalProperties extends EntityProperties<EntityAnimal> {
-
+public class FossilsMammalProperties extends EntityProperties<Animal> {
     public int embryoProgress;
     public PrehistoricEntityType embryo = null;
 
@@ -16,21 +15,21 @@ public class FossilsMammalProperties extends EntityProperties<EntityAnimal> {
     }
 
     @Override
-    public void saveNBTData(NBTTagCompound compound) {
+    public void saveNBTData(CompoundTag compound) {
         if (embryo != null) {
-            compound.setInteger("Embryo", embryo.ordinal());
+            compound.putInt("Embryo", embryo.ordinal());
         } else {
-            compound.setInteger("Embryo", -1);
+            compound.putInt("Embryo", -1);
 
         }
-        compound.setInteger("EmbryoProgress", embryoProgress);
+        compound.putInt("EmbryoProgress", embryoProgress);
 
     }
 
     @Override
-    public void loadNBTData(NBTTagCompound compound) {
-        this.embryoProgress = compound.getInteger("EmbryoProgress");
-        int ordinal = compound.getInteger("Embryo");
+    public void loadNBTData(CompoundTag compound) {
+        this.embryoProgress = compound.getInt("EmbryoProgress");
+        int ordinal = compound.getInt("Embryo");
         if (ordinal < 0) {
             this.embryo = null;
         } else {
@@ -53,7 +52,7 @@ public class FossilsMammalProperties extends EntityProperties<EntityAnimal> {
     }
 
     @Override
-    public Class getEntityClass() {
-        return EntityAnimal.class;
+    public Class<Animal> getEntityClass() {
+        return Animal.class;
     }
 }

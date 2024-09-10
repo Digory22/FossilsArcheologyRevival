@@ -3,84 +3,97 @@ package fossilsarcheology.server.block;
 import fossilsarcheology.Revival;
 import fossilsarcheology.client.sound.FASoundRegistry;
 import fossilsarcheology.server.entity.monster.EntityTarSlime;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockChest;
-import net.minecraft.block.BlockLiquid;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.item.EntityItem;
-import net.minecraft.init.Blocks;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.EnumDifficulty;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
-import net.minecraftforge.fluids.BlockFluidClassic;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import fossilsarcheology.server.item.FAItemRegistry;
+import io.github.fabricators_of_create.porting_lib.fluids.FluidType;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import java.util.Optional;
 import java.util.Random;
 
-public class TarBlock extends BlockFluidClassic {
+public class TarBlock extends LiquidBlock {
     public TarBlock() {
-        super(FAFluidRegistry.TAR_FLUID, FAFluidRegistry.TAR_MATERIAL);
-        this.setLightOpacity(1);
-        this.setTranslationKey("tar");
-        this.setTickRandomly(true);
+        super(FAFluidRegistry.TAR_FLUID, Properties.of()
+            .liquid()
+            .mapColor(MapColor.COLOR_BLACK)
+            .pushReaction(PushReaction.DESTROY)
+            .replaceable()
+            .forceSolidOff()
+            .randomTicks()
+            .isSuffocating(($, $$, $$$) -> true)
+        );
+        //this.setLightOpacity(1);
+        FAItemRegistry.setItemId(this, "tar");
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    @SideOnly(Side.CLIENT)
-    public boolean shouldSideBeRendered(IBlockState blockState, IBlockAccess blockAccess, BlockPos pos, EnumFacing side) {
-        IBlockState neighbor = blockAccess.getBlockState(pos.offset(side));
-        return neighbor.getBlock() != blockState.getBlock() || !(neighbor.getBlock() == blockState.getBlock() || (!neighbor.isOpaqueCube() && neighbor.getBlock() != Blocks.AIR)) && (side == EnumFacing.UP || neighbor.getBlock() instanceof BlockChest || super.shouldSideBeRendered(blockState, blockAccess, pos, side));
+    protected boolean skipRendering(BlockState blockState, BlockState neighbor, Direction side) {
+        return neighbor.getBlock() != blockState.getBlock() || !(neighbor.getBlock() == blockState.getBlock() || (!Block.isExceptionForConnection(neighbor) && !neighbor.isAir())) && (side == Direction.UP || neighbor.getBlock() instanceof ChestBlock || super.skipRendering(blockState, neighbor, side));
     }
 
-    public int getFlammability(IBlockAccess world, BlockPos pos, EnumFacing face) {
+    /*public int getFlammability(IBlockAccess world, BlockPos pos, Direction face) {
         return 30;
-    }
+    }*/
 
-    @SuppressWarnings("deprecation")
     @Override
-    @Nullable
-    public AxisAlignedBB getCollisionBoundingBox(IBlockState blockState, IBlockAccess worldIn, BlockPos pos) {
-        return NULL_AABB;
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return Shapes.empty();
     }
 
     @Override
-    public void updateTick(@Nonnull World world, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull Random rand) {
-        super.updateTick(world, pos, state, rand);
-        if (world.getDifficulty() != EnumDifficulty.PEACEFUL && Revival.CONFIG_OPTIONS.spawnTarSlimes && Revival.CONFIG_OPTIONS.tarSlimeSpawnRate > 0 && rand.nextInt(this.isSourceBlock(world, pos) ? Revival.CONFIG_OPTIONS.tarSlimeSpawnRate : Revival.CONFIG_OPTIONS.tarSlimeSpawnRate * 15) == 0) {
+    protected void tick(BlockState state, ServerLevel world, BlockPos pos, RandomSource rand) {
+        super.tick(state, world, pos, rand);
+        if (world.getDifficulty() != Difficulty.PEACEFUL && Revival.CONFIG_OPTIONS.spawnTarSlimes && Revival.CONFIG_OPTIONS.tarSlimeSpawnRate > 0 && rand.nextInt(this.getFluidState(state).isSource() ? Revival.CONFIG_OPTIONS.tarSlimeSpawnRate : Revival.CONFIG_OPTIONS.tarSlimeSpawnRate * 15) == 0) {
             double spawnRange = 16;
-            int k = world.getEntitiesWithinAABB(EntityTarSlime.class, (new AxisAlignedBB((double)pos.getX(), (double)pos.getY(), (double)pos.getZ(), (double)(pos.getX() + 1), (double)(pos.getY() + 1), (double)(pos.getZ() + 1))).grow((double)spawnRange)).size();
+            int k = world.getEntitiesOfClass(EntityTarSlime.class, (new AABB((double)pos.getX(), (double)pos.getY(), (double)pos.getZ(), (double)(pos.getX() + 1), (double)(pos.getY() + 1), (double)(pos.getZ() + 1))).inflate((double)spawnRange)).size();
             if(k < 6){
                 EntityTarSlime tarSlime = new EntityTarSlime(world);
-                tarSlime.onInitialSpawn(world.getDifficultyForLocation(pos), null);
-                tarSlime.setPositionAndRotation(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 0, 0);
-                if (!world.isRemote) {
-                    world.spawnEntity(tarSlime);
+                tarSlime.finalizeSpawn(world, world.getCurrentDifficultyAt(pos), MobSpawnType.NATURAL, null);
+                tarSlime.absMoveTo(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 0, 0);
+                if (!world.isClientSide) {
+                    world.addFreshEntity(tarSlime);
                 }
             }
         }
     }
 
-    @SideOnly(Side.CLIENT)
-    public void randomDisplayTick(IBlockState stateIn, World worldIn, BlockPos pos, Random rand) {
+    @Override
+    protected void randomTick(BlockState state, ServerLevel worldIn, BlockPos pos, RandomSource rand) {
         if (rand.nextInt(200) == 0) {
-            worldIn.playSound((double) pos.getX() + 0.5D, (double) pos.getY() + 0.5D, (double) pos.getZ() + 0.5D, FASoundRegistry.TAR, SoundCategory.BLOCKS, 0.5F, rand.nextFloat() * 0.4F + 0.8F, false);
+            worldIn.playLocalSound((double) pos.getX() + 0.5D, (double) pos.getY() + 0.5D, (double) pos.getZ() + 0.5D, FASoundRegistry.TAR, SoundSource.BLOCKS, 0.5F, rand.nextFloat() * 0.4F + 0.8F, false);
         }
         if (rand.nextInt(3) == 0) {
             float posX = pos.getX() + rand.nextFloat();
-            float posY = pos.getY() + Math.max(1 - BlockLiquid.getLiquidHeightPercent(stateIn.getValue(LEVEL)), 0.25F);
+            int level = state.getValue(LEVEL);
+            float percentage = level >= 8 ? 0 : (level + 1) / 9.0F;
+            float posY = pos.getY() + Math.max(1 - percentage, 0.25F);
             float posZ = pos.getZ() + rand.nextFloat();
             double motX = (rand.nextDouble() - 0.5D) * 0.3;
             double motY = 0.3 * rand.nextDouble() + 0.2D;
@@ -89,60 +102,44 @@ public class TarBlock extends BlockFluidClassic {
         }
     }
 
+    // TODO: is this even correct
     @Override
-    public boolean displaceIfPossible(World world, BlockPos pos) {
-        if (world.isAirBlock(pos)) {
+    public boolean shouldSpreadLiquid(Level world, BlockPos pos, BlockState state) {
+        if (world.isEmptyBlock(pos)) {
             return true;
         }
-        IBlockState state = world.getBlockState(pos);
         Block block = state.getBlock();
         if (block == this) {
             return false;
         }
-        if (this.displacements.containsKey(block)) {
-            if (this.displacements.get(block)) {
-                block.dropBlockAsItem(world, pos, state, 0);
-                return true;
-            }
+        if (state.blocksMotion() || state.getFluidState().is(Fluids.WATER) || state.is(BlockTags.PORTALS)) {
             return false;
         }
-        Material material = state.getMaterial();
-        if (material.blocksMovement() || material == Material.WATER || material == Material.PORTAL) {
-            return false;
-        }
-        int density = getDensity(world, pos);
+        int density = Optional.ofNullable(this.getFluidState(state).getFluidType()).map(FluidType::getDensity).orElse(0);
         if (density == Integer.MAX_VALUE) {
-            block.dropBlockAsItem(world, pos, state, 0);
+            //block.dropBlockAsItem(world, pos, state, 0);
             return true;
         }
-        return this.density > density;
+        return Optional.ofNullable(this.getFluidState(state).getFluidType()).map(FluidType::getDensity).orElse(0) > density;
     }
 
-
     @Override
-    public void onEntityCollision(World world, BlockPos pos, IBlockState state, Entity entity) {
+    protected void entityInside(BlockState state, Level world, BlockPos pos, Entity entity) {
         if (entity instanceof EntityTarSlime) {
-            EntityLivingBase living = (EntityLivingBase) entity;
-            living.motionY += 0.01F;
+            LivingEntity living = (LivingEntity) entity;
+            living.setDeltaMovement(living.getDeltaMovement().add(0.0, 0.1, 0.0));
             living.fallDistance = 0;
-        } else if (entity instanceof EntityLivingBase) {
-            EntityLivingBase living = (EntityLivingBase) entity;
-            living.motionX *= 0.1;
-            living.motionZ *= 0.1;
-            living.setInWeb();
-        } else if (entity instanceof EntityItem) {
-            entity.motionY *= 0.1;
-            entity.motionX *= 0.1;
-            entity.motionZ *= 0.1;
-            if ((int) Math.floor(entity.posY + 0.875D) == pos.getY()) {
-                entity.playSound(SoundEvents.ENTITY_GENERIC_SWIM, 0.4F, 0.6F + world.rand.nextFloat() * 0.4F);
-                entity.setDead();
+        } else if (entity instanceof LivingEntity) {
+            LivingEntity living = (LivingEntity) entity;
+            living.setDeltaMovement(living.getDeltaMovement().multiply(0.1, 1.0, 0.1));
+            living.fallDistance = 0.0f;
+        } else if (entity instanceof ItemEntity) {
+            entity.setDeltaMovement(entity.getDeltaMovement().multiply(0.1, 0.1, 0.1));
+            if ((int) Math.floor(entity.yo + 0.875D) == pos.getY()) {
+                entity.playSound(SoundEvents.GENERIC_SWIM, 0.4F, 0.6F + world.random.nextFloat() * 0.4F);
+                entity.remove(Entity.RemovalReason.KILLED);
             }
         }
     }
 
-    @SuppressWarnings("deprecation")
-    public boolean causesSuffocation(IBlockState state) {
-        return true;
-    }
 }

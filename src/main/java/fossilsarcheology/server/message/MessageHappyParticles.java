@@ -1,21 +1,17 @@
 package fossilsarcheology.server.message;
 
+import com.github.alexthe666.citadel.server.message.CitadelPacket;
 import fossilsarcheology.Revival;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
-import io.netty.buffer.ByteBuf;
-import net.ilexiconn.llibrary.server.network.AbstractMessage;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.Item;
-import net.minecraft.server.MinecraftServer;
-import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.Item;
 
-import java.util.Random;
-
-public class MessageHappyParticles extends AbstractMessage<MessageHappyParticles> {
+public class MessageHappyParticles implements CitadelPacket {
 
     public int dinosaurID;
 
@@ -26,22 +22,27 @@ public class MessageHappyParticles extends AbstractMessage<MessageHappyParticles
     public MessageHappyParticles() {
     }
 
-    public static void spawnParticle(Entity entity, Item item) {
-        Random rand = new Random();
+    public int getDinosaurID() {
+        return dinosaurID;
+    }
+
+    public static void addParticle(Entity entity, Item item) {
+        RandomSource rand = RandomSource.create();
         double motionX = rand.nextGaussian() * 0.07D;
         double motionY = rand.nextGaussian() * 0.07D;
         double motionZ = rand.nextGaussian() * 0.07D;
-        float f = (float) (rand.nextFloat() * (entity.getEntityBoundingBox().maxX - entity.getEntityBoundingBox().minX) + entity.getEntityBoundingBox().minX);
-        float f1 = (float) (rand.nextFloat() * (entity.getEntityBoundingBox().maxY - entity.getEntityBoundingBox().minY) + entity.getEntityBoundingBox().minY);
-        float f2 = (float) (rand.nextFloat() * (entity.getEntityBoundingBox().maxZ - entity.getEntityBoundingBox().minZ) + entity.getEntityBoundingBox().minZ);
-        Revival.PROXY.spawnPacketHeartParticles(entity.world, f, f1, f2, motionX, motionY, motionZ);
+        float f = (float) (rand.nextFloat() * (entity.getBoundingBox().maxX - entity.getBoundingBox().minX) + entity.getBoundingBox().minX);
+        float f1 = (float) (rand.nextFloat() * (entity.getBoundingBox().maxY - entity.getBoundingBox().minY) + entity.getBoundingBox().minY);
+        float f2 = (float) (rand.nextFloat() * (entity.getBoundingBox().maxZ - entity.getBoundingBox().minZ) + entity.getBoundingBox().minZ);
+        Revival.PROXY.spawnPacketHeartParticles(entity.level(), f, f1, f2, motionX, motionY, motionZ);
 
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
-    public void onClientReceived(Minecraft client, MessageHappyParticles message, EntityPlayer player, MessageContext messageContext) {
-        Entity entity = player.world.getEntityByID(message.dinosaurID);
+    @Environment(EnvType.CLIENT)
+    public void handleClient() {
+        var player = Minecraft.getInstance().player;
+        Entity entity = player.level().getEntity(this.dinosaurID);
 
         if (entity instanceof EntityPrehistoric) {
             EntityPrehistoric prehistoric = (EntityPrehistoric) entity;
@@ -50,17 +51,7 @@ public class MessageHappyParticles extends AbstractMessage<MessageHappyParticles
     }
 
     @Override
-    public void onServerReceived(MinecraftServer server, MessageHappyParticles message, EntityPlayer player, MessageContext messageContext) {
-
-    }
-
-    @Override
-    public void fromBytes(ByteBuf buf) {
-        dinosaurID = buf.readInt();
-    }
-
-    @Override
-    public void toBytes(ByteBuf buf) {
-        buf.writeInt(dinosaurID);
+    public Type<? extends CustomPacketPayload> type() {
+        return RevivalMessages.HAPPY_PARTICLES_TYPE;
     }
 }

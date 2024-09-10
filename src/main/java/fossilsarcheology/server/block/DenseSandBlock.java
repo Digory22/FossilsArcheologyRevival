@@ -1,16 +1,24 @@
 package fossilsarcheology.server.block;
 
+import com.mojang.serialization.MapCodec;
 import fossilsarcheology.server.api.DefaultRenderedItem;
+import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.BlockFalling;
-import net.minecraft.block.SoundType;
+import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.SoundType;
 
-public class DenseSandBlock extends BlockFalling implements DefaultRenderedItem, IDinoUnbreakable {
+public class DenseSandBlock extends FallingBlock implements DefaultRenderedItem, IDinoUnbreakable {
     public DenseSandBlock() {
-        this.setHardness(3.0F);
-        this.setResistance(15F);
-        this.setTranslationKey("dense_sand");
-        this.setSoundType(SoundType.SAND);
-        this.setCreativeTab(FATabRegistry.BLOCKS);
+        super(Properties.of()
+            .strength(3f, 15f)
+            .sound(SoundType.SAND)
+        );
+        FAItemRegistry.setItemId(this, "dense_sand");
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
+    }
+
+    @Override
+    protected MapCodec<? extends FallingBlock> codec() {
+        return null;
     }
 }

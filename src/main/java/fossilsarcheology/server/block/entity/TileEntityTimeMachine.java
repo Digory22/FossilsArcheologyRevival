@@ -1,25 +1,32 @@
 package fossilsarcheology.server.block.entity;
 
 import fossilsarcheology.Revival;
+import fossilsarcheology.server.fabric.transfer.SidedInvWrapper;
 import fossilsarcheology.server.item.FAItemRegistry;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.inventory.IInventory;
-import net.minecraft.inventory.ISidedInventory;
-import net.minecraft.inventory.ItemStackHelper;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.NBTTagList;
-import net.minecraft.network.NetworkManager;
-import net.minecraft.network.play.server.SPacketUpdateTileEntity;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.ITickable;
-import net.minecraft.util.NonNullList;
-import net.minecraftforge.energy.CapabilityEnergy;
+import io.github.fabricators_of_create.porting_lib.transfer.item.SlottedStackStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
-
-public class TileEntityTimeMachine extends TileEntity implements IInventory, ISidedInventory, ITickable {
+public class TileEntityTimeMachine extends BlockEntity implements Container, WorldlyContainer, BlockEntityTicker {
 
     private static final int[] slot = new int[]{0};// fuel
     public int clockCounter;
@@ -30,28 +37,32 @@ public class TileEntityTimeMachine extends TileEntity implements IInventory, ISi
     public float sendingCurrentFacing;
     public float targetFacingAngle;
     public boolean playerClosing = false;
-    net.minecraftforge.items.IItemHandler handlerTop = new net.minecraftforge.items.wrapper.SidedInvWrapper(this, net.minecraft.util.EnumFacing.UP);
+    SlottedStackStorage handlerTop = new SidedInvWrapper(this, net.minecraft.core.Direction.UP);
     private NonNullList<ItemStack> stacks = NonNullList.withSize(1, ItemStack.EMPTY);
     private int chargeLevel = 0;
     private int restoringLayer = 0;
 
+    public TileEntityTimeMachine(BlockPos pos, BlockState blockState) {
+        super(FABlockEntityRegistry.getBlockEntityByClass(TileEntityTimeMachine.class), pos, blockState);
+    }
+
     @Override
-    public int[] getSlotsForFace(EnumFacing side) {
+    public int[] getSlotsForFace(Direction side) {
         return slot;
     }
 
     @Override
-    public boolean canInsertItem(int index, ItemStack itemStackIn, EnumFacing direction) {
+    public boolean canPlaceItemThroughFace(int index, ItemStack itemStackIn, Direction direction) {
         return true;
     }
 
     @Override
-    public boolean canExtractItem(int index, ItemStack stack, EnumFacing direction) {
+    public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
         return true;
     }
 
     @Override
-    public int getSizeInventory() {
+    public int getContainerSize() {
         return this.stacks.size();
     }
 
@@ -60,15 +71,13 @@ public class TileEntityTimeMachine extends TileEntity implements IInventory, ISi
         return false;
     }
 
-    @Nullable
     @Override
-    public ItemStack getStackInSlot(int index) {
+    public ItemStack getItem(int index) {
         return this.stacks.get(index);
     }
 
-    @Nullable
     @Override
-    public ItemStack decrStackSize(int index, int count) {
+    public ItemStack removeItem(int index, int count) {
         if (!this.stacks.get(index).isEmpty()) {
             ItemStack var3;
 
@@ -77,7 +86,7 @@ public class TileEntityTimeMachine extends TileEntity implements IInventory, ISi
                 this.stacks.set(index, ItemStack.EMPTY);
                 return var3;
             } else {
-                var3 = this.stacks.get(index).splitStack(count);
+                var3 = this.stacks.get(index).split(count);
 
                 if (this.stacks.get(index).getCount() == 0) {
                     this.stacks.set(index, ItemStack.EMPTY);
@@ -92,90 +101,75 @@ public class TileEntityTimeMachine extends TileEntity implements IInventory, ISi
 
     @Nullable
     @Override
-    public ItemStack removeStackFromSlot(int index) {
-        return ItemStackHelper.getAndRemove(this.stacks, index);
+    public ItemStack removeItemNoUpdate(int index) {
+        return ContainerHelper.takeItem(this.stacks, index);
     }
 
     @Override
-    public void setInventorySlotContents(int index, @Nullable ItemStack stack) {
+    public void setItem(int index, @Nullable ItemStack stack) {
         this.stacks.set(index, stack);
 
-        if (stack != ItemStack.EMPTY && stack.getCount() > this.getInventoryStackLimit()) {
-            stack.setCount(this.getInventoryStackLimit());
+        if (stack != ItemStack.EMPTY && stack.getCount() > this.getMaxStackSize()) {
+            stack.setCount(this.getMaxStackSize());
         }
     }
 
     @Override
-    public void readFromNBT(NBTTagCompound var1) {
-        super.readFromNBT(var1);
-        NBTTagList var2 = var1.getTagList("Items", 10);
-        this.chargeLevel = var1.getShort("chargeLevel");
-        this.stacks = NonNullList.withSize(this.getSizeInventory(), ItemStack.EMPTY);
-        ItemStackHelper.loadAllItems(var1, this.stacks);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        //ListTag var2 = tag.getList("Items", 10);
+        this.chargeLevel = tag.getShort("chargeLevel");
+        this.stacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(tag, this.stacks, registries);
     }
 
     @Override
-    public NBTTagCompound writeToNBT(NBTTagCompound var1) {
-        super.writeToNBT(var1);
-        NBTTagList var2 = new NBTTagList();
-        var1.setShort("chargeLevel", (short) this.chargeLevel);
-        ItemStackHelper.saveAllItems(var1, this.stacks);
-        return var1;
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        //NBTTagList var2 = new NBTTagList();
+        tag.putShort("chargeLevel", (short) this.chargeLevel);
+        ContainerHelper.saveAllItems(tag, this.stacks, registries);
     }
 
     @Override
-    public int getInventoryStackLimit() {
+    public int getMaxStackSize() {
         return 64;
     }
 
     @Override
-    public boolean isUsableByPlayer(EntityPlayer player) {
+    public boolean stillValid(Player player) {
         return true;
     }
 
     @Override
-    public void openInventory(EntityPlayer player) {
+    public void startOpen(Player player) {
 
     }
 
     @Override
-    public void closeInventory(EntityPlayer player) {
+    public void stopOpen(Player player) {
 
     }
 
     @Override
-    public boolean isItemValidForSlot(int index, ItemStack stack) {
+    public boolean canPlaceItem(int index, ItemStack stack) {
         return stack.getItem() == FAItemRegistry.ANCIENT_CLOCK;
     }
 
     @Override
-    public int getField(int id) {
-        return 0;
-    }
-
-    @Override
-    public void setField(int id, int value) {
-    }
-
-    @Override
-    public int getFieldCount() {
-        return 0;
-    }
-
-    @Override
-    public void clear() {
+    public void clearContent() {
         this.stacks.clear();
     }
 
     @Override
-    public void update() {
+    public void tick(Level world, BlockPos pos, BlockState blockState, BlockEntity blockEntity) {
         this.sendingCurrentFacing = this.currectFacingAngle;
-        EntityPlayer var1 = this.world.getClosestPlayer((float) this.pos.getX() + 0.5F, (float) this.pos.getY() + 0.5F, (float) this.pos.getZ() + 0.5F, 3.0D, false);
+        Player var1 = world.getNearestPlayer((float) pos.getX() + 0.5F, (float) pos.getY() + 0.5F, (float) pos.getZ() + 0.5F, 3.0D, false);
 
         if (var1 != null) {
             this.playerClosing = true;
-            double var2 = var1.posX - (double) ((float) this.pos.getX() + 0.5F);
-            double var4 = var1.posZ - (double) ((float) this.pos.getZ() + 0.5F);
+            double var2 = var1.xo - (double) ((float) pos.getX() + 0.5F);
+            double var4 = var1.zo - (double) ((float) pos.getZ() + 0.5F);
             this.targetFacingAngle = (float) Math.atan2(var4, var2) + ((float) Math.PI / 2F);
         } else {
             this.playerClosing = false;
@@ -242,42 +236,29 @@ public class TileEntityTimeMachine extends TileEntity implements IInventory, ISi
         return this.chargeLevel == 1000;
     }
 
-    @Override
-    public String getName() {
-        return null;
-    }
-
-    @Override
-    public boolean hasCustomName() {
-        return false;
-    }
-
     public boolean isClockInPlace() {
         return stacks.get(0).getItem() == FAItemRegistry.ANCIENT_CLOCK;
     }
 
     @Override
-    public SPacketUpdateTileEntity getUpdatePacket() {
-        NBTTagCompound tag = new NBTTagCompound();
-        this.writeToNBT(tag);
-        return new SPacketUpdateTileEntity(pos, 1, tag);
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
-    public void onDataPacket(NetworkManager netManager, net.minecraft.network.play.server.SPacketUpdateTileEntity packet) {
-        readFromNBT(packet.getNbtCompound());
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        var tag = new CompoundTag();
+        this.saveAdditional(tag, registries);
+        return tag;
     }
 
-    @Override
-    public NBTTagCompound getUpdateTag() {
-        return this.writeToNBT(new NBTTagCompound());
-    }
+    static {
+        ItemStorage.SIDED.registerFallback((world, pos, state, blockEntity, context) -> {
+            if (context == Direction.UP && blockEntity instanceof TileEntityTimeMachine timeMachine) {
+                return timeMachine.handlerTop;
+            }
 
-    @Override
-    @javax.annotation.Nullable
-    public <T> T getCapability(net.minecraftforge.common.capabilities.Capability<T> capability, @javax.annotation.Nullable net.minecraft.util.EnumFacing facing) {
-        if (facing != null && capability == net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
-            return (T) handlerTop;
-        return super.getCapability(capability, facing);
+            return null;
+        });
     }
 }

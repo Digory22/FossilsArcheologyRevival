@@ -1,38 +1,58 @@
 package fossilsarcheology.server.structure;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fossilsarcheology.server.block.FigurineBlock;
-import net.minecraft.block.BlockChest;
-import net.minecraft.init.Blocks;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraft.world.gen.structure.template.PlacementSettings;
-import net.minecraft.world.gen.structure.template.Template;
-
-import javax.annotation.Nullable;
-import java.util.Random;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import org.jetbrains.annotations.Nullable;
 
 public class FABlockProcessorLoot extends FABlockProcessor {
+    public static final MapCodec<FABlockProcessorLoot> CODEC = RecordCodecBuilder.mapCodec(instance ->
+        instance.group(
+            Codec.floatRange(0.0F, 1.0F)
+                .fieldOf("integrity")
+                .forGetter(processor -> processor.chance),
+            ResourceLocation.CODEC
+                .fieldOf("loot_table")
+                .forGetter(processor -> processor.loot_table)
+        )
+            .apply(instance, FABlockProcessorLoot::new)
+    );
+    public static final StructureProcessorType<FABlockProcessorLoot> TYPE = () -> CODEC;
 
-    private ResourceLocation loot_table;
+    ResourceLocation loot_table;
 
-    public FABlockProcessorLoot(BlockPos pos, PlacementSettings settings, ResourceLocation loot) {
-        super(pos, settings);
+    public FABlockProcessorLoot(float integrity, ResourceLocation loot) {
+        super(integrity);
         this.loot_table = loot;
     }
 
     @Nullable
-    public Template.BlockInfo processBlock(World worldIn, BlockPos pos, Template.BlockInfo blockInfoIn) {
-        if (blockInfoIn.blockState.getBlock() instanceof BlockChest) {
-            Random rand = new Random(worldIn.getSeed() + pos.toLong());
-            NBTTagCompound tag = blockInfoIn.tileentityData == null ? new NBTTagCompound() : blockInfoIn.tileentityData;
-            tag.setString("LootTable", LootHelper.getLoot(loot_table, rand).toString());
-            tag.setLong("LootTableSeed", rand.nextLong());
-            Template.BlockInfo newInfo = new Template.BlockInfo(pos, blockInfoIn.blockState, tag);
+    @Override
+    public StructureTemplate.StructureBlockInfo processBlock(LevelReader level, BlockPos offset, BlockPos pos, StructureTemplate.StructureBlockInfo blockInfoIn, StructureTemplate.StructureBlockInfo relativeBlockInfo, StructurePlaceSettings settings) {
+        if (blockInfoIn.state().getBlock() instanceof ChestBlock) {
+            RandomSource rand = settings.getRandom(pos);
+            CompoundTag tag = blockInfoIn.nbt() == null ? new CompoundTag() : blockInfoIn.nbt();
+            tag.putString("LootTable", LootHelper.getLoot(loot_table, rand).toString());
+            tag.putLong("LootTableSeed", rand.nextLong());
+            StructureTemplate.StructureBlockInfo newInfo = new StructureTemplate.StructureBlockInfo(pos, blockInfoIn.state(), tag);
             return newInfo;
         }
 
-        return super.processBlock(worldIn, pos, blockInfoIn);
+        return super.processBlock(level, offset, pos, blockInfoIn, relativeBlockInfo, settings);
+    }
+
+    @Override
+    protected StructureProcessorType<?> getType() {
+        return TYPE;
     }
 }

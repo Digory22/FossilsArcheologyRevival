@@ -2,22 +2,22 @@ package fossilsarcheology.server.entity.prehistoric;
 
 import com.google.common.base.Predicate;
 import fossilsarcheology.client.sound.FASoundRegistry;
+import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.entity.ai.*;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.ai.EntityAISit;
-import net.minecraft.entity.ai.EntityAISwimming;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Items;
-import net.minecraft.item.Item;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.world.World;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 
 public class EntityMegaloceros extends EntityPrehistoric {
 
-    public EntityMegaloceros(World world) {
-        super(world, PrehistoricEntityType.MEGALOCEROS, 1, 9, 10, 44, 0.1, 0.35, 0, 4);
+    public EntityMegaloceros(Level world) {
+        super(FAEntityRegistry.getSingleTypeFromClass(EntityMegaloceros.class), world, PrehistoricEntityType.MEGALOCEROS, 1, 9, 10, 44, 0.1, 0.35, 0, 4);
         this.setActualSize(1.9F, 1.7F);
         this.nearByMobsAllowed = 9;
         this.pediaScale = 25;
@@ -30,22 +30,22 @@ public class EntityMegaloceros extends EntityPrehistoric {
     }
 
     public void initEntityAI() {
-        this.tasks.addTask(0, new DinoAIFleeBattle(this, 1.0D));
-        this.tasks.addTask(1, new DinoMeleeAttackAI(this, 1.0D, false));
-        this.tasks.addTask(1, new DinoMeleeAttackAI(this, 1.0D, false));
-        this.tasks.addTask(2, this.aiSit = new EntityAISit(this));
-        this.tasks.addTask(3, new DinoAIWander(this, 1.0D));
-        this.tasks.addTask(3, new DinoAIEatFeedersAndBlocks(this));
-        this.targetTasks.addTask(0, new DinoAIEatItems(this));
-        this.tasks.addTask(4, new DinoAIPanic(this, 1.5D));
-        this.tasks.addTask(4, new DinoAIRiding(this, 1.0F));
-        this.tasks.addTask(5, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
-        this.tasks.addTask(8, new DinoAIWatchClosest(this, EntityPlayer.class, 8.0F));
-        this.tasks.addTask(8, new DinoAILookIdle(this));
-        this.targetTasks.addTask(1, new DinoAIOwnerHurtByTarget(this));
-        this.targetTasks.addTask(2, new DinoAIOwnerHurtTarget(this));
-        this.targetTasks.addTask(3, new DinoAIHurtByTarget(this));
-        this.targetTasks.addTask(4, new DinoAIHunt(this, EntityLivingBase.class, true, (Predicate<Entity>) entity -> entity instanceof EntityLivingBase));
+        this.goalSelector.addGoal(0, new DinoAIFleeBattle(this, 1.0D));
+        this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.0D, false));
+        this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.0D, false));
+        this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
+        this.goalSelector.addGoal(3, new DinoAIWander(this, 1.0D));
+        this.goalSelector.addGoal(3, new DinoAIEatFeedersAndBlocks(this));
+        this.targetSelector.addGoal(0, new DinoAIEatItems(this));
+        this.goalSelector.addGoal(4, new DinoAIPanic(this, 1.5D));
+        this.goalSelector.addGoal(4, new DinoAIRiding(this, 1.0F));
+        this.goalSelector.addGoal(5, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
+        this.goalSelector.addGoal(8, new DinoAIWatchClosest(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(8, new DinoAILookIdle(this));
+        this.targetSelector.addGoal(1, new DinoAIOwnerHurtByTarget(this));
+        this.targetSelector.addGoal(2, new DinoAIOwnerHurtTarget(this));
+        this.targetSelector.addGoal(3, new DinoAIHurtByTarget(this));
+        this.targetSelector.addGoal(4, new DinoAIHunt(this, LivingEntity.class, true, (Predicate<Entity>) entity -> entity instanceof LivingEntity));
     }
 
     @Override
@@ -89,7 +89,7 @@ public class EntityMegaloceros extends EntityPrehistoric {
 
     @Override
     public PrehistoricEntityTypeAI.Response aiResponseType() {
-        return this.getGender() == 1 && !this.isChild() ? PrehistoricEntityTypeAI.Response.TERITORIAL : PrehistoricEntityTypeAI.Response.SCARED;
+        return this.getGender() == 1 && !this.isBaby() ? PrehistoricEntityTypeAI.Response.TERITORIAL : PrehistoricEntityTypeAI.Response.SCARED;
     }
 
     @Override
@@ -129,17 +129,17 @@ public class EntityMegaloceros extends EntityPrehistoric {
     }
 
     @Override
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
+    public void tick() {
+        super.tick();
         this.ridingY = this.getGender() == 1 ? 2.45F : 2.1F;
-        if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 15 && this.getAttackTarget() != null && this.canReachPrey()) {
+        if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 15 && this.getTarget() != null && this.canReachPrey()) {
             doAttack();
             doAttackKnockback(2F);
         }
     }
 
     @Override
-    public boolean attackEntityAsMob(Entity entity) {
+    public boolean doHurtTarget(Entity entity) {
         if (this.getAnimation() == NO_ANIMATION) {
             this.setAnimation(ATTACK_ANIMATION);
         }

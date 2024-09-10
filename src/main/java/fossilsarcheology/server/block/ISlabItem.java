@@ -1,11 +1,11 @@
 package fossilsarcheology.server.block;
 
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemBlock;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 
 public interface ISlabItem {
 
-    ItemBlock getItemBlock();
+    BlockItem getBlockItem();
 
     Item getSlabItem();
 

@@ -1,65 +1,68 @@
 package fossilsarcheology.server.block;
 
+import com.mojang.serialization.MapCodec;
 import fossilsarcheology.server.api.DefaultRenderedItem;
+import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
 import fossilsarcheology.server.world.gen.WorldGenCalamites;
 import fossilsarcheology.server.world.gen.WorldGenCordaites;
 import fossilsarcheology.server.world.gen.WorldGenPalm;
 import fossilsarcheology.server.world.gen.WorldGenSigillaria;
-import net.minecraft.block.BlockBush;
-import net.minecraft.block.IGrowable;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.properties.PropertyInteger;
-import net.minecraft.block.state.BlockStateContainer;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
-import net.minecraft.world.gen.feature.WorldGenerator;
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
-import java.util.Random;
+import java.util.Optional;
 
-public class FossilSaplingBlock extends BlockBush implements DefaultRenderedItem, IGrowable {
-    public static final PropertyInteger STAGE = PropertyInteger.create("stage", 0, 1);
-    protected static final AxisAlignedBB SAPLING_AABB = new AxisAlignedBB(0.09999999403953552D, 0.0D, 0.09999999403953552D, 0.8999999761581421D, 0.800000011920929D, 0.8999999761581421D);
+public class FossilSaplingBlock extends BushBlock implements DefaultRenderedItem, BonemealableBlock {
+    public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 1);
+    protected static final AABB SAPLING_AABB = new AABB(0.09999999403953552D, 0.0D, 0.09999999403953552D, 0.8999999761581421D, 0.800000011920929D, 0.8999999761581421D);
 
     public FossilSaplingBlock(String name) {
-        super();
-        this.setCreativeTab(FATabRegistry.BLOCKS);
-        this.setSoundType(SoundType.PLANT);
-        this.setHardness(0.2F);
-        this.setResistance(1F);
-        this.setTranslationKey(name);
-        this.setDefaultState(this.blockState.getBaseState().withProperty(STAGE, 0));
+        super(BlockBehaviour.Properties.of()
+            .sound(SoundType.GRASS)
+            .strength(0.2f, 1f)
+        );
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
+        FAItemRegistry.setItemId(this, name);
+        this.registerDefaultState(this.defaultBlockState().setValue(STAGE, 0));
 
+        FlammableBlockRegistry.getDefaultInstance().add(this, FlammableBlockRegistry.getDefaultInstance().get(Blocks.OAK_SAPLING));
     }
 
     @Override
-    public boolean isFlammable(IBlockAccess world, BlockPos pos, EnumFacing face) {
-        return true;
-    }
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
-        return SAPLING_AABB;
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return Shapes.create(SAPLING_AABB);
     }
 
     @Override
-    public void updateTick(World world, BlockPos pos, IBlockState state, Random rand) {
-        if (!world.isRemote) {
-            super.updateTick(world, pos, state, rand);
-            if (world.getLightFromNeighbors(pos.up()) >= 9 && rand.nextInt(7) == 0) {
+    protected void tick(BlockState state, ServerLevel world, BlockPos pos, RandomSource rand) {
+        if (!world.isClientSide) {
+            super.tick(state, world, pos, rand);
+            if (world.getLightEmission(pos.above()) >= 9 && rand.nextInt(7) == 0) {
                 this.grow(world, pos, state, rand);
             }
         }
     }
 
-    public void grow(World world, BlockPos pos, IBlockState state, Random rand) {
+    public void grow(Level world, BlockPos pos, BlockState state, RandomSource rand) {
         if (state.getValue(STAGE) == 0) {
-            world.setBlockState(pos, state.cycleProperty(STAGE), 4);
+            world.setBlock(pos, state.cycle(STAGE), 4);
         } else {
             if (canGenerateTree(world, pos)) {
                 this.generateTree(world, pos, rand);
@@ -67,7 +70,7 @@ public class FossilSaplingBlock extends BlockBush implements DefaultRenderedItem
         }
     }
 
-    public boolean canGenerateTree(World world, BlockPos pos) {
+    public boolean canGenerateTree(Level world, BlockPos pos) {
         if (this == FABlockRegistry.PALM_SAPLING) {
             return WorldGenPalm.canGenTree(world, pos);
         }
@@ -83,57 +86,53 @@ public class FossilSaplingBlock extends BlockBush implements DefaultRenderedItem
         return false;
     }
 
-    public void generateTree(World world, BlockPos pos, Random rand) {
+    public void generateTree(Level world, BlockPos pos, RandomSource rand) {
         if (this == FABlockRegistry.PALM_SAPLING) {
-            WorldGenerator treeGen = new WorldGenPalm();
-            world.setBlockToAir(pos);
-            treeGen.generate(world, rand, pos);
+            var treeGen = new WorldGenPalm();
+            world.removeBlock(pos, false);
+            world.removeBlock(pos, false);
+            treeGen.place(new FeaturePlaceContext<>(Optional.empty(), ((ServerLevel) world), ((ServerLevel) world).getChunkSource().getGenerator(), rand, pos, NoneFeatureConfiguration.NONE));
         }
         if (this == FABlockRegistry.CALAMITES_SAPLING) {
-            WorldGenCalamites calamitesGen = new WorldGenCalamites();
-            world.setBlockToAir(pos);
-            calamitesGen.generate(world, rand, pos);
+            WorldGenCalamites calamitesGen = new WorldGenCalamites(NoneFeatureConfiguration.CODEC);
+            world.removeBlock(pos, false);
+            calamitesGen.place(new FeaturePlaceContext<>(Optional.empty(), ((ServerLevel) world), ((ServerLevel) world).getChunkSource().getGenerator(), rand, pos, NoneFeatureConfiguration.NONE));
         }
         if (this == FABlockRegistry.SIGILLARIA_SAPLING) {
             WorldGenSigillaria sigillaria = new WorldGenSigillaria();
-            world.setBlockToAir(pos);
-            sigillaria.generate(world, rand, pos);
+            world.removeBlock(pos, false);
+            sigillaria.place(new FeaturePlaceContext<>(Optional.empty(), ((ServerLevel) world), ((ServerLevel) world).getChunkSource().getGenerator(), rand, pos, NoneFeatureConfiguration.NONE));
         }
         if (this == FABlockRegistry.CORDAITES_SAPLING) {
-            WorldGenCordaites cordaites = new WorldGenCordaites();
-            world.setBlockToAir(pos);
-            cordaites.generate(world, rand, pos);
+            WorldGenCordaites cordaites = new WorldGenCordaites(NoneFeatureConfiguration.CODEC);
+            world.removeBlock(pos, false);
+            cordaites.place(new FeaturePlaceContext<>(Optional.empty(), ((ServerLevel) world), ((ServerLevel) world).getChunkSource().getGenerator(), rand, pos, NoneFeatureConfiguration.NONE));
         }
     }
 
     @Override
-    public boolean canGrow(World world, BlockPos pos, IBlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader world, BlockPos pos, BlockState state) {
         return true;
     }
 
     @Override
-    public boolean canUseBonemeal(World world, Random rand, BlockPos pos, IBlockState state) {
-        return (double) world.rand.nextFloat() < 0.45D;
+    public boolean isBonemealSuccess(Level world, RandomSource rand, BlockPos pos, BlockState state) {
+        return (double) world.random.nextFloat() < 0.45D;
     }
 
     @Override
-    public void grow(World world, Random rand, BlockPos pos, IBlockState state) {
+    public void performBonemeal(ServerLevel world, RandomSource rand, BlockPos pos, BlockState state) {
         this.grow(world, pos, state, rand);
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public IBlockState getStateFromMeta(int meta) {
-        return this.getDefaultState().withProperty(STAGE, meta);
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(STAGE);
     }
 
     @Override
-    public int getMetaFromState(IBlockState state) {
-        return state.getValue(STAGE);
-    }
-
-    @Override
-    protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, STAGE);
+    protected MapCodec<? extends BushBlock> codec() {
+        return null;
     }
 }

@@ -1,0 +1,14 @@
+{
+    "structures": [
+        {
+            "structure": "fossil:moai",
+            "weight": 1
+        }
+    ],
+    "placement": {
+        "type": "random_spread",
+        "spacing": 50,
+        "separation": 4,
+        "salt": 12039
+    }
+}

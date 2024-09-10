@@ -1,6 +1,7 @@
 package fossilsarcheology.server;
 
 import fossilsarcheology.Revival;
+import fossilsarcheology.client.gui.AnalyzerGUI;
 import fossilsarcheology.client.sound.FASoundRegistry;
 import fossilsarcheology.server.block.FABlockRegistry;
 import fossilsarcheology.server.block.FAFluidRegistry;
@@ -21,6 +22,7 @@ import fossilsarcheology.server.event.FossilBonemealEvent;
 import fossilsarcheology.server.event.FossilCraftingEvent;
 import fossilsarcheology.server.event.FossilLivingEvent;
 import fossilsarcheology.server.event.FossilPickupItemEvent;
+import fossilsarcheology.server.fabric.GameRegistry;
 import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.item.enchantment.FAEnchantmentRegistry;
 import fossilsarcheology.server.recipe.FAMachineRecipeRegistry;
@@ -29,76 +31,74 @@ import fossilsarcheology.server.recipe.RecipeTarDrops;
 import fossilsarcheology.server.util.FossilFoodMappings;
 import fossilsarcheology.server.world.FAWorldGenerator;
 import fossilsarcheology.server.world.FAWorldRegistry;
-import net.ilexiconn.llibrary.server.entity.EntityPropertiesHandler;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockDispenser;
-import net.minecraft.dispenser.BehaviorProjectileDispense;
-import net.minecraft.dispenser.IPosition;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.entity.IProjectile;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Items;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemBlock;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.crafting.IRecipe;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome;
-import net.minecraftforge.common.BiomeDictionary;
-import net.minecraftforge.common.BiomeManager;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.RegistryEvent;
-import net.minecraftforge.fml.client.event.ConfigChangedEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.common.network.IGuiHandler;
-import net.minecraftforge.fml.common.network.NetworkRegistry;
-import net.minecraftforge.fml.common.registry.GameRegistry;
-import net.minecraftforge.fml.common.registry.VillagerRegistry;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuConstructor;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.lang.reflect.Field;
 
-@Mod.EventBusSubscriber
-public class ServerProxy implements IGuiHandler {
-    public static final int GUI_ANALYZER = 0;
-    public static final int GUI_CULTIVATE = 1;
-    public static final int GUI_FEEDER = 2;
-    public static final int GUI_WORKTABLE = 3;
-    public static final int GUI_SIFTER = 4;
-    public static final int GUI_TIME_MACHINE = 5;
-    public static final int GUI_DINOPEDIA = 6;
+public class ServerProxy {
+    public static final MenuType<AnalyzerContainer> GUI_ANALYZER = registerGUI("analyzer", AnalyzerContainer::new);
+    public static final MenuType<CultivateContainer> GUI_CULTIVATE = registerGUI("cultivate", CultivateContainer::new);
+    public static final MenuType<FeederContainer> GUI_FEEDER = registerGUI("feeder", FeederContainer::new);
+    public static final MenuType<WorktableContainer> GUI_WORKTABLE = registerGUI("worktable", WorktableContainer::new);
+    public static final MenuType<SifterContainer> GUI_SIFTER = registerGUI("sifter", SifterContainer::new);
+    public static final MenuType<TimeMachineContainer> GUI_TIME_MACHINE = registerGUI("time_machine", TimeMachineContainer::new);
 
-    @SubscribeEvent
-    public static void registerVillagers(RegistryEvent.Register<VillagerRegistry.VillagerProfession> event) {
-        event.getRegistry().registerAll(FAVillagerRegistry.ARCHEOLOGIST_PROFESSION, FAVillagerRegistry.PALAEONTOLOGIST_PROFESSION);
+    public static final RecipeType<RecipeTarDrops> TAR_DROPS = Registry.register(BuiltInRegistries.RECIPE_TYPE, Revival.id("tar_drop_from_bucket"), new RecipeType<RecipeTarDrops>() {
+        @Override
+        public String toString() {
+            return "revival:tar_drop_from_bucket";
+        }
+    });
+    //public static final int GUI_DINOPEDIA = 6;
+
+    public static <T extends AbstractContainerMenu> MenuType<T> registerGUI(String id, MenuType.MenuSupplier<T> constructor) {
+        return Registry.register(BuiltInRegistries.MENU, Revival.id(id), new MenuType<>(constructor, FeatureFlagSet.of()));
     }
 
-    @SubscribeEvent
-    public static void registerEnchantments(RegistryEvent.Register<Enchantment> event) {
-        event.getRegistry().registerAll(FAEnchantmentRegistry.ENCHANTMENT_ARCHEOLOGY, FAEnchantmentRegistry.ENCHANTMENT_PALEONTOLOGY);
+    public static void registerVillagers() {
+        FAVillagerRegistry.register();
     }
 
-    @SubscribeEvent
+    /*@SubscribeEvent
     public static void registerRecipes(RegistryEvent.Register<IRecipe> event) {
-        IRecipe recipeTarDrops = new RecipeTarDrops().setRegistryName(new ResourceLocation("fossil:tar_drop_from_bucket"));
+        IRecipe recipeTarDrops = new RecipeTarDrops().setRegistryName(ResourceLocation.parse("fossil:tar_drop_from_bucket"));
         event.getRegistry().registerAll(recipeTarDrops);
-    }
+    }*/
 
     @SuppressWarnings("deprecation")
-    @SubscribeEvent
-    public static void registerBlocks(RegistryEvent.Register<Block> event) {
+    public static void registerBlocks() {
         try {
             for (Field f : FABlockRegistry.class.getDeclaredFields()) {
                 Object obj = f.get(null);
+                var holder = f.getAnnotation(GameRegistry.ObjectHolder.class);
+                var id = ResourceLocation.parse(holder.value());
+
                 if (obj instanceof Block) {
-                    FABlockRegistry.registerBlock(event, (Block) obj);
+                    FABlockRegistry.registerBlock(id, (Block) obj);
                 } else if (obj instanceof Block[]) {
                     for (Block block : (Block[]) obj) {
-                        FABlockRegistry.registerBlock(event, block);
+                        FABlockRegistry.registerBlock(id, block);
                     }
                 }
             }
@@ -106,34 +106,33 @@ public class ServerProxy implements IGuiHandler {
             throw new RuntimeException(e);
         }
 
-        GameRegistry.registerTileEntity(TileEntityCultivate.class, "fossil:cultivate");
-        GameRegistry.registerTileEntity(TileEntityFeeder.class, "fossil:feeder");
-        GameRegistry.registerTileEntity(TileEntityBubbleBlower.class, "fossil:bubble_blower");
-        GameRegistry.registerTileEntity(TileEntityWorktable.class, "fossil:archeology_workbench");
-        GameRegistry.registerTileEntity(TileEntityAnalyzer.class, "fossil:analyzer");
-        GameRegistry.registerTileEntity(TileEntityAncientChest.class, "fossil:ancient_chest");
-        GameRegistry.registerTileEntity(TileEntityAnubiteStatue.class, "fossil:anubite");
-        GameRegistry.registerTileEntity(TileEntityAnuStatue.class, "fossil:anu_statue");
-        GameRegistry.registerTileEntity(TileEntityFigurine.class, "fossil:figurine");
-        GameRegistry.registerTileEntity(TileEntityKylix.class, "fossil:kylix");
-        GameRegistry.registerTileEntity(TileEntitySarcophagus.class, "fossil:sarcophagus");
-        GameRegistry.registerTileEntity(TileEntitySifter.class, "fossil:sifter");
-        GameRegistry.registerTileEntity(TileEntityAmphora.class, "fossil:amphora");
-        GameRegistry.registerTileEntity(TileEntityTimeMachine.class, "fossil:time_machine");
-        GameRegistry.registerTileEntity(TileEntityVolute.class, "fossil:volute");
+        FABlockEntityRegistry.registerTileEntity(TileEntityCultivate.class, "fossil:cultivate");
+        FABlockEntityRegistry.registerTileEntity(TileEntityFeeder.class, "fossil:feeder");
+        FABlockEntityRegistry.registerTileEntity(TileEntityBubbleBlower.class, "fossil:bubble_blower");
+        FABlockEntityRegistry.registerTileEntity(TileEntityWorktable.class, "fossil:archeology_workbench");
+        FABlockEntityRegistry.registerTileEntity(TileEntityAnalyzer.class, "fossil:analyzer");
+        FABlockEntityRegistry.registerTileEntity(TileEntityAncientChest.class, "fossil:ancient_chest");
+        FABlockEntityRegistry.registerTileEntity(TileEntityAnubiteStatue.class, "fossil:anubite");
+        FABlockEntityRegistry.registerTileEntity(TileEntityAnuStatue.class, "fossil:anu_statue");
+        FABlockEntityRegistry.registerTileEntity(TileEntityFigurine.class, "fossil:figurine");
+        FABlockEntityRegistry.registerTileEntity(TileEntityKylix.class, "fossil:kylix");
+        FABlockEntityRegistry.registerTileEntity(TileEntitySarcophagus.class, "fossil:sarcophagus");
+        FABlockEntityRegistry.registerTileEntity(TileEntitySifter.class, "fossil:sifter");
+        FABlockEntityRegistry.registerTileEntity(TileEntityAmphora.class, "fossil:amphora");
+        FABlockEntityRegistry.registerTileEntity(TileEntityTimeMachine.class, "fossil:time_machine");
+        FABlockEntityRegistry.registerTileEntity(TileEntityVolute.class, "fossil:volute");
     }
 
-    @SubscribeEvent
-    public static void registerItems(RegistryEvent.Register<Item> event) {
-        FAItemRegistry.COOKED_CHICKEN_SOUP.setContainerItem(Items.BUCKET);
+    public static void registerItems() {
+        //FAItemRegistry.COOKED_CHICKEN_SOUP.setContainerItem(Items.BUCKET);
         try {
             for (Field f : FAItemRegistry.class.getDeclaredFields()) {
                 Object obj = f.get(null);
                 if (obj instanceof Item) {
-                    FAItemRegistry.registerItem(event, (Item) obj);
+                    FAItemRegistry.registerItem((Item) obj);
                 } else if (obj instanceof Item[]) {
                     for (Item item : (Item[]) obj) {
-                        FAItemRegistry.registerItem(event, item);
+                        FAItemRegistry.registerItem(item);
                     }
                 }
             }
@@ -145,10 +144,10 @@ public class ServerProxy implements IGuiHandler {
             for (Field f : FABlockRegistry.class.getDeclaredFields()) {
                 Object obj = f.get(null);
                 if (obj instanceof Block) {
-                    registerItemBlocks((Block) obj, event);
+                    registerBlockItems((Block) obj);
                 } else if (obj instanceof Block[]) {
                     for (Block block : (Block[]) obj) {
-                        registerItemBlocks(block, event);
+                        registerBlockItems(block);
                     }
                 }
             }
@@ -156,36 +155,29 @@ public class ServerProxy implements IGuiHandler {
             throw new RuntimeException(e);
         }
 
-        PrehistoricEntityType.register(event);
+        PrehistoricEntityType.register();
         FAMachineRecipeRegistry.init();
     }
 
-    private static void registerItemBlocks(Block block, RegistryEvent.Register<Item> event) {
+    private static void registerBlockItems(Block block) {
         if (block instanceof IBlockItem) {
-            ItemBlock itemBlock = ((IBlockItem) block).getItemBlock(block);
-            String name = itemBlock.getTranslationKey().substring("item.".length());
-            itemBlock.setRegistryName(new ResourceLocation(Revival.MODID, name));
-            event.getRegistry().register(itemBlock);
+            BlockItem BlockItem = ((IBlockItem) block).getBlockItem(block);
+            Registry.register(BuiltInRegistries.ITEM, BuiltInRegistries.BLOCK.getKey(block), BlockItem);
         } else if (block instanceof ISlabItem) {
-            ItemBlock itemBlock = ((ISlabItem) block).getItemBlock();
-            String name = itemBlock.getTranslationKey().substring("item.".length());
-            itemBlock.setRegistryName(new ResourceLocation(Revival.MODID, name));
-            event.getRegistry().register(itemBlock);
+            BlockItem BlockItem = ((ISlabItem) block).getBlockItem();
+            Registry.register(BuiltInRegistries.ITEM, BuiltInRegistries.BLOCK.getKey(block), BlockItem);
         } else {
-            ItemBlock itemBlock = new ItemBlock(block);
-            String name = itemBlock.getTranslationKey().substring("item.".length());
-            itemBlock.setRegistryName(new ResourceLocation(Revival.MODID, name));
-            event.getRegistry().register(itemBlock);
+            BlockItem BlockItem = new BlockItem(block, new Item.Properties());
+            Registry.register(BuiltInRegistries.ITEM, BuiltInRegistries.BLOCK.getKey(block), BlockItem);
         }
     }
 
-    @SubscribeEvent
-    public static void registerSoundEvents(RegistryEvent.Register<SoundEvent> event) {
+    public static void registerSoundEvents() {
         try {
             for (Field f : FASoundRegistry.class.getDeclaredFields()) {
                 Object obj = f.get(null);
-                if (obj instanceof SoundEvent) {
-                    event.getRegistry().register((SoundEvent) obj);
+                if (obj instanceof SoundEvent event) {
+                    Registry.register(BuiltInRegistries.SOUND_EVENT, event.getLocation(), event);
                 }
             }
         } catch (IllegalAccessException e) {
@@ -193,9 +185,8 @@ public class ServerProxy implements IGuiHandler {
         }
     }
 
-    @SubscribeEvent
-    public static void registerBiome(RegistryEvent.Register<Biome> event) {
-        event.getRegistry().register(FAWorldRegistry.ANU_BIOME.setRegistryName("Lair of Darkness"));
+    public static void registerBiome() {
+        /*event.getRegistry().register(FAWorldRegistry.ANU_BIOME.setRegistryName("Lair of Darkness"));
         event.getRegistry().register(FAWorldRegistry.TREASURE_BIOME.setRegistryName("Treasure"));
         BiomeDictionary.addTypes(FAWorldRegistry.ANU_BIOME, BiomeDictionary.Type.NETHER, BiomeDictionary.Type.VOID);
         BiomeDictionary.addTypes(FAWorldRegistry.TREASURE_BIOME, BiomeDictionary.Type.VOID);
@@ -205,22 +196,26 @@ public class ServerProxy implements IGuiHandler {
             BiomeManager.addSpawnBiome(FAWorldRegistry.VOLCANO_BIOME);
             BiomeManager.addBiome(BiomeManager.BiomeType.DESERT, new BiomeManager.BiomeEntry(FAWorldRegistry.VOLCANO_BIOME, Revival.CONFIG_OPTIONS.volcanoSpawnChance));
 
-        }
+        }*/
     }
 
     public void onPreInit() {
-        NetworkRegistry.INSTANCE.registerGuiHandler(Revival.INSTANCE, this);
         FAFluidRegistry.register();
         FAEntityRegistry.register();
         FAWorldRegistry.register();
+        registerBlocks();
+        registerItems();
+        registerSoundEvents();
+        registerVillagers();
     }
 
     public void onInit() {
         FAOreDictRegistry.register();
-        MinecraftForge.EVENT_BUS.register(new FossilCraftingEvent());
-        MinecraftForge.EVENT_BUS.register(new FossilPickupItemEvent());
-        MinecraftForge.EVENT_BUS.register(new FossilBonemealEvent());
-        GameRegistry.registerWorldGenerator(new FAWorldGenerator(), 0);
+        new FossilCraftingEvent();
+        new FossilPickupItemEvent();
+        new FossilBonemealEvent();
+        //GameRegistry.registerWorldGenerator(new FAWorldGenerator(), 0);
+        new FAWorldGenerator();
     }
 
     public void calculateChainBuffer(EntityFishBase entity) {
@@ -234,19 +229,32 @@ public class ServerProxy implements IGuiHandler {
     public void onPostInit() {
         for (PrehistoricEntityType prehistoric : PrehistoricEntityType.values()) {
             if (prehistoric.mobType == MobType.BIRD) {
-                BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(prehistoric.birdEggItem, new BehaviorProjectileDispense() {
-                    protected IProjectile getProjectileEntity(World worldIn, IPosition position, ItemStack stackIn) {
-                        EntityBirdEgg egg = new EntityBirdEgg(false, worldIn, position.getX(), position.getY(), position.getZ());
-                        egg.setEnumType(prehistoric);
-                        return egg;
-                    }
+                DispenserBlock.registerBehavior(prehistoric.birdEggItem, (source, itemStack) -> {
+                    var level = source.level();
+                    var pos = source.pos().getBottomCenter();
+                    EntityType<EntityBirdEgg> eggType = (EntityType<EntityBirdEgg>) FAEntityRegistry.getTypeFromClass(EntityBirdEgg.class)
+                        .getFirst();
+
+                    var egg = new EntityBirdEgg(eggType, false, level, pos.x, pos.y, pos.z);
+                    egg.absMoveTo(pos.x, pos.y, pos.z);
+                    level.addFreshEntity(egg);
+                    egg.setEnumType(prehistoric);
+                    itemStack.shrink(1);
+                    return itemStack;
                 });
-                BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(prehistoric.bestBirdEggItem, new BehaviorProjectileDispense() {
-                    protected IProjectile getProjectileEntity(World worldIn, IPosition position, ItemStack stackIn) {
-                        EntityBirdEgg egg = new EntityBirdEgg(true, worldIn, position.getX(), position.getY(), position.getZ());
-                        egg.setEnumType(prehistoric);
-                        return egg;
-                    }
+
+                DispenserBlock.registerBehavior(prehistoric.bestBirdEggItem, (source, itemStack) -> {
+                    var level = source.level();
+                    var pos = source.pos().getBottomCenter();
+                    EntityType<EntityBirdEgg> eggType = (EntityType<EntityBirdEgg>) FAEntityRegistry.getTypeFromClass(EntityBirdEgg.class)
+                        .getFirst();
+
+                    var egg = new EntityBirdEgg(eggType, true, level, pos.x, pos.y, pos.z);
+                    egg.absMoveTo(pos.x, pos.y, pos.z);
+                    level.addFreshEntity(egg);
+                    egg.setEnumType(prehistoric);
+                    itemStack.shrink(1);
+                    return itemStack;
                 });
             }
         }
@@ -255,50 +263,20 @@ public class ServerProxy implements IGuiHandler {
 
     }
 
-    @Override
-    public Object getServerGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
-        BlockPos pos = new BlockPos(x, y, z);
-        TileEntity entity = world.getTileEntity(pos);
-        if (id == GUI_ANALYZER && entity instanceof TileEntityAnalyzer) {
-            return new AnalyzerContainer(player.inventory, (TileEntityAnalyzer) entity);
-        }
-        if (id == GUI_CULTIVATE && entity instanceof TileEntityCultivate) {
-            return new CultivateContainer(player.inventory, (TileEntityCultivate) entity);
-        }
-        if (id == GUI_FEEDER && entity instanceof TileEntityFeeder) {
-            return new FeederContainer(player.inventory, (TileEntityFeeder) entity);
-        }
-        if (id == GUI_WORKTABLE && entity instanceof TileEntityWorktable) {
-            return new WorktableContainer(player.inventory, (TileEntityWorktable) entity);
-        }
-        if (id == GUI_SIFTER && entity instanceof TileEntitySifter) {
-            return new SifterContainer(player.inventory, (TileEntitySifter) entity);
-        }
-        if (id == GUI_TIME_MACHINE && entity instanceof TileEntityTimeMachine) {
-            return new TimeMachineContainer(player.inventory, (TileEntityTimeMachine) entity);
-        }
-        return null;
-    }
-
-    @Override
-    public Object getClientGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
-        return null;
-    }
-
-    public void spawnPacketItemParticles(World worldObj, float f, float f1, float f2, double motionX, double motionY, double motionZ, Item item) {
+    public void spawnPacketItemParticles(Level worldObj, float f, float f1, float f2, double motionX, double motionY, double motionZ, Item item) {
 
     }
 
-    public void spawnPacketBlockParticles(World worldObj, float f, float f1, float f2, double motionX, double motionY, double motionZ, Block block) {
+    public void spawnPacketBlockParticles(Level worldObj, float f, float f1, float f2, double motionX, double motionY, double motionZ, Block block) {
     }
 
-    public void spawnPacketHeartParticles(World worldObj, float f, float f1, float f2, double motionX, double motionY, double motionZ) {
+    public void spawnPacketHeartParticles(Level worldObj, float f, float f1, float f2, double motionX, double motionY, double motionZ) {
     }
 
-    public void spawnBubbleParticles(World world, float f, float f1, float f2, double motionX, double motionY, double motionZ) {
+    public void spawnBubbleParticles(Level world, float f, float f1, float f2, double motionX, double motionY, double motionZ) {
     }
 
-    public void spawnAnuParticle(World world, double posX, double posY, double posZ) {
+    public void spawnAnuParticle(Level world, double posX, double posY, double posZ) {
     }
 
     public void spawnFAParticle(String type, float posX, float posY, float posZ, double motionX, double motionY, double motionZ) {
@@ -310,7 +288,7 @@ public class ServerProxy implements IGuiHandler {
     public void stopSound(SoundEvent sound) {
     }
 
-    public Object getArmorModel(int id) {
+    public HumanoidModel<LivingEntity> getArmorModel(int id) {
         return null;
     }
 

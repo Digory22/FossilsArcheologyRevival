@@ -1,24 +1,37 @@
 package fossilsarcheology.server.world.gen;
 
+import com.mojang.serialization.Codec;
 import fossilsarcheology.server.block.FABlockRegistry;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraft.world.gen.feature.WorldGenerator;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 import java.util.Random;
 
-public class SpikesBlockWorldGen extends WorldGenerator {
+public class SpikesBlockWorldGen extends Feature<NoneFeatureConfiguration> {
+    public SpikesBlockWorldGen() {
+        super(NoneFeatureConfiguration.CODEC);
+    }
 
-    public boolean generate(World worldIn, Random rand, BlockPos position) {
-        for (IBlockState iblockstate = worldIn.getBlockState(position); (iblockstate.getBlock().isAir(iblockstate, worldIn, position) || iblockstate.getBlock().isLeaves(iblockstate, worldIn, position)) && position.getY() > 0; iblockstate = worldIn.getBlockState(position)) {
-            position = position.down();
+    @Override
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        BlockPos position = context.origin();
+        Level worldIn = context.level().getLevel();
+        RandomSource rand = context.random();
+
+        for (BlockState iblockstate = worldIn.getBlockState(position); (iblockstate.is(BlockTags.AIR) || iblockstate.is(BlockTags.LEAVES)) && position.getY() > 0; iblockstate = worldIn.getBlockState(position)) {
+            position = position.below();
         }
 
         for (int i = 0; i < 4; ++i) {
-            BlockPos blockpos = position.add(rand.nextInt(8) - rand.nextInt(8), rand.nextInt(4) - rand.nextInt(4), rand.nextInt(8) - rand.nextInt(8));
-            if (worldIn.isAirBlock(blockpos) && FABlockRegistry.OBSIDIAN_SPIKES.canBlockStay(worldIn, blockpos)) {
-                worldIn.setBlockState(blockpos, FABlockRegistry.OBSIDIAN_SPIKES.getDefaultState(), 2);
+            BlockPos blockpos = position.offset(rand.nextInt(8) - rand.nextInt(8), rand.nextInt(4) - rand.nextInt(4), rand.nextInt(8) - rand.nextInt(8));
+            if (worldIn.isEmptyBlock(blockpos) && FABlockRegistry.OBSIDIAN_SPIKES.canBlockStay(worldIn, blockpos)) {
+                worldIn.setBlock(blockpos, FABlockRegistry.OBSIDIAN_SPIKES.defaultBlockState(), 2);
             }
         }
 

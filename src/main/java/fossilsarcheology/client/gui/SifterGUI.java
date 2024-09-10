@@ -1,48 +1,47 @@
 package fossilsarcheology.client.gui;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import fossilsarcheology.Revival;
 import fossilsarcheology.server.block.entity.TileEntitySifter;
 import fossilsarcheology.server.container.SifterContainer;
-import net.minecraft.client.gui.inventory.GuiContainer;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.resources.I18n;
-import net.minecraft.entity.player.InventoryPlayer;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
 
-@SideOnly(Side.CLIENT)
-public class SifterGUI extends GuiContainer {
-    public static final ResourceLocation TEXTURE = new ResourceLocation(Revival.MODID + ":" + "textures/gui/sifter.png");
+@Environment(EnvType.CLIENT)
+public class SifterGUI extends AbstractContainerScreen<SifterContainer> {
+    public static final ResourceLocation TEXTURE = ResourceLocation.parse(Revival.MODID + ":" + "textures/gui/sifter.png");
     private final TileEntitySifter sifterInventory;
 
-    public SifterGUI(InventoryPlayer playerInventory, TileEntitySifter sifterInventory) {
-        super(new SifterContainer(playerInventory, sifterInventory));
-        this.sifterInventory = sifterInventory;
+    public SifterGUI(SifterContainer menu, Inventory playerInventory, Component title) {
+        super(menu, playerInventory, title);
+        this.sifterInventory = (TileEntitySifter) menu.getInventory();
     }
 
     @Override
-    protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-        String inventoryName = I18n.format(sifterInventory.getName());
-        this.fontRenderer.drawString(inventoryName, this.xSize / 8 - this.fontRenderer.getStringWidth(inventoryName) / 2, 6, 4210752);
+    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        var inventoryName = sifterInventory.getName();
+        guiGraphics.drawString(font, inventoryName, this.imageWidth / 8 - this.font.width(inventoryName) / 2, 6, 4210752);
     }
 
     @Override
-    protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.getTextureManager().bindTexture(TEXTURE);
-        int centerX = (this.width - this.xSize) / 2;
-        int centerY = (this.height - this.ySize) / 2;
-        this.drawTexturedModalRect(centerX, centerY, 0, 0, this.xSize, this.ySize);
+    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        int centerX = (this.width - this.imageWidth) / 2;
+        int centerY = (this.height - this.imageHeight) / 2;
+        guiGraphics.blit(TEXTURE, centerX, centerY, 0, 0, this.imageWidth, this.imageHeight);
         int siftTimeRemaining = this.sifterInventory.getSiftProgressScaled(26);
-        this.drawTexturedModalRect(centerX + 75, centerY + 33, 181, 2, 31, siftTimeRemaining + 1);
-
+        guiGraphics.blit(TEXTURE, centerX + 75, centerY + 33, 181, 2, 31, siftTimeRemaining + 1);
     }
 
     @Override
-    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        this.drawDefaultBackground();
-        super.drawScreen(mouseX, mouseY, partialTicks);
-        this.renderHoveredToolTip(mouseX, mouseY);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+        this.renderTransparentBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTicks);
+        this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
 }

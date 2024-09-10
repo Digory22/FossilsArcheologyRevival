@@ -1,0 +1,11 @@
+{
+    "type": "fossil:anu",
+    "generator": {
+        "type": "minecraft:flat",
+        "settings": {
+            "biome": "fossil:treasure",
+            "layers": [],
+            "structure_overrides": []
+        }
+    }
+}

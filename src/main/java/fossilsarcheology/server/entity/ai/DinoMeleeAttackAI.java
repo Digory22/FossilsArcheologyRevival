@@ -2,14 +2,16 @@ package fossilsarcheology.server.entity.ai;
 
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.entity.utility.EntityToyBase;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.ai.EntityAIBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.pathfinding.Path;
-import net.minecraft.util.EnumHand;
-import net.minecraft.world.EnumDifficulty;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.pathfinder.Path;
 
-public class DinoMeleeAttackAI extends EntityAIBase {
+import java.util.EnumSet;
+
+public class DinoMeleeAttackAI extends Goal {
     private final EntityPrehistoric entity;
     private final double speed;
     private final boolean memory;
@@ -20,67 +22,67 @@ public class DinoMeleeAttackAI extends EntityAIBase {
         this.entity = entity;
         this.speed = speed;
         this.memory = memory;
-        this.setMutexBits(3);
+        this.setFlags(EnumSet.of(Flag.LOOK, Flag.MOVE));
     }
 
     @Override
-    public boolean shouldExecute() {
-        EntityLivingBase target = this.entity.getAttackTarget();
-        if (target == null || !target.isEntityAlive()) {
+    public boolean canUse() {
+        LivingEntity target = this.entity.getTarget();
+        if (target == null || !target.isAlive()) {
             return false;
         } else if (this.entity.isMovementBlockedSoft()) {
             return false;
-        } else if (this.entity.world.getDifficulty() == EnumDifficulty.PEACEFUL && target instanceof EntityPlayer) {
+        } else if (this.entity.level().getDifficulty() == Difficulty.PEACEFUL && target instanceof Player) {
             return false;
         }
         if (entity.isFleeing()) {
             return false;
         }
-        this.currentPath = this.entity.getNavigator().getPathToEntityLiving(target);
+        this.currentPath = this.entity.getNavigation().createPath(target, 1);
         return this.currentPath != null;
     }
 
     @Override
-    public boolean shouldContinueExecuting() {
-        EntityLivingBase entity = this.entity.getAttackTarget();
-        return entity != null && (entity.isEntityAlive() && (!this.memory ? !this.entity.getNavigator().noPath() : this.entity.isWithinHomeDistanceFromPosition(entity.getPosition())));
+    public boolean canContinueToUse() {
+        LivingEntity entity = this.entity.getTarget();
+        return entity != null && (entity.isAlive() && (!this.memory ? !this.entity.getNavigation().isDone() : this.entity.isWithinRestriction(entity.blockPosition())));
     }
 
     @Override
-    public void startExecuting() {
+    public void start() {
         if (this.entity.getControllingPassenger() == null) {
-            this.entity.getNavigator().setPath(this.currentPath, this.speed);
+            this.entity.getNavigation().moveTo(this.currentPath, this.speed);
         }
     }
 
     @Override
-    public void resetTask() {
-        this.entity.getNavigator().clearPath();
+    public void stop() {
+        this.entity.getNavigation().stop();
     }
 
     @Override
-    public void updateTask() {
-        EntityLivingBase target = this.entity.getAttackTarget();
+    public void tick() {
+        LivingEntity target = this.entity.getTarget();
         if (target == null) {
             return;
         }
         if (target instanceof EntityToyBase && this.entity.ticksTillPlay > 0) {
-            this.entity.setAttackTarget(null);
+            this.entity.setTarget(null);
             return;
         }
         if (this.entity.getControllingPassenger() == null) {
-            this.entity.getNavigator().tryMoveToEntityLiving(target, this.speed);
+            this.entity.getNavigation().moveTo(target, this.speed);
         }
         this.attackTick = Math.max(this.attackTick - 1, 0);
-        if (this.entity.getAttackBounds().intersects(target.getEntityBoundingBox())) {
-            this.entity.swingArm(EnumHand.MAIN_HAND);
+        if (this.entity.getAttackBoundingBox().intersects(target.getBoundingBox())) {
+            this.entity.swing(InteractionHand.MAIN_HAND);
             this.attackTick = 20;
-            this.entity.attackEntityAsMob(target);
+            this.entity.doHurtTarget(target);
             if (target instanceof EntityToyBase && this.entity.ATTACK_ANIMATION != null) {
                 this.entity.setAnimation(this.entity.ATTACK_ANIMATION);
             }
         } else {
-            this.entity.getLookHelper().setLookPositionWithEntity(target, 30.0F, 30.0F);
+            this.entity.getLookControl().setLookAt(target, 30.0F, 30.0F);
         }
     }
 }

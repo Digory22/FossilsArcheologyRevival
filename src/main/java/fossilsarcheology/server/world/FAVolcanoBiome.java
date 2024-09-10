@@ -1,40 +1,40 @@
 package fossilsarcheology.server.world;
 
-import fossilsarcheology.server.block.FABlockRegistry;
+/*import fossilsarcheology.server.block.FABlockRegistry;
 import fossilsarcheology.server.entity.monster.EntitySentryPigman;
 import fossilsarcheology.server.world.gen.WorldGenAshPath;
 import fossilsarcheology.server.world.gen.WorldGenVolcanoCone;
 import fossilsarcheology.server.world.gen.WorldGenVolcanoFossils;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockSand;
-import net.minecraft.block.BlockStone;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.monster.EntityPigZombie;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BlockSand;
+import net.minecraft.world.level.block.BlockStone;
+import net.minecraft.world.level.block.material.Material;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.monster.EntityPigZombie;
 import net.minecraft.init.Blocks;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.ColorizerFoliage;
 import net.minecraft.world.ColorizerGrass;
-import net.minecraft.world.World;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeHills;
 import net.minecraft.world.chunk.ChunkPrimer;
 import net.minecraft.world.gen.feature.*;
 import net.minecraftforge.event.terraingen.DecorateBiomeEvent;
 import net.minecraftforge.event.terraingen.OreGenEvent;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.Random;
 
 public class FAVolcanoBiome extends Biome {
-    protected static final IBlockState LAVA = Blocks.LAVA.getDefaultState();
+    protected static final BlockState LAVA = Blocks.LAVA.defaultBlockState();
 
     public FAVolcanoBiome() {
         super(new BiomeProperties("Volcano").setBaseHeight(1.5F).setHeightVariation(0.5F).setTemperature(2.0F).setRainfall(0.0F).setWaterColor(0X300000));
-        this.topBlock = FABlockRegistry.VOLCANIC_ROCK.getDefaultState();
-        this.fillerBlock = FABlockRegistry.VOLCANIC_ROCK.getDefaultState();
+        this.topBlock = FABlockRegistry.VOLCANIC_ROCK.defaultBlockState();
+        this.fillerBlock = FABlockRegistry.VOLCANIC_ROCK.defaultBlockState();
         this.spawnableCreatureList.clear();
         this.spawnableWaterCreatureList.clear();
         this.decorator.treesPerChunk = -999;
@@ -42,7 +42,7 @@ public class FAVolcanoBiome extends Biome {
 
     }
 
-    public void decorate(World worldIn, Random rand, BlockPos pos) {
+    public void decorate(Level worldIn, RandomSource rand, BlockPos pos) {
         super.decorate(worldIn, rand, pos);
         net.minecraftforge.common.MinecraftForge.ORE_GEN_BUS.post(new net.minecraftforge.event.terraingen.OreGenEvent.Pre(worldIn, rand, pos));
         DiamondGen gen = new DiamondGen();
@@ -77,14 +77,14 @@ public class FAVolcanoBiome extends Biome {
     }
 
     @Override
-    public void genTerrainBlocks(World worldIn, Random rand, ChunkPrimer chunkPrimerIn, int x, int z, double noiseVal) {
+    public void genTerrainBlocks(Level worldIn, RandomSource rand, ChunkPrimer chunkPrimerIn, int x, int z, double noiseVal) {
         this.generateBiomeTerrainVolcano(worldIn, rand, chunkPrimerIn, x, z, noiseVal);
     }
 
-    public void generateBiomeTerrainVolcano(World worldIn, Random rand, ChunkPrimer chunkPrimerIn, int x, int z, double noiseVal) {
+    public void generateBiomeTerrainVolcano(Level worldIn, RandomSource rand, ChunkPrimer chunkPrimerIn, int x, int z, double noiseVal) {
         int i = worldIn.getSeaLevel();
-        IBlockState iblockstate = this.topBlock;
-        IBlockState iblockstate1 = this.fillerBlock;
+        BlockState iblockstate = this.topBlock;
+        BlockState iblockstate1 = this.fillerBlock;
         int j = -1;
         int k = (int) (noiseVal / 3.0D + 3.0D + rand.nextDouble() * 0.25D);
         int i1 = x & 15;
@@ -93,10 +93,10 @@ public class FAVolcanoBiome extends Biome {
 
         for (int j1 = 255; j1 >= 0; --j1) {
             if (j1 <= rand.nextInt(5)) {
-                chunkPrimerIn.setBlockState(i1, j1, l, BEDROCK);
+                chunkPrimerIn.setBlockAndUpdate(i1, j1, l, BEDROCK);
             } else {
-                IBlockState iblockstate2 = chunkPrimerIn.getBlockState(i1, j1, l);
-                if (iblockstate2.getMaterial() == Material.AIR) {
+                BlockState iblockstate2 = chunkPrimerIn.getBlockState(i1, j1, l);
+                if (iblockstate2.isAir()) {
                     j = -1;
                 } else if (iblockstate2.getBlock() == Blocks.STONE) {
                     if (j == -1) {
@@ -108,28 +108,28 @@ public class FAVolcanoBiome extends Biome {
                             iblockstate1 = this.fillerBlock;
                         }
 
-                        if (j1 < i && (iblockstate == null || iblockstate.getMaterial() == Material.AIR)) {
+                        if (j1 < i && (iblockstate == null || iblockstate.isAir())) {
                             iblockstate = LAVA;
                         }
 
                         j = k;
 
                         if (j1 >= i - 1) {
-                            chunkPrimerIn.setBlockState(i1, j1, l, iblockstate);
+                            chunkPrimerIn.setBlockAndUpdate(i1, j1, l, iblockstate);
                         } else if (j1 < i - 7 - k) {
                             iblockstate = AIR;
                             iblockstate1 = STONE;
-                            chunkPrimerIn.setBlockState(i1, j1, l, GRAVEL);
+                            chunkPrimerIn.setBlockAndUpdate(i1, j1, l, GRAVEL);
                         } else {
-                            chunkPrimerIn.setBlockState(i1, j1, l, iblockstate1);
+                            chunkPrimerIn.setBlockAndUpdate(i1, j1, l, iblockstate1);
                         }
                     } else if (j > 0) {
                         --j;
-                        chunkPrimerIn.setBlockState(i1, j1, l, iblockstate1);
+                        chunkPrimerIn.setBlockAndUpdate(i1, j1, l, iblockstate1);
 
                         if (j == 0 && iblockstate1.getBlock() == FABlockRegistry.VOLCANIC_ROCK && k > 1) {
                             j = rand.nextInt(4) + Math.max(0, j1 - 63);
-                            iblockstate1 = Blocks.STONE.getDefaultState().withProperty(BlockStone.VARIANT, BlockStone.EnumType.ANDESITE);
+                            iblockstate1 = Blocks.STONE.defaultBlockState().setValue(BlockStone.VARIANT, BlockStone.EnumType.ANDESITE);
                         }
                     }
                 }
@@ -137,17 +137,17 @@ public class FAVolcanoBiome extends Biome {
         }
     }
 
-    @SideOnly(Side.CLIENT)
+    @Environment(EnvType.CLIENT)
     public int getSkyColorByTemp(float currentTemperature) {
         return 0X110000;
     }
 
-    @SideOnly(Side.CLIENT)
+    @Environment(EnvType.CLIENT)
     public int getGrassColorAtPos(BlockPos pos) {
         return 0X808080;
     }
 
-    @SideOnly(Side.CLIENT)
+    @Environment(EnvType.CLIENT)
     public int getFoliageColorAtPos(BlockPos pos) {
         return 0X808080;
     }
@@ -155,18 +155,19 @@ public class FAVolcanoBiome extends Biome {
 
     private static class DiamondGen extends WorldGenerator {
         @Override
-        public boolean generate(World worldIn, Random rand, BlockPos pos) {
+        public boolean generate(Level worldIn, RandomSource rand, BlockPos pos) {
             int count = 3 + rand.nextInt(6);
             for (int i = 0; i < count; i++) {
                 int offset = net.minecraftforge.common.ForgeModContainer.fixVanillaCascading ? 8 : 0; // MC-114332
                 BlockPos blockpos = pos.add(rand.nextInt(16) + offset, rand.nextInt(38) + 4, rand.nextInt(16) + offset);
 
-                net.minecraft.block.state.IBlockState state = worldIn.getBlockState(blockpos);
-                if (state.getBlock().isReplaceableOreGen(state, worldIn, blockpos, net.minecraft.block.state.pattern.BlockMatcher.forBlock(Blocks.STONE))) {
-                    worldIn.setBlockState(blockpos, Blocks.DIAMOND_ORE.getDefaultState(), 16 | 2);
+                net.minecraft.world.level.block.state.BlockState state = worldIn.getBlockState(blockpos);
+                if (state.getBlock().isReplaceableOreGen(state, worldIn, blockpos, net.minecraft.world.level.block.state.pattern.BlockMatcher.forBlock(Blocks.STONE))) {
+                    worldIn.setBlockAndUpdate(blockpos, Blocks.DIAMOND_ORE.defaultBlockState(), 16 | 2);
                 }
             }
             return true;
         }
     }
 }
+*/

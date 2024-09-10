@@ -3,27 +3,28 @@ package fossilsarcheology.server.entity.prehistoric;
 import com.google.common.base.Predicate;
 import fossilsarcheology.Revival;
 import fossilsarcheology.client.sound.FASoundRegistry;
+import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.entity.ai.*;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.ai.EntityAIFleeSun;
-import net.minecraft.entity.ai.EntityAIRestrictSun;
-import net.minecraft.entity.ai.EntityAISit;
-import net.minecraft.entity.ai.EntityAISwimming;
-import net.minecraft.entity.ai.attributes.IAttributeInstance;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Items;
-import net.minecraft.item.Item;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FleeSunGoal;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.RestrictSunGoal;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 public class EntityCompsognathus extends EntityPrehistoric {
 
-    public EntityCompsognathus(World world) {
-        super(world, PrehistoricEntityType.COMPSOGNATHUS, 1, 1, 4, 12, 0.25, 0.4, 0, 0);
+    public EntityCompsognathus(Level world) {
+        super(FAEntityRegistry.getSingleTypeFromClass(EntityCompsognathus.class), world, PrehistoricEntityType.COMPSOGNATHUS, 1, 1, 4, 12, 0.25, 0.4, 0, 0);
         this.setActualSize(1.1F, 1.1F);
         this.nearByMobsAllowed = 5;
         this.hasFeatherToggle = true;
@@ -37,22 +38,22 @@ public class EntityCompsognathus extends EntityPrehistoric {
     }
 
     public void initEntityAI() {
-        this.tasks.addTask(1, new DinoMeleeAttackAI(this, 1.0D, false));
-        this.tasks.addTask(1, new EntityAISwimming(this));
-        this.tasks.addTask(2, this.aiSit = new EntityAISit(this));
-        this.tasks.addTask(3, new DinoAIWander(this, 1.0D));
-        this.tasks.addTask(3, new DinoAIEatFeedersAndBlocks(this));
-        this.targetTasks.addTask(0, new DinoAIEatItems(this));
-        this.tasks.addTask(4, new DinoAILeapAtTarget(this));
-        this.tasks.addTask(5, new EntityAIRestrictSun(this));
-        this.tasks.addTask(6, new EntityAIFleeSun(this, 1.0D));
-        this.tasks.addTask(7, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
-        this.tasks.addTask(8, new DinoAIWatchClosest(this, EntityPlayer.class, 8.0F));
-        this.tasks.addTask(8, new DinoAILookIdle(this));
-        this.targetTasks.addTask(1, new DinoAIOwnerHurtByTarget(this));
-        this.targetTasks.addTask(2, new DinoAIOwnerHurtTarget(this));
-        this.targetTasks.addTask(3, new DinoAIHurtByTarget(this));
-        this.targetTasks.addTask(4, new DinoAIHunt(this, EntityLivingBase.class, true, (Predicate<Entity>) entity -> entity instanceof EntityLivingBase));
+        this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.0D, false));
+        this.goalSelector.addGoal(1, new FloatGoal(this));
+        this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
+        this.goalSelector.addGoal(3, new DinoAIWander(this, 1.0D));
+        this.goalSelector.addGoal(3, new DinoAIEatFeedersAndBlocks(this));
+        this.targetSelector.addGoal(0, new DinoAIEatItems(this));
+        this.goalSelector.addGoal(4, new DinoAILeapAtTarget(this));
+        this.goalSelector.addGoal(5, new RestrictSunGoal(this));
+        this.goalSelector.addGoal(6, new FleeSunGoal(this, 1.0D));
+        this.goalSelector.addGoal(7, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
+        this.goalSelector.addGoal(8, new DinoAIWatchClosest(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(8, new DinoAILookIdle(this));
+        this.targetSelector.addGoal(1, new DinoAIOwnerHurtByTarget(this));
+        this.targetSelector.addGoal(2, new DinoAIOwnerHurtTarget(this));
+        this.targetSelector.addGoal(3, new DinoAIHurtByTarget(this));
+        this.targetSelector.addGoal(4, new DinoAIHunt(this, LivingEntity.class, true, (Predicate<Entity>) entity -> entity instanceof LivingEntity));
     }
 
     @Override
@@ -156,21 +157,24 @@ public class EntityCompsognathus extends EntityPrehistoric {
     }
 
     @Override
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
-        if (this.getAttackTarget() != null && this.getAnimation() == ATTACK_ANIMATION && (this.getAnimationTick() <= 20 && this.getAnimationTick() >= 17) && this.onGround) {
-            double d0 = this.getAttackTarget().posX - this.posX;
-            double d1 = this.getAttackTarget().posZ - this.posZ;
-            float f = MathHelper.sqrt(d0 * d0 + d1 * d1);
-            this.motionX += d0 / (double) f * 0.4D * 0.800000011920929D + this.motionX * 0.40000000298023224D;
-            this.motionZ += d1 / (double) f * 0.4D * 0.800000011920929D + this.motionZ * 0.40000000298023224D;
-            this.getLookHelper().setLookPositionWithEntity(this.getAttackTarget(), 10, 12);
-            this.motionY = 0.4;
+    public void tick() {
+        super.tick();
+        if (this.getTarget() != null && this.getAnimation() == ATTACK_ANIMATION && (this.getAnimationTick() <= 20 && this.getAnimationTick() >= 17) && this.onGround()) {
+            double d0 = this.getTarget().xo - this.xo;
+            double d1 = this.getTarget().zo - this.zo;
+            float f = Mth.sqrt((float) (d0 * d0 + d1 * d1));
+            this.addDeltaMovement(new Vec3(
+                d0 / (double) f * 0.4D * 0.800000011920929D + this.getDeltaMovement().x * 0.40000000298023224D,
+                0,
+                d1 / (double) f * 0.4D * 0.800000011920929D + this.getDeltaMovement().x * 0.40000000298023224D
+            ));
+            this.getLookControl().setLookAt(this.getTarget(), 10, 12);
+            this.setDeltaMovement(this.getDeltaMovement().x, 0.4, this.getDeltaMovement().z);
         }
     }
 
     @Override
-    public boolean attackEntityAsMob(Entity entity) {
+    public boolean doHurtTarget(Entity entity) {
         if (this.getAnimation() != ATTACK_ANIMATION) {
             this.setAnimation(ATTACK_ANIMATION);
         }
@@ -178,12 +182,11 @@ public class EntityCompsognathus extends EntityPrehistoric {
     }
 
     @Override
-    public void applyEntityCollision(Entity entity) {
-        super.applyEntityCollision(entity);
-        if (this.getAttackTarget() != null) {
-            if (this.getAttackTarget() == entity && this.getAnimation() == ATTACK_ANIMATION && !onGround && this.getRidingEntity() != entity) {
-                IAttributeInstance iattributeinstance = this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
-                this.getAttackTarget().attackEntityFrom(DamageSource.causeMobDamage(this), (float) iattributeinstance.getAttributeValue());
+    public void push(Entity entity) {
+        super.push(entity);
+        if (this.getTarget() != null) {
+            if (this.getTarget() == entity && this.getAnimation() == ATTACK_ANIMATION && !onGround() && this.getVehicle() != entity) {
+                this.getTarget().hurt(this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
             }
         }
     }

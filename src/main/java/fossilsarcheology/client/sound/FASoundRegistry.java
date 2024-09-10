@@ -1,8 +1,13 @@
 package fossilsarcheology.client.sound;
 
 import fossilsarcheology.Revival;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.SoundEvent;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.item.JukeboxSong;
 
 public class FASoundRegistry {
     public static final SoundEvent TYRANNOSAURUS_ROAR = create("tyrannosaurus_roar");
@@ -206,14 +211,18 @@ public class FASoundRegistry {
     public static final SoundEvent ANU_COUGH = create("anu_cough");
 
     public static final SoundEvent RECORD_BONES = create("music.bones");
+    public static final ResourceKey<JukeboxSong> BONES_JUKEBOX = ResourceKey.create(Registries.JUKEBOX_SONG, Revival.id("bones"));
     public static final SoundEvent MUSIC_DISCOVERY = create("music.discovery");
+    public static final ResourceKey<JukeboxSong> DISCOVER_JUKEBOX = ResourceKey.create(Registries.JUKEBOX_SONG, Revival.id("discover"));
     public static final SoundEvent MUSIC_SCARAB = create("music.scarab");
+    public static final ResourceKey<JukeboxSong> SCARAB_JUKEBOX = ResourceKey.create(Registries.JUKEBOX_SONG, Revival.id("scarab"));
     public static final SoundEvent MUSIC_FIRST_DINOSAUR = create("music.first_dinosaur");
     public static final SoundEvent MUSIC_ANU = create("music.anu");
+    public static final ResourceKey<JukeboxSong> ANU_JUKEBOX = ResourceKey.create(Registries.JUKEBOX_SONG, Revival.id("anu"));
     public static final SoundEvent MUSIC_MATING = create("music.mating");
 
     public static SoundEvent create(String resource) {
-        ResourceLocation identifier = new ResourceLocation(Revival.MODID, resource);
-        return new SoundEvent(identifier).setRegistryName(identifier);
+        ResourceLocation identifier = ResourceLocation.fromNamespaceAndPath(Revival.MODID, resource);
+        return Registry.register(BuiltInRegistries.SOUND_EVENT, identifier, SoundEvent.createVariableRangeEvent(identifier));
     }
 }

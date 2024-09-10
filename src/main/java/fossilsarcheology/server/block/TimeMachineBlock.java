@@ -1,99 +1,115 @@
 package fossilsarcheology.server.block;
 
+import com.mojang.serialization.MapCodec;
 import fossilsarcheology.Revival;
 import fossilsarcheology.server.ServerProxy;
-import fossilsarcheology.server.api.BlockEntity;
+import fossilsarcheology.server.api.RevivalBlockEntity;
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.block.entity.TileEntityTimeMachine;
+import fossilsarcheology.server.container.TimeMachineContainer;
+import fossilsarcheology.server.fabric.CustomRenderLayerBlock;
+import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.BlockContainer;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.inventory.InventoryHelper;
-import net.minecraft.item.ItemStack;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.BlockRenderLayer;
-import net.minecraft.util.EnumBlockRenderType;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class TimeMachineBlock extends BlockContainer implements DefaultRenderedItem, BlockEntity {
-    public static final AxisAlignedBB QUARTER_BLOCK_AABB = new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.75D, 1.0D);
+public class TimeMachineBlock extends BaseEntityBlock implements DefaultRenderedItem, RevivalBlockEntity, CustomRenderLayerBlock {
+    public static final AABB QUARTER_BLOCK_AABB = new AABB(0.0D, 0.0D, 0.0D, 1.0D, 0.75D, 1.0D);
 
     public TimeMachineBlock() {
-        super(Material.GLASS);
-        this.setLightOpacity(0);
-        this.setLightLevel(0.9375F);
-        this.setHardness(50.0F);
-        this.setResistance(2000.0F);
-        this.setHarvestLevel("pickaxe", 3);
-        this.setSoundType(SoundType.GLASS);
-        this.setTranslationKey("time_machine");
-        this.setCreativeTab(FATabRegistry.BLOCKS);
+        super(Properties.ofFullCopy(Blocks.GLASS)
+            .lightLevel(e -> 15)
+            .strength(50f, 2000f)
+            .sound(SoundType.GLASS)
+        );
+        FAItemRegistry.setItemId(this, "time_machine");
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public boolean isFullCube(IBlockState state) {
+    protected int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
+        return 0;
+    }
+
+    @Override
+    protected boolean isOcclusionShapeFullBlock(BlockState state, BlockGetter level, BlockPos pos) {
         return false;
     }
 
     @Override
-    @SuppressWarnings("deprecation")
-    public EnumBlockRenderType getRenderType(IBlockState state) {
-        return EnumBlockRenderType.MODEL;
-    }
-
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public boolean isOpaqueCube(IBlockState state) {
+    protected boolean isCollisionShapeFullBlock(BlockState state, BlockGetter level, BlockPos pos) {
         return false;
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
-    public BlockRenderLayer getRenderLayer() {
-        return BlockRenderLayer.CUTOUT;
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return null;
     }
 
+    @Override
     @SuppressWarnings("deprecation")
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
+    }
+
+
     @Override
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
-        return QUARTER_BLOCK_AABB;
+    @Environment(EnvType.CLIENT)
+    public RenderType getRenderLayer() {
+        return RenderType.cutoutMipped();
     }
 
     @Override
-    public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
-        if (!world.isRemote) {
-            player.openGui(Revival.INSTANCE, ServerProxy.GUI_TIME_MACHINE, world, pos.getX(), pos.getY(), pos.getZ());
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return Shapes.create(QUARTER_BLOCK_AABB);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (!world.isClientSide) {
+            player.openMenu(new SimpleMenuProvider((id, inventory, $) -> new TimeMachineContainer(id, inventory, (TileEntityTimeMachine) world.getBlockEntity(pos)), Component.empty()));
         }
-        return true;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public void breakBlock(World world, BlockPos pos, IBlockState state) {
-        this.dropInventory(world, pos);
-        super.breakBlock(world, pos, state);
+    public void destroy(LevelAccessor level, BlockPos pos, BlockState state) {
+        this.dropInventory(level, pos);
+        super.destroy(level, pos, state);
     }
 
-    private void dropInventory(World world, BlockPos pos) {
-        TileEntity entity = world.getTileEntity(pos);
+    private void dropInventory(LevelAccessor world, BlockPos pos) {
+        BlockEntity entity = world.getBlockEntity(pos);
         if (entity == null) {
             return;
         }
         if (entity instanceof TileEntityTimeMachine) {
-            ItemStack stack = ((TileEntityTimeMachine) entity).getStackInSlot(0);
+            ItemStack stack = ((TileEntityTimeMachine) entity).getItem(0);
             if (!stack.isEmpty()) {
-                InventoryHelper.spawnItemStack(world, pos.getX(), pos.getY(), pos.getZ(), stack);
+                Containers.dropItemStack((Level) world, pos.getX(), pos.getY(), pos.getZ(), stack);
             }
         }
 
@@ -101,12 +117,12 @@ public class TimeMachineBlock extends BlockContainer implements DefaultRenderedI
     }
 
     @Override
-    public Class<? extends TileEntity> getEntity() {
+    public Class<? extends BlockEntity> getEntity() {
         return TileEntityTimeMachine.class;
     }
 
     @Override
-    public TileEntity createNewTileEntity(World worldIn, int meta) {
-        return new TileEntityTimeMachine();
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new TileEntityTimeMachine(pos, state);
     }
 }

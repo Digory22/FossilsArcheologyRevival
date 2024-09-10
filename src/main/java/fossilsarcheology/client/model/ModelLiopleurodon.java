@@ -1,99 +1,101 @@
 package fossilsarcheology.client.model;
 
+import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
+import com.github.alexthe666.citadel.client.model.ModelAnimator;
+import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityLiopleurodon;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
-import net.ilexiconn.llibrary.client.model.ModelAnimator;
-import net.ilexiconn.llibrary.client.model.tools.AdvancedModelRenderer;
-import net.ilexiconn.llibrary.server.animation.IAnimatedEntity;
-import net.minecraft.client.model.ModelRenderer;
-import net.minecraft.entity.Entity;
+import net.minecraft.world.entity.Entity;
 
 public class ModelLiopleurodon extends ModelPrehistoric {
-    public final AdvancedModelRenderer LowerBody;
-    public final AdvancedModelRenderer BackFlipper_Right;
-    public final AdvancedModelRenderer Tail;
-    public final AdvancedModelRenderer BackFlipper_Left;
-    public final AdvancedModelRenderer UpperBody;
-    public final AdvancedModelRenderer Tail1;
-    public final AdvancedModelRenderer Tail2;
-    public final AdvancedModelRenderer Neck;
-    public final AdvancedModelRenderer FrontFlipper_Right;
-    public final AdvancedModelRenderer FrontFlipper_Left;
-    public final AdvancedModelRenderer Head;
-    public final AdvancedModelRenderer JawTop;
-    public final AdvancedModelRenderer JawBottomBase;
-    public final AdvancedModelRenderer Teeth;
-    public final AdvancedModelRenderer JawBottom;
+    public final AdvancedModelBox LowerBody;
+    public final AdvancedModelBox BackFlipper_Right;
+    public final AdvancedModelBox Tail;
+    public final AdvancedModelBox BackFlipper_Left;
+    public final AdvancedModelBox UpperBody;
+    public final AdvancedModelBox Tail1;
+    public final AdvancedModelBox Tail2;
+    public final AdvancedModelBox Neck;
+    public final AdvancedModelBox FrontFlipper_Right;
+    public final AdvancedModelBox FrontFlipper_Left;
+    public final AdvancedModelBox Head;
+    public final AdvancedModelBox JawTop;
+    public final AdvancedModelBox JawBottomBase;
+    public final AdvancedModelBox Teeth;
+    public final AdvancedModelBox JawBottom;
     private final ModelAnimator animator;
 
     public ModelLiopleurodon() {
         this.textureWidth = 128;
         this.textureHeight = 64;
-        this.LowerBody = new AdvancedModelRenderer(this, 34, 9);
+        this.LowerBody = new AdvancedModelBox(this, 34, 9);
         this.LowerBody.mirror = true;
         this.LowerBody.setRotationPoint(0.0F, 18.6F, -1.0F);
         this.LowerBody.addBox(-4.0F, -5.0F, 0.0F, 8, 10, 14, 0.0F);
         this.setRotateAngle(LowerBody, -0.045553093477052F, 0.0F, 0.0F);
-        this.BackFlipper_Right = new AdvancedModelRenderer(this, 59, 49);
+        this.BackFlipper_Right = new AdvancedModelBox(this, 59, 49);
         this.BackFlipper_Right.setRotationPoint(-3.5F, 1.0F, 13.0F);
         this.BackFlipper_Right.addBox(-0.5F, 0.0F, -2.0F, 1, 10, 5, 0.0F);
         this.setRotateAngle(BackFlipper_Right, 0.5235987755982988F, 0.0F, 1.2217304763960306F);
-        this.JawBottom = new AdvancedModelRenderer(this, 0, 37);
+        this.JawBottom = new AdvancedModelBox(this, 0, 37);
         this.JawBottom.mirror = true;
         this.JawBottom.setRotationPoint(0.0F, 0.0F, 0.0F);
         this.JawBottom.addBox(-1.5F, -1.0F, -17.5F, 3, 3, 11, 0.0F);
-        this.Tail1 = new AdvancedModelRenderer(this, 79, 13);
+        this.Tail1 = new AdvancedModelBox(this, 79, 13);
         this.Tail1.mirror = true;
         this.Tail1.setRotationPoint(0.0F, -0.5F, 7.0F);
         this.Tail1.addBox(-2.0F, -3.0F, 0.0F, 4, 6, 8, 0.0F);
         this.setRotateAngle(Tail1, -0.045553093477052F, 0.0F, 0.0F);
-        this.Head = new AdvancedModelRenderer(this, 0, 0);
+        this.Head = new AdvancedModelBox(this, 0, 0);
         this.Head.mirror = true;
         this.Head.setRotationPoint(0.0F, -1.1F, -9.3F);
         this.Head.addBox(-3.0F, -2.0F, -8.0F, 6, 4, 8, 0.0F);
         this.setRotateAngle(Head, 0.091106186954104F, 0.0F, 0.0F);
-        this.FrontFlipper_Left = new AdvancedModelRenderer(this, 72, 45);
+        this.FrontFlipper_Left = new AdvancedModelBox(this, 72, 45);
         this.FrontFlipper_Left.mirror = true;
         this.FrontFlipper_Left.setRotationPoint(3.5F, 2.0F, -3.0F);
         this.FrontFlipper_Left.addBox(-0.5F, 0.0F, -3.0F, 1, 12, 6, 0.0F);
         this.setRotateAngle(FrontFlipper_Left, 0.17453292519943295F, 0.0F, -1.2217304763960306F);
-        this.JawBottomBase = new AdvancedModelRenderer(this, 0, 27);
+        this.JawBottomBase = new AdvancedModelBox(this, 0, 27);
         this.JawBottomBase.mirror = true;
         this.JawBottomBase.setRotationPoint(0.0F, 2.5F, -0.5F);
         this.JawBottomBase.addBox(-2.5F, -1.0F, -7.0F, 5, 3, 7, 0.0F);
         this.setRotateAngle(JawBottomBase, -0.045553093477052F, 0.0F, 0.0F);
-        this.Tail = new AdvancedModelRenderer(this, 80, 28);
+        this.Tail = new AdvancedModelBox(this, 80, 28);
         this.Tail.mirror = true;
         this.Tail.setRotationPoint(0.0F, -0.5F, 13.0F);
         this.Tail.addBox(-3.0F, -4.0F, 0.0F, 6, 8, 8, 0.0F);
         this.setRotateAngle(Tail, -0.045553093477052F, 0.0F, 0.0F);
-        this.BackFlipper_Left = new AdvancedModelRenderer(this, 59, 49);
+        this.BackFlipper_Left = new AdvancedModelBox(this, 59, 49);
         this.BackFlipper_Left.mirror = true;
         this.BackFlipper_Left.setRotationPoint(3.5F, 1.0F, 13.0F);
         this.BackFlipper_Left.addBox(-0.5F, 0.0F, -2.0F, 1, 10, 5, 0.0F);
         this.setRotateAngle(BackFlipper_Left, 0.5235987755982988F, 0.0F, -1.2217304763960306F);
-        this.Teeth = new AdvancedModelRenderer(this, 0, 51);
+        this.Teeth = new AdvancedModelBox(this, 0, 51);
         this.Teeth.mirror = true;
         this.Teeth.setRotationPoint(0.0F, 0.4F, 0.0F);
         this.Teeth.addBox(-2.0F, 1.6F, -12.0F, 4, 1, 10, 0.0F);
-        this.Neck = new AdvancedModelRenderer(this, 29, 50);
+        this.Neck = new AdvancedModelBox(this, 29, 50);
         this.Neck.mirror = true;
         this.Neck.setRotationPoint(0.0F, 0.0F, -3.0F);
         this.Neck.addBox(-2.5F, -3.0F, -10.0F, 5, 6, 8, 0.0F);
-        this.UpperBody = new AdvancedModelRenderer(this, 30, 35);
+        this.UpperBody = new AdvancedModelBox(this, 30, 35);
         this.UpperBody.mirror = true;
         this.UpperBody.setRotationPoint(0.0F, -0.5F, 0.3F);
         this.UpperBody.addBox(-4.0F, -4.0F, -6.0F, 8, 8, 6, 0.0F);
         this.setRotateAngle(UpperBody, 0.045553093477052F, 0.0F, 0.0F);
-        this.Tail2 = new AdvancedModelRenderer(this, 84, 2);
+        this.Tail2 = new AdvancedModelBox(this, 84, 2);
         this.Tail2.mirror = true;
         this.Tail2.setRotationPoint(0.0F, -0.5F, 7.0F);
         this.Tail2.addBox(-1.5F, -2.0F, 0.0F, 3, 4, 6, 0.0F);
-        this.FrontFlipper_Right = new AdvancedModelRenderer(this, 72, 45);
+        this.FrontFlipper_Right = new AdvancedModelBox(this, 72, 45);
         this.FrontFlipper_Right.setRotationPoint(-3.5F, 2.0F, -3.0F);
         this.FrontFlipper_Right.addBox(-0.5F, 0.0F, -3.0F, 1, 12, 6, 0.0F);
         this.setRotateAngle(FrontFlipper_Right, 0.17453292519943295F, 0.0F, 1.2217304763960306F);
-        this.JawTop = new AdvancedModelRenderer(this, 0, 12);
+        this.JawTop = new AdvancedModelBox(this, 0, 12);
         this.JawTop.mirror = true;
         this.JawTop.setRotationPoint(0.0F, 0.0F, -6.5F);
         this.JawTop.addBox(-2.0F, -1.0F, -12.0F, 4, 3, 12, 0.0F);
@@ -116,17 +118,25 @@ public class ModelLiopleurodon extends ModelPrehistoric {
     }
 
     @Override
-    public void render(Entity entity, float f, float f1, float f2, float f3, float f4, float f5) {
-        animate((IAnimatedEntity) entity, f, f1, f2, f3, f4, f5);
-        this.LowerBody.render(f5);
+    public Iterable<BasicModelPart> parts() {
+        return null;
+    }
+
+    @Override
+    public Iterable<AdvancedModelBox> getAllParts() {
+        return null;
+    }
+
+    @Override
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        this.LowerBody.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         EntityPrehistoric prehistoric = (EntityPrehistoric) entity;
         animator.update(entity);
         blockMovement(f, f1, f2, f3, f4, f5, (Entity) entity);
-        this.resetToDefaultPose();
-        setRotationAngles(f, f1, f2, f3, f4, f5, (Entity) entity);
+
         animator.setAnimation(prehistoric.SPEAK_ANIMATION);
         animator.startKeyframe(10);
         ModelUtils.rotate(animator, JawBottomBase, 15, 0, 0);
@@ -163,12 +173,13 @@ public class ModelLiopleurodon extends ModelPrehistoric {
     }
 
     @Override
-    public void setRotationAngles(float f, float f1, float f2, float f3, float f4, float f5, Entity entity) {
-        AdvancedModelRenderer[] tailParts = {this.Tail, this.Tail1, this.Tail2};
-        AdvancedModelRenderer[] neckParts = {this.Neck, this.Head};
-        if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isAIDisabled()) {
+    public void setupAnim(Entity entity, float f, float f1, float f2, float f3, float f4) {
+        AdvancedModelBox[] tailParts = {this.Tail, this.Tail1, this.Tail2};
+        AdvancedModelBox[] neckParts = {this.Neck, this.Head};
+        if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isNoAi()) {
             return;
         }
+        resetToDefaultPose();
         if (entity.getPassengers().isEmpty()) {
             ModelUtils.faceTargetMod(Neck, f3, f4, 0.5F);
             ModelUtils.faceTargetMod(Head, f3, f4, 0.5F);
@@ -199,5 +210,6 @@ public class ModelLiopleurodon extends ModelPrehistoric {
         this.flap(BackFlipper_Right, speed2, 0.6F, false, 0, 0, f, f1);
         this.flap(BackFlipper_Left, speed2, 0.6F, true, 0, 0, f, f1);
         ((EntityPrehistoric) entity).chainBuffer.applyChainSwingBuffer(tailParts);
+        animate((IAnimatedEntity) entity, f, f1, f2, f3, f4, 1f);
     }
 }

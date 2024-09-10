@@ -3,42 +3,44 @@ package fossilsarcheology.server.entity.prehistoric;
 import com.google.common.base.Predicate;
 import fossilsarcheology.client.sound.FASoundRegistry;
 import fossilsarcheology.server.entity.ai.*;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.ai.EntityAISit;
-import net.minecraft.entity.ai.EntityAISwimming;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
-import net.minecraft.init.Items;
-import net.minecraft.init.MobEffects;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.datasync.DataParameter;
-import net.minecraft.network.datasync.DataSerializers;
-import net.minecraft.network.datasync.EntityDataManager;
-import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
-import net.minecraftforge.common.IShearable;
+import io.github.fabricators_of_create.porting_lib.extensions.extensions.IShearable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.loot.LootTable;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.List;
 
 public class EntityMammoth extends EntityPrehistoricFlocking implements IShearable {
 
-    private static final DataParameter<Boolean> SHEARED = EntityDataManager.createKey(EntityMammoth.class, DataSerializers.BOOLEAN);
-    private static final PotionEffect BIOME_EFFECT = new PotionEffect(MobEffects.WEAKNESS, 60, 1);
+    private static final EntityDataAccessor<Boolean> SHEARED = SynchedEntityData.defineId(EntityMammoth.class, EntityDataSerializers.BOOLEAN);
+    private static final MobEffectInstance BIOME_EFFECT = new MobEffectInstance(MobEffects.WEAKNESS, 60, 1);
     protected boolean isSheared;
     private int eatGrassTimes = 0;
 
-    public EntityMammoth(World world) {
+    public EntityMammoth(Level world) {
         super(world, PrehistoricEntityType.MAMMOTH, 2, 12, 10, 66, 0.2, 0.25, 0, 10);
         this.setActualSize(1.2F, 0.7F);
         this.pediaScale = 60F;
@@ -53,32 +55,32 @@ public class EntityMammoth extends EntityPrehistoricFlocking implements IShearab
     }
 
     public void initEntityAI() {
-        this.tasks.addTask(0, new DinoAIFleeBattle(this, 1.0D));
-        this.tasks.addTask(1, new DinoMeleeAttackAI(this, 1.0D, false));
-        this.tasks.addTask(1, new EntityAISwimming(this));
-        this.tasks.addTask(2, this.aiSit = new EntityAISit(this));
-        this.tasks.addTask(3, new DinoAIFlockWander(this));
-        this.tasks.addTask(3, new DinoAIEatFeedersAndBlocks(this));
-        this.targetTasks.addTask(0, new DinoAIEatItems(this));
-        this.tasks.addTask(4, new DinoAIRiding(this, 1.0F));
-        this.tasks.addTask(5, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
-        this.tasks.addTask(8, new DinoAIWatchClosest(this, EntityPlayer.class, 8.0F));
-        this.tasks.addTask(8, new DinoAILookIdle(this));
-        this.targetTasks.addTask(1, new DinoAIOwnerHurtByTarget(this));
-        this.targetTasks.addTask(2, new DinoAIOwnerHurtTarget(this));
-        this.targetTasks.addTask(3, new DinoAIHurtByTarget(this));
-        this.targetTasks.addTask(4, new DinoAIHunt(this, EntityLivingBase.class, true, (Predicate<Entity>) entity -> entity instanceof EntityLivingBase));
+        this.goalSelector.addGoal(0, new DinoAIFleeBattle(this, 1.0D));
+        this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.0D, false));
+        this.goalSelector.addGoal(1, new FloatGoal(this));
+        this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
+        this.goalSelector.addGoal(3, new DinoAIFlockWander(this));
+        this.goalSelector.addGoal(3, new DinoAIEatFeedersAndBlocks(this));
+        this.targetSelector.addGoal(0, new DinoAIEatItems(this));
+        this.goalSelector.addGoal(4, new DinoAIRiding(this, 1.0F));
+        this.goalSelector.addGoal(5, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
+        this.goalSelector.addGoal(8, new DinoAIWatchClosest(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(8, new DinoAILookIdle(this));
+        this.targetSelector.addGoal(1, new DinoAIOwnerHurtByTarget(this));
+        this.targetSelector.addGoal(2, new DinoAIOwnerHurtTarget(this));
+        this.targetSelector.addGoal(3, new DinoAIHurtByTarget(this));
+        this.targetSelector.addGoal(4, new DinoAIHunt(this, LivingEntity.class, true, (Predicate<Entity>) entity -> entity instanceof LivingEntity));
     }
 
     @Nullable
-    protected ResourceLocation getLootTable() {
-        return PrehistoricEntityType.MAMMOTH_LOOT;
+    protected ResourceKey<LootTable> getDefaultLootTable() {
+        return ResourceKey.create(Registries.LOOT_TABLE, PrehistoricEntityType.MAMMOTH_LOOT);
     }
 
-
-    protected void entityInit() {
-        super.entityInit();
-        this.dataManager.register(SHEARED, false);
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(SHEARED, false);
     }
 
     @Override
@@ -91,21 +93,20 @@ public class EntityMammoth extends EntityPrehistoricFlocking implements IShearab
         return 35;
     }
 
-
     @Override
-    public boolean isShearable(ItemStack item, IBlockAccess world, BlockPos pos) {
-        return !this.isSheared() && !this.isChild() && !this.isSkeleton();
+    public boolean isShearable(ItemStack item, Level world, BlockPos pos) {
+        return !this.isSheared() && !this.isBaby() && !this.isSkeleton();
     }
 
     @Override
-    public ArrayList<ItemStack> onSheared(ItemStack item, IBlockAccess world, BlockPos pos, int fortune) {
+    public List<ItemStack> onSheared(Player player, ItemStack item, Level world, BlockPos pos, int fortune) {
         ArrayList var7 = new ArrayList();
-        int var8 = 1 + this.rand.nextInt(20);
+        int var8 = 1 + this.random.nextInt(20);
         for (int var9 = 0; var9 < var8; ++var9) {
-            var7.add(new ItemStack(Blocks.WOOL, 1, 12));
+            var7.add(new ItemStack(Blocks.BROWN_WOOL, 1));
         }
         this.setSheared(true);
-        this.playSound(SoundEvents.ENTITY_SHEEP_SHEAR, 1.0F, 1.0F);
+        this.playSound(SoundEvents.SHEEP_SHEAR, 1.0F, 1.0F);
         return var7;
     }
 
@@ -115,7 +116,7 @@ public class EntityMammoth extends EntityPrehistoricFlocking implements IShearab
             return "fossil:textures/model/" + type.toString().toLowerCase() + "_0/" + type.toString().toLowerCase() + "_skeleton.png";
         }
         String toggle = this.hasFeatherToggle ? !this.featherToggle ? "feathered/" : "scaled/" : "";
-        String gender = this.isChild() ? "_baby" : this.getGender() == 0 ? "_female" : "_male";
+        String gender = this.isBaby() ? "_baby" : this.getGender() == 0 ? "_female" : "_male";
         String sleeping = !this.isSleeping() ? this.isActuallyWeak() ? "_sleeping" : "" : "_sleeping";
         String toggleList = this.hasFeatherToggle ? !this.featherToggle ? "_feathered" : "_scaled" : "";
         return "fossil:textures/model/" + type.toString().toLowerCase() + "_0/" + toggle + type.toString().toLowerCase() + gender + toggleList + sleeping + (this.isSheared() ? "_sheared" : "") + ".png";
@@ -126,17 +127,17 @@ public class EntityMammoth extends EntityPrehistoricFlocking implements IShearab
     }
 
     @Override
-    public void writeEntityToNBT(NBTTagCompound var1) {
-        super.writeEntityToNBT(var1);
-        var1.setInteger("GrassTicks", this.eatGrassTimes);
-        var1.setBoolean("Sheared", this.isSheared());
+    public void addAdditionalSaveData(CompoundTag var1) {
+        super.addAdditionalSaveData(var1);
+        var1.putInt("GrassTicks", this.eatGrassTimes);
+        var1.putBoolean("Sheared", this.isSheared());
     }
 
     @Override
-    public void readEntityFromNBT(NBTTagCompound var1) {
-        super.readEntityFromNBT(var1);
+    public void readAdditionalSaveData(CompoundTag var1) {
+        super.readAdditionalSaveData(var1);
         this.setSheared(var1.getBoolean("Sheared"));
-        this.eatGrassTimes = var1.getInteger("GrassTicks");
+        this.eatGrassTimes = var1.getInt("GrassTicks");
     }
 
     @Override
@@ -152,18 +153,18 @@ public class EntityMammoth extends EntityPrehistoricFlocking implements IShearab
     }
 
     @Override
-    public void onLivingUpdate() {
-        int i = MathHelper.floor(this.posX);
-        int j = MathHelper.floor(this.posY);
-        int k = MathHelper.floor(this.posZ);
-        if (!this.isPotionActive(MobEffects.WEAKNESS) && this.world.getBiome(new BlockPos(i, 0, k)).getTemperature(new BlockPos(i, j, k)) > 1.0 && !this.isSheared() && !this.isSkeleton()) {
-            this.addPotionEffect(BIOME_EFFECT);
+    public void tick() {
+        int i = Mth.floor(this.xo);
+        int j = Mth.floor(this.yo);
+        int k = Mth.floor(this.zo);
+        if (!this.hasEffect(MobEffects.WEAKNESS) && this.level().getBiome(new BlockPos(i, 0, k)).value().getBaseTemperature() > 1.0 && !this.isSheared() && !this.isSkeleton()) {
+            this.addEffect(BIOME_EFFECT);
         }
-        if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 17 && this.getAttackTarget() != null) {
+        if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 17 && this.getTarget() != null) {
             doAttack();
             doAttackKnockback(2F);
         }
-        super.onLivingUpdate();
+        super.tick();
     }
 
     @Override
@@ -247,7 +248,7 @@ public class EntityMammoth extends EntityPrehistoricFlocking implements IShearab
     }
 
     @Override
-    public boolean attackEntityAsMob(Entity entity) {
+    public boolean doHurtTarget(Entity entity) {
         if (this.getAnimation() != ATTACK_ANIMATION) {
             this.setAnimation(ATTACK_ANIMATION);
         }
@@ -260,8 +261,8 @@ public class EntityMammoth extends EntityPrehistoricFlocking implements IShearab
     }
 
     public boolean isSheared() {
-        if (world.isRemote) {
-            boolean isStanding = this.dataManager.get(SHEARED);
+        if (level().isClientSide) {
+            boolean isStanding = this.entityData.get(SHEARED);
             this.isSheared = isStanding;
             return isStanding;
         }
@@ -270,8 +271,8 @@ public class EntityMammoth extends EntityPrehistoricFlocking implements IShearab
     }
 
     public void setSheared(boolean sheared) {
-        this.dataManager.set(SHEARED, sheared);
-        if (!world.isRemote) {
+        this.entityData.set(SHEARED, sheared);
+        if (!level().isClientSide) {
             this.isSheared = sheared;
         }
     }

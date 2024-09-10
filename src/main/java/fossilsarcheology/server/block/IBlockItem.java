@@ -1,8 +1,8 @@
 package fossilsarcheology.server.block;
 
-import net.minecraft.block.Block;
-import net.minecraft.item.ItemBlock;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.block.Block;
 
 public interface IBlockItem {
-    ItemBlock getItemBlock(Block block);
+    BlockItem getBlockItem(Block block);
 }

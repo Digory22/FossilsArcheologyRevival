@@ -1,17 +1,12 @@
 package fossilsarcheology.server.entity.ai;
 
-import fossilsarcheology.Revival;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoricFlying;
-import net.minecraft.block.material.Material;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.ai.EntityAIBase;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RayTraceResult;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.phys.Vec3;
 
 
-public class DinoAIFindAirTarget extends EntityAIBase {
+public class DinoAIFindAirTarget extends Goal {
     private final EntityPrehistoricFlying prehistoric;
 
     public DinoAIFindAirTarget(EntityPrehistoricFlying prehistoric) {
@@ -19,21 +14,21 @@ public class DinoAIFindAirTarget extends EntityAIBase {
     }
 
     @Override
-    public boolean shouldExecute() {
+    public boolean canUse() {
         if (prehistoric != null) {
             if (!prehistoric.isFlying()) {
                 return false;
             }
-            if (prehistoric.isSitting()) {
+            if (prehistoric.isInSittingPose()) {
                 return false;
             }
-            if (prehistoric.isChild()) {
+            if (prehistoric.isBaby()) {
                 return false;
             }
             if (prehistoric.getOwner() != null && prehistoric.getPassengers().contains(prehistoric.getOwner())) {
                 return false;
             }
-            if (prehistoric.airTarget != null && (prehistoric.getDistanceSquared(new Vec3d(prehistoric.airTarget.getX(), prehistoric.posY, prehistoric.airTarget.getZ())) > 3 || EntityPrehistoricFlying.isTargetBlocked(prehistoric, new Vec3d(prehistoric.airTarget)))) {
+            if (prehistoric.airTarget != null && (prehistoric.distanceToSqr(new Vec3(prehistoric.airTarget.getX(), prehistoric.yo, prehistoric.airTarget.getZ())) > 3 || EntityPrehistoricFlying.isTargetBlocked(prehistoric, prehistoric.airTarget.getCenter()))) {
                 prehistoric.airTarget = null;
             }
 
@@ -54,30 +49,30 @@ public class DinoAIFindAirTarget extends EntityAIBase {
     }
 
     @Override
-    public boolean shouldContinueExecuting() {
-        return prehistoric.airTarget != null && !EntityPrehistoricFlying.isTargetBlocked(prehistoric, new Vec3d(prehistoric.airTarget));
+    public boolean canContinueToUse() {
+        return prehistoric.airTarget != null && !EntityPrehistoricFlying.isTargetBlocked(prehistoric, prehistoric.airTarget.getCenter());
     }
 
     public BlockPos findAirTarget() {
-        if (prehistoric.canSleep() && !prehistoric.isOverWater()) {
+        if (prehistoric.canSleep() && !prehistoric.isInWaterOrRain()) {
             for (int i = 0; i < 10; i++) {
                 BlockPos pos = EntityPrehistoricFlying.getBlockInView(prehistoric);
-                if (pos != null && prehistoric.world.getBlockState(pos).getMaterial() == Material.AIR && !EntityPrehistoricFlying.isTargetBlocked(prehistoric, new Vec3d(pos))) {
-                    while (prehistoric.world.getBlockState(pos).getMaterial() == Material.AIR && pos.getY() > 3) {
-                        pos = pos.down();
+                if (pos != null && prehistoric.level().getBlockState(pos).isAir() && !EntityPrehistoricFlying.isTargetBlocked(prehistoric, (pos.getCenter()))) {
+                    while (prehistoric.level().getBlockState(pos).isAir() && pos.getY() > 3) {
+                        pos = pos.below();
                     }
-                    return pos.up();
+                    return pos.above();
                 }
             }
         }
-        if (prehistoric.getAttackTarget() == null) {
+        if (prehistoric.getTarget() == null) {
             return prehistoric.generateAirTarget();
         } else {
-            BlockPos pos = new BlockPos((int) prehistoric.getAttackTarget().posX, (int) prehistoric.getAttackTarget().posY, (int) prehistoric.getAttackTarget().posZ);
-            if (prehistoric.world.getBlockState(pos).getMaterial() == Material.AIR) {
+            BlockPos pos = new BlockPos((int) prehistoric.getTarget().xo, (int) prehistoric.getTarget().yo, (int) prehistoric.getTarget().zo);
+            if (prehistoric.level().getBlockState(pos).isAir()) {
                 return pos;
             }
         }
-        return prehistoric.getPosition();
+        return prehistoric.blockPosition();
     }
 }

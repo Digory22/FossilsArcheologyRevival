@@ -1,55 +1,55 @@
 package fossilsarcheology.client.render.entity;
 
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.vertex.PoseStack;
 import fossilsarcheology.server.entity.prehistoric.EntityMeganeura;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoricSwimming;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.ModelBase;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.entity.RenderLiving;
-import net.minecraft.entity.monster.EntityShulker;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
+import org.joml.AxisAngle4f;
+import org.joml.Quaternionf;
 
 import java.util.Map;
 
-public class RenderMeganeura extends RenderPrehistoric {
-
-
-    public RenderMeganeura(ModelBase model) {
-        super(model);
+public class RenderMeganeura extends RenderPrehistoric<EntityMeganeura> {
+    public RenderMeganeura(EntityRendererProvider.Context ctx, EntityModel<EntityMeganeura> model) {
+        super(ctx, model);
     }
 
-    protected void applyRotations(EntityPrehistoric prehistoric, float ageInTicks, float rotationYaw, float partialTicks) {
-        super.applyRotations(prehistoric, ageInTicks, rotationYaw, partialTicks);
-        EntityMeganeura entityLiving = (EntityMeganeura) prehistoric;
+    @Override
+    protected void setupRotations(EntityMeganeura Mob, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale) {
+        super.setupRotations(Mob, poseStack, bob, yBodyRot, partialTick, scale);
 
-        switch (entityLiving.getAttachmentFacing()) {
+        switch (Mob.getAttachmentFacing()) {
             case DOWN:
             default:
                 break;
             case EAST:
-                GlStateManager.translate(0.25F, 0.5F, 0.0F);
-                GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotate(90.0F, 0.0F, 0.0F, 1.0F);
+                poseStack.translate(0.25F, 0.5F, 0.0F);
+                poseStack.mulPose(new Quaternionf(new AxisAngle4f(90.0F, 1.0F, 0.0F, 0.0F)));
+                poseStack.mulPose(new Quaternionf(new AxisAngle4f(90.0F, 0.0F, 0.0F, 1.0F)));
                 break;
             case WEST:
-                GlStateManager.translate(-0.25F, 0.5F, 0.0F);
-                GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotate(-90.0F, 0.0F, 0.0F, 1.0F);
+                poseStack.translate(-0.25F, 0.5F, 0.0F);
+                poseStack.mulPose(new Quaternionf(new AxisAngle4f(90.0F, 1.0F, 0.0F, 0.0F)));
+                poseStack.mulPose(new Quaternionf(new AxisAngle4f(-90.0F, 0.0F, 0.0F, 1.0F)));
                 break;
             case NORTH:
-                GlStateManager.translate(0.0F, 0.5F, -0.25F);
-                GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
+                poseStack.translate(0.0F, 0.5F, -0.25F);
+                poseStack.mulPose(new Quaternionf(new AxisAngle4f(90.0F, 1.0F, 0.0F, 0.0F)));
                 break;
             case SOUTH:
-                GlStateManager.translate(0.0F, 0.5F, 0.25F);
-                GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
+                poseStack.translate(0.0F, 0.5F, 0.25F);
+                poseStack.mulPose(new Quaternionf(new AxisAngle4f(90.0F, 1.0F, 0.0F, 0.0F)));
+                poseStack.mulPose(new Quaternionf(new AxisAngle4f(180.0F, 0.0F, 0.0F, 1.0F)));
                 break;
             case UP:
-                GlStateManager.translate(0.0F, 0.5F, 0.0F);
-                GlStateManager.rotate(180.0F, 1.0F, 0.0F, 0.0F);
+                poseStack.translate(0.0F, 0.5F, 0.0F);
+                poseStack.mulPose(new Quaternionf(new AxisAngle4f(180.0F, 1.0F, 0.0F, 0.0F)));
         }
     }
 

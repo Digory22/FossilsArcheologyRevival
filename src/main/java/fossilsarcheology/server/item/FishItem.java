@@ -3,38 +3,38 @@ package fossilsarcheology.server.item;
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.entity.EntityFishBase;
 import fossilsarcheology.server.entity.prehistoric.PrehistoricEntityType;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.util.EnumActionResult;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
 
-public class FishItem extends PrehistoricEntityItem implements DefaultRenderedItem {
+public class FishItem extends PrehistoricItemEntity implements DefaultRenderedItem {
     public final boolean isEggs;
 
     public FishItem(PrehistoricEntityType type, boolean isEggs) {
-        super(isEggs ? "egg" : "fish", type);
-        this.setHasSubtypes(true);
-        this.setMaxDamage(0);
-        this.maxStackSize = 1;
+        super(isEggs ? "egg" : "fish", type, new Properties()
+            .component(DataComponents.MAX_STACK_SIZE, 1)
+        );
         this.isEggs = isEggs;
     }
 
-    public boolean spawnFish(World world, double x, double y, double z) {
+    public boolean spawnFish(Level world, double x, double y, double z) {
         Entity egg = type.invokeClass(world);
         if (egg != null) {
-            egg.setLocationAndAngles(x, y + 1, z, world.rand.nextFloat() * 360.0F, 0.0F);
+            egg.absMoveTo(x, y + 1, z, world.random.nextFloat() * 360.0F, 0.0F);
             if (egg instanceof EntityFishBase) {
                 EntityFishBase prehistoric = (EntityFishBase) egg;
                 if (this.isEggs) {
-                    prehistoric.setGrowingAge(-24000);
+                    prehistoric.setAge(-24000);
                 } else {
-                    prehistoric.setGrowingAge(12000);
+                    prehistoric.setAge(12000);
                 }
-                if (!world.isRemote) {
-                    world.spawnEntity(egg);
+                if (!world.isClientSide) {
+                    world.addFreshEntity(egg);
                 }
             }
         }
@@ -42,11 +42,15 @@ public class FishItem extends PrehistoricEntityItem implements DefaultRenderedIt
     }
 
     @Override
-    public EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos pos, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
+    public InteractionResult useOn(UseOnContext context) {
+        Level world = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        Player player = context.getPlayer();
+        InteractionHand hand = context.getHand();
         boolean success = this.spawnFish(world, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-        if (success && !player.capabilities.isCreativeMode) {
-            player.getHeldItem(hand).shrink(1);
+        if (success && !player.isCreative()) {
+            player.getItemInHand(hand).shrink(1);
         }
-        return success ? EnumActionResult.SUCCESS : EnumActionResult.FAIL;
+        return success ? InteractionResult.SUCCESS : InteractionResult.FAIL;
     }
 }

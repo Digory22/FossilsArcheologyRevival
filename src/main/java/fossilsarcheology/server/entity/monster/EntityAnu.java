@@ -3,80 +3,101 @@ package fossilsarcheology.server.entity.monster;
 import fossilsarcheology.Revival;
 import fossilsarcheology.client.sound.FASoundRegistry;
 import fossilsarcheology.server.block.FABlockRegistry;
+import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.entity.ai.AnuAIAttackOnCollide;
 import fossilsarcheology.server.entity.ai.AnuAIAvoidEntity;
 import fossilsarcheology.server.entity.ai.AnuAIFireballAttack;
 import fossilsarcheology.server.entity.utility.EntityAncientLightning;
 import fossilsarcheology.server.entity.utility.EntityAnuDead;
 import fossilsarcheology.server.entity.utility.FossilsPlayerProperties;
+import fossilsarcheology.server.fabric.EntityProperties;
 import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.world.gen.SpikesBlockWorldGen;
-import net.ilexiconn.llibrary.server.entity.EntityPropertiesHandler;
-import net.minecraft.entity.*;
-import net.minecraft.entity.ai.*;
-import net.minecraft.entity.monster.*;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.entity.projectile.EntityLargeFireball;
-import net.minecraft.init.Items;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.inventory.EntityEquipmentSlot;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemSword;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.datasync.DataParameter;
-import net.minecraft.network.datasync.DataSerializers;
-import net.minecraft.network.datasync.EntityDataManager;
-import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.EntitySelectors;
-import net.minecraft.util.EnumParticleTypes;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.text.TextComponentString;
-import net.minecraft.util.text.TextComponentTranslation;
-import net.minecraft.util.text.TextFormatting;
-import net.minecraft.world.BossInfo;
-import net.minecraft.world.BossInfoServer;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.World;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.entity.monster.Ghast;
+import net.minecraft.world.entity.monster.RangedAttackMob;
+import net.minecraft.world.entity.monster.WitherSkeleton;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.LargeFireball;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Optional;
 
-public class EntityAnu extends EntityMob implements IRangedAttackMob {
+public class EntityAnu extends PathfinderMob implements RangedAttackMob {
 
-    private static final DataParameter<Integer> ATTACK_MODE = EntityDataManager.createKey(EntityAnu.class, DataSerializers.VARINT);
+    private static final EntityDataAccessor<Integer> ATTACK_MODE = SynchedEntityData.defineId(EntityAnu.class, EntityDataSerializers.INT);
     public final int middleHealth = 400;
     public final int finalHealth = 200;
     // length of song in ticks
     public final int songLength = 4041;
-    private final BossInfoServer bossInfo = (BossInfoServer) (new BossInfoServer(new TextComponentString(TextFormatting.DARK_RED + this.getDisplayName().getFormattedText()), BossInfo.Color.RED, BossInfo.Overlay.PROGRESS)).setDarkenSky(true);
+    private final ServerBossEvent bossInfo = (ServerBossEvent) (new ServerBossEvent(this.getDisplayName().copy().withStyle(ChatFormatting.DARK_RED), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS))
+        .setDarkenScreen(true);
     public int allHealth = 600;
     public int songCounter = 0;
     public boolean isFlying;
     private BlockPos currentTarget;
 
-    public EntityAnu(World world) {
-        super(world);
-        this.setSize(1F, 1.8F);
-        this.tasks.addTask(0, new EntityAISwimming(this));
-        this.tasks.addTask(5, new EntityAIWander(this, 1.0D));
-        this.tasks.addTask(6, new EntityAIWatchClosest(this, EntityLivingBase.class, 8.0F));
-        this.tasks.addTask(6, new EntityAILookIdle(this));
-        this.targetTasks.addTask(1, new EntityAIHurtByTarget(this, false));
-        AnuAIAvoidEntity aiFear = new AnuAIAvoidEntity(this, EntityPlayer.class, 5.0F, 0.8D, 1.33D);
-        this.tasks.addTask(4, aiFear);
+    public EntityAnu(Level world) {
+        super(FAEntityRegistry.getSingleTypeFromClass(EntityAnu.class), world);
+        //this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(5, new RandomStrollGoal(this, 1.0D));
+        this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, LivingEntity.class, 8.0F));
+        this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        AnuAIAvoidEntity aiFear = new AnuAIAvoidEntity(this, Player.class, 5.0F, 0.8D, 1.33D);
+        this.goalSelector.addGoal(4, aiFear);
         AnuAIFireballAttack aiFireballAttack = new AnuAIFireballAttack(this, 1.0D, 10, 20, 15.0F);
-        this.tasks.addTask(5, aiFireballAttack);
-        AnuAIAttackOnCollide aiAttackOnCollide = new AnuAIAttackOnCollide(this, EntityPlayer.class, 1.2D, false);
-        this.tasks.addTask(5, aiAttackOnCollide);
-        this.targetTasks.addTask(1, new EntityAIHurtByTarget(this, false));
-        this.targetTasks.addTask(2, new EntityAINearestAttackableTarget(this, EntityPlayer.class, true));
-        this.isImmuneToFire = true;
-        this.experienceValue = 50;
+        this.goalSelector.addGoal(5, aiFireballAttack);
+        AnuAIAttackOnCollide aiAttackOnCollide = new AnuAIAttackOnCollide(this, Player.class, 1.2D, false);
+        this.goalSelector.addGoal(5, aiAttackOnCollide);
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal(this, Player.class, true));
+    }
+
+    @Override
+    protected int getBaseExperienceReward() {
+        return 50;
     }
 
     public void setFlying(boolean state) {
@@ -84,24 +105,29 @@ public class EntityAnu extends EntityMob implements IRangedAttackMob {
     }
 
     @Override
-    public boolean isAIDisabled() {
+    public boolean isNoAi() {
+        return false;
+    }
+
+    public static AttributeSupplier.Builder createAnuAttributes() {
+        return PathfinderMob.createMobAttributes()
+            .add(Attributes.FOLLOW_RANGE, 40)
+            .add(Attributes.MAX_HEALTH, 600)
+            .add(Attributes.MOVEMENT_SPEED, 0.35);
+    }
+
+    @Override
+    public boolean isPickable() {
         return false;
     }
 
     @Override
-    protected void applyEntityAttributes() {
-        super.applyEntityAttributes();
-        this.getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE).setBaseValue(40.0D);
-        this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(600D);
-        this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.35D);
-    }
-
-    @Override
-    public boolean isNonBoss() {
+    public boolean addEffect(MobEffectInstance effectInstance, @Nullable Entity entity) {
         return false;
     }
 
-    public void addPotionEffect(PotionEffect potioneffectIn) {
+    @Override
+    public void forceAddEffect(MobEffectInstance instance, @Nullable Entity entity) {
     }
 
     @Override
@@ -115,55 +141,55 @@ public class EntityAnu extends EntityMob implements IRangedAttackMob {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ENTITY_ITEM_BREAK;
+        return SoundEvents.ITEM_BREAK;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ENTITY_IRONGOLEM_DEATH;
+        return SoundEvents.IRON_GOLEM_DEATH;
     }
 
     @Override
-    public boolean attackEntityFrom(DamageSource damageSource, float var2) {
-        Entity targetEntity = damageSource.getTrueSource();
+    public boolean hurt(DamageSource damageSource, float var2) {
+        Entity targetEntity = damageSource.getDirectEntity();
 
-        AxisAlignedBB chatDistance = this.getEntityBoundingBox().expand(30.0D, 30.0D, 30.0D);
+        AABB chatDistance = this.getAttackBoundingBox().inflate(30.0D, 30.0D, 30.0D);
 
-        if (targetEntity instanceof EntityGhast) {
+        if (targetEntity instanceof Ghast) {
             return false;
         } else {
-            if (targetEntity instanceof EntityPlayer) {
+            if (targetEntity instanceof Player) {
 
-                if (this.getRNG().nextInt(10) == 0) {
+                if (this.getRandom().nextInt(10) == 0) {
                     if (var2 != 0) {
-                        ItemStack itemstack = ((EntityPlayer) targetEntity).inventory.getCurrentItem();
+                        ItemStack itemstack = ((Player) targetEntity).getUseItem();
 
                         if (itemstack != null) {
-                            if (itemstack.getItem() != null) {
+                            if (!itemstack.isEmpty()) {
                                 if (itemstack.getItem() == FAItemRegistry.ANCIENT_SWORD) {
 
-                                    if (this.world.isRemote) {
-                                        ((EntityPlayer) targetEntity).sendStatusMessage(new TextComponentTranslation("anu.mySword"), false);
+                                    if (this.level().isClientSide) {
+                                        ((Player) targetEntity).displayClientMessage(Component.translatable("anu.mySword"), false);
                                     }
 
-                                    return super.attackEntityFrom(damageSource, var2);
+                                    return super.hurt(damageSource, var2);
                                 }
 
-                                if (itemstack.getItem() != FAItemRegistry.ANCIENT_SWORD && itemstack.getItem() instanceof ItemSword) {
+                                if (itemstack.getItem() != FAItemRegistry.ANCIENT_SWORD && itemstack.getItem() instanceof SwordItem) {
 
-                                    if (this.world.isRemote) {
-                                        ((EntityPlayer) targetEntity).sendStatusMessage(new TextComponentTranslation("anu.draw"), false);
+                                    if (this.level().isClientSide) {
+                                        ((Player) targetEntity).displayClientMessage(Component.translatable("anu.draw"), false);
                                     }
 
-                                    return super.attackEntityFrom(damageSource, var2);
+                                    return super.hurt(damageSource, var2);
                                 }
 
-                                if (damageSource.damageType.equals("arrow")) {
-                                    if (this.world.isRemote) {
-                                        ((EntityPlayer) targetEntity).sendStatusMessage(new TextComponentTranslation("anu.coward"), false);
+                                if (damageSource.is(DamageTypeTags.IS_PROJECTILE)) {
+                                    if (this.level().isClientSide) {
+                                        ((Player) targetEntity).displayClientMessage(Component.translatable("anu.coward"), false);
                                     }
 
-                                    return super.attackEntityFrom(damageSource, var2);
+                                    return super.hurt(damageSource, var2);
                                 } else {
 
                                 }
@@ -174,86 +200,87 @@ public class EntityAnu extends EntityMob implements IRangedAttackMob {
             }
         }
 
-        return super.attackEntityFrom(damageSource, var2);
+        return super.hurt(damageSource, var2);
     }
 
     @Override
-    public void updateAITasks() {
+    public void customServerAiStep() {
         if (this.getAttackMode() == 2 || this.getAttackMode() == 1) {
-            if (this.ticksExisted % 20 == 0) {
+            if (this.tickCount % 20 == 0) {
                 this.heal(2.0F);
             }
         }
-        super.updateAITasks();
+        super.customServerAiStep();
     }
 
     protected Entity findPlayerToAttack() {
-        EntityPlayer entityplayer = this.world.getClosestPlayerToEntity(this, 16.0D);
+        Player Player = this.level().getNearestPlayer(this, 16.0D);
 
-        if (entityplayer != null && this.canEntityBeSeen(entityplayer) && world.isRemote) {
-            if (this.getRNG().nextInt(1) == 0) {
-                entityplayer.sendStatusMessage(new TextComponentTranslation("anu.hello"), false);
+        if (Player != null && this.hasLineOfSight(Player) && level().isClientSide) {
+            if (this.getRandom().nextInt(1) == 0) {
+                Player.displayClientMessage(Component.translatable("anu.hello"), false);
             } else {
-                entityplayer.sendStatusMessage(new TextComponentTranslation("anu.fewBeaten"), false);
+                Player.displayClientMessage(Component.translatable("anu.fewBeaten"), false);
             }
 
             // super.findPlayerToAttack();
-            return entityplayer;
+            return Player;
         }
 
         return null;
     }
 
     @Override
-    public void onDeath(DamageSource dmg) {
-        EntityAnuDead entity = new EntityAnuDead(this.world);
-        entity.setLocationAndAngles(this.posX, this.posY, this.posZ, this.rotationYaw, this.rotationPitch);
-        if (!this.world.isRemote) {
-            this.world.spawnEntity(entity);
+    public void die(DamageSource dmg) {
+        EntityAnuDead entity = new EntityAnuDead(this.level());
+        entity.absMoveTo(this.xo, this.yo, this.zo, this.getYRot(), this.getXRot());
+        if (!this.level().isClientSide) {
+            this.level().addFreshEntity(entity);
         }
         unlockDimensionAbilities();
         entity.setHealth(0F);
-        EntityPlayer player = this.world.getClosestPlayerToEntity(this, 50);
-        if (player != null && world.isRemote) {
-            player.sendStatusMessage(new TextComponentTranslation("anu.no"), false);
+        Player player = this.level().getNearestPlayer(this, 50);
+        if (player != null && level().isClientSide) {
+            player.displayClientMessage(Component.translatable("anu.no"), false);
         }
-        super.onDeath(dmg);
+        super.die(dmg);
     }
 
     @Override
-    public void fall(float distance, float damageMultiplier) {
+    protected int calculateFallDamage(float fallDistance, float damageMultiplier) {
+        return 0;
     }
 
     @Override
-    public boolean attackEntityAsMob(Entity entity) {
-        if (this.getRNG().nextInt(4) == 0) {
-            this.world.addWeatherEffect(new EntityAncientLightning(this.world, entity.posX, entity.posY, entity.posZ));
+    public boolean doHurtTarget(Entity entity) {
+        if (this.getRandom().nextInt(4) == 0) {
+            this.level().addFreshEntity(new EntityAncientLightning(this.level(), entity.xo, entity.yo, entity.zo));
         }
-        return super.attackEntityAsMob(entity);
+        return super.doHurtTarget(entity);
     }
 
-    public void spawnMobs(EntityLiving entity) {
-        if (!this.world.isRemote) {
-            entity.setLocationAndAngles(this.posX + this.getRNG().nextInt(4), this.posY, this.posZ + this.getRNG().nextInt(4), this.rotationYaw, this.rotationPitch);
-            this.world.spawnEntity(entity);
-            if (entity instanceof EntitySkeleton) {
-                this.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+    public void spawnMobs(Mob entity) {
+        if (!this.level().isClientSide) {
+            entity.absMoveTo(this.xo + this.getRandom().nextInt(4), this.yo, this.zo + this.getRandom().nextInt(4), this.getYRot(), this.getXRot());
+            this.level().addFreshEntity(entity);
+            if (entity instanceof AbstractSkeleton) {
+                this.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOW));
             }
             if (entity instanceof EntitySentryPigman) {
-                this.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+                this.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
             }
 
         }
     }
 
     @Override
-    protected void dropFewItems(boolean par1, int par2) {
-        this.dropItem(FAItemRegistry.ANCIENT_KEY, 1);
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
+        this.spawnAtLocation(FAItemRegistry.ANCIENT_KEY, 1);
     }
 
     @Override
-    public void onLivingUpdate() {
-        this.bossInfo.setPercent(this.getHealth() / this.getMaxHealth());
+    public void tick() {
+        this.bossInfo.setProgress(this.getHealth() / this.getMaxHealth());
         if (songCounter < songLength) {
             songCounter++;
         }
@@ -263,33 +290,33 @@ public class EntityAnu extends EntityMob implements IRangedAttackMob {
         if (songCounter == 1) {
             Revival.PROXY.playSound(FASoundRegistry.MUSIC_ANU);
         }
-        if (this.isDead) {
+        if (this.isDeadOrDying()) {
             Revival.PROXY.stopSound(FASoundRegistry.MUSIC_ANU);
         }
-        if (this.attackingPlayer != null) {
-            if (this.attackingPlayer.isDead) {
+        if (this.getTarget() != null) {
+            if (this.getTarget().isDeadOrDying()) {
                 Revival.PROXY.stopSound(FASoundRegistry.MUSIC_ANU);
             }
         }
-        super.onLivingUpdate();
-        if (this.getAttackMode() == 1 && !this.onGround && this.motionY < 0.0D) {
-            this.motionY *= 0.6D;
+        super.tick();
+        if (this.getAttackMode() == 1 && !this.onGround() && this.getDeltaMovement().y < 0.0D) {
+            this.setDeltaMovement(this.getDeltaMovement().multiply(1, 0.6, 1));
         }
         if (this.getAttackMode() == 1) {
-            if (!world.isRemote) {
+            if (!level().isClientSide) {
                 setFlying(true);
                 if (!this.checkGround()) {
                     flyAround();
                 }
-                if (getAttackTarget() != null && world.getHeight(new BlockPos(this)).getY() > 10) {
-                    currentTarget = new BlockPos((int) getAttackTarget().posX + rand.nextInt(20) - rand.nextInt(10), (int) ((int) getAttackTarget().posY + getAttackTarget().getEyeHeight()) + rand.nextInt(20) - rand.nextInt(10), (int) getAttackTarget().posZ + rand.nextInt(40) - rand.nextInt(10));
+                if (getTarget() != null && level().getHeightmapPos(Heightmap.Types.WORLD_SURFACE, this.blockPosition()).getY() > 10) {
+                    currentTarget = new BlockPos((int) getTarget().xo + random.nextInt(20) - random.nextInt(10), (int) ((int) getTarget().yo + getTarget().getEyeHeight()) + random.nextInt(20) - random.nextInt(10), (int) getTarget().zo + random.nextInt(40) - random.nextInt(10));
                     setFlying(false);
                     flyTowardsTarget();
                 }
-                if (world.getClosestPlayerToEntity(this, 100) != null && this.ticksExisted % 100 == 0) {
-                    EntityPlayer player = world.getClosestPlayerToEntity(this, 100);
-                    if (this.getEntitySenses().canSee(player) && !player.isCreative()) {
-                        this.attackEntityWithRangedAttack(player, 1.0F);
+                if (level().getNearestPlayer(this, 100) != null && this.tickCount % 100 == 0) {
+                    Player player = level().getNearestPlayer(this, 100);
+                    if (this.getSensing().hasLineOfSight(player) && !player.isCreative()) {
+                        this.performRangedAttack(player, 1.0F);
                     }
 
                 }
@@ -305,60 +332,65 @@ public class EntityAnu extends EntityMob implements IRangedAttackMob {
         if (this.getAttackMode() == 1) {
 
             for (int i = 0; i < 2; ++i) {
-                this.world.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, this.posX + (this.rand.nextDouble() - 0.5D) * (double) this.width, this.posY + this.rand.nextDouble() * (double) this.height, this.posZ + (this.rand.nextDouble() - 0.5D) * (double) this.width, 0.0D, 0.0D, 0.0D);
+                this.level().addParticle(ParticleTypes.SMOKE, this.xo + (this.random.nextDouble() - 0.5D) * (double) this.getBbWidth(), this.yo + this.random.nextDouble() * (double) this.getBbHeight(), this.zo + (this.random.nextDouble() - 0.5D) * (double) this.getBbWidth(), 0.0D, 0.0D, 0.0D);
             }
         }
         if (this.getAttackMode() == 2) {
             for (int i = 0; i < 2; ++i) {
-                this.world.spawnParticle(EnumParticleTypes.DRIP_LAVA, this.posX + (this.rand.nextDouble() - 0.5D) * (double) this.width, this.posY + this.rand.nextDouble() * (double) this.height, this.posZ + (this.rand.nextDouble() - 0.5D) * (double) this.width, 0.0D, 0.0D, 0.0D);
+                this.level().addParticle(ParticleTypes.DRIPPING_LAVA, this.xo + (this.random.nextDouble() - 0.5D) * (double) this.getBbWidth(), this.yo + this.random.nextDouble() * (double) this.getBbHeight(), this.zo + (this.random.nextDouble() - 0.5D) * (double) this.getBbWidth(), 0.0D, 0.0D, 0.0D);
             }
         }
         if (this.getAttackMode() == 2) {
-            int spikechoice = this.getRNG().nextInt(250);
-            int defensechoice = this.getRNG().nextInt(500);
-            int spawnPigmenChoice = this.getRNG().nextInt(250);
-            int spawnWitherChoice = this.getRNG().nextInt(350);
-            int spawnBlazeChoice = this.getRNG().nextInt(300);
+            int spikechoice = this.getRandom().nextInt(250);
+            int defensechoice = this.getRandom().nextInt(500);
+            int spawnPigmenChoice = this.getRandom().nextInt(250);
+            int spawnWitherChoice = this.getRandom().nextInt(350);
+            int spawnBlazeChoice = this.getRandom().nextInt(300);
 
             if (spikechoice == 0) {
-                this.playSound(SoundEvents.BLOCK_STONE_HIT, 1, 1);
-                new SpikesBlockWorldGen().generate(world, this.getRNG(), this.getPosition());
+                this.playSound(SoundEvents.STONE_HIT, 1, 1);
+                new SpikesBlockWorldGen().place(new FeaturePlaceContext<>(
+                    Optional.empty(),
+                    ((ServerLevel) this.level()), ((ServerLevel) this.level()).getChunkSource().getGenerator(),
+                    this.getRandom(), this.blockPosition(),
+                    NoneFeatureConfiguration.NONE
+                ));
             }
             if (defensechoice == 0) {
-                this.playSound(SoundEvents.BLOCK_STONE_HIT, 1, 1);
-                if (!world.isRemote) {
-                    this.generateDefenseHutP1((int) this.posX, (int) this.posY, (int) this.posZ);
-                    this.generateDefenseHutP2((int) this.posX, (int) this.posY, (int) this.posZ);
-                    this.generateDefenseHutP2((int) this.posX, (int) this.posY + 1, (int) this.posZ);
-                    this.generateDefenseHutP2((int) this.posX, (int) this.posY + 2, (int) this.posZ);
-                    this.generateDefenseHutP1((int) this.posX, (int) this.posY + 4, (int) this.posZ);
+                this.playSound(SoundEvents.STONE_HIT, 1, 1);
+                if (!level().isClientSide) {
+                    this.generateDefenseHutP1((int) this.xo, (int) this.yo, (int) this.zo);
+                    this.generateDefenseHutP2((int) this.xo, (int) this.yo, (int) this.zo);
+                    this.generateDefenseHutP2((int) this.xo, (int) this.yo + 1, (int) this.zo);
+                    this.generateDefenseHutP2((int) this.xo, (int) this.yo + 2, (int) this.zo);
+                    this.generateDefenseHutP1((int) this.xo, (int) this.yo + 4, (int) this.zo);
                 }
             }
             if (spawnPigmenChoice == 0) {
-                EntityPlayer player = this.world.getClosestPlayerToEntity(this, 50);
-                if (player != null && world.isRemote) {
+                Player player = this.level().getNearestPlayer(this, 50);
+                if (player != null && level().isClientSide) {
 
-                    player.sendStatusMessage(new TextComponentTranslation("anu.trans"), false);
+                    player.displayClientMessage(Component.translatable("anu.trans"), false);
                 }
 
-                this.spawnMobs(new EntitySentryPigman(world));
+                this.spawnMobs(new EntitySentryPigman(this.level()));
             }
             if (spawnWitherChoice == 0) {
-                EntityWitherSkeleton skeleton = new EntityWitherSkeleton(world);
-                skeleton.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+                WitherSkeleton skeleton = EntityType.WITHER_SKELETON.create(this.level());
+                skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
                 this.spawnMobs(skeleton);
-                EntityPlayer player = this.world.getClosestPlayerToEntity(this, 50);
-                if (player != null && world.isRemote) {
+                Player player = this.level().getNearestPlayer(this, 50);
+                if (player != null && level().isClientSide) {
 
-                    player.sendStatusMessage(new TextComponentTranslation("anu.archers"), false);
+                    player.displayClientMessage(Component.translatable("anu.archers"), false);
                 }
             }
             if (spawnBlazeChoice == 0) {
-                this.spawnMobs(new EntityBlaze(world));
-                EntityPlayer player = this.world.getClosestPlayerToEntity(this, 50);
-                if (player != null && world.isRemote) {
+                this.spawnMobs(EntityType.BLAZE.create(this.level()));
+                Player player = this.level().getNearestPlayer(this, 50);
+                if (player != null && level().isClientSide) {
 
-                    player.sendStatusMessage(new TextComponentTranslation("anu.blaze"), false);
+                    player.displayClientMessage(Component.translatable("anu.blaze"), false);
                 }
             }
         }
@@ -366,186 +398,176 @@ public class EntityAnu extends EntityMob implements IRangedAttackMob {
 
     public void flyTowardsTarget() {
         if (currentTarget != null) {
-            double targetX = currentTarget.getX() + 0.5D - posX;
-            double targetY = currentTarget.getY() + 1D - posY;
-            double targetZ = currentTarget.getZ() + 0.5D - posZ;
-            motionX += (Math.signum(targetX) * 0.5D - motionX) * 0.10000000149011612D;
-            motionY += (Math.signum(targetY) * 0.699999988079071D - motionY) * 0.10000000149011612D;
-            motionZ += (Math.signum(targetZ) * 0.5D - motionZ) * 0.10000000149011612D;
-            float angle = (float) (Math.atan2(motionZ, motionX) * 180.0D / Math.PI) - 90.0F;
-            float rotation = MathHelper.wrapDegrees(angle - rotationYaw);
-            moveForward = 0.5F;
-            rotationYaw += rotation;
+            double targetX = currentTarget.getX() + 0.5D - xo;
+            double targetY = currentTarget.getY() + 1D - yo;
+            double targetZ = currentTarget.getZ() + 0.5D - zo;
+            var original = this.getDeltaMovement();
+            this.setDeltaMovement(original.add(
+                (Math.signum(targetX) * 0.5D - original.x) * 0.10000000149011612D,
+                (Math.signum(targetY) * 0.699999988079071D - original.y) * 0.10000000149011612D,
+                (Math.signum(targetZ) * 0.5D - original.z) * 0.10000000149011612D
+            ));
+
+            float angle = (float) (Math.atan2(this.getDeltaMovement().z, this.getDeltaMovement().x) * 180.0D / Math.PI) - 90.0F;
+            float rotation = Mth.wrapDegrees(angle - getYRot());
+            setZza(0.5F);
+            this.setYRot(this.getYRot() + rotation);
         }
 
     }
 
     public void flyAround() {
         if (currentTarget != null) {
-            if (!world.isAirBlock(new BlockPos(currentTarget.getX(), currentTarget.getY(), currentTarget.getZ())) || currentTarget.getY() < 1) {
+            if (!level().isEmptyBlock(new BlockPos(currentTarget.getX(), currentTarget.getY(), currentTarget.getZ())) || currentTarget.getY() < 1) {
                 currentTarget = null;
             }
         }
 
 
-        if (currentTarget == null || rand.nextInt(50) == 0 || currentTarget.getDistance((int) posX, (int) posY, (int) posZ) < 5F) {
-            currentTarget = new BlockPos(rand.nextInt(50) - 25, (int) posY + rand.nextInt(30) - 2, rand.nextInt(50) - 25);
+        if (currentTarget == null || random.nextInt(50) == 0 || currentTarget.distManhattan(new Vec3i((int) xo, (int) yo, (int) zo)) < 5F) {
+            currentTarget = new BlockPos(random.nextInt(50) - 25, (int) yo + random.nextInt(30) - 2, random.nextInt(50) - 25);
         }
 
         flyTowardsTarget();
     }
 
     private void generateDefenseHutP2(int x, int y, int z) {
-        this.world.setBlockState(new BlockPos(x - 3, y, z), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x - 3, y, z + 1), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x - 3, y, z + 2), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x - 3, y, z - 1), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x - 3, y, z - 2), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x + 3, y, z), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x + 3, y, z + 1), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x + 3, y, z + 2), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x + 3, y, z - 1), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x + 3, y, z - 2), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x, y, z + 3), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x + 1, y, z + 3), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x + 2, y, z + 3), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x - 1, y, z + 3), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x - 2, y, z + 3), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x, y, z - 3), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x + 1, y, z - 3), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x + 2, y, z - 3), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x - 1, y, z - 3), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x - 2, y, z - 3), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
+        this.level().setBlockAndUpdate(new BlockPos(x - 3, y, z), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x - 3, y, z + 1), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x - 3, y, z + 2), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x - 3, y, z - 1), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x - 3, y, z - 2), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x + 3, y, z), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x + 3, y, z + 1), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x + 3, y, z + 2), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x + 3, y, z - 1), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x + 3, y, z - 2), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x, y, z + 3), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x + 1, y, z + 3), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x + 2, y, z + 3), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x - 1, y, z + 3), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x - 2, y, z + 3), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x, y, z - 3), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x + 1, y, z - 3), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x + 2, y, z - 3), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x - 1, y, z - 3), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x - 2, y, z - 3), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
     }
 
     private void generateDefenseHutP1(int x, int y, int z) {
-        this.world.setBlockState(new BlockPos(x, y - 1, z), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x + 1, y - 1, z), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x + 2, y - 1, z), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x - 1, y - 1, z), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x - 2, y - 1, z), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x, y - 1, z + 1), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x + 1, y - 1, z + 1), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x + 2, y - 1, z + 1), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x - 1, y - 1, z + 1), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x - 2, y - 1, z + 1), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x, y - 1, z + 2), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x + 1, y - 1, z + 2), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x + 2, y - 1, z + 2), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x - 1, y - 1, z + 2), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x - 2, y - 1, z + 2), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x, y - 1, z - 1), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x + 1, y - 1, z - 1), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x + 2, y - 1, z - 1), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x - 1, y - 1, z - 1), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x - 2, y - 1, z - 1), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x, y - 1, z - 2), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x + 1, y - 1, z - 2), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x + 2, y - 1, z - 2), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x - 1, y - 1, z - 2), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
-        this.world.setBlockState(new BlockPos(x - 2, y - 1, z - 2), FABlockRegistry.FAKE_OBSIDIAN.getDefaultState());
+        this.level().setBlockAndUpdate(new BlockPos(x, y - 1, z), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x + 1, y - 1, z), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x + 2, y - 1, z), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x - 1, y - 1, z), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x - 2, y - 1, z), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x, y - 1, z + 1), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x + 1, y - 1, z + 1), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x + 2, y - 1, z + 1), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x - 1, y - 1, z + 1), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x - 2, y - 1, z + 1), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x, y - 1, z + 2), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x + 1, y - 1, z + 2), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x + 2, y - 1, z + 2), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x - 1, y - 1, z + 2), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x - 2, y - 1, z + 2), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x, y - 1, z - 1), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x + 1, y - 1, z - 1), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x + 2, y - 1, z - 1), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x - 1, y - 1, z - 1), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x - 2, y - 1, z - 1), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x, y - 1, z - 2), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x + 1, y - 1, z - 2), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x + 2, y - 1, z - 2), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x - 1, y - 1, z - 2), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
+        this.level().setBlockAndUpdate(new BlockPos(x - 2, y - 1, z - 2), FABlockRegistry.FAKE_OBSIDIAN.defaultBlockState());
 
     }
 
     public boolean checkGround() {
-        return !this.onGround && this.world.isAirBlock(new BlockPos((int) this.posX, (int) this.posY - 1, (int) this.posZ));
+        return !this.onGround() && this.level().isEmptyBlock(new BlockPos((int) this.xo, (int) this.yo - 1, (int) this.zo));
     }
 
+    @Nullable
     @Override
-    protected void setEquipmentBasedOnDifficulty(DifficultyInstance difficulty) {
-        super.setEquipmentBasedOnDifficulty(difficulty);
-        this.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, new ItemStack(FAItemRegistry.ANCIENT_SWORD));
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData) {
+        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(FAItemRegistry.ANCIENT_SWORD));
+        this.initializeMob();
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     public void initializeMob() {
         this.setAttackMode(0);
-        this.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, new ItemStack(FAItemRegistry.ANCIENT_SWORD));
-        EntityPlayer entityplayer = this.world.getClosestPlayer(posX, posY, posZ, 100F, false);
+        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(FAItemRegistry.ANCIENT_SWORD));
+        Player Player = this.level().getNearestPlayer(xo, yo, zo, 100F, false);
 
-        if (entityplayer != null && world.isRemote) {
-            if (this.getRNG().nextInt(1) == 0) {
-                entityplayer.sendStatusMessage(new TextComponentTranslation("anu.hello"), false);
+        if (Player != null && level().isClientSide) {
+            if (this.getRandom().nextInt(1) == 0) {
+                Player.displayClientMessage(Component.translatable("anu.hello"), false);
             } else {
-                entityplayer.sendStatusMessage(new TextComponentTranslation("anu.fewBeaten"), false);
+                Player.displayClientMessage(Component.translatable("anu.fewBeaten"), false);
             }
         }
     }
 
     // 0 == melee, 1 == flight/ranged, 2 == defense
     public int getAttackMode() {
-        return this.dataManager.get(ATTACK_MODE);
+        return this.entityData.get(ATTACK_MODE);
     }
 
     // 0 == melee, 1 == flight/ranged, 2 == defense
     public void setAttackMode(int i) {
-        this.dataManager.set(ATTACK_MODE, i);
+        this.entityData.set(ATTACK_MODE, i);
     }
 
     @Override
-    public void writeEntityToNBT(NBTTagCompound par1NBTTagCompound) {
-        super.writeEntityToNBT(par1NBTTagCompound);
-        par1NBTTagCompound.setInteger("AttackMode", this.getAttackMode());
+    public void addAdditionalSaveData(CompoundTag par1CompoundTag) {
+        super.addAdditionalSaveData(par1CompoundTag);
+        par1CompoundTag.putInt("AttackMode", this.getAttackMode());
 
     }
 
     @Override
-    public void readEntityFromNBT(NBTTagCompound par1NBTTagCompound) {
-        super.readEntityFromNBT(par1NBTTagCompound);
-        this.setAttackMode(par1NBTTagCompound.getInteger("AttackMode"));
+    public void readAdditionalSaveData(CompoundTag par1CompoundTag) {
+        super.readAdditionalSaveData(par1CompoundTag);
+        this.setAttackMode(par1CompoundTag.getInt("AttackMode"));
         if (this.hasCustomName()) {
             this.bossInfo.setName(this.getDisplayName());
         }
     }
 
-    public void setCustomNameTag(String name) {
-        super.setCustomNameTag(name);
-        this.bossInfo.setName(this.getDisplayName());
+    @Override
+    public void setCustomName(@Nullable Component name) {
+        super.setCustomName(name);
+        if (name != null)
+            this.bossInfo.setName(name);
     }
 
     @Override
-    protected void entityInit() {
-        super.entityInit();
-        this.dataManager.register(ATTACK_MODE, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ATTACK_MODE, 0);
     }
 
     @Override
-    protected boolean canDespawn() {
-        return false;
-    }
-
-    @Override
-    public IEntityLivingData onInitialSpawn(DifficultyInstance difficulty, IEntityLivingData par1EntityLivingData) {
-        par1EntityLivingData = super.onInitialSpawn(difficulty, par1EntityLivingData);
-        this.initializeMob();
-        return par1EntityLivingData;
-    }
-
-    @Override
-    public void attackEntityWithRangedAttack(EntityLivingBase entity, float y) {
-        double d5 = entity.posX - this.posX;
-        double d6 = entity.getEntityBoundingBox().minY + (double) (entity.height / 2.0F) - (this.posY + (double) (this.height / 2.0F));
-        double d7 = entity.posZ - this.posZ;
-        this.playSound(SoundEvents.ENTITY_GHAST_SHOOT, 1, 1);
-        EntityLargeFireball entitylargefireball = new EntityLargeFireball(this.world, this, d5, d6, d7);
-        entitylargefireball.explosionPower = 2;
+    public void performRangedAttack(LivingEntity entity, float y) {
+        double d5 = entity.xo - this.xo;
+        double d6 = entity.getBoundingBox().minY + (double) (entity.getBbHeight() / 2.0F) - (this.yo + (double) (this.getBbHeight() / 2.0F));
+        double d7 = entity.zo - this.zo;
+        this.playSound(SoundEvents.GHAST_SHOOT, 1, 1);
+        LargeFireball entitylargefireball = new LargeFireball(this.level(), this, new Vec3(d5, d6, d7), 2);
         double d8 = 4.0D;
-        Vec3d vec3 = this.getLook(1.0F);
-        entitylargefireball.posX = this.posX + vec3.x * d8;
-        entitylargefireball.posY = this.posY + (double) (this.height / 2.0F) + 0.5D;
-        entitylargefireball.posZ = this.posZ + vec3.z * d8;
-        this.world.spawnEntity(entitylargefireball);
-    }
-
-    @Override
-    public void setSwingingArms(boolean swingingArms) {
-
+        Vec3 vec3 = this.getLookAngle();
+        entitylargefireball.xo = this.xo + vec3.x * d8;
+        entitylargefireball.yo = this.yo + (double) (this.getBbHeight() / 2.0F) + 0.5D;
+        entitylargefireball.zo = this.zo + vec3.z * d8;
+        this.level().addFreshEntity(entitylargefireball);
     }
 
     public void unlockDimensionAbilities() {
-        List<EntityPlayer> players = this.world.getPlayers(EntityPlayer.class, EntitySelectors.NOT_SPECTATING);
-        for (EntityPlayer player : players) {
-            if (player.dimension == this.dimension) {
-                FossilsPlayerProperties properties = EntityPropertiesHandler.INSTANCE.getProperties(player, FossilsPlayerProperties.class);
+        List<Player> players = this.level().getNearbyPlayers(TargetingConditions.forNonCombat().selector(entity -> !entity.isSpectator()), this, this.getAttackBoundingBox().inflate(5));
+        for (Player player : players) {
+            if (player.level() == this.level()) {
+                FossilsPlayerProperties properties = EntityProperties.getProperties(player, FossilsPlayerProperties.class);
                 if (properties != null) {
                     properties.killedAnu = true;
                 }
@@ -553,13 +575,15 @@ public class EntityAnu extends EntityMob implements IRangedAttackMob {
         }
     }
 
-    public void addTrackingPlayer(EntityPlayerMP player) {
-        super.addTrackingPlayer(player);
+    @Override
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
         this.bossInfo.addPlayer(player);
     }
 
-    public void removeTrackingPlayer(EntityPlayerMP player) {
-        super.removeTrackingPlayer(player);
+    @Override
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
         this.bossInfo.removePlayer(player);
     }
 

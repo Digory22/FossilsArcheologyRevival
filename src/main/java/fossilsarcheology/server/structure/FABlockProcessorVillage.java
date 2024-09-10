@@ -1,157 +1,181 @@
 package fossilsarcheology.server.structure;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fossilsarcheology.server.block.FigurineBlock;
 import fossilsarcheology.server.block.VaseBlock;
-import fossilsarcheology.server.world.village.VillageComponentArcheologistHouse;
-import net.minecraft.block.*;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.init.Blocks;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome;
-import net.minecraft.world.gen.structure.template.PlacementSettings;
-import net.minecraft.world.gen.structure.template.Template;
-import net.minecraftforge.common.BiomeDictionary;
-
-import javax.annotation.Nullable;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import org.jetbrains.annotations.Nullable;
 
 public class FABlockProcessorVillage extends FABlockProcessorLoot {
+    public static final Codec<FABlockProcessorVillage> CODEC = RecordCodecBuilder.create(instance ->
+        instance.group(
+            Codec.FLOAT
+                .fieldOf("integrity")
+                .forGetter(s -> s.chance),
+            ResourceLocation.CODEC
+                .fieldOf("loot")
+                .forGetter(s -> s.loot_table),
+            Biome.CODEC
+                .fieldOf("biome")
+                .forGetter(s -> s.biome)
+        )
+            .apply(instance, FABlockProcessorVillage::new)
+    );
 
-    private Biome biome;
-    private EnumFacing facing;
+    private Holder<Biome> biome;
 
-    public FABlockProcessorVillage(BlockPos pos, PlacementSettings settings, ResourceLocation loot, Biome biome, EnumFacing facing) {
-        super(pos, settings, loot);
+    public FABlockProcessorVillage(float integrity, ResourceLocation loot, Holder<Biome> biome) {
+        super(integrity, loot);
         this.biome = biome;
-        this.facing = facing;
     }
 
     @Nullable
-    public Template.BlockInfo processBlock(World worldIn, BlockPos pos, Template.BlockInfo blockInfoIn) {
-        if (blockInfoIn.blockState.getBlock() instanceof FigurineBlock) {
-            NBTTagCompound tag = blockInfoIn.tileentityData == null ? new NBTTagCompound() : blockInfoIn.tileentityData;
-            tag.setInteger("FigurineType", random.nextInt(15));
-            tag.setInteger("Rot", Math.max(facing.getHorizontalIndex(), 0));
-            return new Template.BlockInfo(pos, blockInfoIn.blockState, tag);
+    @Override
+    public StructureTemplate.StructureBlockInfo processBlock(LevelReader level, BlockPos offset, BlockPos pos, StructureTemplate.StructureBlockInfo blockInfoIn, StructureTemplate.StructureBlockInfo relativeBlockInfo, StructurePlaceSettings settings) {
+        RandomSource random = settings.getRandom(pos);
+        Direction facing = settings.getRotation().rotate(Direction.NORTH);
+
+        if (blockInfoIn.state().getBlock() instanceof FigurineBlock) {
+            CompoundTag tag = blockInfoIn.nbt() == null ? new CompoundTag() : blockInfoIn.nbt();
+            tag.putInt("FigurineType", random.nextInt(15));
+            tag.putInt("Rot", Math.max(facing.get2DDataValue(), 0));
+            return new StructureTemplate.StructureBlockInfo(pos, blockInfoIn.state(), tag);
         }
-        if (blockInfoIn.blockState.getBlock() instanceof VaseBlock) {
-            NBTTagCompound tag = blockInfoIn.tileentityData == null ? new NBTTagCompound() : blockInfoIn.tileentityData;
-            tag.setInteger("Rot", Math.max(facing.getHorizontalIndex(), 0));
-            return new Template.BlockInfo(pos, blockInfoIn.blockState, tag);
+        if (blockInfoIn.state().getBlock() instanceof VaseBlock) {
+            CompoundTag tag = blockInfoIn.nbt() == null ? new CompoundTag() : blockInfoIn.nbt();
+            tag.putInt("Rot", Math.max(facing.get2DDataValue(), 0));
+            return new StructureTemplate.StructureBlockInfo(pos, blockInfoIn.state(), tag);
         }
-        if (blockInfoIn.blockState.getBlock() instanceof BlockChest) {
-            return super.processBlock(worldIn, pos, blockInfoIn);
+        if (blockInfoIn.state().getBlock() instanceof ChestBlock) {
+            return super.processBlock(level, offset, pos, blockInfoIn, relativeBlockInfo, settings);
         } else {
-            return new Template.BlockInfo(pos, getBiomeSpecificBlockState(blockInfoIn.blockState, biome), null);
+            return new StructureTemplate.StructureBlockInfo(pos, getBiomeSpecificBlockState(blockInfoIn.state(), biome), null);
         }
     }
 
     @SuppressWarnings("deprecation")
-    protected IBlockState getBiomeSpecificBlockState(IBlockState blockstateIn, Biome biome) {
-        net.minecraftforge.event.terraingen.BiomeEvent.GetVillageBlockID event = new net.minecraftforge.event.terraingen.BiomeEvent.GetVillageBlockID(biome, blockstateIn);
-        net.minecraftforge.common.MinecraftForge.TERRAIN_GEN_BUS.post(event);
+    protected BlockState getBiomeSpecificBlockState(BlockState blockstateIn, Holder<Biome> biome) {
+        //net.minecraftforge.event.terraingen.BiomeEvent.GetVillageBlockID event = new net.minecraftforge.event.terraingen.BiomeEvent.GetVillageBlockID(biome, blockstateIn);
+        //net.minecraftforge.common.MinecraftForge.TERRAIN_GEN_BUS.post(event);
         int structureType = 0;
-        if (BiomeDictionary.hasType(biome, BiomeDictionary.Type.SANDY) && BiomeDictionary.hasType(biome, BiomeDictionary.Type.DRY)) {
+
+        if ((biome.is(ConventionalBiomeTags.IS_DESERT) || biome.is(ConventionalBiomeTags.IS_BEACH)) && biome.is(ConventionalBiomeTags.IS_DRY)) {
             structureType = 1;
-        } else if (BiomeDictionary.hasType(biome, BiomeDictionary.Type.SAVANNA)) {
+        } else if (biome.is(ConventionalBiomeTags.IS_SAVANNA)) {
             structureType = 2;
-        } else if (BiomeDictionary.hasType(biome, BiomeDictionary.Type.CONIFEROUS)) {
+        } else if (biome.is(ConventionalBiomeTags.IS_CONIFEROUS_TREE)) {
             structureType = 3;
         }
 
-        if (event.getResult() == net.minecraftforge.fml.common.eventhandler.Event.Result.DENY)
-            return event.getReplacement();
-        if (blockstateIn.getBlock() instanceof BlockDoor && blockstateIn.getValue(BlockDoor.HALF) == BlockDoor.EnumDoorHalf.LOWER) {
-            EnumFacing facing = blockstateIn.getValue(BlockDoor.FACING);
-            return biomeDoor(structureType).withProperty(BlockDoor.FACING, facing);
+        //if (event.getResult() == net.minecraftforge.fml.common.eventhandler.Event.Result.DENY)
+            //return event.getReplacement();
+        if (blockstateIn.getBlock() instanceof DoorBlock && blockstateIn.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER) {
+            Direction facing = blockstateIn.getValue(DoorBlock.FACING);
+            return biomeDoor(structureType).setValue(DoorBlock.FACING, facing);
         }
-        if (blockstateIn.getBlock() instanceof BlockDoor && blockstateIn.getValue(BlockDoor.HALF) == BlockDoor.EnumDoorHalf.UPPER) {
-            EnumFacing facing = blockstateIn.getValue(BlockDoor.FACING);
-            return biomeDoor(structureType).withProperty(BlockDoor.FACING, facing).withProperty(BlockDoor.HALF, BlockDoor.EnumDoorHalf.UPPER);
+        if (blockstateIn.getBlock() instanceof DoorBlock && blockstateIn.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER) {
+            Direction facing = blockstateIn.getValue(DoorBlock.FACING);
+            return biomeDoor(structureType).setValue(DoorBlock.FACING, facing).setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER);
         }
         if (structureType == 1) {
-            if (blockstateIn.getBlock() == Blocks.LOG || blockstateIn.getBlock() == Blocks.LOG2) {
-                return Blocks.SANDSTONE.getDefaultState();
+            if (blockstateIn.is(BlockTags.LOGS)) {
+                return Blocks.SANDSTONE.defaultBlockState();
             }
 
             if (blockstateIn.getBlock() == Blocks.COBBLESTONE) {
-                return Blocks.SANDSTONE.getStateFromMeta(BlockSandStone.EnumType.DEFAULT.getMetadata());
+                return Blocks.SANDSTONE.defaultBlockState();
             }
             if (blockstateIn.getBlock() == Blocks.DIRT) {
-                return Blocks.SAND.getDefaultState();
+                return Blocks.SAND.defaultBlockState();
             }
-            if (blockstateIn.getBlock() == Blocks.GRASS) {
-                return Blocks.SANDSTONE.getDefaultState();
+            if (blockstateIn.getBlock() == Blocks.GRASS_BLOCK) {
+                return Blocks.SANDSTONE.defaultBlockState();
             }
-            if (blockstateIn.getBlock() == Blocks.PLANKS) {
-                return Blocks.SANDSTONE.getStateFromMeta(BlockSandStone.EnumType.SMOOTH.getMetadata());
+            if (blockstateIn.is(BlockTags.PLANKS)) {
+                return Blocks.SMOOTH_SANDSTONE.defaultBlockState();
             }
 
             if (blockstateIn.getBlock() == Blocks.OAK_STAIRS) {
-                return Blocks.SANDSTONE_STAIRS.getDefaultState().withProperty(BlockStairs.FACING, blockstateIn.getValue(BlockStairs.FACING));
+                return Blocks.SANDSTONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, blockstateIn.getValue(StairBlock.FACING));
             }
 
             if (blockstateIn.getBlock() == Blocks.STONE_STAIRS) {
-                return Blocks.SANDSTONE_STAIRS.getDefaultState().withProperty(BlockStairs.FACING, blockstateIn.getValue(BlockStairs.FACING));
+                return Blocks.SANDSTONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, blockstateIn.getValue(StairBlock.FACING));
             }
 
             if (blockstateIn.getBlock() == Blocks.GRAVEL) {
-                return Blocks.SANDSTONE.getDefaultState();
+                return Blocks.SANDSTONE.defaultBlockState();
             }
         } else if (structureType == 3) {
-            if (blockstateIn.getBlock() == Blocks.LOG || blockstateIn.getBlock() == Blocks.LOG2) {
-                return Blocks.LOG.getDefaultState().withProperty(BlockOldLog.VARIANT, BlockPlanks.EnumType.SPRUCE).withProperty(BlockLog.LOG_AXIS, blockstateIn.getValue(BlockLog.LOG_AXIS));
+            if (blockstateIn.is(BlockTags.LOGS)) {
+                return Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, blockstateIn.getValue(RotatedPillarBlock.AXIS));
             }
 
-            if (blockstateIn.getBlock() == Blocks.PLANKS) {
-                return Blocks.PLANKS.getDefaultState().withProperty(BlockPlanks.VARIANT, BlockPlanks.EnumType.SPRUCE);
+            if (blockstateIn.is(BlockTags.PLANKS)) {
+                return Blocks.SPRUCE_PLANKS.defaultBlockState();
             }
 
             if (blockstateIn.getBlock() == Blocks.OAK_STAIRS) {
-                return Blocks.SPRUCE_STAIRS.getDefaultState().withProperty(BlockStairs.FACING, blockstateIn.getValue(BlockStairs.FACING));
+                return Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, blockstateIn.getValue(StairBlock.FACING));
             }
 
             if (blockstateIn.getBlock() == Blocks.OAK_FENCE) {
-                return Blocks.SPRUCE_FENCE.getDefaultState();
+                return Blocks.SPRUCE_FENCE.defaultBlockState();
             }
         } else if (structureType == 2) {
-            if (blockstateIn.getBlock() == Blocks.LOG || blockstateIn.getBlock() == Blocks.LOG2) {
-                return Blocks.LOG2.getDefaultState().withProperty(BlockNewLog.VARIANT, BlockPlanks.EnumType.ACACIA).withProperty(BlockLog.LOG_AXIS, blockstateIn.getValue(BlockLog.LOG_AXIS));
+            if (blockstateIn.is(BlockTags.LOGS)) {
+                return Blocks.ACACIA_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, blockstateIn.getValue(RotatedPillarBlock.AXIS));
             }
 
-            if (blockstateIn.getBlock() == Blocks.PLANKS) {
-                return Blocks.PLANKS.getDefaultState().withProperty(BlockPlanks.VARIANT, BlockPlanks.EnumType.ACACIA);
+            if (blockstateIn.is(BlockTags.PLANKS)) {
+                return Blocks.ACACIA_PLANKS.defaultBlockState();
             }
 
             if (blockstateIn.getBlock() == Blocks.OAK_STAIRS) {
-                return Blocks.ACACIA_STAIRS.getDefaultState().withProperty(BlockStairs.FACING, blockstateIn.getValue(BlockStairs.FACING));
+                return Blocks.ACACIA_STAIRS.defaultBlockState().setValue(StairBlock.FACING, blockstateIn.getValue(StairBlock.FACING));
             }
 
             if (blockstateIn.getBlock() == Blocks.COBBLESTONE) {
-                return Blocks.LOG2.getDefaultState().withProperty(BlockNewLog.VARIANT, BlockPlanks.EnumType.ACACIA).withProperty(BlockLog.LOG_AXIS, BlockLog.EnumAxis.Y);
+                return Blocks.ACACIA_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
             }
 
             if (blockstateIn.getBlock() == Blocks.OAK_FENCE) {
-                return Blocks.ACACIA_FENCE.getDefaultState();
+                return Blocks.ACACIA_FENCE.defaultBlockState();
             }
         }
-        if (blockstateIn.getBlock() == Blocks.GRASS && structureType != 1) {
-            return Blocks.GRASS_PATH.getDefaultState();
+        if (blockstateIn.getBlock() == Blocks.GRASS_BLOCK && structureType != 1) {
+            return Blocks.DIRT_PATH.defaultBlockState();
         }
         return blockstateIn;
     }
 
-    protected IBlockState biomeDoor(int structureType) {
+    protected BlockState biomeDoor(int structureType) {
         switch (structureType) {
             case 2:
-                return Blocks.ACACIA_DOOR.getDefaultState();
+                return Blocks.ACACIA_DOOR.defaultBlockState();
             case 3:
-                return Blocks.SPRUCE_DOOR.getDefaultState();
+                return Blocks.SPRUCE_DOOR.defaultBlockState();
             default:
-                return Blocks.OAK_DOOR.getDefaultState();
+                return Blocks.OAK_DOOR.defaultBlockState();
         }
     }
 

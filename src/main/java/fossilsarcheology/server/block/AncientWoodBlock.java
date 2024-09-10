@@ -1,25 +1,21 @@
 package fossilsarcheology.server.block;
 
 import fossilsarcheology.server.api.DefaultRenderedItem;
+import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.Block;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.material.Material;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 
 public class AncientWoodBlock extends Block implements DefaultRenderedItem {
     public AncientWoodBlock() {
-        super(Material.WOOD);
-        this.setCreativeTab(FATabRegistry.BLOCKS);
-        setHardness(2.0F);
-        setSoundType(SoundType.WOOD);
-        setTranslationKey("ancient_wood");
-    }
-
-    @Override
-    public boolean isFlammable(IBlockAccess world, BlockPos pos, EnumFacing face) {
-        return true;
+        super(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD)
+            .strength(2.0F)
+            .sound(SoundType.WOOD)
+        );
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
+        FlammableBlockRegistry.getDefaultInstance().add(this, 5, 5);
     }
 }

@@ -1,17 +1,14 @@
 package fossilsarcheology.server.message;
 
+import com.github.alexthe666.citadel.server.message.CitadelPacket;
 import fossilsarcheology.server.entity.utility.EntityToyBall;
-import io.netty.buffer.ByteBuf;
-import net.ilexiconn.llibrary.server.network.AbstractMessage;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.server.MinecraftServer;
-import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.world.entity.Entity;
 
-public class MessageRollBall extends AbstractMessage<MessageRollBall> {
+public class MessageRollBall implements CitadelPacket {
 
     public int ballID;
     public int rollTicks;
@@ -24,29 +21,27 @@ public class MessageRollBall extends AbstractMessage<MessageRollBall> {
     public MessageRollBall() {
     }
 
+    public int getBallID() {
+        return ballID;
+    }
+
+    public int getRollTicks() {
+        return rollTicks;
+    }
+
     @Override
-    @SideOnly(Side.CLIENT)
-    public void onClientReceived(Minecraft client, MessageRollBall message, EntityPlayer player, MessageContext messageContext) {
-        Entity entity = player.world.getEntityByID(message.ballID);
+    @Environment(EnvType.CLIENT)
+    public void handleClient() {
+        var player = Minecraft.getInstance().player;
+        Entity entity = player.level().getEntity(this.ballID);
         if (entity instanceof EntityToyBall) {
             EntityToyBall ball = (EntityToyBall) entity;
-            ball.rollValue = message.rollTicks;
+            ball.rollValue = this.rollTicks;
         }
     }
 
     @Override
-    public void onServerReceived(MinecraftServer server, MessageRollBall message, EntityPlayer player, MessageContext messageContext) {
-    }
-
-    @Override
-    public void fromBytes(ByteBuf buf) {
-        ballID = buf.readInt();
-        rollTicks = buf.readInt();
-    }
-
-    @Override
-    public void toBytes(ByteBuf buf) {
-        buf.writeInt(ballID);
-        buf.writeInt(rollTicks);
+    public Type<? extends CustomPacketPayload> type() {
+        return RevivalMessages.ROLL_BALL_TYPE;
     }
 }

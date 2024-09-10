@@ -5,38 +5,62 @@ import fossilsarcheology.server.block.FeederBlock;
 import fossilsarcheology.server.entity.prehistoric.Diet;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.entity.prehistoric.PrehistoricEntityType;
+import fossilsarcheology.server.fabric.CustomDataPacketHandlingBlockEntity;
+import fossilsarcheology.server.fabric.FieldedDataBlockEntity;
+import fossilsarcheology.server.fabric.transfer.SidedInvWrapper;
 import fossilsarcheology.server.message.MessageUpdateFeeder;
 import fossilsarcheology.server.util.FoodMappings;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.inventory.IInventory;
-import net.minecraft.inventory.ISidedInventory;
-import net.minecraft.inventory.ItemStackHelper;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.NetworkManager;
-import net.minecraft.network.play.server.SPacketUpdateTileEntity;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.ITickable;
-import net.minecraft.util.NonNullList;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.translation.I18n;
-import net.minecraft.world.World;
+import io.github.fabricators_of_create.porting_lib.transfer.item.SlottedStackStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 
-public class TileEntityFeeder extends TileEntity implements IInventory, ISidedInventory, ITickable {
+public class TileEntityFeeder extends BlockEntity implements Container, WorldlyContainer, BlockEntityTicker<TileEntityFeeder>, CustomDataPacketHandlingBlockEntity, FieldedDataBlockEntity {
     private static final int[] SLOTS_TOP = new int[]{0, 1};
-    net.minecraftforge.items.IItemHandler handlerTop = new net.minecraftforge.items.wrapper.SidedInvWrapper(this, net.minecraft.util.EnumFacing.UP);
+    SlottedStackStorage handlerTop = new SidedInvWrapper(this, Direction.UP);
     private int meat;
     private int plant;
     private int prevMeat;
     private int prevPlant;
-    private int ticksExisted;
+    private int tickCount;
     private NonNullList<ItemStack> stacks = NonNullList.withSize(2, ItemStack.EMPTY);
     private String customName;
 
+    public TileEntityFeeder(BlockPos pos, BlockState blockState) {
+        super(FABlockEntityRegistry.getBlockEntityByClass(TileEntityFeeder.class), pos, blockState);
+
+        if (ItemStorage.SIDED.getProvider(blockState.getBlock()) == null) {
+            ItemStorage.SIDED.registerForBlockEntity(((blockEntity, direction) -> {
+                if (direction == Direction.UP)
+                    return ((TileEntityFeeder) blockEntity).handlerTop;
+                else
+                    return null;
+            }), FABlockEntityRegistry.getBlockEntityByClass(TileEntityFeeder.class));
+        }
+    }
+
     @Override
-    public int getSizeInventory() {
+    public int getContainerSize() {
         return this.stacks.size();
     }
 
@@ -51,25 +75,25 @@ public class TileEntityFeeder extends TileEntity implements IInventory, ISidedIn
     }
 
     @Override
-    public ItemStack getStackInSlot(int slot) {
+    public ItemStack getItem(int slot) {
         return this.stacks.get(slot);
     }
 
     @Override
-    public ItemStack decrStackSize(int slot, int amount) {
-        return ItemStackHelper.getAndSplit(this.stacks, slot, amount);
+    public ItemStack removeItem(int slot, int amount) {
+        return ContainerHelper.removeItem(this.stacks, slot, amount);
     }
 
     @Override
-    public ItemStack removeStackFromSlot(int index) {
-        return ItemStackHelper.getAndRemove(this.stacks, index);
+    public ItemStack removeItemNoUpdate(int index) {
+        return ContainerHelper.takeItem(this.stacks, index);
     }
 
     @Override
-    public void setInventorySlotContents(int slot, ItemStack stack) {
+    public void setItem(int slot, ItemStack stack) {
         this.stacks.set(slot, stack);
-        if (!stack.isEmpty() && stack.getCount() > this.getInventoryStackLimit()) {
-            stack.setCount(this.getInventoryStackLimit());
+        if (!stack.isEmpty() && stack.getCount() > this.getMaxStackSize()) {
+            stack.setCount(this.getMaxStackSize());
         }
     }
 
@@ -78,51 +102,50 @@ public class TileEntityFeeder extends TileEntity implements IInventory, ISidedIn
     }
 
     @Override
-    public void readFromNBT(NBTTagCompound compound) {
-        super.readFromNBT(compound);
-        this.stacks = NonNullList.withSize(this.getSizeInventory(), ItemStack.EMPTY);
-        ItemStackHelper.loadAllItems(compound, this.stacks);
-        this.meat = compound.getInteger("Meat");
-        this.plant = compound.getInteger("Plant");
-        if (compound.hasKey("CustomName")) {
+    protected void loadAdditional(CompoundTag compound, HolderLookup.Provider registries) {
+        super.loadAdditional(compound, registries);
+        this.stacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(compound, this.stacks, registries);
+        this.meat = compound.getInt("Meat");
+        this.plant = compound.getInt("Plant");
+        if (compound.contains("CustomName")) {
             this.customName = compound.getString("CustomName");
         }
     }
 
     @Override
-    public NBTTagCompound writeToNBT(NBTTagCompound compound) {
-        compound = super.writeToNBT(compound);
-        compound.setInteger("Meat", this.meat);
-        compound.setInteger("Plant", this.plant);
-        ItemStackHelper.saveAllItems(compound, this.stacks);
-        if (this.hasCustomName()) {
-            compound.setString("CustomName", this.customName);
-        }
-        return compound;
+    protected void saveAdditional(CompoundTag compound, HolderLookup.Provider registries) {
+        super.saveAdditional(compound, registries);
+        compound.putInt("Meat", this.meat);
+        compound.putInt("Plant", this.plant);
+        ContainerHelper.saveAllItems(compound, this.stacks, registries);
+        /*if (this.hasCustomName()) {
+            compound.putString("CustomName", this.customName);
+        }*/
     }
 
     @Override
-    public int getInventoryStackLimit() {
+    public int getMaxStackSize() {
         return 64;
     }
 
     @Override
-    public boolean isUsableByPlayer(EntityPlayer player) {
-        return this.world.getTileEntity(this.pos) == this && player.getDistanceSq(this.pos.getX() + 0.5D, this.pos.getY() + 0.5D, this.pos.getZ() + 0.5D) <= 64.0D;
+    public boolean stillValid(Player player) {
+        return this.level.getBlockEntity(this.getBlockPos()) == this && player.distanceToSqr(this.getBlockPos().getX() + 0.5D, this.getBlockPos().getY() + 0.5D, this.getBlockPos().getZ() + 0.5D) <= 64.0D;
     }
 
     @Override
-    public void openInventory(EntityPlayer player) {
-
-    }
-
-    @Override
-    public void closeInventory(EntityPlayer player) {
+    public void startOpen(Player player) {
 
     }
 
     @Override
-    public boolean isItemValidForSlot(int slot, ItemStack stack) {
+    public void stopOpen(Player player) {
+
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
         if (slot == 0) {
             return FoodMappings.INSTANCE.getItemFoodAmount(stack, Diet.CARNIVORE_EGG) > 0 || FoodMappings.INSTANCE.getItemFoodAmount(stack, Diet.PISCCARNIVORE) > 0;
         }
@@ -162,46 +185,48 @@ public class TileEntityFeeder extends TileEntity implements IInventory, ISidedIn
     }
 
     @Override
-    public void clear() {
+    public void clearContent() {
         this.stacks.clear();
     }
 
     @Override
-    public int[] getSlotsForFace(EnumFacing side) {
-        return side != EnumFacing.DOWN ? SLOTS_TOP : new int[]{};
+    public int[] getSlotsForFace(Direction side) {
+        return side != Direction.DOWN ? SLOTS_TOP : new int[]{};
+    }
+    
+    @Override
+    public boolean canPlaceItemThroughFace(int index, ItemStack stack, Direction direction) {
+        return this.canPlaceItem(index, stack);
+    }
+    
+    @Override
+    public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
+        return direction != Direction.DOWN;
     }
 
+    /*@SuppressWarnings("deprecation")
     @Override
-    public boolean canInsertItem(int index, ItemStack stack, EnumFacing direction) {
-        return this.isItemValidForSlot(index, stack);
-    }
-
-    @Override
-    public boolean canExtractItem(int index, ItemStack stack, EnumFacing direction) {
-        return direction != EnumFacing.DOWN;
-    }
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public String getName() {
-        return this.hasCustomName() ? this.customName : I18n.translateToLocal("tile.feeder.name");
+    public String getCustomName() {
+        return this.hasCustomName() ? Component.literal(this.customName) : Component.translatable("tile.feeder.name");
     }
 
     @Override
     public boolean hasCustomName() {
         return this.customName != null && this.customName.length() > 0;
+    }*/
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        CompoundTag tag = new CompoundTag();
+        return ClientboundBlockEntityDataPacket.create(this, (entity, access) -> {
+            this.saveAdditional(tag, access);
+            return tag;
+        });
     }
 
     @Override
-    public SPacketUpdateTileEntity getUpdatePacket() {
-        NBTTagCompound tag = new NBTTagCompound();
-        this.writeToNBT(tag);
-        return new SPacketUpdateTileEntity(this.pos, 1, tag);
-    }
-
-    @Override
-    public void onDataPacket(NetworkManager netManager, net.minecraft.network.play.server.SPacketUpdateTileEntity packet) {
-        this.readFromNBT(packet.getNbtCompound());
+    public void onDataPacket(Connection netManager, ClientboundBlockEntityDataPacket packet) {
+        this.loadAdditional(packet.getTag(), Minecraft.getInstance().level.registryAccess());
     }
 
     public boolean isEmpty(PrehistoricEntityType type) {
@@ -219,12 +244,12 @@ public class TileEntityFeeder extends TileEntity implements IInventory, ISidedIn
         if (!this.isEmpty(mob.type)) {
             if (mob.type.diet == Diet.CARNIVORE || mob.type.diet == Diet.CARNIVORE_EGG || mob.type.diet == Diet.PISCCARNIVORE || mob.type.diet == Diet.PISCIVORE || mob.type.diet == Diet.INSECTIVORE) {
                 this.meat--;
-                this.world.setEntityState(mob, (byte) 47);
+                this.level.broadcastEntityEvent(mob, (byte) 47);
                 feedamount++;
             }
             if (mob.type.diet == Diet.HERBIVORE) {
                 this.plant--;
-                this.world.setEntityState(mob, (byte) 45);
+                this.level.broadcastEntityEvent(mob, (byte) 45);
                 feedamount++;
             }
             if (mob.type.diet == Diet.OMNIVORE) {
@@ -240,59 +265,59 @@ public class TileEntityFeeder extends TileEntity implements IInventory, ISidedIn
                 }
             }
         }
-        if (!this.world.isRemote) {
-            Revival.NETWORK_WRAPPER.sendToAll(new MessageUpdateFeeder(this.pos.toLong(), this.meat, this.plant));
+        if (!this.level.isClientSide) {
+            Revival.NETWORK_WRAPPER.sendToAll(new MessageUpdateFeeder(this.getBlockPos(), this.meat, this.plant));
         }
-        FeederBlock.updateFeederBlockState(this.plant > 0, this.meat > 0, this.world, this.getPos());
+        FeederBlock.updateFeederBlockState(this.plant > 0, this.meat > 0, this.level, this.getBlockPos());
         mob.setHunger(mob.getHunger() + feedamount);
         return feedamount;
     }
 
     @Override
-    public void update() {
-        this.ticksExisted++;
+    public void tick(Level level, BlockPos blockPos, BlockState blockState, TileEntityFeeder blockEntity) {
+        this.tickCount++;
         this.prevMeat = this.meat;
         this.prevPlant = this.plant;
         this.meat = Math.max(this.meat, 0);
         this.plant = Math.max(this.plant, 0);
-        if (!this.world.isRemote) {
-            if (!this.getStackInSlot(0).isEmpty() && this.isItemValidForSlot(0, this.getStackInSlot(0))) {
-                if (this.ticksExisted % 5 == 0 && meat < 10000) {
-                    int foodPoints = FoodMappings.INSTANCE.getItemFoodAmount(this.getStackInSlot(0), Diet.CARNIVORE_EGG);
+        if (!this.level.isClientSide) {
+            if (!this.getItem(0).isEmpty() && this.canPlaceItem(0, this.getItem(0))) {
+                if (this.tickCount % 5 == 0 && meat < 10000) {
+                    int foodPoints = FoodMappings.INSTANCE.getItemFoodAmount(this.getItem(0), Diet.CARNIVORE_EGG);
                     if (foodPoints > 0) {
                         this.meat += foodPoints;
-                        this.decrStackSize(0, 1);
+                        this.removeItem(0, 1);
                     }
                 }
             }
-            if (!this.getStackInSlot(0).isEmpty() && this.isItemValidForSlot(0, this.getStackInSlot(0))) {
-                if (this.ticksExisted % 5 == 0 && meat < 10000) {
-                    int foodPoints = FoodMappings.INSTANCE.getItemFoodAmount(this.getStackInSlot(0), Diet.PISCIVORE);
+            if (!this.getItem(0).isEmpty() && this.canPlaceItem(0, this.getItem(0))) {
+                if (this.tickCount % 5 == 0 && meat < 10000) {
+                    int foodPoints = FoodMappings.INSTANCE.getItemFoodAmount(this.getItem(0), Diet.PISCIVORE);
                     if (foodPoints > 0) {
                         this.meat += foodPoints;
-                        this.decrStackSize(0, 1);
+                        this.removeItem(0, 1);
                     }
                 }
             }
-            if (!this.getStackInSlot(1).isEmpty() && this.isItemValidForSlot(1, this.getStackInSlot(1))) {
-                if (this.ticksExisted % 5 == 0 && plant < 10000) {
-                    int foodPoints = FoodMappings.INSTANCE.getItemFoodAmount(this.getStackInSlot(1), Diet.HERBIVORE);
+            if (!this.getItem(1).isEmpty() && this.canPlaceItem(1, this.getItem(1))) {
+                if (this.tickCount % 5 == 0 && plant < 10000) {
+                    int foodPoints = FoodMappings.INSTANCE.getItemFoodAmount(this.getItem(1), Diet.HERBIVORE);
                     if (foodPoints > 0) {
                         this.plant += foodPoints;
-                        this.decrStackSize(1, 1);
+                        this.removeItem(1, 1);
                     }
                 }
             }
             if (this.prevMeat != this.meat || this.prevPlant != this.plant) {
-                FeederBlock.updateFeederBlockState(this.plant > 0, this.meat > 0, this.world, this.getPos());
+                FeederBlock.updateFeederBlockState(this.plant > 0, this.meat > 0, this.level, this.getBlockPos());
             }
         }
     }
 
-    @Override
-    public boolean shouldRefresh(World world, BlockPos pos, IBlockState oldState, IBlockState newSate) {
+    /*@Override
+    public boolean shouldRefresh(Level world, BlockPos blockPos, BlockState oldState, BlockState newSate) {
         return oldState.getBlock() != newSate.getBlock();
-    }
+    }*/
 
     public int getMeatBarScaled(int i) {
         return this.getField(0) * i / 10000;
@@ -302,12 +327,11 @@ public class TileEntityFeeder extends TileEntity implements IInventory, ISidedIn
         return this.getField(1) * i / 10000;
     }
 
-    @SuppressWarnings("unchecked")
+    /*@SuppressWarnings("unchecked")
     @Override
-    @javax.annotation.Nullable
-    public <T> T getCapability(net.minecraftforge.common.capabilities.Capability<T> capability, @javax.annotation.Nullable net.minecraft.util.EnumFacing facing) {
+    public <T> T getCapability(net.minecraftforge.common.capabilities.Capability<T> capability, @javax.annotation.Nullable net.minecraft.core.Direction facing) {
         if (facing != null && capability == net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
             return (T) handlerTop;
         return super.getCapability(capability, facing);
-    }
+    }*/
 }

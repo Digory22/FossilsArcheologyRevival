@@ -1,12 +1,14 @@
 package fossilsarcheology.client.render.obj;
 
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BufferBuilder;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.resources.IResource;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.resources.ResourceLocation;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.server.packs.resources.Resource;
 import org.lwjgl.opengl.GL11;
 
 import java.io.BufferedReader;
@@ -47,8 +49,8 @@ public class WavefrontObject implements IModelCustom {
         this.fileName = resource.toString();
 
         try {
-            IResource res = Minecraft.getMinecraft().getResourceManager().getResource(resource);
-            loadObjModel(res.getInputStream());
+            Resource res = Minecraft.getInstance().getResourceManager().getResource(resource).orElseThrow();
+            loadObjModel(res.open());
         } catch (IOException e) {
             throw new ModelFormatException("IO Exception reading model format", e);
         }
@@ -253,22 +255,21 @@ public class WavefrontObject implements IModelCustom {
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
+    @Environment(EnvType.CLIENT)
     public void renderAll() {
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferbuilder = tessellator.getBuffer();
+        var tessellator = Tesselator.getInstance();
         tessellateAll(tessellator);
     }
 
-    @SideOnly(Side.CLIENT)
-    public void tessellateAll(Tessellator tessellator) {
+    @Environment(EnvType.CLIENT)
+    public void tessellateAll(Tesselator tessellator) {
         for (GroupObject groupObject : groupObjects) {
             groupObject.render();
         }
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
+    @Environment(EnvType.CLIENT)
     public void renderOnly(String... groupNames) {
         for (GroupObject groupObject : groupObjects) {
             for (String groupName : groupNames) {
@@ -279,19 +280,24 @@ public class WavefrontObject implements IModelCustom {
         }
     }
 
-    @SideOnly(Side.CLIENT)
-    public void tessellateOnly(Tessellator tessellator, String... groupNames) {
+    @Environment(EnvType.CLIENT)
+    public void tessellateOnly(Tesselator tessellator, String... groupNames) {
+        var buffer = tessellator.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX);
+
         for (GroupObject groupObject : groupObjects) {
             for (String groupName : groupNames) {
                 if (groupName.equalsIgnoreCase(groupObject.name)) {
-                    groupObject.render(tessellator);
+                    groupObject.render(buffer);
                 }
             }
         }
+
+        var data = buffer.buildOrThrow();
+        BufferUploader.draw(data);
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
+    @Environment(EnvType.CLIENT)
     public void renderPart(String partName) {
         for (GroupObject groupObject : groupObjects) {
             if (partName.equalsIgnoreCase(groupObject.name)) {
@@ -300,17 +306,22 @@ public class WavefrontObject implements IModelCustom {
         }
     }
 
-    @SideOnly(Side.CLIENT)
-    public void tessellatePart(Tessellator tessellator, String partName) {
+    @Environment(EnvType.CLIENT)
+    public void tessellatePart(Tesselator tessellator, String partName) {
+        var buffer = tessellator.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX);
+
         for (GroupObject groupObject : groupObjects) {
             if (partName.equalsIgnoreCase(groupObject.name)) {
-                groupObject.render(tessellator);
+                groupObject.render(buffer);
             }
         }
+
+        var data = buffer.buildOrThrow();
+        BufferUploader.draw(data);
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
+    @Environment(EnvType.CLIENT)
     public void renderAllExcept(String... excludedGroupNames) {
         for (GroupObject groupObject : groupObjects) {
             boolean skipPart = false;
@@ -325,8 +336,10 @@ public class WavefrontObject implements IModelCustom {
         }
     }
 
-    @SideOnly(Side.CLIENT)
-    public void tessellateAllExcept(Tessellator tessellator, String... excludedGroupNames) {
+    @Environment(EnvType.CLIENT)
+    public void tessellateAllExcept(Tesselator tessellator, String... excludedGroupNames) {
+        var buffer = tessellator.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX);
+
         boolean exclude;
         for (GroupObject groupObject : groupObjects) {
             exclude = false;
@@ -336,9 +349,12 @@ public class WavefrontObject implements IModelCustom {
                 }
             }
             if (!exclude) {
-                groupObject.render(tessellator);
+                groupObject.render(buffer);
             }
         }
+
+        var data = buffer.buildOrThrow();
+        BufferUploader.draw(data);
     }
 
     private Vertex parseVertex(String line, int lineCount) throws ModelFormatException {

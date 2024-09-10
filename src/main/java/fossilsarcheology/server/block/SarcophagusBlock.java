@@ -1,124 +1,128 @@
 package fossilsarcheology.server.block;
 
-import fossilsarcheology.server.advancement.EggTrigger;
+import com.mojang.serialization.MapCodec;
 import fossilsarcheology.server.advancement.UseScarabTrigger;
-import fossilsarcheology.server.api.BlockEntity;
+import fossilsarcheology.server.api.RevivalBlockEntity;
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.block.entity.TileEntitySarcophagus;
+import fossilsarcheology.server.fabric.CustomRenderLayerBlock;
 import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
 import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.block.BlockContainer;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.properties.PropertyDirection;
-import net.minecraft.block.state.BlockStateContainer;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.item.ItemStack;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.*;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
-public class SarcophagusBlock extends BlockContainer implements DefaultRenderedItem, BlockEntity {
-    public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
-    public static final UseScarabTrigger SCARAB_TRIGGER = CriteriaTriggers.register(new UseScarabTrigger());
+public class SarcophagusBlock extends BaseEntityBlock implements DefaultRenderedItem, RevivalBlockEntity, CustomRenderLayerBlock {
+    public static final DirectionProperty FACING = DirectionProperty.create("facing", Direction.Plane.HORIZONTAL);
+    public static final UseScarabTrigger SCARAB_TRIGGER = CriteriaTriggers.register("fossil:use_scarab", new UseScarabTrigger());
 
     public SarcophagusBlock() {
-        super(Material.ROCK);
-        this.setCreativeTab(FATabRegistry.BLOCKS);
-        this.setTickRandomly(true);
-        this.setBlockUnbreakable();
-        this.setResistance(60000000.0F);
-        this.setTranslationKey("sarcophagus");
+        super(Properties.ofFullCopy(Blocks.STONE)
+            .randomTicks()
+            .strength(-1, 60000000.0F)
+        );
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
+        FAItemRegistry.setItemId(this, "sarcophagus");
 
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public boolean isFullCube(IBlockState state) {
+    protected boolean isOcclusionShapeFullBlock(BlockState state, BlockGetter level, BlockPos pos) {
         return false;
     }
 
     @Override
-    public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
-        TileEntitySarcophagus tile = (TileEntitySarcophagus) world.getTileEntity(pos);
+    protected boolean isCollisionShapeFullBlock(BlockState state, BlockGetter level, BlockPos pos) {
+        return false;
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        TileEntitySarcophagus tile = (TileEntitySarcophagus) world.getBlockEntity(pos);
         if (tile.chestState == 0) {
-            if (player.getHeldItem(hand).getItem() == FAItemRegistry.SCARAB_GEM) {
+            if (player.getItemInHand(hand).getItem() == FAItemRegistry.SCARAB_GEM) {
                 tile.chestState = 1;
-                if (!player.capabilities.isCreativeMode) {
-                    player.getHeldItem(hand).shrink(1);
+                if (!player.isCreative()) {
+                    player.getItemInHand(hand).shrink(1);
                 }
-                if (!world.isRemote && player instanceof EntityPlayerMP) {
-                    SCARAB_TRIGGER.trigger((EntityPlayerMP) player);
+                if (!world.isClientSide && player instanceof ServerPlayer) {
+                    SCARAB_TRIGGER.trigger((ServerPlayer) player);
                 }
             }
         } else if (tile.chestState == 1) {
             tile.chestState = 2;
             tile.chestLidCounter = 1;
-            world.playSound(player, pos, SoundEvents.BLOCK_CHEST_OPEN, SoundCategory.BLOCKS, 0.5F, world.rand.nextFloat() * 0.1F + 0.9F);
+            world.playSound(player, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.5F, world.random.nextFloat() * 0.1F + 0.9F);
 
         }
-        return true;
+        return ItemInteractionResult.SUCCESS;
     }
 
-    @SuppressWarnings("deprecation")
+    @Nullable
     @Override
-    public IBlockState getStateForPlacement(World worldIn, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
-        return super.getStateForPlacement(worldIn, pos, facing, hitX, hitY, hitZ, meta, placer).withProperty(FACING, placer.getHorizontalFacing().getOpposite());
-    }
-
-    @Override
-    public BlockRenderLayer getRenderLayer() {
-        return BlockRenderLayer.TRANSLUCENT;
-    }
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public boolean isOpaqueCube(IBlockState state) {
-        return false;
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return super.getStateForPlacement(context).setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    @SuppressWarnings("deprecation")
-    public EnumBlockRenderType getRenderType(IBlockState state) {
-        return EnumBlockRenderType.ENTITYBLOCK_ANIMATED;
-    }
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public IBlockState getStateFromMeta(int meta) {
-        return this.getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta));
+    public RenderType getRenderLayer() {
+        return RenderType.translucent();
     }
 
     @Override
-    public int getMetaFromState(IBlockState state) {
-        return state.getValue(FACING).getHorizontalIndex();
-    }
-
-    @Override
-    protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, FACING);
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return null;
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
-        return new AxisAlignedBB(0F, 0.0F, 0F, 1F, 1.9F, 1);
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.ENTITYBLOCK_ANIMATED;
     }
 
     @Override
-    public TileEntity createNewTileEntity(World worldIn, int meta) {
-        return new TileEntitySarcophagus();
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
     }
 
     @Override
-    public Class<? extends TileEntity> getEntity() {
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return Shapes.create(0F, 0.0F, 0F, 1F, 1.9F, 1);
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new TileEntitySarcophagus(pos, state);
+    }
+
+    @Override
+    public Class<? extends BlockEntity> getEntity() {
         return TileEntitySarcophagus.class;
     }
 }

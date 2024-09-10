@@ -1,134 +1,133 @@
 package fossilsarcheology.server.block;
 
-import fossilsarcheology.Revival;
+import com.mojang.serialization.MapCodec;
 import fossilsarcheology.server.ServerProxy;
-import fossilsarcheology.server.api.BlockEntity;
+import fossilsarcheology.server.api.RevivalBlockEntity;
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.block.entity.TileEntitySifter;
+import fossilsarcheology.server.container.SifterContainer;
+import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.BlockContainer;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.inventory.Container;
-import net.minecraft.inventory.IInventory;
-import net.minecraft.inventory.InventoryHelper;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumBlockRenderType;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.RayTraceResult;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.Container;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.Level;
 
-import java.util.Random;
+import java.util.List;
 
-public class SifterBlock extends BlockContainer implements DefaultRenderedItem, BlockEntity {
+public class SifterBlock extends BaseEntityBlock implements DefaultRenderedItem, RevivalBlockEntity {
     private static boolean keepInventory = false;
 
     public SifterBlock(boolean isActive) {
-        super(Material.WOOD);
-        this.setHarvestLevel("axe", 0);
-        this.setHardness(2.5F);
-        this.setSoundType(SoundType.METAL);
-        if (isActive) {
-            setTranslationKey("sifter_active");
-        } else {
-            setTranslationKey("sifter");
-            setCreativeTab(FATabRegistry.BLOCKS);
-        }
+        super(Properties.ofFullCopy(Blocks.CRAFTING_TABLE)
+            .strength(2.5f)
+            .sound(SoundType.METAL)
+        );
+        if (!isActive)
+            FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
+
+        FlammableBlockRegistry.getDefaultInstance().add(this, 40, 20);
     }
 
-    public static void setState(boolean isActive, World world, BlockPos pos) {
-        TileEntity tile = world.getTileEntity(pos);
+    public static void setState(boolean isActive, Level world, BlockPos pos) {
+        BlockEntity tile = world.getBlockEntity(pos);
         keepInventory = true;
         if (isActive) {
-            world.setBlockState(pos, FABlockRegistry.SIFTER_ACTIVE.getDefaultState());
+            world.setBlockAndUpdate(pos, FABlockRegistry.SIFTER_ACTIVE.defaultBlockState());
         } else {
-            world.setBlockState(pos, FABlockRegistry.SIFTER_IDLE.getDefaultState());
+            world.setBlockAndUpdate(pos, FABlockRegistry.SIFTER_IDLE.defaultBlockState());
         }
         keepInventory = false;
         if (tile != null) {
-            tile.validate();
-            world.setTileEntity(pos, tile);
+            tile.clearRemoved();
+            world.setBlockEntity(tile);
         }
     }
 
     @Override
-    public boolean isFlammable(IBlockAccess world, BlockPos pos, EnumFacing face) {
-        return true;
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return null;
     }
 
     @SuppressWarnings("deprecation")
     @Override
-    public EnumBlockRenderType getRenderType(IBlockState state) {
-        return EnumBlockRenderType.MODEL;
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
     }
 
     @Override
-    public Item getItemDropped(IBlockState state, Random random, int fortune) {
-        return Item.getItemFromBlock(FABlockRegistry.SIFTER_IDLE);
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        return List.of(new ItemStack(FABlockRegistry.SIFTER_IDLE));
     }
 
     @Override
-    public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
-        if (!world.isRemote) {
-            player.openGui(Revival.INSTANCE, ServerProxy.GUI_SIFTER, world, pos.getX(), pos.getY(), pos.getZ());
+    protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (!world.isClientSide) {
+            player.openMenu(new SimpleMenuProvider((id, inventory, $) -> new SifterContainer(id, inventory, (TileEntitySifter) world.getBlockEntity(pos)), Component.empty()));
         }
-        return true;
+
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public void breakBlock(World world, BlockPos pos, IBlockState state) {
+    public void destroy(LevelAccessor world, BlockPos pos, BlockState state) {
         if (!keepInventory || !(world.getBlockState(pos).getBlock() instanceof SifterBlock)) {
-            TileEntity entity = world.getTileEntity(pos);
+            BlockEntity entity = world.getBlockEntity(pos);
             if (entity == null) {
                 return;
             }
             if (entity instanceof TileEntitySifter) {
                 TileEntitySifter analyzer = (TileEntitySifter) entity;
-                for (int i = 0; i < analyzer.getSizeInventory(); i++) {
-                    ItemStack stack = analyzer.getStackInSlot(i);
+                for (int i = 0; i < analyzer.getContainerSize(); i++) {
+                    ItemStack stack = analyzer.getItem(i);
                     if (!stack.isEmpty()) {
-                        InventoryHelper.spawnItemStack(world, pos.getX(), pos.getY(), pos.getZ(), stack);
+                        Containers.dropItemStack((Level) world, pos.getX(), pos.getY(), pos.getZ(), stack);
                     }
                 }
             }
         }
-        super.breakBlock(world, pos, state);
+        super.destroy(world, pos, state);
     }
 
     @Override
-    public TileEntity createNewTileEntity(World world, int metadata) {
-        return new TileEntitySifter();
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new TileEntitySifter(pos, state);
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public boolean hasComparatorInputOverride(IBlockState state) {
+    protected boolean hasAnalogOutputSignal(BlockState state) {
         return true;
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public int getComparatorInputOverride(IBlockState state, World world, BlockPos pos) {
-        return Container.calcRedstoneFromInventory((IInventory) world.getTileEntity(pos));
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        return AbstractContainerMenu.getRedstoneSignalFromContainer((Container) level.getBlockEntity(pos));
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
-    public ItemStack getPickBlock(IBlockState state, RayTraceResult target, World world, BlockPos pos, EntityPlayer player) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return new ItemStack(FABlockRegistry.SIFTER_IDLE);
     }
 
     @Override
-    public Class<? extends TileEntity> getEntity() {
+    public Class<? extends BlockEntity> getEntity() {
         return TileEntitySifter.class;
     }
 }

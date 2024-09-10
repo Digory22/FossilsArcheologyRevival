@@ -1,22 +1,22 @@
 package fossilsarcheology.server.entity.prehistoric;
 
+import com.github.alexthe666.citadel.animation.Animation;
 import com.google.common.base.Predicate;
 import fossilsarcheology.client.sound.FASoundRegistry;
 import fossilsarcheology.server.entity.ai.*;
 import fossilsarcheology.server.item.FAItemRegistry;
-import net.ilexiconn.llibrary.server.animation.Animation;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.ai.EntityAISit;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.Item;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.world.World;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
 
 public class EntityPlesiosaurus extends EntityPrehistoricSwimming {
 
-    public EntityPlesiosaurus(World world) {
+    public EntityPlesiosaurus(Level world) {
         super(world, PrehistoricEntityType.PLESIOSAUR, 2, 6, 10, 30, 0.2, 0.3, 0, 0);
         FISH_ANIMATION = Animation.create(40);
         this.setActualSize(1.0F, 1.0F);
@@ -33,18 +33,18 @@ public class EntityPlesiosaurus extends EntityPrehistoricSwimming {
     }
 
     public void initEntityAI() {
-        this.tasks.addTask(0, new DinoAIFindWaterTarget(this, 10, true));
-        this.tasks.addTask(0, new DinoAIFollowOwner(this, 1, 10, 2));
-        this.tasks.addTask(1, new DinoAIGetInWater(this, 1.0D));
-        this.tasks.addTask(1, new DinoMeleeAttackAI(this, 1.0D, false));
-        this.tasks.addTask(2, this.aiSit = new EntityAISit(this));
-        this.tasks.addTask(3, new DinoAIEatFeedersAndBlocks(this));
-        this.targetTasks.addTask(0, new DinoAIEatItems(this));
-        this.tasks.addTask(4, new DinoAIMakeFish(this));
-        this.tasks.addTask(5, new DinoAIWatchClosest(this, EntityPlayer.class, 8.0F));
-        this.tasks.addTask(5, new DinoAILookIdle(this));
-        this.targetTasks.addTask(1, new DinoAIHurtByTarget(this));
-        this.targetTasks.addTask(4, new DinoAIHunt(this, EntityLivingBase.class, true, (Predicate<Entity>) entity -> entity instanceof EntityLivingBase));
+        this.goalSelector.addGoal(0, new DinoAIFindWaterTarget(this, 10, true));
+        this.goalSelector.addGoal(0, new DinoAIFollowOwner(this, 1, 10, 2));
+        this.goalSelector.addGoal(1, new DinoAIGetInWater(this, 1.0D));
+        this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.0D, false));
+        this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
+        this.goalSelector.addGoal(3, new DinoAIEatFeedersAndBlocks(this));
+        this.targetSelector.addGoal(0, new DinoAIEatItems(this));
+        this.goalSelector.addGoal(4, new DinoAIMakeFish(this));
+        this.goalSelector.addGoal(5, new DinoAIWatchClosest(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(5, new DinoAILookIdle(this));
+        this.targetSelector.addGoal(1, new DinoAIHurtByTarget(this));
+        this.targetSelector.addGoal(4, new DinoAIHunt(this, LivingEntity.class, true, (Predicate<Entity>) entity -> entity instanceof LivingEntity));
     }
 
     @Override
@@ -186,15 +186,15 @@ public class EntityPlesiosaurus extends EntityPrehistoricSwimming {
     }
 
     @Override
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
-        if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 6 && this.getAttackTarget() != null) {
+    public void tick() {
+        super.tick();
+        if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 6 && this.getTarget() != null) {
             doAttack();
         }
     }
 
     @Override
-    public boolean attackEntityAsMob(Entity entity) {
+    public boolean doHurtTarget(Entity entity) {
         if (this.getAnimation() != ATTACK_ANIMATION) {
             this.setAnimation(ATTACK_ANIMATION);
         }

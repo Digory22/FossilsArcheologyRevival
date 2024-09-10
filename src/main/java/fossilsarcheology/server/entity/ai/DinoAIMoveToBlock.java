@@ -2,12 +2,13 @@ package fossilsarcheology.server.entity.ai;
 
 import fossilsarcheology.Revival;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
-import net.minecraft.entity.EntityCreature;
-import net.minecraft.entity.ai.EntityAIBase;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.Level;
 
-public abstract class DinoAIMoveToBlock extends EntityAIBase {
+import java.util.EnumSet;
+
+public abstract class DinoAIMoveToBlock extends Goal {
     private final EntityPrehistoric creature;
     private final double movementSpeed;
     private final int searchLength;
@@ -18,7 +19,7 @@ public abstract class DinoAIMoveToBlock extends EntityAIBase {
     /**
      * Block to move to
      */
-    protected BlockPos destinationBlock = BlockPos.ORIGIN;
+    protected BlockPos destinationBlock = BlockPos.ZERO;
     private int timeoutCounter;
     private int maxStayTicks;
     private boolean isAboveDestination;
@@ -27,13 +28,13 @@ public abstract class DinoAIMoveToBlock extends EntityAIBase {
         this.creature = creature;
         this.movementSpeed = speedIn;
         this.searchLength = length;
-        this.setMutexBits(0);
+        this.setFlags(EnumSet.of(Flag.LOOK));
     }
 
     /**
-     * Returns whether the EntityAIBase should begin execution.
+     * Returns whether the Goal should begin execution.
      */
-    public boolean shouldExecute() {
+    public boolean canUse() {
         if (overrideDelay()) {
             runDelay = 0;
         }
@@ -41,42 +42,42 @@ public abstract class DinoAIMoveToBlock extends EntityAIBase {
             --this.runDelay;
             return false;
         } else {
-            this.runDelay = Revival.CONFIG_OPTIONS.dinoUpdateDelay + this.creature.getRNG().nextInt(Revival.CONFIG_OPTIONS.dinoUpdateDelay);
+            this.runDelay = Revival.CONFIG_OPTIONS.dinoUpdateDelay + this.creature.getRandom().nextInt(Revival.CONFIG_OPTIONS.dinoUpdateDelay);
             return this.searchForDestination();
         }
     }
 
-    public void resetTask() {
-        destinationBlock = BlockPos.ORIGIN;
+    public void stop() {
+        destinationBlock = BlockPos.ZERO;
     }
 
     /**
-     * Returns whether an in-progress EntityAIBase should continue executing
+     * Returns whether an in-progress Goal should continue executing
      */
-    public boolean shouldContinueExecuting() {
-        return this.timeoutCounter >= -this.maxStayTicks && this.timeoutCounter <= 1200 && this.shouldMoveTo(this.creature.world, this.destinationBlock);
+    public boolean canContinueToUse() {
+        return this.timeoutCounter >= -this.maxStayTicks && this.timeoutCounter <= 1200 && this.shouldMoveTo(this.creature.level(), this.destinationBlock);
     }
 
     /**
      * Execute a one shot task or start executing a continuous task
      */
-    public void startExecuting() {
-        this.creature.getNavigator().tryMoveToXYZ((double) ((float) this.destinationBlock.getX()) + 0.5D, this.destinationBlock.getY() + 1, (double) ((float) this.destinationBlock.getZ()) + 0.5D, this.movementSpeed);
+    public void start() {
+        this.creature.getNavigation().moveTo((double) ((float) this.destinationBlock.getX()) + 0.5D, this.destinationBlock.getY() + 1, (double) ((float) this.destinationBlock.getZ()) + 0.5D, this.movementSpeed);
         this.timeoutCounter = 0;
-        this.maxStayTicks = this.creature.getRNG().nextInt(this.creature.getRNG().nextInt(1200) + 1200) + 1200;
+        this.maxStayTicks = this.creature.getRandom().nextInt(this.creature.getRandom().nextInt(1200) + 1200) + 1200;
     }
 
     /**
      * Keep ticking a continuous task that has already been started
      */
-    public void updateTask() {
-        double dist = this.creature.getDistanceSqToCenter(this.destinationBlock.up());
+    public void tick() {
+        double dist = this.creature.distanceToSqr(this.destinationBlock.above().getCenter());
         double requiredDistance = Math.max(this.getRequiredDistance(2F), 1.5F);
         if (dist > requiredDistance) {
             this.isAboveDestination = false;
             ++this.timeoutCounter;
             if (this.timeoutCounter % 40 == 0) {
-                this.creature.getNavigator().tryMoveToXYZ((double) ((float) this.destinationBlock.getX()) + 0.5D, this.destinationBlock.getY() + 1, (double) ((float) this.destinationBlock.getZ()) + 0.5D, this.movementSpeed);
+                this.creature.getNavigation().moveTo((double) ((float) this.destinationBlock.getX()) + 0.5D, this.destinationBlock.getY() + 1, (double) ((float) this.destinationBlock.getZ()) + 0.5D, this.movementSpeed);
             }
         } else {
             this.isAboveDestination = true;
@@ -85,7 +86,7 @@ public abstract class DinoAIMoveToBlock extends EntityAIBase {
     }
 
     public double getRequiredDistance(double extra) {
-        double avg = creature.getEntityBoundingBox().getAverageEdgeLength();
+        double avg = creature.getBoundingBox().getSize();
         return Math.max(avg * avg + extra, 1D + extra);
     }
 
@@ -96,15 +97,15 @@ public abstract class DinoAIMoveToBlock extends EntityAIBase {
     private boolean searchForDestination() {
         int i = this.searchLength;
         int j = 1;
-        BlockPos blockpos = new BlockPos(this.creature);
+        BlockPos blockpos = this.creature.blockPosition();
 
         for (int k = 0; k <= 1; k = k > 0 ? -k : 1 - k) {
             for (int l = 0; l < i; ++l) {
                 for (int i1 = 0; i1 <= l; i1 = i1 > 0 ? -i1 : 1 - i1) {
                     for (int j1 = i1 < l && i1 > -l ? l : 0; j1 <= l; j1 = j1 > 0 ? -j1 : 1 - j1) {
-                        BlockPos blockpos1 = blockpos.add(i1, k - 1, j1);
+                        BlockPos blockpos1 = blockpos.offset(i1, k - 1, j1);
 
-                        if (this.creature.isWithinHomeDistanceFromPosition(blockpos1) && this.shouldMoveTo(this.creature.world, blockpos1)) {
+                        if (this.creature.isWithinRestriction(blockpos1) && this.shouldMoveTo(this.creature.level(), blockpos1)) {
                             this.destinationBlock = blockpos1;
                             return true;
                         }
@@ -119,7 +120,7 @@ public abstract class DinoAIMoveToBlock extends EntityAIBase {
     /**
      * Return true to set given position as destination
      */
-    protected abstract boolean shouldMoveTo(World worldIn, BlockPos pos);
+    protected abstract boolean shouldMoveTo(Level worldIn, BlockPos pos);
 
     protected abstract boolean overrideDelay();
 }

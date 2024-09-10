@@ -1,78 +1,77 @@
 package fossilsarcheology.server.structure;
 
 import fossilsarcheology.server.world.FAWorldGenerator;
-import net.minecraft.block.BlockLeaves;
-import net.minecraft.block.BlockLiquid;
-import net.minecraft.block.BlockLog;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.init.Blocks;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.Mirror;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.Rotation;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraft.world.gen.structure.template.PlacementSettings;
-import net.minecraft.world.gen.structure.template.Template;
-import net.minecraft.world.gen.structure.template.TemplateManager;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
+import java.util.List;
 import java.util.Random;
 
 public class StructureUtils {
 
-    public static boolean generateStructureAtWithRandomRotation(ResourceLocation structure, World world, BlockPos pos, Random random, boolean checkGround, boolean removeAir) {
-        EnumFacing facing = EnumFacing.byHorizontalIndex(random.nextInt(3));
+    public static boolean generateStructureAtWithRandomRotation(ResourceLocation structure, ServerLevel world, BlockPos pos, RandomSource random, boolean checkGround, boolean removeAir) {
+        Direction facing = Direction.from2DDataValue(random.nextInt(3));
         Rotation rotation = getRotationFromFacing(facing);
-        MinecraftServer server = world.getMinecraftServer();
-        TemplateManager templateManager = world.getSaveHandler().getStructureTemplateManager();
-        PlacementSettings settings = new PlacementSettings().setRotation(rotation).setMirror(Mirror.NONE);
+        StructureTemplateManager templateManager = world.getStructureManager();
+        StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation).setMirror(Mirror.NONE);
         if (removeAir) {
-            settings.setReplacedBlock(Blocks.AIR);
+            settings.addProcessor(new BlockIgnoreProcessor(List.of(Blocks.AIR)));
         }
-        Template template = templateManager.getTemplate(server, structure);
-        BlockPos center = balancePos(pos.offset(facing, template.getSize().getZ() / 2).offset(facing.rotateYCCW(), template.getSize().getX() / 2), template.getSize());
-        template.addBlocksToWorldChunk(world, center, settings);
+        StructureTemplate template = templateManager.getOrCreate(structure);
+        BlockPos center = balancePos(pos.relative(facing, template.getSize().getZ() / 2).relative(facing.getCounterClockWise(), template.getSize().getX() / 2), new BlockPos(template.getSize()));
+        template.placeInWorld(world, BlockPos.ZERO, center, settings, world.getRandom(), 2);
         return true;
     }
 
-    public static boolean canGenOnBlock(World world, BlockPos pos) {
-        IBlockState state = world.getBlockState(pos);
-        if (!state.isSideSolid(world, pos, EnumFacing.UP)) {
+    public static boolean canGenOnBlock(Level world, BlockPos pos) {
+        BlockState state = world.getBlockState(pos);
+        if (!Block.isFaceFull(state.getCollisionShape(world, pos), Direction.UP)) {
             return false;
         }
-        if (!state.isOpaqueCube()) {
+        if (!Block.isShapeFullBlock(state.getCollisionShape(world, pos))) {
             return false;
         }
-        return !world.getBlockState(pos.up()).isOpaqueCube() && !(world.getBlockState(pos.up(2)).getBlock() instanceof BlockLiquid);
+        return !Block.isShapeFullBlock(world.getBlockState(pos.above()).getCollisionShape(world, pos)) && !(world.getBlockState(pos.above(2)).getBlock() instanceof LiquidBlock);
     }
 
-    public static boolean generateStructureAt(ResourceLocation structure, World world, BlockPos pos, boolean removeAir) {
-        EnumFacing facing = EnumFacing.NORTH;
+    public static boolean generateStructureAt(ResourceLocation structure, ServerLevel world, BlockPos pos, boolean removeAir) {
+        Direction facing = Direction.NORTH;
         Rotation rotation = getRotationFromFacing(facing);
-        MinecraftServer server = world.getMinecraftServer();
-        TemplateManager templateManager = world.getSaveHandler().getStructureTemplateManager();
-        PlacementSettings settings = new PlacementSettings().setRotation(rotation).setMirror(Mirror.NONE);
+        StructureTemplateManager templateManager = world.getStructureManager();
+        StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation).setMirror(Mirror.NONE);
         if (removeAir) {
-            settings.setReplacedBlock(Blocks.AIR);
+            settings.addProcessor(new BlockIgnoreProcessor(List.of(Blocks.AIR)));
         }
-        Template template = templateManager.getTemplate(server, structure);
-        BlockPos center = pos.offset(facing, template.getSize().getZ() / 2).offset(facing.rotateYCCW(), template.getSize().getX() / 2);
-        template.addBlocksToWorldChunk(world, center, settings);
+        StructureTemplate template = templateManager.getOrCreate(structure);
+        BlockPos center = pos.relative(facing, template.getSize().getZ() / 2).relative(facing.getCounterClockWise(), template.getSize().getX() / 2);
+        template.placeInWorld(world, BlockPos.ZERO, center, settings, world.getRandom(), 2);
         return true;
     }
 
     private static BlockPos balancePos(BlockPos center, BlockPos templateSize) {
-        BlockPos heightNE = center.offset(EnumFacing.NORTH, templateSize.getZ() / 2).offset(EnumFacing.EAST, templateSize.getZ() / 2);
-        BlockPos heightNW = center.offset(EnumFacing.NORTH, templateSize.getZ() / 2).offset(EnumFacing.WEST, templateSize.getZ() / 2);
-        BlockPos heightSE = center.offset(EnumFacing.SOUTH, templateSize.getZ() / 2).offset(EnumFacing.EAST, templateSize.getZ() / 2);
-        BlockPos heightSW = center.offset(EnumFacing.SOUTH, templateSize.getZ() / 2).offset(EnumFacing.WEST, templateSize.getZ() / 2);
+        BlockPos heightNE = center.relative(Direction.NORTH, templateSize.getZ() / 2).relative(Direction.EAST, templateSize.getZ() / 2);
+        BlockPos heightNW = center.relative(Direction.NORTH, templateSize.getZ() / 2).relative(Direction.WEST, templateSize.getZ() / 2);
+        BlockPos heightSE = center.relative(Direction.SOUTH, templateSize.getZ() / 2).relative(Direction.EAST, templateSize.getZ() / 2);
+        BlockPos heightSW = center.relative(Direction.SOUTH, templateSize.getZ() / 2).relative(Direction.WEST, templateSize.getZ() / 2);
         int averageHeight = (heightNE.getY() + heightNW.getY() + heightSE.getY() + heightSW.getY()) / 4 + 1;
         return new BlockPos(center.getX(), averageHeight, center.getZ());
 
     }
 
-    public static Rotation getRotationFromFacing(EnumFacing facing) {
+    public static Rotation getRotationFromFacing(Direction facing) {
         switch (facing) {
             case EAST:
                 return Rotation.CLOCKWISE_90;
@@ -85,99 +84,102 @@ public class StructureUtils {
         }
     }
 
-    public static void generateStructureAtWithRandomRotationWithLoot(ResourceLocation structure, ResourceLocation loot, World world, BlockPos pos, Random random, boolean checkGround, boolean removeAir) {
-        EnumFacing facing = EnumFacing.byHorizontalIndex(random.nextInt(3));
+    public static void generateStructureAtWithRandomRotationWithLoot(ResourceLocation structure, ResourceLocation loot, ServerLevel world, BlockPos pos, RandomSource random, boolean checkGround, boolean removeAir) {
+        Direction facing = Direction.from2DDataValue(random.nextInt(3));
         Rotation rotation = getRotationFromFacing(facing);
-        MinecraftServer server = world.getMinecraftServer();
-        TemplateManager templateManager = world.getSaveHandler().getStructureTemplateManager();
-        PlacementSettings settings = new PlacementSettings().setRotation(rotation).setMirror(Mirror.NONE);
+        StructureTemplateManager templateManager = world.getStructureManager();
+        StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation).setMirror(Mirror.NONE);
         if (removeAir) {
-            settings.setReplacedBlock(Blocks.AIR);
+            settings.addProcessor(new BlockIgnoreProcessor(List.of(Blocks.AIR)));
         }
-        Template template = templateManager.getTemplate(server, structure);
-        BlockPos center = balancePos(pos.offset(facing, template.getSize().getZ() / 2).offset(facing.rotateYCCW(), template.getSize().getX() / 2), template.getSize());
-        template.addBlocksToWorld(world, center, new FABlockProcessorLoot(center, settings, loot), settings, 2);
+        StructureTemplate template = templateManager.getOrCreate(structure);
+        BlockPos center = balancePos(pos.relative(facing, template.getSize().getZ() / 2).relative(facing.getCounterClockWise(), template.getSize().getX() / 2), new BlockPos(template.getSize()));
+        settings.addProcessor(new FABlockProcessorLoot(1f, loot));
+        template.placeInWorld(world, BlockPos.ZERO, center, settings, world.getRandom(), 2);
     }
 
+    private static boolean isFullCube(Level world, BlockPos pos) {
+        return Block.isShapeFullBlock(world.getBlockState(pos).getCollisionShape(world, pos));
+    }
 
-    public static boolean generateStructureAtWithRotation(ResourceLocation structure, World world, BlockPos pos, Random random, Rotation rotation, boolean checkGround, boolean removeAir) {
-        MinecraftServer server = world.getMinecraftServer();
-        TemplateManager templateManager = world.getSaveHandler().getStructureTemplateManager();
-        PlacementSettings settings = new PlacementSettings().setRotation(rotation).setMirror(Mirror.NONE);
+    public static boolean generateStructureAtWithRotation(ResourceLocation structure, ServerLevel world, BlockPos pos, RandomSource random, Rotation rotation, boolean checkGround, boolean removeAir) {
+        StructureTemplateManager templateManager = world.getStructureManager();
+        StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation).setMirror(Mirror.NONE);
         if (removeAir) {
-            settings.setReplacedBlock(Blocks.AIR);
+            settings.addProcessor(new BlockIgnoreProcessor(List.of(Blocks.AIR)));
         }
-        Template template = templateManager.getTemplate(server, structure);
+        StructureTemplate template = templateManager.getOrCreate(structure);
         BlockPos center = pos;
         switch (rotation) {
             case NONE:
                 center = pos;
                 break;
             case CLOCKWISE_90:
-                center = pos.add(template.getSize().getZ() - 1, 0, 0);
+                center = pos.offset(template.getSize().getZ() - 1, 0, 0);
                 break;
             case COUNTERCLOCKWISE_90:
-                center = pos.add(0, 0, template.getSize().getX() - 1);
+                center = pos.offset(0, 0, template.getSize().getX() - 1);
                 break;
             case CLOCKWISE_180:
-                center = pos.add(template.getSize().getX() - 1, 0, template.getSize().getZ() - 1);
+                center = pos.offset(template.getSize().getX() - 1, 0, template.getSize().getZ() - 1);
         }
         if (checkGround) {
-            BlockPos corner1 = pos.down();
-            BlockPos corner2 = pos.add(template.getSize().getX(), -1, 0);
-            BlockPos corner3 = pos.add(template.getSize().getX(), -1, template.getSize().getZ());
-            BlockPos corner4 = pos.add(0, -1, template.getSize().getZ());
-            if (world.getBlockState(center).isOpaqueCube() && world.getBlockState(corner1).isOpaqueCube() && world.getBlockState(corner2).isOpaqueCube() && world.getBlockState(corner3).isOpaqueCube() && world.getBlockState(corner4).isOpaqueCube()) {
-                template.addBlocksToWorldChunk(world, center, settings);
+            BlockPos corner1 = pos.below();
+            BlockPos corner2 = pos.offset(template.getSize().getX(), -1, 0);
+            BlockPos corner3 = pos.offset(template.getSize().getX(), -1, template.getSize().getZ());
+            BlockPos corner4 = pos.offset(0, -1, template.getSize().getZ());
+            if (isFullCube(world, center) && isFullCube(world, corner1) && isFullCube(world, corner2) && isFullCube(world, corner3) && isFullCube(world, corner4)) {
+                template.placeInWorld(world, BlockPos.ZERO, center, settings, world.getRandom(), 2);
                 return true;
             }
             return false;
         } else {
-            template.addBlocksToWorldChunk(world, center, settings);
+            template.placeInWorld(world, BlockPos.ZERO, center, settings, world.getRandom(), 2);
             return true;
         }
     }
 
-    public static boolean generateStructureAtWithRotationWithLoot(ResourceLocation structure, ResourceLocation loot, World world, BlockPos pos, Random random, Rotation rotation, boolean checkGround, boolean removeAir) {
+    public static boolean generateStructureAtWithRotationWithLoot(ResourceLocation structure, ResourceLocation loot, ServerLevel world, BlockPos pos, RandomSource random, Rotation rotation, boolean checkGround, boolean removeAir) {
         Mirror mirror = Mirror.values()[random.nextInt(Mirror.values().length)];
-        MinecraftServer server = world.getMinecraftServer();
-        TemplateManager templateManager = world.getSaveHandler().getStructureTemplateManager();
-        PlacementSettings settings = new PlacementSettings().setRotation(rotation).setMirror(Mirror.NONE);
+        StructureTemplateManager templateManager = world.getStructureManager();
+        StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation).setMirror(Mirror.NONE);
         if (removeAir) {
-            settings.setReplacedBlock(Blocks.AIR);
+            settings.addProcessor(new BlockIgnoreProcessor(List.of(Blocks.AIR)));
         }
-        Template template = templateManager.getTemplate(server, structure);
-        BlockPos center = pos.add(template.getSize().getX() / 2, 0, template.getSize().getZ() / 2);
+        StructureTemplate template = templateManager.getOrCreate(structure);
+        BlockPos center = pos.offset(template.getSize().getX() / 2, 0, template.getSize().getZ() / 2);
         if (checkGround) {
-            BlockPos corner1 = pos.down();
-            BlockPos corner2 = pos.add(template.getSize().getX(), -1, 0);
-            BlockPos corner3 = pos.add(template.getSize().getX(), -1, template.getSize().getZ());
-            BlockPos corner4 = pos.add(0, -1, template.getSize().getZ());
-            if (world.getBlockState(center).isOpaqueCube() && world.getBlockState(corner1).isOpaqueCube() && world.getBlockState(corner2).isOpaqueCube() && world.getBlockState(corner3).isOpaqueCube() && world.getBlockState(corner4).isOpaqueCube()) {
-                template.addBlocksToWorld(world, center, structure == FAWorldGenerator.ANU_CASTLE ? new FABlockProcessorAnu(center, settings, loot) : new FABlockProcessorLoot(center, settings, loot), settings, 2);
+            BlockPos corner1 = pos.below();
+            BlockPos corner2 = pos.offset(template.getSize().getX(), -1, 0);
+            BlockPos corner3 = pos.offset(template.getSize().getX(), -1, template.getSize().getZ());
+            BlockPos corner4 = pos.offset(0, -1, template.getSize().getZ());
+            if (isFullCube(world, center) && isFullCube(world, corner1) && isFullCube(world, corner2) && isFullCube(world, corner3) && isFullCube(world, corner4)) {
+                settings.addProcessor(structure == FAWorldGenerator.ANU_CASTLE ? new FABlockProcessorAnu(1f, loot) : new FABlockProcessorLoot(1f, loot));
+                template.placeInWorld(world, BlockPos.ZERO, center, settings, world.getRandom(), 2);
                 return true;
             }
             return false;
         } else {
-            template.addBlocksToWorld(world, center, structure == FAWorldGenerator.ANU_CASTLE ? new FABlockProcessorAnu(center, settings, loot) : new FABlockProcessorLoot(center, settings, loot), settings, 2);
+            settings.addProcessor(structure == FAWorldGenerator.ANU_CASTLE ? new FABlockProcessorAnu(1f, loot) : new FABlockProcessorLoot(1f, loot));
+            template.placeInWorld(world, BlockPos.ZERO, center, settings, world.getRandom(), 2);
             return true;
         }
     }
 
-    public static BlockPos getGround(BlockPos pos, World world) {
+    public static BlockPos getGround(BlockPos pos, Level world) {
         return getGround(pos.getX(), pos.getZ(), world);
     }
 
-    public static BlockPos getGround(int x, int z, World world) {
+    public static BlockPos getGround(int x, int z, Level world) {
         BlockPos skyPos = new BlockPos(x, world.getHeight(), z);
-        while ((!world.getBlockState(skyPos).isOpaqueCube() || canHeightSkipBlock(skyPos, world)) && skyPos.getY() > 1) {
-            skyPos = skyPos.down();
+        while ((!isFullCube(world, skyPos) || canHeightSkipBlock(skyPos, world)) && skyPos.getY() > 1) {
+            skyPos = skyPos.below();
         }
         return skyPos;
     }
 
-    private static boolean canHeightSkipBlock(BlockPos pos, World world) {
-        IBlockState state = world.getBlockState(pos);
-        return state.getBlock() instanceof BlockLog || state.getBlock() instanceof BlockLeaves || state.getBlock() instanceof BlockLiquid;
+    private static boolean canHeightSkipBlock(BlockPos pos, Level world) {
+        BlockState state = world.getBlockState(pos);
+        return state.is(BlockTags.LOGS) || state.getBlock() instanceof LeavesBlock || state.getBlock() instanceof LiquidBlock;
     }
 }

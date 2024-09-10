@@ -1,9 +1,9 @@
 package fossilsarcheology.client.render.obj;
 
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.util.math.Vec3d;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.world.phys.Vec3;
 
 public class Face {
     public Vertex[] vertices;
@@ -11,13 +11,13 @@ public class Face {
     public Vertex faceNormal;
     public TextureCoordinate[] textureCoordinates;
 
-    @SideOnly(Side.CLIENT)
-    public void addFaceForRender(Tessellator tessellator) {
-        addFaceForRender(tessellator, 0.0005F);
+    @Environment(EnvType.CLIENT)
+    public void addFaceForRender(VertexConsumer buffer) {
+        addFaceForRender(buffer, 0.0005F);
     }
 
-    @SideOnly(Side.CLIENT)
-    public void addFaceForRender(Tessellator tessellator, float textureOffset) {
+    @Environment(EnvType.CLIENT)
+    public void addFaceForRender(VertexConsumer buffer, float textureOffset) {
         if (faceNormal == null) {
             faceNormal = this.calculateFaceNormal();
         }
@@ -51,20 +51,20 @@ public class Face {
                     offsetV = -offsetV;
                 }
 
-                tessellator.getBuffer().pos(vertices[i].x, vertices[i].y, vertices[i].z).tex(textureCoordinates[i].u + offsetU, textureCoordinates[i].v + offsetV).endVertex();
+                buffer.addVertex(vertices[i].x, vertices[i].y, vertices[i].z).setUv(textureCoordinates[i].u + offsetU, textureCoordinates[i].v + offsetV);
 
             } else {
-                tessellator.getBuffer().pos(vertices[i].x, vertices[i].y, vertices[i].z).endVertex();
+                buffer.addVertex(vertices[i].x, vertices[i].y, vertices[i].z);
             }
         }
     }
 
     public Vertex calculateFaceNormal() {
-        Vec3d v1 = new Vec3d(vertices[1].x - vertices[0].x, vertices[1].y - vertices[0].y, vertices[1].z - vertices[0].z);
-        Vec3d v2 = new Vec3d(vertices[2].x - vertices[0].x, vertices[2].y - vertices[0].y, vertices[2].z - vertices[0].z);
-        Vec3d normalVector = null;
+        Vec3 v1 = new Vec3(vertices[1].x - vertices[0].x, vertices[1].y - vertices[0].y, vertices[1].z - vertices[0].z);
+        Vec3 v2 = new Vec3(vertices[2].x - vertices[0].x, vertices[2].y - vertices[0].y, vertices[2].z - vertices[0].z);
+        Vec3 normalVector = null;
 
-        normalVector = v1.crossProduct(v2).normalize();
+        normalVector = v1.cross(v2).normalize();
 
         return new Vertex((float) normalVector.x, (float) normalVector.x, (float) normalVector.x);
     }

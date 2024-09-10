@@ -1,48 +1,52 @@
 package fossilsarcheology.server.entity.prehistoric;
 
-import com.google.common.base.Optional;
-import com.google.common.base.Predicate;
 import fossilsarcheology.client.sound.FASoundRegistry;
+import fossilsarcheology.mixin.MoveControlAccessor;
 import fossilsarcheology.server.entity.ai.*;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.EnumCreatureAttribute;
-import net.minecraft.entity.ai.EntityAIBase;
-import net.minecraft.entity.ai.EntityAISit;
-import net.minecraft.entity.ai.EntityMoveHelper;
-import net.minecraft.entity.monster.EntityShulker;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
-import net.minecraft.init.Items;
-import net.minecraft.item.Item;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.datasync.DataParameter;
-import net.minecraft.network.datasync.DataSerializers;
-import net.minecraft.network.datasync.EntityDataManager;
-import net.minecraft.pathfinding.PathNavigateFlying;
-import net.minecraft.pathfinding.PathNavigateSwimmer;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RayTraceResult;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import fossilsarcheology.server.util.BlockStateUtils;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.control.MoveControl;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
-import java.util.Random;
+import java.util.EnumSet;
+import java.util.Optional;
+import java.util.function.Predicate;
 
 public class EntityMeganeura extends EntityPrehistoricSwimming {
 
-    protected static final DataParameter<Optional<BlockPos>> ATTACHED_BLOCK_POS = EntityDataManager.createKey(EntityMeganeura.class, DataSerializers.OPTIONAL_BLOCK_POS);
-    protected static final DataParameter<EnumFacing> ATTACHED_FACE = EntityDataManager.createKey(EntityMeganeura.class, DataSerializers.FACING);
+    protected static final EntityDataAccessor<Optional<BlockPos>> ATTACHED_BLOCK_POS = SynchedEntityData.defineId(EntityMeganeura.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
+    protected static final EntityDataAccessor<Direction> ATTACHED_FACE = SynchedEntityData.defineId(EntityMeganeura.class, EntityDataSerializers.DIRECTION);
     private int attachCooldown = 0;
     private int attachTicks = 0;
 
-    public EntityMeganeura(World world) {
+    public EntityMeganeura(Level world) {
         super(world, PrehistoricEntityType.MEGANEURA, 1, 2, 4, 18, 0.15, 0.2, 0, 4);
         this.setActualSize(2.2F, 1.95F);
         minSize = 0.15F;
@@ -51,107 +55,105 @@ public class EntityMeganeura extends EntityPrehistoricSwimming {
         pediaScale = 45;
     }
 
-    public static BlockPos getPositionRelativetoGround(Entity entity, World world, double x, double z, Random rand) {
-        BlockPos pos = new BlockPos(x, entity.posY, z);
-        while (world.isAirBlock(pos.down()) && pos.getY() > 0) {
-            pos = pos.down();
+    public static BlockPos getPositionRelativetoGround(Entity entity, Level world, double x, double z, RandomSource rand) {
+        BlockPos pos = BlockPos.containing(x, entity.yo, z);
+        while (world.isEmptyBlock(pos.below()) && pos.getY() > 0) {
+            pos = pos.below();
         }
-        return pos.up(2 + rand.nextInt(3));
+        return pos.above(2 + rand.nextInt(3));
     }
 
-    protected void entityInit() {
-        super.entityInit();
-        this.dataManager.register(ATTACHED_FACE, EnumFacing.DOWN);
-        this.dataManager.register(ATTACHED_BLOCK_POS, Optional.absent());
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ATTACHED_FACE, Direction.DOWN);
+        builder.define(ATTACHED_BLOCK_POS, Optional.empty());
     }
 
-    public void readEntityFromNBT(NBTTagCompound compound) {
-        super.readEntityFromNBT(compound);
-        this.dataManager.set(ATTACHED_FACE, EnumFacing.byIndex(compound.getByte("AttachFace")));
-        this.attachCooldown = compound.getInteger("AttachCooldown");
-        this.attachTicks = compound.getInteger("AttachTicks");
-        if (compound.hasKey("APX")) {
-            int i = compound.getInteger("APX");
-            int j = compound.getInteger("APY");
-            int k = compound.getInteger("APZ");
-            this.dataManager.set(ATTACHED_BLOCK_POS, Optional.of(new BlockPos(i, j, k)));
+    public void readAdditionalSaveData(CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
+        this.entityData.set(ATTACHED_FACE, Direction.from3DDataValue(compound.getByte("AttachFace")));
+        this.attachCooldown = compound.getInt("AttachCooldown");
+        this.attachTicks = compound.getInt("AttachTicks");
+        if (compound.contains("APX")) {
+            int i = compound.getInt("APX");
+            int j = compound.getInt("APY");
+            int k = compound.getInt("APZ");
+            this.entityData.set(ATTACHED_BLOCK_POS, Optional.of(new BlockPos(i, j, k)));
         } else {
-            this.dataManager.set(ATTACHED_BLOCK_POS, Optional.absent());
+            this.entityData.set(ATTACHED_BLOCK_POS, Optional.empty());
         }
     }
 
-    public void writeEntityToNBT(NBTTagCompound compound) {
-        super.writeEntityToNBT(compound);
-        compound.setByte("AttachFace", (byte) this.dataManager.get(ATTACHED_FACE).getIndex());
+    public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        compound.putByte("AttachFace", (byte) this.entityData.get(ATTACHED_FACE).get3DDataValue());
         BlockPos blockpos = this.getAttachmentPos();
-        compound.setInteger("AttachCooldown", attachCooldown);
-        compound.setInteger("AttachTicks", attachTicks);
+        compound.putInt("AttachCooldown", attachCooldown);
+        compound.putInt("AttachTicks", attachTicks);
         if (blockpos != null) {
-            compound.setInteger("APX", blockpos.getX());
-            compound.setInteger("APY", blockpos.getY());
-            compound.setInteger("APZ", blockpos.getZ());
+            compound.putInt("APX", blockpos.getX());
+            compound.putInt("APY", blockpos.getY());
+            compound.putInt("APZ", blockpos.getZ());
         }
     }
 
-    public EnumFacing getAttachmentFacing() {
-        return this.dataManager.get(ATTACHED_FACE);
+    public Direction getAttachmentFacing() {
+        return this.entityData.get(ATTACHED_FACE);
     }
 
     @Nullable
     public BlockPos getAttachmentPos() {
-        return (BlockPos) ((Optional) this.dataManager.get(ATTACHED_BLOCK_POS)).orNull();
+        return (BlockPos) ((Optional) this.entityData.get(ATTACHED_BLOCK_POS)).orElse(null);
     }
 
     public void setAttachmentPos(@Nullable BlockPos pos) {
-        this.dataManager.set(ATTACHED_BLOCK_POS, Optional.fromNullable(pos));
-    }
-
-    public EnumCreatureAttribute getCreatureAttribute() {
-        return EnumCreatureAttribute.ARTHROPOD;
-    }
-
-    public void applyEntityCollision(Entity entityIn) {
+        this.entityData.set(ATTACHED_BLOCK_POS, Optional.ofNullable(pos));
     }
 
     @Override
-    public boolean attackEntityFrom(DamageSource dmg, float i) {
-        if (dmg == DamageSource.IN_WALL) {
+    public void push(Entity entity) {
+    }
+
+    @Override
+    public boolean hurt(DamageSource dmg, float i) {
+        if (dmg == this.damageSources().inWall()) {
             return false;
         }
         this.attachTicks = 0;
-        attachCooldown = 1000 + rand.nextInt(1500);
-        this.dataManager.set(ATTACHED_FACE, EnumFacing.DOWN);
+        attachCooldown = 1000 + random.nextInt(1500);
+        this.entityData.set(ATTACHED_FACE, Direction.DOWN);
         this.setAttachmentPos(null);
-        return super.attackEntityFrom(dmg, i);
+        return super.hurt(dmg, i);
     }
 
     @Nullable
-    protected ResourceLocation getLootTable() {
-        return PrehistoricEntityType.BONELESS_LOOT;
+    protected ResourceKey<LootTable> getDefaultLootTable() {
+        return ResourceKey.create(Registries.LOOT_TABLE, PrehistoricEntityType.BONELESS_LOOT);
     }
 
     public void initEntityAI() {
-        this.tasks.addTask(0, new DinoAIFindWaterTarget(this, 10, true));
-        this.tasks.addTask(1, new MeganeuraAIGetInWater(this, 1.0D));
-        this.tasks.addTask(2, this.aiSit = new EntityAISit(this));
-        this.tasks.addTask(3, new DinoAIEatFeedersAndBlocks(this));
-        this.targetTasks.addTask(0, new DinoAIEatItems(this));
-        this.tasks.addTask(4, new MeganeuraAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
-        this.tasks.addTask(3, new AIWander());
-        this.tasks.addTask(5, new DinoMeleeAttackAI(this, 1.5D, false));
-        this.tasks.addTask(6, new DinoAILeapAtTarget(this));
-        this.tasks.addTask(8, new DinoAIWatchClosest(this, EntityPlayer.class, 8.0F));
-        this.tasks.addTask(8, new DinoAILookIdle(this));
-        this.targetTasks.addTask(1, new DinoAIOwnerHurtByTarget(this));
-        this.targetTasks.addTask(2, new DinoAIOwnerHurtTarget(this));
-        this.targetTasks.addTask(3, new DinoAIHurtByTarget(this));
-        this.targetTasks.addTask(4, new DinoAIHunt(this, EntityLivingBase.class, true, (Predicate<Entity>) entity -> entity instanceof EntityLivingBase));
-        this.navigator.getNodeProcessor().setCanSwim(true);
+        this.goalSelector.addGoal(0, new DinoAIFindWaterTarget(this, 10, true));
+        this.goalSelector.addGoal(1, new MeganeuraAIGetInWater(this, 1.0D));
+        this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
+        this.goalSelector.addGoal(3, new DinoAIEatFeedersAndBlocks(this));
+        this.targetSelector.addGoal(0, new DinoAIEatItems(this));
+        this.goalSelector.addGoal(4, new MeganeuraAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
+        this.goalSelector.addGoal(3, new AIWander());
+        this.goalSelector.addGoal(5, new DinoMeleeAttackAI(this, 1.5D, false));
+        this.goalSelector.addGoal(6, new DinoAILeapAtTarget(this));
+        this.goalSelector.addGoal(8, new DinoAIWatchClosest(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(8, new DinoAILookIdle(this));
+        this.targetSelector.addGoal(1, new DinoAIOwnerHurtByTarget(this));
+        this.targetSelector.addGoal(2, new DinoAIOwnerHurtTarget(this));
+        this.targetSelector.addGoal(3, new DinoAIHurtByTarget(this));
+        this.targetSelector.addGoal(4, new DinoAIHunt(this, LivingEntity.class, true, (Predicate<Entity>) entity -> entity instanceof LivingEntity));
+        this.navigation.getNodeEvaluator().setCanFloat(true);
     }
 
     @Override
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
+    public void tick() {
+        super.tick();
         boolean flying = isFlying();
         if (attachCooldown > 0) {
             attachCooldown--;
@@ -159,49 +161,45 @@ public class EntityMeganeura extends EntityPrehistoricSwimming {
         boolean flag = true;
         if (this.getAttachmentPos() == null) {
             attachTicks = 0;
-            if(collided && attachCooldown == 0 && !onGround){
+            if(minorHorizontalCollision && attachCooldown == 0 && !onGround()){
                 attachCooldown = 5;
-                Vec3d vec3d = this.getPositionEyes(0);
-                Vec3d vec3d1 = this.getLook(0);
-                Vec3d vec3d2 = vec3d.add(vec3d1.x * 1, vec3d1.y * 1, vec3d1.z * 1);
-                RayTraceResult rayTrace = world.rayTraceBlocks(vec3d, vec3d2, false);
-                if (rayTrace != null && rayTrace.hitVec != null) {
+                Vec3 vec3d = this.getEyePosition(0);
+                Vec3 vec3d1 = this.getLookAngle();
+                Vec3 vec3d2 = vec3d.add(vec3d1.x * 1, vec3d1.y * 1, vec3d1.z * 1);
+                BlockHitResult rayTrace = this.level().clip(new ClipContext(vec3d, vec3d2, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+                if (rayTrace != null && rayTrace.getLocation() != null) {
                     BlockPos sidePos = rayTrace.getBlockPos();
-                    if(world.isSideSolid(sidePos, rayTrace.sideHit)){
+                    if(!level().getBlockState(sidePos).getCollisionShape(level(), sidePos).getFaceShape(rayTrace.getDirection()).isEmpty()){
                         this.setAttachmentPos(sidePos);
-                        this.dataManager.set(ATTACHED_FACE, rayTrace.sideHit.getOpposite());
-                        this.motionX = 0.0D;
-                        this.motionY = 0.0D;
-                        this.motionZ = 0.0D;
+                        this.entityData.set(ATTACHED_FACE, rayTrace.getDirection().getOpposite());
+                        this.setDeltaMovement(0, 0, 0);
                     }
                 }
             }
         } else if(flag){
             BlockPos pos = this.getAttachmentPos();
-            double dist = getDistanceSqToCenter(pos);
-            if (world.isSideSolid(pos, this.getAttachmentFacing())) {
+            double dist = distanceToSqr(pos.getCenter());
+            if (!level().getBlockState(pos).getCollisionShape(level(), pos).getFaceShape(this.getAttachmentFacing()).isEmpty()) {
                 attachTicks++;
                 attachCooldown = 150;
-                this.renderYawOffset = 180.0F;
-                this.prevRenderYawOffset = 180.0F;
-                this.rotationYaw = 180.0F;
-                this.prevRotationYaw = 180.0F;
-                this.rotationYawHead = 180.0F;
-                this.prevRotationYawHead = 180.0F;
-                this.moveHelper.action = EntityMoveHelper.Action.WAIT;
-                this.motionX = 0.0D;
-                this.motionY = 0.0D;
-                this.motionZ = 0.0D;
+                this.yBodyRot = 180.0F;
+                this.yBodyRotO = 180.0F;
+                this.setYRot(180.0F);
+                this.yRotO = 180.0F;
+                this.setYHeadRot(180.0F);
+                this.yHeadRotO = 180.0F;
+                ((MoveControlAccessor) this.moveControl).setOperation(MoveControl.Operation.WAIT);
+                this.setDeltaMovement(0, 0, 0);
             } else {
                 this.attachTicks = 0;
-                this.dataManager.set(ATTACHED_FACE, EnumFacing.DOWN);
+                this.entityData.set(ATTACHED_FACE, Direction.DOWN);
                 this.setAttachmentPos(null);
             }
         }
-        if(attachTicks > 1150 && rand.nextInt(123) == 0 || this.getAttachmentPos() != null && this.getAttackTarget() != null){
+        if(attachTicks > 1150 && random.nextInt(123) == 0 || this.getAttachmentPos() != null && this.getTarget() != null){
             this.attachTicks = 0;
-            attachCooldown = 1000 + rand.nextInt(1500);
-            this.dataManager.set(ATTACHED_FACE, EnumFacing.DOWN);
+            attachCooldown = 1000 + random.nextInt(1500);
+            this.entityData.set(ATTACHED_FACE, Direction.DOWN);
             this.setAttachmentPos(null);
         }
 
@@ -215,30 +213,30 @@ public class EntityMeganeura extends EntityPrehistoricSwimming {
                 sitProgress = sleepProgress = 0F;
         }
         if (!this.isMovementBlockedSoft() && !this.useSwimAI() && this.getAttachmentPos() == null) {
-            this.motionY += 0.08D;
-        } else if (!this.isChild()) {
-            this.moveHelper.action = EntityMoveHelper.Action.WAIT;
+            this.addDeltaMovement(new Vec3(0, 0.08, 0));
+        } else if (!this.isBaby()) {
+            ((MoveControlAccessor) this.moveControl).setOperation(MoveControl.Operation.WAIT);
         }
-        if (flying && this.ticksExisted % 20 == 0 && !world.isRemote && !this.isChild()  && this.getAttachmentPos() == null) {
+        if (flying && this.tickCount % 20 == 0 && !level().isClientSide && !this.isBaby()  && this.getAttachmentPos() == null) {
             this.playSound(FASoundRegistry.MEGANEURA_FLY, this.getSoundVolume(), 1);
         }
-        if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 9 && this.getAttackTarget() != null && this.canReachPrey()) {
+        if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 9 && this.getTarget() != null && this.canReachPrey()) {
             doAttack();
         }
     }
 
     private boolean isFlying() {
-        return !this.onGround && !this.isMovementBlockedSoft();
+        return !this.onGround() && !this.isMovementBlockedSoft();
     }
 
     protected void switchNavigator(boolean onLand) {
         if (onLand) {
-            this.moveHelper = new FlightMoveHelper(this);
-            this.navigator = new PathNavigateFlying(this, world);
+            this.moveControl = new FlightMoveHelper(this);
+            this.navigation = new FlyingPathNavigation(this, level());
             this.isLandNavigator = true;
         } else {
-            this.moveHelper = new EntityPrehistoricSwimming.SwimmingMoveHelper();
-            this.navigator = new PathNavigateSwimmer(this, world);
+            this.moveControl = new EntityPrehistoricSwimming.SwimmingMoveHelper();
+            this.navigation = new WaterBoundPathNavigation(this, level());
             this.isLandNavigator = false;
         }
     }
@@ -249,7 +247,7 @@ public class EntityMeganeura extends EntityPrehistoricSwimming {
 
     @Override
     public String getTexture() {
-        String gender = this.isChild() ? "_baby" : this.getGender() == 0 ? "_female" : "_male";
+        String gender = this.isBaby() ? "_baby" : this.getGender() == 0 ? "_female" : "_male";
         if (this.isSkeleton()) {
             return "fossil:textures/model/" + type.toString().toLowerCase() + "_0/" + type.toString().toLowerCase() + "_skeleton.png";
         }
@@ -257,7 +255,7 @@ public class EntityMeganeura extends EntityPrehistoricSwimming {
     }
 
     protected boolean useSwimAI() {
-        return this.isChild();
+        return this.isBaby();
     }
 
     @Override
@@ -271,7 +269,7 @@ public class EntityMeganeura extends EntityPrehistoricSwimming {
     }
 
     @Override
-    protected void updateFallState(double y, boolean onGroundIn, IBlockState state, BlockPos pos) {
+    protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
     }
 
     @Override
@@ -346,7 +344,7 @@ public class EntityMeganeura extends EntityPrehistoricSwimming {
     }
 
     @Override
-    public boolean attackEntityAsMob(Entity entity) {
+    public boolean doHurtTarget(Entity entity) {
         if (this.getAnimation() == NO_ANIMATION) {
             this.setAnimation(ATTACK_ANIMATION);
         }
@@ -397,82 +395,82 @@ public class EntityMeganeura extends EntityPrehistoricSwimming {
         return 0.5F;
     }
 
-    public boolean isDirectPathBetweenPoints(Vec3d target) {
-        RayTraceResult rayTrace = world.rayTraceBlocks(this.getPositionVector().add(0, -0.25, 0), target, false);
-        if (rayTrace != null && rayTrace.hitVec != null) {
+    public boolean isDirectPathBetweenPoints(Vec3 target) {
+        BlockHitResult rayTrace = level().clip(new ClipContext(this.position().add(0, -0.25, 0), target, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        if (rayTrace != null && rayTrace.getLocation() != null) {
             BlockPos sidePos = rayTrace.getBlockPos();
-            BlockPos pos = new BlockPos(rayTrace.hitVec);
-            if (!world.isAirBlock(pos) || !world.isAirBlock(sidePos)) {
+            BlockPos pos = BlockPos.containing(rayTrace.getLocation());
+            if (!level().isEmptyBlock(pos) || !level().isEmptyBlock(sidePos)) {
                 return true;
             } else {
-                return rayTrace.typeOfHit != RayTraceResult.Type.MISS;
+                return rayTrace.getType() != HitResult.Type.MISS;
             }
         }
         return true;
     }
 
-    class FlightMoveHelper extends EntityMoveHelper {
+    class FlightMoveHelper extends MoveControl {
         public FlightMoveHelper(EntityMeganeura meganura) {
             super(meganura);
-            this.speed = 3F;
+            this.speedModifier = 3F;
         }
-
-        public void onUpdateMoveHelper() {
-            if (this.action == EntityMoveHelper.Action.MOVE_TO) {
-                if (EntityMeganeura.this.collidedHorizontally) {
-                    EntityMeganeura.this.rotationYaw += 180.0F;
-                    this.speed = 0.1F;
-                    BlockPos target = EntityMeganeura.getPositionRelativetoGround(EntityMeganeura.this, EntityMeganeura.this.world, EntityMeganeura.this.posX + EntityMeganeura.this.rand.nextInt(15) - 7, EntityMeganeura.this.posZ + EntityMeganeura.this.rand.nextInt(15) - 7, EntityMeganeura.this.rand);
-                    this.posX = target.getX();
-                    this.posY = target.getY();
-                    this.posZ = target.getZ();
+        
+        public void tick() {
+            if (this.operation == Operation.MOVE_TO) {
+                if (EntityMeganeura.this.horizontalCollision) {
+                    EntityMeganeura.this.setYRot(EntityMeganeura.this.getYRot() + 180.0F);
+                    this.speedModifier = 0.1F;
+                    BlockPos target = EntityMeganeura.getPositionRelativetoGround(EntityMeganeura.this, EntityMeganeura.this.level(), EntityMeganeura.this.xo + EntityMeganeura.this.random.nextInt(15) - 7, EntityMeganeura.this.zo + EntityMeganeura.this.random.nextInt(15) - 7, EntityMeganeura.this.random);
+                    this.wantedX = target.getX();
+                    this.wantedY = target.getY();
+                    this.wantedZ = target.getZ();
                 }
-                double d0 = this.posX - EntityMeganeura.this.posX;
-                double d1 = this.posY - EntityMeganeura.this.posY;
-                double d2 = this.posZ - EntityMeganeura.this.posZ;
+                double d0 = this.wantedX - EntityMeganeura.this.xo;
+                double d1 = this.wantedY - EntityMeganeura.this.yo;
+                double d2 = this.wantedZ - EntityMeganeura.this.zo;
                 double d3 = d0 * d0 + d1 * d1 + d2 * d2;
-                d3 = MathHelper.sqrt(d3);
+                d3 = Mth.sqrt((float) d3);
 
-                if (d3 < EntityMeganeura.this.getEntityBoundingBox().getAverageEdgeLength()) {
-                    this.action = EntityMoveHelper.Action.WAIT;
-                    EntityMeganeura.this.motionX *= 0.5D;
-                    EntityMeganeura.this.motionY *= 0.5D;
-                    EntityMeganeura.this.motionZ *= 0.5D;
+                if (d3 < EntityMeganeura.this.getAttackBoundingBox().getSize()) {
+                    this.operation = Operation.WAIT;
+                    EntityMeganeura.this.setDeltaMovement(EntityMeganeura.this.getDeltaMovement().multiply(0.5, 0.5, 0.5));
                 } else {
-                    EntityMeganeura.this.motionX += d0 / d3 * 0.1D * this.speed;
-                    EntityMeganeura.this.motionY += d1 / d3 * 0.1D * this.speed;
-                    EntityMeganeura.this.motionZ += d2 / d3 * 0.1D * this.speed;
+                    EntityMeganeura.this.addDeltaMovement(new Vec3(
+                        d0 / d3 * 0.1D * this.speedModifier,
+                        d1 / d3 * 0.1D * this.speedModifier,
+                        d2 / d3 * 0.1D * this.speedModifier
+                    ));
 
-                    if (EntityMeganeura.this.getAttackTarget() == null) {
-                        EntityMeganeura.this.rotationYaw = -((float) MathHelper.atan2(EntityMeganeura.this.motionX, EntityMeganeura.this.motionZ)) * (180F / (float) Math.PI);
-                        EntityMeganeura.this.renderYawOffset = EntityMeganeura.this.rotationYaw;
+                    if (EntityMeganeura.this.getTarget() == null) {
+                        EntityMeganeura.this.setYRot(-((float) Mth.atan2(EntityMeganeura.this.getDeltaMovement().x, EntityMeganeura.this.getDeltaMovement().z)) * (180F / (float) Math.PI));
+                        EntityMeganeura.this.yBodyRot = EntityMeganeura.this.getYRot();
                     } else {
-                        double d4 = EntityMeganeura.this.getAttackTarget().posX - EntityMeganeura.this.posX;
-                        double d5 = EntityMeganeura.this.getAttackTarget().posZ - EntityMeganeura.this.posZ;
-                        EntityMeganeura.this.rotationYaw = -((float) MathHelper.atan2(d4, d5)) * (180F / (float) Math.PI);
-                        EntityMeganeura.this.renderYawOffset = EntityMeganeura.this.rotationYaw;
+                        double d4 = EntityMeganeura.this.getTarget().xo - EntityMeganeura.this.xo;
+                        double d5 = EntityMeganeura.this.getTarget().zo - EntityMeganeura.this.zo;
+                        EntityMeganeura.this.setYRot(-((float) Mth.atan2(d4, d5)) * (180F / (float) Math.PI));
+                        EntityMeganeura.this.yBodyRot = EntityMeganeura.this.getYRot();
                     }
                 }
             }
         }
     }
 
-    class AIWander extends EntityAIBase {
+    class AIWander extends Goal {
         BlockPos target;
         boolean isGoingToAttach = false;
 
         public AIWander() {
-            this.setMutexBits(1);
+            this.setFlags(EnumSet.of(Flag.MOVE));
         }
 
-        public boolean shouldExecute() {
+        public boolean canUse() {
             if(EntityMeganeura.this.attachCooldown == 0){
                 for(int i = 0; i < 15; i++){
-                    BlockPos randomPos = new BlockPos(EntityMeganeura.this).add(rand.nextInt(16) - 8, rand.nextInt(10) - 5, rand.nextInt(16) - 8);
-                    if(!world.isAirBlock(randomPos)){
-                        RayTraceResult rayTrace = world.rayTraceBlocks(EntityMeganeura.this.getPositionVector().add(0, 0.25, 0), new Vec3d(randomPos).add(0.5, 0.5, 0.5), false);
-                        if (rayTrace != null && rayTrace.hitVec != null) {
-                            if(!world.isSideSolid(rayTrace.getBlockPos(), rayTrace.sideHit)){
+                    BlockPos randomPos = new BlockPos(EntityMeganeura.this.blockPosition()).offset(random.nextInt(16) - 8, random.nextInt(10) - 5, random.nextInt(16) - 8);
+                    if(!level().isEmptyBlock(randomPos)){
+                        BlockHitResult rayTrace = level().clip(new ClipContext(EntityMeganeura.this.position().add(0, 0.25, 0), randomPos.getCenter().add(0.5, 0.5, 0.5), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, EntityMeganeura.this));
+                        if (rayTrace != null && rayTrace.getLocation() != null) {
+                            if(!BlockStateUtils.isSideSolid(level(), rayTrace.getBlockPos(), rayTrace.getDirection())){
                                 target = rayTrace.getBlockPos();
                                 isGoingToAttach = true;
                             }
@@ -480,25 +478,25 @@ public class EntityMeganeura extends EntityPrehistoricSwimming {
                     }
                 }
             }
-            target = EntityMeganeura.getPositionRelativetoGround(EntityMeganeura.this, EntityMeganeura.this.world, EntityMeganeura.this.posX + EntityMeganeura.this.rand.nextInt(16) - 8, EntityMeganeura.this.posZ + EntityMeganeura.this.rand.nextInt(16) - 8, EntityMeganeura.this.rand);
-            return !EntityMeganeura.this.useSwimAI() && !EntityMeganeura.this.isSitting() && EntityMeganeura.this.isDirectPathBetweenPoints(new Vec3d(target).add(0.5D, 0.5D, 0.5D)) && EntityMeganeura.this.rand.nextInt(4) == 0 && EntityMeganeura.this.getAttachmentPos() == null;
+            target = EntityMeganeura.getPositionRelativetoGround(EntityMeganeura.this, EntityMeganeura.this.level(), EntityMeganeura.this.xo + EntityMeganeura.this.random.nextInt(16) - 8, EntityMeganeura.this.zo + EntityMeganeura.this.random.nextInt(16) - 8, EntityMeganeura.this.random);
+            return !EntityMeganeura.this.useSwimAI() && !EntityMeganeura.this.isInSittingPose() && EntityMeganeura.this.isDirectPathBetweenPoints((target.getCenter()).add(0.5D, 0.5D, 0.5D)) && EntityMeganeura.this.random.nextInt(4) == 0 && EntityMeganeura.this.getAttachmentPos() == null;
         }
 
-        public boolean shouldContinueExecuting() {
+        public boolean canContinueToUse() {
             return false;
         }
 
-        public void updateTask() {
-            if (!EntityMeganeura.this.isDirectPathBetweenPoints(new Vec3d(target))) {
-                target = EntityMeganeura.getPositionRelativetoGround(EntityMeganeura.this, EntityMeganeura.this.world, EntityMeganeura.this.posX + EntityMeganeura.this.rand.nextInt(15) - 7, EntityMeganeura.this.posZ + EntityMeganeura.this.rand.nextInt(15) - 7, EntityMeganeura.this.rand);
+        public void tick() {
+            if (!EntityMeganeura.this.isDirectPathBetweenPoints(target.getCenter())) {
+                target = EntityMeganeura.getPositionRelativetoGround(EntityMeganeura.this, EntityMeganeura.this.level(), EntityMeganeura.this.xo + EntityMeganeura.this.random.nextInt(15) - 7, EntityMeganeura.this.zo + EntityMeganeura.this.random.nextInt(15) - 7, EntityMeganeura.this.random);
             }
-            if (EntityMeganeura.this.world.isAirBlock(target) || isGoingToAttach) {
+            if (EntityMeganeura.this.level().isEmptyBlock(target) || isGoingToAttach) {
                 if (!EntityMeganeura.this.isFlying()) {
                     EntityMeganeura.this.switchNavigator(false);
                 }
-                EntityMeganeura.this.moveHelper.setMoveTo((double) target.getX() + 0.5D, (double) target.getY() + 0.5D, (double) target.getZ() + 0.5D, 0.25D);
-                if (EntityMeganeura.this.getAttackTarget() == null) {
-                    EntityMeganeura.this.getLookHelper().setLookPosition((double) target.getX() + 0.5D, (double) target.getY() + 0.5D, (double) target.getZ() + 0.5D, 180.0F, 20.0F);
+                EntityMeganeura.this.moveControl.setWantedPosition((double) target.getX() + 0.5D, (double) target.getY() + 0.5D, (double) target.getZ() + 0.5D, 0.25D);
+                if (EntityMeganeura.this.getTarget() == null) {
+                    EntityMeganeura.this.getLookControl().setLookAt((double) target.getX() + 0.5D, (double) target.getY() + 0.5D, (double) target.getZ() + 0.5D, 180.0F, 20.0F);
 
                 }
             }

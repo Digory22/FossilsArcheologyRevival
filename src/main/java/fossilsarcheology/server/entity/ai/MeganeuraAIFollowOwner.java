@@ -1,96 +1,99 @@
 package fossilsarcheology.server.entity.ai;
 
+import fossilsarcheology.mixin.MoveControlAccessor;
 import fossilsarcheology.server.entity.prehistoric.EntityMeganeura;
 import fossilsarcheology.server.entity.prehistoric.OrderType;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.ai.EntityAIBase;
-import net.minecraft.entity.ai.EntityMoveHelper;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.pathfinding.PathNodeType;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.control.MoveControl;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathType;
 
-public class MeganeuraAIFollowOwner extends EntityAIBase {
+import java.util.EnumSet;
+
+public class MeganeuraAIFollowOwner extends Goal {
     private final EntityMeganeura tameable;
     private final double followSpeed;
-    World world;
+    Level world;
     float maxDist;
     float minDist;
-    private EntityLivingBase owner;
+    private LivingEntity owner;
     private int timeToRecalcPath;
     private float oldWaterCost;
 
     public MeganeuraAIFollowOwner(EntityMeganeura tameableIn, double followSpeedIn, float minDistIn, float maxDistIn) {
         this.tameable = tameableIn;
-        this.world = tameableIn.world;
+        this.world = tameableIn.level();
         this.followSpeed = followSpeedIn;
         this.minDist = minDistIn;
         this.maxDist = maxDistIn;
-        this.setMutexBits(3);
+        this.setFlags(EnumSet.of(Flag.LOOK, Flag.MOVE));
     }
 
-    public boolean shouldExecute() {
-        EntityLivingBase entitylivingbase = this.tameable.getOwner();
+    public boolean canUse() {
+        LivingEntity LivingEntity = this.tameable.getOwner();
 
-        if (entitylivingbase == null) {
+        if (LivingEntity == null) {
             return false;
-        } else if (entitylivingbase instanceof EntityPlayer && ((EntityPlayer) entitylivingbase).isSpectator()) {
+        } else if (LivingEntity instanceof Player && ((Player) LivingEntity).isSpectator()) {
             return false;
         }
         if (this.tameable.currentOrder != OrderType.FOLLOW) {
             return false;
-        } else if (this.tameable.getDistanceSq(entitylivingbase) < (double) (this.minDist * this.minDist)) {
+        } else if (this.tameable.distanceToSqr(LivingEntity) < (double) (this.minDist * this.minDist)) {
             return false;
         } else {
-            this.owner = entitylivingbase;
+            this.owner = LivingEntity;
             return true;
         }
     }
 
-    public boolean shouldContinueExecuting() {
-        return this.tameable.getMoveHelper().action != EntityMoveHelper.Action.WAIT || this.tameable.getDistanceSq(this.owner) > (double) (this.maxDist * this.maxDist) && !this.tameable.isSitting();
+    public boolean canContinueToUse() {
+        return ((MoveControlAccessor) this.tameable.getMoveControl()).getOperation() != MoveControl.Operation.WAIT || this.tameable.distanceToSqr(this.owner) > (double) (this.maxDist * this.maxDist) && !this.tameable.isInSittingPose();
     }
 
-    public void startExecuting() {
+    public void start() {
         this.timeToRecalcPath = 0;
-        this.oldWaterCost = this.tameable.getPathPriority(PathNodeType.WATER);
-        this.tameable.setPathPriority(PathNodeType.WATER, 0.0F);
+        this.oldWaterCost = this.tameable.getPathfindingMalus(PathType.WATER);
+        this.tameable.setPathfindingMalus(PathType.WATER, 0.0F);
     }
 
-    public void resetTask() {
+    public void stop() {
         this.owner = null;
-        this.tameable.setPathPriority(PathNodeType.WATER, this.oldWaterCost);
-        this.tameable.getMoveHelper().action = EntityMoveHelper.Action.WAIT;
+        this.tameable.setPathfindingMalus(PathType.WATER, this.oldWaterCost);
+        ((MoveControlAccessor) this.tameable.getMoveControl()).setOperation(MoveControl.Operation.WAIT);
     }
 
     private boolean isEmptyBlock(BlockPos pos) {
-        IBlockState iblockstate = this.world.getBlockState(pos);
-        return iblockstate.getMaterial() == Material.AIR || !iblockstate.isFullCube();
+        BlockState iblockstate = this.world.getBlockState(pos);
+        return iblockstate.isAir() || !Block.isShapeFullBlock(iblockstate.getShape(this.world, pos));
     }
 
     @SuppressWarnings("deprecation")
-    public void updateTask() {
-        this.tameable.getLookHelper().setLookPositionWithEntity(this.owner, 10.0F, (float) this.tameable.getVerticalFaceSpeed());
+    public void tick() {
+        this.tameable.getLookControl().setLookAt(this.owner, 10.0F, (float) this.tameable.getMaxHeadXRot());
 
-        if (!this.tameable.isSitting()) {
+        if (!this.tameable.isInSittingPose()) {
             if (--this.timeToRecalcPath <= 0) {
                 this.timeToRecalcPath = 10;
 
-                this.tameable.getMoveHelper().setMoveTo(this.owner.posX, this.owner.posY + this.owner.getEyeHeight(), this.owner.posZ, 0.25D);
-                if (!this.tameable.getLeashed()) {
-                    if (this.tameable.getDistanceSq(this.owner) >= 50.0D) {
-                        int i = MathHelper.floor(this.owner.posX) - 2;
-                        int j = MathHelper.floor(this.owner.posZ) - 2;
-                        int k = MathHelper.floor(this.owner.getEntityBoundingBox().minY);
+                this.tameable.getMoveControl().setWantedPosition(this.owner.xo, this.owner.yo + this.owner.getEyeHeight(), this.owner.zo, 0.25D);
+                if (!this.tameable.isLeashed()) {
+                    if (this.tameable.distanceToSqr(this.owner) >= 50.0D) {
+                        int i = Mth.floor(this.owner.xo) - 2;
+                        int j = Mth.floor(this.owner.zo) - 2;
+                        int k = Mth.floor(this.owner.getBoundingBox().minY);
 
                         for (int l = 0; l <= 4; ++l) {
                             for (int i1 = 0; i1 <= 4; ++i1) {
                                 if ((l < 1 || i1 < 1 || l > 3 || i1 > 3) && this.isEmptyBlock(new BlockPos(i + l, k, j + i1)) && this.isEmptyBlock(new BlockPos(i + l, k + 1, j + i1))) {
-                                    this.tameable.setLocationAndAngles((float) (i + l) + 0.5F, (double) k + 1.5, (float) (j + i1) + 0.5F, this.tameable.rotationYaw, this.tameable.rotationPitch);
-                                    this.tameable.getMoveHelper().action = EntityMoveHelper.Action.WAIT;
+                                    this.tameable.absMoveTo((float) (i + l) + 0.5F, (double) k + 1.5, (float) (j + i1) + 0.5F, this.tameable.getYRot(), this.tameable.getXRot());
+                                    ((MoveControlAccessor) this.tameable.getMoveControl()).setOperation(MoveControl.Operation.WAIT);
                                     return;
                                 }
                             }

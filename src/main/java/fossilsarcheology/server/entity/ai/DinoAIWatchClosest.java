@@ -2,11 +2,14 @@ package fossilsarcheology.server.entity.ai;
 
 
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.ai.EntityAIBase;
-import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.entity.player.Player;
 
-public class DinoAIWatchClosest extends EntityAIBase {
+import java.util.EnumSet;
+
+public class DinoAIWatchClosest extends Goal {
     private final EntityPrehistoric prehsitoric;
     private final float maxDistanceForPlayer;
     private final float chance;
@@ -19,7 +22,7 @@ public class DinoAIWatchClosest extends EntityAIBase {
         this.watchedClass = watchedClass;
         this.maxDistanceForPlayer = distance;
         this.chance = 0.02F;
-        this.setMutexBits(2);
+        this.setFlags(EnumSet.of(Flag.LOOK));
     }
 
     public DinoAIWatchClosest(EntityPrehistoric prehsitoric, Class watchedClass, float distance, float chance) {
@@ -27,26 +30,26 @@ public class DinoAIWatchClosest extends EntityAIBase {
         this.watchedClass = watchedClass;
         this.maxDistanceForPlayer = distance;
         this.chance = chance;
-        this.setMutexBits(2);
+        this.setFlags(EnumSet.of(Flag.LOOK));
     }
 
     @Override
-    public boolean shouldExecute() {
+    public boolean canUse() {
         if (this.prehsitoric.isSleeping()) {
             return false;
         }
 
-        if (this.prehsitoric.getRNG().nextFloat() >= this.chance) {
+        if (this.prehsitoric.getRandom().nextFloat() >= this.chance) {
             return false;
         } else {
-            if (this.prehsitoric.getAttackTarget() != null) {
-                this.closestEntity = this.prehsitoric.getAttackTarget();
+            if (this.prehsitoric.getTarget() != null) {
+                this.closestEntity = this.prehsitoric.getTarget();
             }
 
-            if (this.watchedClass == EntityPlayer.class) {
-                this.closestEntity = this.prehsitoric.world.getClosestPlayerToEntity(this.prehsitoric, this.maxDistanceForPlayer);
+            if (this.watchedClass == Player.class) {
+                this.closestEntity = this.prehsitoric.level().getNearestPlayer(this.prehsitoric, this.maxDistanceForPlayer);
             } else {
-                this.closestEntity = this.prehsitoric.world.findNearestEntityWithinAABB(this.watchedClass, this.prehsitoric.getEntityBoundingBox().expand(this.maxDistanceForPlayer, 3.0D, this.maxDistanceForPlayer), this.prehsitoric);
+                this.closestEntity = this.prehsitoric.level().getNearestEntity(this.watchedClass, TargetingConditions.forNonCombat(), this.prehsitoric, this.prehsitoric.xo, this.prehsitoric.yo, this.prehsitoric.zo, this.prehsitoric.getBoundingBox().inflate(this.maxDistanceForPlayer, 3.0D, this.maxDistanceForPlayer));
             }
 
             return this.closestEntity != null;
@@ -54,23 +57,23 @@ public class DinoAIWatchClosest extends EntityAIBase {
     }
 
     @Override
-    public boolean shouldContinueExecuting() {
-        return this.closestEntity.isEntityAlive() && (!(this.prehsitoric.getDistanceSq(this.closestEntity) > (double) (this.maxDistanceForPlayer * this.maxDistanceForPlayer)) && this.lookTime > 0);
+    public boolean canContinueToUse() {
+        return this.closestEntity.isAlive() && (!(this.prehsitoric.distanceToSqr(this.closestEntity) > (double) (this.maxDistanceForPlayer * this.maxDistanceForPlayer)) && this.lookTime > 0);
     }
 
     @Override
-    public void startExecuting() {
-        this.lookTime = 40 + this.prehsitoric.getRNG().nextInt(40);
+    public void start() {
+        this.lookTime = 40 + this.prehsitoric.getRandom().nextInt(40);
     }
 
     @Override
-    public void resetTask() {
+    public void stop() {
         this.closestEntity = null;
     }
 
     @Override
-    public void updateTask() {
-        this.prehsitoric.getLookHelper().setLookPosition(this.closestEntity.posX, this.closestEntity.posY + (double) this.closestEntity.getEyeHeight(), this.closestEntity.posZ, 10.0F, (float) this.prehsitoric.getVerticalFaceSpeed());
+    public void tick() {
+        this.prehsitoric.getLookControl().setLookAt(this.closestEntity.xo, this.closestEntity.yo + (double) this.closestEntity.getEyeHeight(), this.closestEntity.zo, 10.0F, (float) this.prehsitoric.getMaxHeadXRot());
         --this.lookTime;
     }
 }

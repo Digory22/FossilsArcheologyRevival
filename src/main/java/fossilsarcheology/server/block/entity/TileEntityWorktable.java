@@ -1,41 +1,56 @@
 package fossilsarcheology.server.block.entity;
 
 import fossilsarcheology.server.block.WorktableBlock;
+import fossilsarcheology.server.fabric.FieldedDataBlockEntity;
+import fossilsarcheology.server.fabric.transfer.SidedInvWrapper;
 import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.recipe.FAMachineRecipeRegistry;
 import fossilsarcheology.server.recipe.RecipeWorktable;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Items;
-import net.minecraft.inventory.IInventory;
-import net.minecraft.inventory.ISidedInventory;
-import net.minecraft.inventory.ItemStackHelper;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.NetworkManager;
-import net.minecraft.network.play.server.SPacketUpdateTileEntity;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.ITickable;
-import net.minecraft.util.NonNullList;
+import io.github.fabricators_of_create.porting_lib.transfer.item.SlottedStackStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Nameable;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
-
-public class TileEntityWorktable extends TileEntity implements IInventory, ISidedInventory, ITickable {
+public class TileEntityWorktable extends BlockEntity implements Container, WorldlyContainer, BlockEntityTicker, FieldedDataBlockEntity, Nameable {
     private static final int[] slots_top = new int[]{1}; // input
     private static final int[] slots_bottom = new int[]{2}; // output
     private static final int[] slots_sides = new int[]{0};// fuel
     public int furnaceBurnTime = 0;
     public int currentItemBurnTime = 0;
     public int furnaceCookTime = 0;
-    net.minecraftforge.items.IItemHandler handlerTop = new net.minecraftforge.items.wrapper.SidedInvWrapper(this, net.minecraft.util.EnumFacing.UP);
-    net.minecraftforge.items.IItemHandler handlerBottom = new net.minecraftforge.items.wrapper.SidedInvWrapper(this, net.minecraft.util.EnumFacing.DOWN);
-    net.minecraftforge.items.IItemHandler handlerSide = new net.minecraftforge.items.wrapper.SidedInvWrapper(this, net.minecraft.util.EnumFacing.WEST);
+    SlottedStackStorage handlerTop = new SidedInvWrapper(this, net.minecraft.core.Direction.UP);
+    SlottedStackStorage handlerBottom = new SidedInvWrapper(this, net.minecraft.core.Direction.DOWN);
+    SlottedStackStorage handlerSide = new SidedInvWrapper(this, net.minecraft.core.Direction.WEST);
     private NonNullList<ItemStack> stacks = NonNullList.withSize(3, ItemStack.EMPTY);
     private String customName;
 
+    public TileEntityWorktable(BlockPos pos, BlockState blockState) {
+        super(FABlockEntityRegistry.getBlockEntityByClass(TileEntityWorktable.class), pos, blockState);
+    }
+
     @Override
-    public int getSizeInventory() {
+    public int getContainerSize() {
         return this.stacks.size();
     }
 
@@ -50,53 +65,52 @@ public class TileEntityWorktable extends TileEntity implements IInventory, ISide
     }
 
     @Override
-    public ItemStack getStackInSlot(int var1) {
+    public ItemStack getItem(int var1) {
         return this.stacks.get(var1);
     }
 
-    @Nullable
     @Override
-    public ItemStack decrStackSize(int slot, int amount) {
-        return ItemStackHelper.getAndSplit(this.stacks, slot, amount);
+    public ItemStack removeItem(int slot, int amount) {
+        return ContainerHelper.removeItem(this.stacks, slot, amount);
     }
 
     @Override
-    public void readFromNBT(NBTTagCompound var1) {
-        super.readFromNBT(var1);
-        this.stacks = NonNullList.withSize(this.getSizeInventory(), ItemStack.EMPTY);
-        ItemStackHelper.loadAllItems(var1, this.stacks);
+    protected void loadAdditional(CompoundTag var1, HolderLookup.Provider registries) {
+        super.loadAdditional(var1, registries);
+        this.stacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(var1, this.stacks, registries);
 
         this.furnaceBurnTime = var1.getShort("BurnTime");
         this.furnaceCookTime = var1.getShort("CookTime");
         this.currentItemBurnTime = this.getItemBurnTime(this.stacks.get(1));
 
-        if (var1.hasKey("CustomName")) {
+        if (var1.contains("CustomName")) {
             this.customName = var1.getString("CustomName");
         }
     }
 
     @Override
-    public int getInventoryStackLimit() {
+    public int getMaxStackSize() {
         return 64;
     }
 
     @Override
-    public boolean isUsableByPlayer(EntityPlayer player) {
+    public boolean stillValid(Player player) {
         return true;
     }
 
     @Override
-    public void openInventory(EntityPlayer player) {
+    public void startOpen(Player player) {
 
     }
 
     @Override
-    public void closeInventory(EntityPlayer player) {
+    public void stopOpen(Player player) {
 
     }
 
     @Override
-    public boolean isItemValidForSlot(int index, ItemStack stack) {
+    public boolean canPlaceItem(int index, ItemStack stack) {
         return true;
     }
 
@@ -135,7 +149,7 @@ public class TileEntityWorktable extends TileEntity implements IInventory, ISide
     }
 
     @Override
-    public void clear() {
+    public void clearContent() {
         this.stacks.clear();
     }
 
@@ -168,7 +182,7 @@ public class TileEntityWorktable extends TileEntity implements IInventory, ISide
     }
 
     @Override
-    public void update() {
+    public void tick(Level world, BlockPos pos, BlockState blockState, BlockEntity blockEntity) {
         boolean var1 = this.furnaceBurnTime > 0;
         boolean var2 = false;
 
@@ -176,7 +190,7 @@ public class TileEntityWorktable extends TileEntity implements IInventory, ISide
             --this.furnaceBurnTime;
         }
 
-        if (!this.world.isRemote) {
+        if (!world.isClientSide) {
             if (this.furnaceBurnTime == 0 && this.canSmelt()) {
                 this.currentItemBurnTime = this.furnaceBurnTime = this.getItemBurnTime(this.stacks.get(1));
 
@@ -184,8 +198,8 @@ public class TileEntityWorktable extends TileEntity implements IInventory, ISide
                     var2 = true;
 
                     if (!this.stacks.get(1).isEmpty()) {
-                        if (this.stacks.get(1).getItem().hasContainerItem(null)) {
-                            this.stacks.set(1, new ItemStack(this.stacks.get(1).getItem().getContainerItem()));
+                        if (this.stacks.get(1).getItem().hasCraftingRemainingItem()) {
+                            this.stacks.set(1, new ItemStack(this.stacks.get(1).getItem().getCraftingRemainingItem()));
                         } else {
                             this.stacks.get(1).shrink(1);
                         }
@@ -211,12 +225,12 @@ public class TileEntityWorktable extends TileEntity implements IInventory, ISide
 
             if (var1 != this.furnaceBurnTime > 0) {
                 var2 = true;
-                WorktableBlock.setState(this.furnaceBurnTime > 0, this.world, pos);
+                WorktableBlock.setState(this.furnaceBurnTime > 0, world, pos);
             }
         }
 
         if (var2) {
-            this.markDirty();
+            this.setChanged();
         }
     }
 
@@ -244,8 +258,8 @@ public class TileEntityWorktable extends TileEntity implements IInventory, ISide
                 this.stacks.get(2).grow(var1.getCount());
             }
 
-            if (this.stacks.get(0).getItem().hasContainerItem(ItemStack.EMPTY)) {
-                this.stacks.set(0, new ItemStack(this.stacks.get(0).getItem().getContainerItem()));
+            if (this.stacks.get(0).getItem().hasCraftingRemainingItem()) {
+                this.stacks.set(0, new ItemStack(this.stacks.get(0).getItem().getCraftingRemainingItem()));
             } else {
                 this.stacks.get(0).shrink(1);
             }
@@ -261,7 +275,7 @@ public class TileEntityWorktable extends TileEntity implements IInventory, ISide
             return false;
         } else {
             ItemStack var1 = this.checkSmelt(this.stacks.get(0));
-            return var1 != null && !var1.isEmpty() && (this.stacks.get(2).isEmpty() || (this.stacks.get(2).isItemEqual(var1) && (this.stacks.get(2).getCount() < this.getInventoryStackLimit() && this.stacks.get(2).getCount() < this.stacks.get(2).getMaxStackSize() || this.stacks.get(2).getCount() < var1.getMaxStackSize())));
+            return var1 != null && !var1.isEmpty() && (this.stacks.get(2).isEmpty() || (ItemStack.isSameItemSameComponents(this.stacks.get(2), var1) && (this.stacks.get(2).getCount() < this.getMaxStackSize() && this.stacks.get(2).getCount() < this.stacks.get(2).getMaxStackSize() || this.stacks.get(2).getCount() < var1.getMaxStackSize())));
         }
     }
 
@@ -279,80 +293,80 @@ public class TileEntityWorktable extends TileEntity implements IInventory, ISide
     }
 
     @Override
-    public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
-        super.writeToNBT(nbt);
-        nbt.setShort("BurnTime", (short) this.furnaceBurnTime);
-        nbt.setShort("CookTime", (short) this.furnaceCookTime);
-        ItemStackHelper.saveAllItems(nbt, this.stacks);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+
+        tag.putShort("BurnTime", (short) this.furnaceBurnTime);
+        tag.putShort("CookTime", (short) this.furnaceCookTime);
+        ContainerHelper.saveAllItems(tag, this.stacks, registries);
 
         if (this.customName != null) {
-            nbt.setString("CustomName", this.customName);
+            tag.putString("CustomName", this.customName);
         }
-        return nbt;
     }
 
     @Override
-    public ItemStack removeStackFromSlot(int index) {
-        return ItemStackHelper.getAndRemove(this.stacks, index);
+    public ItemStack removeItemNoUpdate(int index) {
+        return ContainerHelper.takeItem(this.stacks, index);
     }
 
     @Override
-    public void setInventorySlotContents(int index, ItemStack stack) {
+    public void setItem(int index, ItemStack stack) {
         this.stacks.set(index, stack);
 
-        if (!stack.isEmpty() && stack.getCount() > this.getInventoryStackLimit()) {
-            stack.setCount(this.getInventoryStackLimit());
+        if (!stack.isEmpty() && stack.getCount() > this.getMaxStackSize()) {
+            stack.setCount(this.getMaxStackSize());
         }
     }
 
     @Override
-    public int[] getSlotsForFace(EnumFacing side) {
-        return side == EnumFacing.DOWN ? slots_bottom : (side == EnumFacing.UP ? slots_sides : slots_top);
+    public int[] getSlotsForFace(Direction side) {
+        return side == Direction.DOWN ? slots_bottom : (side == Direction.UP ? slots_sides : slots_top);
     }
 
     @Override
-    public boolean canInsertItem(int index, ItemStack stack, EnumFacing direction) {
-        return this.isItemValidForSlot(index, stack);
+    public boolean canPlaceItemThroughFace(int index, ItemStack stack, Direction direction) {
+        return this.canPlaceItem(index, stack);
     }
 
     @Override
-    public boolean canExtractItem(int index, ItemStack stack, EnumFacing direction) {
-        return direction != EnumFacing.DOWN || index != 1 || stack.getItem() == Items.BUCKET;
+    public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
+        return direction != Direction.DOWN || index != 1 || stack.getItem() == Items.BUCKET;
     }
 
     @Override
-    public String getName() {
-        return this.customName != null ? this.customName : "tile.worktable.name";
+    public Component getName() {
+        return this.customName != null ? Component.literal(this.customName) : Component.translatable("tile.worktable.name");
     }
 
     @Override
     public boolean hasCustomName() {
-        return this.customName != null && this.customName.length() > 0;
+        return this.customName != null && !this.customName.isEmpty();
     }
 
     @Override
-    public SPacketUpdateTileEntity getUpdatePacket() {
-        NBTTagCompound tag = new NBTTagCompound();
-        this.writeToNBT(tag);
-        return new SPacketUpdateTileEntity(pos, 1, tag);
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
-    public void onDataPacket(NetworkManager netManager, SPacketUpdateTileEntity packet) {
-        readFromNBT(packet.getNbtCompound());
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        var tag = new CompoundTag();
+        this.saveAdditional(tag, registries);
+        return tag;
     }
 
-    @SuppressWarnings("unchecked")
-    @Override
-    @javax.annotation.Nullable
-    public <T> T getCapability(net.minecraftforge.common.capabilities.Capability<T> capability, @javax.annotation.Nullable net.minecraft.util.EnumFacing facing) {
-        if (facing != null && capability == net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
-            if (facing == EnumFacing.DOWN)
-                return (T) handlerBottom;
-            else if (facing == EnumFacing.UP)
-                return (T) handlerTop;
-            else
-                return (T) handlerSide;
-        return super.getCapability(capability, facing);
+    static {
+        ItemStorage.SIDED.registerFallback((world, pos, state, blockEntity, context) -> {
+            if (context != null && blockEntity instanceof TileEntityWorktable worktable) {
+                return switch (context) {
+                    case UP -> worktable.handlerTop;
+                    case DOWN -> worktable.handlerBottom;
+                    default -> worktable.handlerSide;
+                };
+            }
+
+            return null;
+        });
     }
 }

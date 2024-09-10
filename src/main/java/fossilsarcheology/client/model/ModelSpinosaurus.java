@@ -1,187 +1,190 @@
 package fossilsarcheology.client.model;
 
+import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.entity.prehistoric.EntitySpinosaurus;
-import net.ilexiconn.llibrary.client.model.ModelAnimator;
-import net.ilexiconn.llibrary.client.model.tools.AdvancedModelRenderer;
-import net.ilexiconn.llibrary.server.animation.IAnimatedEntity;
-import net.minecraft.entity.Entity;
+import com.github.alexthe666.citadel.client.model.ModelAnimator;
+import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
+import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import net.minecraft.world.entity.Entity;
 
 public class ModelSpinosaurus extends ModelPrehistoric {
-    public final AdvancedModelRenderer lowerBody;
-    public final AdvancedModelRenderer leftThigh;
-    public final AdvancedModelRenderer rightThigh;
-    public final AdvancedModelRenderer tail1;
-    public final AdvancedModelRenderer upperBody;
-    public final AdvancedModelRenderer Sail4;
-    public final AdvancedModelRenderer Sail6;
-    public final AdvancedModelRenderer Sail5;
-    public final AdvancedModelRenderer Sail7;
-    public final AdvancedModelRenderer Sail8;
-    public final AdvancedModelRenderer Sail9;
-    public final AdvancedModelRenderer tail2;
-    public final AdvancedModelRenderer Sail10;
-    public final AdvancedModelRenderer Sail12;
-    public final AdvancedModelRenderer Sail11;
-    public final AdvancedModelRenderer Sail13;
-    public final AdvancedModelRenderer tail3;
-    public final AdvancedModelRenderer Sail14;
-    public final AdvancedModelRenderer neck;
-    public final AdvancedModelRenderer leftUpperArm;
-    public final AdvancedModelRenderer rightUpperArm;
-    public final AdvancedModelRenderer Sail3;
-    public final AdvancedModelRenderer Sail2;
-    public final AdvancedModelRenderer head;
-    public final AdvancedModelRenderer Sail1;
-    public final AdvancedModelRenderer upperJaw;
-    public final AdvancedModelRenderer lowerJaw;
-    public final AdvancedModelRenderer crest;
-    public final AdvancedModelRenderer teeth;
-    public final AdvancedModelRenderer leftLowerArm;
-    public final AdvancedModelRenderer rightLowerArm;
-    public final AdvancedModelRenderer leftLeg;
-    public final AdvancedModelRenderer leftFoot;
-    public final AdvancedModelRenderer rightLeg;
-    public final AdvancedModelRenderer rightFoot;
+    public final AdvancedModelBox lowerBody;
+    public final AdvancedModelBox leftThigh;
+    public final AdvancedModelBox rightThigh;
+    public final AdvancedModelBox tail1;
+    public final AdvancedModelBox upperBody;
+    public final AdvancedModelBox Sail4;
+    public final AdvancedModelBox Sail6;
+    public final AdvancedModelBox Sail5;
+    public final AdvancedModelBox Sail7;
+    public final AdvancedModelBox Sail8;
+    public final AdvancedModelBox Sail9;
+    public final AdvancedModelBox tail2;
+    public final AdvancedModelBox Sail10;
+    public final AdvancedModelBox Sail12;
+    public final AdvancedModelBox Sail11;
+    public final AdvancedModelBox Sail13;
+    public final AdvancedModelBox tail3;
+    public final AdvancedModelBox Sail14;
+    public final AdvancedModelBox neck;
+    public final AdvancedModelBox leftUpperArm;
+    public final AdvancedModelBox rightUpperArm;
+    public final AdvancedModelBox Sail3;
+    public final AdvancedModelBox Sail2;
+    public final AdvancedModelBox head;
+    public final AdvancedModelBox Sail1;
+    public final AdvancedModelBox upperJaw;
+    public final AdvancedModelBox lowerJaw;
+    public final AdvancedModelBox crest;
+    public final AdvancedModelBox teeth;
+    public final AdvancedModelBox leftLowerArm;
+    public final AdvancedModelBox rightLowerArm;
+    public final AdvancedModelBox leftLeg;
+    public final AdvancedModelBox leftFoot;
+    public final AdvancedModelBox rightLeg;
+    public final AdvancedModelBox rightFoot;
     private final ModelAnimator animator;
 
     public ModelSpinosaurus() {
         this.textureWidth = 128;
         this.textureHeight = 128;
-        this.upperBody = new AdvancedModelRenderer(this, 0, 27);
+        this.upperBody = new AdvancedModelBox(this, 0, 27);
         this.upperBody.setRotationPoint(0.0F, 3.0F, 0.2F);
         this.upperBody.addBox(-2.5F, -2.5F, -6.0F, 5, 6, 6, 0.0F);
         this.setRotateAngle(upperBody, 0.07347836150896127F, -0.0F, 0.0F);
-        this.Sail9 = new AdvancedModelRenderer(this, 48, 69);
+        this.Sail9 = new AdvancedModelBox(this, 48, 69);
         this.Sail9.setRotationPoint(0.0F, 0.73F, 10.0F);
         this.Sail9.addBox(-0.5F, -10.0F, -1.0F, 1, 10, 2, 0.0F);
         this.setRotateAngle(Sail9, 0.03490658503988659F, 0.0F, 0.0F);
-        this.leftFoot = new AdvancedModelRenderer(this, 18, 22);
+        this.leftFoot = new AdvancedModelBox(this, 18, 22);
         this.leftFoot.setRotationPoint(-0.5F, 4.8F, 1.0F);
         this.leftFoot.addBox(-1.0F, 0.0F, -6.0F, 3, 2, 5, 0.0F);
         this.setRotateAngle(leftFoot, 0.2617993877991494F, -0.0F, 0.0F);
-        this.leftUpperArm = new AdvancedModelRenderer(this, 40, 26);
+        this.leftUpperArm = new AdvancedModelBox(this, 40, 26);
         this.leftUpperArm.mirror = true;
         this.leftUpperArm.setRotationPoint(2.5F, 0.0F, -4.5F);
         this.leftUpperArm.addBox(0.0F, 0.0F, -1.5F, 2, 4, 3, 0.0F);
         this.setRotateAngle(leftUpperArm, 0.22689280275926282F, -0.0F, 0.0F);
-        this.teeth = new AdvancedModelRenderer(this, 15, 0);
+        this.teeth = new AdvancedModelBox(this, 15, 0);
         this.teeth.setRotationPoint(0.0F, 1.5F, -3.0F);
         this.teeth.addBox(-2.0F, 0.0F, -4.0F, 4, 1, 4, 0.0F);
-        this.Sail6 = new AdvancedModelRenderer(this, 30, 69);
+        this.Sail6 = new AdvancedModelBox(this, 30, 69);
         this.Sail6.setRotationPoint(0.0F, 0.93F, 4.0F);
         this.Sail6.addBox(-0.5F, -10.0F, -1.0F, 1, 10, 2, 0.0F);
         this.setRotateAngle(Sail6, 0.03490658503988659F, -0.0F, 0.0F);
-        this.rightThigh = new AdvancedModelRenderer(this, 22, 11);
+        this.rightThigh = new AdvancedModelBox(this, 22, 11);
         this.rightThigh.setRotationPoint(-3.0F, 13.2F, 4.9F);
         this.rightThigh.addBox(-3.0F, -1.0F, -2.0F, 3, 6, 4, 0.0F);
-        this.Sail13 = new AdvancedModelRenderer(this, 72, 69);
+        this.Sail13 = new AdvancedModelBox(this, 72, 69);
         this.Sail13.setRotationPoint(0.0F, 4.5F, 7.1F);
         this.Sail13.addBox(-0.5F, -10.0F, -1.0F, 1, 10, 2, 0.0F);
         this.setRotateAngle(Sail13, 0.019198621771937624F, 0.0F, 0.0F);
-        this.lowerBody = new AdvancedModelRenderer(this, 0, 46);
+        this.lowerBody = new AdvancedModelBox(this, 0, 46);
         this.lowerBody.setRotationPoint(0.0F, 9.7F, -3.0F);
         this.lowerBody.addBox(-3.5F, 0.0F, 0.0F, 7, 7, 11, 0.0F);
         this.setRotateAngle(lowerBody, -0.03490658503988659F, -0.0F, 0.0F);
-        this.crest = new AdvancedModelRenderer(this, 0, 10);
+        this.crest = new AdvancedModelBox(this, 0, 10);
         this.crest.setRotationPoint(0.0F, -1.3F, -1.0F);
         this.crest.addBox(-0.5F, -1.0F, -1.0F, 1, 1, 2, 0.0F);
-        this.Sail4 = new AdvancedModelRenderer(this, 18, 69);
+        this.Sail4 = new AdvancedModelBox(this, 18, 69);
         this.Sail4.setRotationPoint(0.0F, 2.0F, 0.07F);
         this.Sail4.addBox(-0.5F, -10.0F, -1.0F, 1, 10, 2, 0.0F);
         this.setRotateAngle(Sail4, 0.03490658503988659F, -0.0F, 0.0F);
-        this.Sail11 = new AdvancedModelRenderer(this, 60, 69);
+        this.Sail11 = new AdvancedModelBox(this, 60, 69);
         this.Sail11.setRotationPoint(0.0F, 1.6F, 3.1F);
         this.Sail11.addBox(-0.5F, -10.0F, -1.0F, 1, 10, 2, 0.0F);
         this.setRotateAngle(Sail11, 0.017453292519943295F, 0.0F, 0.0F);
-        this.leftThigh = new AdvancedModelRenderer(this, 22, 11);
+        this.leftThigh = new AdvancedModelBox(this, 22, 11);
         this.leftThigh.mirror = true;
         this.leftThigh.setRotationPoint(3.0F, 13.2F, 4.9F);
         this.leftThigh.addBox(0.0F, -1.0F, -2.0F, 3, 6, 4, 0.0F);
-        this.Sail1 = new AdvancedModelRenderer(this, 0, 74);
+        this.Sail1 = new AdvancedModelBox(this, 0, 74);
         this.Sail1.setRotationPoint(0.0F, 3.7F, -6.0F);
         this.Sail1.addBox(-0.5F, -10.0F, -1.0F, 1, 5, 2, 0.0F);
         this.setRotateAngle(Sail1, -0.03490658503988659F, 0.0F, 0.0F);
-        this.leftLeg = new AdvancedModelRenderer(this, 30, 2);
+        this.leftLeg = new AdvancedModelBox(this, 30, 2);
         this.leftLeg.setRotationPoint(1.1F, 4.0F, 2.0F);
         this.leftLeg.addBox(-1.0F, 0.0F, -2.0F, 2, 6, 3, 0.0F);
         this.setRotateAngle(leftLeg, -0.2617993877991494F, -0.0F, 0.0F);
-        this.Sail3 = new AdvancedModelRenderer(this, 12, 69);
+        this.Sail3 = new AdvancedModelBox(this, 12, 69);
         this.Sail3.setRotationPoint(0.0F, 0.0F, -2.06F);
         this.Sail3.addBox(-0.5F, -10.0F, -1.0F, 1, 10, 2, 0.0F);
         this.setRotateAngle(Sail3, -0.03490658503988659F, -0.0F, 0.0F);
-        this.Sail10 = new AdvancedModelRenderer(this, 54, 69);
+        this.Sail10 = new AdvancedModelBox(this, 54, 69);
         this.Sail10.setRotationPoint(0.0F, 0.65F, 1.09F);
         this.Sail10.addBox(-0.5F, -10.0F, -1.0F, 1, 10, 2, 0.0F);
         this.setRotateAngle(Sail10, 0.017453292519943295F, -0.0F, 0.0F);
-        this.tail2 = new AdvancedModelRenderer(this, 38, 13);
+        this.tail2 = new AdvancedModelBox(this, 38, 13);
         this.tail2.setRotationPoint(0.0F, 1.0F, 7.9F);
         this.tail2.addBox(-1.5F, 0.0F, 0.0F, 3, 3, 10, 0.0F);
         this.setRotateAngle(tail2, 0.030368728984701335F, -0.0F, 0.0F);
-        this.tail3 = new AdvancedModelRenderer(this, 50, 26);
+        this.tail3 = new AdvancedModelBox(this, 50, 26);
         this.tail3.setRotationPoint(0.0F, 0.5F, 10.0F);
         this.tail3.addBox(-1.0F, 0.0F, 0.0F, 2, 2, 5, 0.0F);
         this.setRotateAngle(tail3, -0.10698868314725239F, -0.0F, 0.0F);
-        this.upperJaw = new AdvancedModelRenderer(this, 0, 10);
+        this.upperJaw = new AdvancedModelBox(this, 0, 10);
         this.upperJaw.setRotationPoint(0.0F, 0.5F, -4.8F);
         this.upperJaw.addBox(-2.0F, -1.5F, -7.0F, 4, 3, 7, 0.0F);
-        this.lowerJaw = new AdvancedModelRenderer(this, 0, 20);
+        this.lowerJaw = new AdvancedModelBox(this, 0, 20);
         this.lowerJaw.setRotationPoint(0.0F, 1.9F, -5.0F);
         this.lowerJaw.addBox(-1.5F, 0.0F, -6.0F, 3, 1, 6, 0.0F);
-        this.Sail2 = new AdvancedModelRenderer(this, 6, 69);
+        this.Sail2 = new AdvancedModelBox(this, 6, 69);
         this.Sail2.setRotationPoint(0.0F, 1.9F, -4.1F);
         this.Sail2.addBox(-0.5F, -10.0F, -1.0F, 1, 10, 2, 0.0F);
         this.setRotateAngle(Sail2, -0.03490658503988659F, 0.0F, 0.0F);
-        this.Sail5 = new AdvancedModelRenderer(this, 24, 69);
+        this.Sail5 = new AdvancedModelBox(this, 24, 69);
         this.Sail5.setRotationPoint(0.0F, 1.0F, 2.0F);
         this.Sail5.addBox(-0.5F, -10.0F, -1.0F, 1, 10, 2, 0.0F);
         this.setRotateAngle(Sail5, 0.03490658503988659F, -0.0F, 0.0F);
-        this.Sail14 = new AdvancedModelRenderer(this, 78, 72);
+        this.Sail14 = new AdvancedModelBox(this, 78, 72);
         this.Sail14.setRotationPoint(0.0F, 5.6F, 1.0F);
         this.Sail14.addBox(-0.5F, -10.0F, -1.0F, 1, 7, 2, 0.0F);
         this.setRotateAngle(Sail14, -0.020943951023931952F, 0.0F, 0.0F);
-        this.Sail7 = new AdvancedModelRenderer(this, 36, 69);
+        this.Sail7 = new AdvancedModelBox(this, 36, 69);
         this.Sail7.setRotationPoint(0.0F, 0.86F, 6.0F);
         this.Sail7.addBox(-0.5F, -10.0F, -1.0F, 1, 10, 2, 0.0F);
         this.setRotateAngle(Sail7, 0.03490658503988659F, -0.0F, 0.0F);
-        this.Sail12 = new AdvancedModelRenderer(this, 66, 69);
+        this.Sail12 = new AdvancedModelBox(this, 66, 69);
         this.Sail12.setRotationPoint(0.0F, 2.55F, 5.1F);
         this.Sail12.addBox(-0.5F, -10.0F, -1.0F, 1, 10, 2, 0.0F);
         this.setRotateAngle(Sail12, 0.017453292519943295F, 0.0F, 0.0F);
-        this.head = new AdvancedModelRenderer(this, 0, 0);
+        this.head = new AdvancedModelBox(this, 0, 0);
         this.head.setRotationPoint(0.0F, 0.2F, -6.1F);
         this.head.addBox(-2.5F, -2.0F, -5.0F, 5, 5, 5, 0.0F);
         this.setRotateAngle(head, 0.593411945678072F, -0.0F, 0.0F);
-        this.rightLeg = new AdvancedModelRenderer(this, 30, 2);
+        this.rightLeg = new AdvancedModelBox(this, 30, 2);
         this.rightLeg.setRotationPoint(-1.1F, 4.0F, 2.0F);
         this.rightLeg.addBox(-1.0F, 0.0F, -2.0F, 2, 6, 3, 0.0F);
         this.setRotateAngle(rightLeg, -0.2617993877991494F, -0.0F, 0.0F);
-        this.rightUpperArm = new AdvancedModelRenderer(this, 40, 26);
+        this.rightUpperArm = new AdvancedModelBox(this, 40, 26);
         this.rightUpperArm.setRotationPoint(-2.5F, 0.0F, -4.5F);
         this.rightUpperArm.addBox(-2.0F, 0.0F, -1.5F, 2, 4, 3, 0.0F);
         this.setRotateAngle(rightUpperArm, 0.22689280275926282F, -0.0F, 0.0F);
-        this.leftLowerArm = new AdvancedModelRenderer(this, 38, 13);
+        this.leftLowerArm = new AdvancedModelBox(this, 38, 13);
         this.leftLowerArm.setRotationPoint(0.99F, 2.9F, 0.1F);
         this.leftLowerArm.addBox(-1.0F, 0.0F, 0.0F, 2, 4, 2, 0.0F);
         this.setRotateAngle(leftLowerArm, -0.6457718232379019F, -0.0F, 0.0F);
-        this.neck = new AdvancedModelRenderer(this, 22, 29);
+        this.neck = new AdvancedModelBox(this, 22, 29);
         this.neck.setRotationPoint(0.0F, -0.5F, -4.6F);
         this.neck.addBox(-2.0F, -1.5F, -7.0F, 4, 4, 7, 0.0F);
         this.setRotateAngle(neck, -0.5213298475707062F, -0.0F, 0.0F);
-        this.Sail8 = new AdvancedModelRenderer(this, 42, 69);
+        this.Sail8 = new AdvancedModelBox(this, 42, 69);
         this.Sail8.setRotationPoint(0.0F, 0.8F, 8.0F);
         this.Sail8.addBox(-0.5F, -10.0F, -1.0F, 1, 10, 2, 0.0F);
         this.setRotateAngle(Sail8, 0.03490658503988659F, 0.0F, 0.0F);
-        this.rightLowerArm = new AdvancedModelRenderer(this, 38, 13);
+        this.rightLowerArm = new AdvancedModelBox(this, 38, 13);
         this.rightLowerArm.mirror = true;
         this.rightLowerArm.setRotationPoint(-0.99F, 2.9F, 0.1F);
         this.rightLowerArm.addBox(-1.0F, 0.0F, 0.0F, 2, 4, 2, 0.0F);
         this.setRotateAngle(rightLowerArm, -0.6457718232379019F, -0.0F, 0.0F);
-        this.rightFoot = new AdvancedModelRenderer(this, 18, 22);
+        this.rightFoot = new AdvancedModelBox(this, 18, 22);
         this.rightFoot.setRotationPoint(0.5F, 4.8F, 1.0F);
         this.rightFoot.addBox(-2.0F, 0.0F, -6.0F, 3, 2, 5, 0.0F);
         this.setRotateAngle(rightFoot, 0.2617993877991494F, -0.0F, 0.0F);
-        this.tail1 = new AdvancedModelRenderer(this, 40, 0);
+        this.tail1 = new AdvancedModelBox(this, 40, 0);
         this.tail1.setRotationPoint(0.0F, 1.0F, 10.9F);
         this.tail1.addBox(-2.0F, 0.0F, 0.0F, 4, 5, 8, 0.0F);
         this.setRotateAngle(tail1, 0.017453292519943295F, -0.0F, 0.0F);
@@ -222,19 +225,27 @@ public class ModelSpinosaurus extends ModelPrehistoric {
     }
 
     @Override
-    public void render(Entity entity, float f, float f1, float f2, float f3, float f4, float f5) {
-        animate((IAnimatedEntity) entity, f, f1, f2, f3, f4, f5);
-        this.leftThigh.render(f5);
-        this.lowerBody.render(f5);
-        this.rightThigh.render(f5);
+    public Iterable<BasicModelPart> parts() {
+        return null;
+    }
+
+    @Override
+    public Iterable<AdvancedModelBox> getAllParts() {
+        return null;
+    }
+
+    @Override
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        this.leftThigh.render(poseStack, buffer, packedLight, packedOverlay, color);
+        this.lowerBody.render(poseStack, buffer, packedLight, packedOverlay, color);
+        this.rightThigh.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         EntitySpinosaurus spinosaurus = (EntitySpinosaurus) entity;
         animator.update(entity);
         blockMovement(f, f1, f2, f3, f4, f5, (Entity) entity);
-        this.resetToDefaultPose();
-        setRotationAngles(f, f1, f2, f3, f4, f5, (Entity) entity);
+
         animator.setAnimation(spinosaurus.SPEAK_ANIMATION);
         animator.startKeyframe(10);
         ModelUtils.rotate(animator, lowerJaw, 20, 0, 0);
@@ -299,15 +310,16 @@ public class ModelSpinosaurus extends ModelPrehistoric {
     }
 
     @Override
-    public void setRotationAngles(float f, float f1, float f2, float f3, float f4, float f5, Entity entity) {
-        AdvancedModelRenderer[] tailParts = {this.tail1, this.tail2, this.tail3};
-        AdvancedModelRenderer[] antiNeckParts = {this.Sail1};
-        AdvancedModelRenderer[] neckParts = {this.neck, this.head};
-        AdvancedModelRenderer[] leftArmParts = {this.leftUpperArm, this.leftLowerArm};
-        AdvancedModelRenderer[] rightArmParts = {this.rightUpperArm, this.rightLowerArm};
-        if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isAIDisabled()) {
+    public void setupAnim(Entity entity, float f, float f1, float f2, float f3, float f4) {
+        AdvancedModelBox[] tailParts = {this.tail1, this.tail2, this.tail3};
+        AdvancedModelBox[] antiNeckParts = {this.Sail1};
+        AdvancedModelBox[] neckParts = {this.neck, this.head};
+        AdvancedModelBox[] leftArmParts = {this.leftUpperArm, this.leftLowerArm};
+        AdvancedModelBox[] rightArmParts = {this.rightUpperArm, this.rightLowerArm};
+        if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isNoAi()) {
             return;
         }
+        resetToDefaultPose();
         float speed = 0.1F;
         float speed2 = entity.isInWater() ? 0.25F : 0.5F;
         float degree = 0.5F;
@@ -479,5 +491,6 @@ public class ModelSpinosaurus extends ModelPrehistoric {
             sitAnimationPos(leftFoot, sitProgress, 0, -0.5F, -2F);
             sitAnimationPos(rightFoot, sitProgress, 0, -0.5F, -2F);
         }
+        animate((IAnimatedEntity) entity, f, f1, f2, f3, f4, 1f);
     }
 }

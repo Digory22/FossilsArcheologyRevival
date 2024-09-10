@@ -1,61 +1,66 @@
 package fossilsarcheology.client.gui;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import fossilsarcheology.Revival;
 import fossilsarcheology.server.block.entity.TileEntityAnalyzer;
 import fossilsarcheology.server.container.AnalyzerContainer;
-import net.minecraft.client.gui.inventory.GuiContainer;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.resources.I18n;
-import net.minecraft.entity.player.InventoryPlayer;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
 
 import java.text.NumberFormat;
 
-public class AnalyzerGUI extends GuiContainer {
-    public static final ResourceLocation TEXTURE = new ResourceLocation(Revival.MODID, "textures/gui/analyzer.png");
+public class AnalyzerGUI extends AbstractContainerScreen<AnalyzerContainer> {
+    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/gui/analyzer.png");
     private final TileEntityAnalyzer analyzer;
 
-    public AnalyzerGUI(InventoryPlayer playerInventory, TileEntityAnalyzer analyzer) {
-        super(new AnalyzerContainer(playerInventory, analyzer));
-        this.analyzer = analyzer;
+    public AnalyzerGUI(AnalyzerContainer menu, Inventory playerInventory, Component title) {
+        super(menu, playerInventory, title);
+        this.analyzer = (TileEntityAnalyzer) menu.getInventory();
     }
 
+    /*public AnalyzerGUI(Inventory playerInventory, TileEntityAnalyzer analyzer) {
+        super(new AnalyzerContainer(playerInventory, analyzer), playerInventory, Component.empty());
+        this.analyzer = analyzer;
+    }*/
+
     @Override
-    protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-        String customName = this.analyzer.getName();
-        this.fontRenderer.drawString(customName, this.xSize / 2 - this.fontRenderer.getStringWidth(customName) / 2, 6, 0x404040);
-        this.fontRenderer.drawString(I18n.format("container.inventory"), 8, this.ySize - 96 + 2, 0x404040);
-        int drawX = (this.width - this.xSize) / 2;
-        int drawY = (this.height - this.ySize) / 2;
+    public void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        String customName = this.analyzer.getCustomName();
+        guiGraphics.drawString(font, customName, this.imageWidth / 2 - this.font.width(customName) / 2, 6, 0x404040);
+        guiGraphics.drawString(font, Component.translatable("container.inventory"), 8, this.imageHeight - 96 + 2, 0x404040);
+        int drawX = (this.width - this.imageWidth) / 2;
+        int drawY = (this.height - this.imageHeight) / 2;
         if (Revival.CONFIG_OPTIONS.machinesRequireEnergy) {
             if (mouseX > drawX + 81 && mouseX < drawX + 101) {
                 if (mouseY > drawY + 35 && mouseY < drawY + 70) {
-                    this.drawHoveringText(NumberFormat.getNumberInstance().format(analyzer.energyStorage.getEnergyStored()) + " RF", mouseX - drawX, mouseY - drawY);
+                    guiGraphics.renderTooltip(font, Component.literal(NumberFormat.getNumberInstance().format(analyzer.energyStorage.getAmount()) + " RF"), mouseX - drawX, mouseY - drawY);
                 }
             }
         }
     }
 
     @Override
-    protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.getTextureManager().bindTexture(TEXTURE);
-        int drawX = (this.width - this.xSize) / 2;
-        int drawY = (this.height - this.ySize) / 2;
-        this.drawTexturedModalRect(drawX, drawY, 0, 0, this.xSize, this.ySize);
+    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        int drawX = (this.width - this.imageWidth) / 2;
+        int drawY = (this.height - this.imageHeight) / 2;
+        guiGraphics.blit(TEXTURE, drawX, drawY, 0, 0, this.imageWidth, this.imageHeight);
         int progress = this.analyzer.getAnalyzeProgressScaled(22);
-        this.drawTexturedModalRect(drawX + 80, drawY + 22, 177, 18, progress, 9);
+        guiGraphics.blit(TEXTURE, drawX + 80, drawY + 22, 177, 18, progress, 9);
         if (Revival.CONFIG_OPTIONS.machinesRequireEnergy) {
-            int energyProgress = (int) ((analyzer.energyStorage.getEnergyStored() / (float) analyzer.energyStorage.getMaxEnergyStored()) * 35);
-            this.drawTexturedModalRect(drawX + 81, drawY + 35, 0, 166, 20, 35);
-            this.drawTexturedModalRect(drawX + 81, drawY + 35, 20, 166, 20, 35 - energyProgress);
+            int energyProgress = (int) ((analyzer.energyStorage.getAmount() / (float) analyzer.energyStorage.getCapacity()) * 35);
+            guiGraphics.blit(TEXTURE, drawX + 81, drawY + 35, 0, 166, 20, 35);
+            guiGraphics.blit(TEXTURE, drawX + 81, drawY + 35, 20, 166, 20, 35 - energyProgress);
         }
     }
 
     @Override
-    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        this.drawDefaultBackground();
-        super.drawScreen(mouseX, mouseY, partialTicks);
-        this.renderHoveredToolTip(mouseX, mouseY);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderTransparentBackground(guiGraphics);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
+        this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
 }

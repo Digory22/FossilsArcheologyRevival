@@ -2,33 +2,35 @@ package fossilsarcheology.client.render.entity;
 
 import fossilsarcheology.Revival;
 import fossilsarcheology.server.entity.monster.EntitySentryPigman;
-import net.minecraft.client.model.ModelZombie;
-import net.minecraft.client.renderer.entity.RenderBiped;
-import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.client.renderer.entity.layers.LayerBipedArmor;
-import net.minecraft.client.renderer.entity.layers.LayerHeldItem;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.client.model.ZombieModel;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.client.renderer.entity.ZombieRenderer;
+import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
+import net.minecraft.resources.ResourceLocation;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
-@SideOnly(Side.CLIENT)
-public class RenderSentryPigman extends RenderBiped<EntitySentryPigman> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Revival.MODID, "textures/model/sentry_pigman.png");
+@Environment(EnvType.CLIENT)
+public class RenderSentryPigman extends HumanoidMobRenderer<EntitySentryPigman, ZombieModel<EntitySentryPigman>> {
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/model/sentry_pigman.png");
 
-    public RenderSentryPigman(RenderManager renderManagerIn) {
-        super(renderManagerIn, new ModelZombie(), 0.5F);
-        this.addLayer(new LayerHeldItem(this));
-        this.addLayer(new LayerBipedArmor(this) {
-            @Override
-            protected void initArmor() {
-                this.modelLeggings = new ModelZombie(0.5F, true);
-                this.modelArmor = new ModelZombie(1.0F, true);
-            }
-        });
+    public RenderSentryPigman(EntityRendererProvider.Context renderManagerIn) {
+        super(renderManagerIn, new ZombieModel<>(renderManagerIn.bakeLayer(new ModelLayerLocation(TEXTURE, "main"))), 0.5F);
+        this.addLayer(new ItemInHandLayer<>(this, renderManagerIn.getItemInHandRenderer()));
+        this.addLayer(new HumanoidArmorLayer<>(this,
+            new ZombieModel<>(ZombieModel.createMesh(new CubeDeformation(0.5f), 0.0f).getRoot().bake(64, 64)),
+            new ZombieModel<>(ZombieModel.createMesh(new CubeDeformation(1f), 0.0f).getRoot().bake(64, 64)),
+            renderManagerIn.getModelManager()
+        ));
     }
 
     @Override
-    protected ResourceLocation getEntityTexture(EntitySentryPigman mob) {
+    public ResourceLocation getTextureLocation(EntitySentryPigman mob) {
         return TEXTURE;
     }
 }

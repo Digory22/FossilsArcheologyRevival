@@ -1,19 +1,20 @@
 package fossilsarcheology.server.entity.ai;
 
 import fossilsarcheology.server.entity.monster.EntityAnu;
-import net.minecraft.entity.ai.EntityAIAttackMelee;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 
-public class AnuAIAttackOnCollide extends EntityAIAttackMelee {
+public class AnuAIAttackOnCollide extends MeleeAttackGoal {
     private final EntityAnu theEntity;
 
-    public AnuAIAttackOnCollide(EntityAnu anu, Class clazz, double d, boolean foref) {
-        super(anu, d, foref);
-        theEntity = anu;
+    public AnuAIAttackOnCollide(EntityAnu mob, Class<? extends Entity> clazz, double speedModifier, boolean followingTargetEvenIfNotSeen) {
+        super(mob, speedModifier, followingTargetEvenIfNotSeen);
+        this.theEntity = mob;
     }
 
     @Override
-    public boolean shouldExecute() {
-        return theEntity.getAttackMode() == 0 && super.shouldExecute();
+    public boolean canUse() {
+        return theEntity.getAttackMode() == 0 && super.canUse();
     }
 
 }

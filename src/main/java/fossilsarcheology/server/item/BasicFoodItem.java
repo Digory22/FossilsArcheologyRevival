@@ -2,24 +2,31 @@ package fossilsarcheology.server.item;
 
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Items;
-import net.minecraft.item.ItemFood;
-import net.minecraft.item.ItemStack;
-import net.minecraft.potion.PotionEffect;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 
-public class BasicFoodItem extends ItemFood implements DefaultRenderedItem {
+import java.util.List;
+import java.util.Optional;
+
+public class BasicFoodItem extends Item implements DefaultRenderedItem {
 
     public BasicFoodItem(int amount, float saturation, boolean meat, String name) {
-        super(amount, saturation, meat);
-        this.setCreativeTab(FATabRegistry.ITEMS);
-        this.setTranslationKey(name);
+        super(new Item.Properties()
+            .food(
+                new FoodProperties(amount, saturation, meat, 1.6f, Optional.of(new ItemStack(Items.BUCKET)), List.of())
+            ));
+
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.ITEMS);
+        FAItemRegistry.setItemId(this, name);
     }
 
-    protected void onFoodEaten(ItemStack stack, World worldIn, EntityPlayer player) {
+    protected void onFoodEaten(ItemStack stack, Level worldIn, Player player) {
         if (stack.getItem() == FAItemRegistry.RAW_CHICKEN_SOUP || stack.getItem() == FAItemRegistry.COOKED_CHICKEN_SOUP) {
-            player.addItemStackToInventory(new ItemStack(Items.BUCKET));
+            player.addItem(new ItemStack(Items.BUCKET));
         }
     }
 }

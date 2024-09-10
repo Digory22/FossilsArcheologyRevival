@@ -1,27 +1,28 @@
 package fossilsarcheology.server.entity.prehistoric;
 
+import com.github.alexthe666.citadel.animation.Animation;
 import com.google.common.base.Predicate;
 import fossilsarcheology.client.sound.FASoundRegistry;
 import fossilsarcheology.server.entity.ai.*;
 import fossilsarcheology.server.entity.utility.EntityToyBase;
 import fossilsarcheology.server.item.FAItemRegistry;
-import net.ilexiconn.llibrary.server.animation.Animation;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.ai.EntityAISit;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.Item;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
 
 public class EntityLiopleurodon extends EntityPrehistoricSwimming {
 
     public static final Animation SHAKE_ANIMATION = Animation.create(50);
 
-    public EntityLiopleurodon(World world) {
+    public EntityLiopleurodon(Level world) {
         super(world, PrehistoricEntityType.LIOPLEURODON, 2, 12, 10, 45, 0.3, 0.4, 0, 0);
         this.hasBabyTexture = false;
         this.setActualSize(2.25F, 0.7F);
@@ -41,18 +42,18 @@ public class EntityLiopleurodon extends EntityPrehistoricSwimming {
     }
 
     public void initEntityAI() {
-        this.tasks.addTask(0, new DinoAIFindWaterTarget(this, 10, true));
-        this.tasks.addTask(0, new DinoAIFollowOwner(this, 1, 10, 2));
-        this.tasks.addTask(1, new DinoAIGetInWater(this, 1.0D));
-        this.tasks.addTask(1, new DinoMeleeAttackAI(this, 1.0D, false));
-        this.tasks.addTask(2, this.aiSit = new EntityAISit(this));
-        this.tasks.addTask(3, new DinoAIEatFeedersAndBlocks(this));
-        this.targetTasks.addTask(0, new DinoAIEatItems(this));
-        this.tasks.addTask(4, new DinoAIRiding(this, 1.5));
-        this.tasks.addTask(5, new DinoAIWatchClosest(this, EntityPlayer.class, 8.0F));
-        this.tasks.addTask(5, new DinoAILookIdle(this));
-        this.targetTasks.addTask(1, new DinoAIHurtByTarget(this));
-        this.targetTasks.addTask(4, new DinoAIHunt(this, EntityLivingBase.class, true, (Predicate<Entity>) entity -> entity instanceof EntityLivingBase));
+        this.goalSelector.addGoal(0, new DinoAIFindWaterTarget(this, 10, true));
+        this.goalSelector.addGoal(0, new DinoAIFollowOwner(this, 1, 10, 2));
+        this.goalSelector.addGoal(1, new DinoAIGetInWater(this, 1.0D));
+        this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.0D, false));
+        this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
+        this.goalSelector.addGoal(3, new DinoAIEatFeedersAndBlocks(this));
+        this.targetSelector.addGoal(0, new DinoAIEatItems(this));
+        this.goalSelector.addGoal(4, new DinoAIRiding(this, 1.5));
+        this.goalSelector.addGoal(5, new DinoAIWatchClosest(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(5, new DinoAILookIdle(this));
+        this.targetSelector.addGoal(1, new DinoAIHurtByTarget(this));
+        this.targetSelector.addGoal(4, new DinoAIHunt(this, LivingEntity.class, true, (Predicate<Entity>) entity -> entity instanceof LivingEntity));
     }
 
     @Override
@@ -155,71 +156,72 @@ public class EntityLiopleurodon extends EntityPrehistoricSwimming {
     }
 
     @Override
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
-        if (this.getAttackTarget() != null) {
+    public void tick() {
+        super.tick();
+        if (this.getTarget() != null) {
             if (canReachPrey()) {
-                this.attackEntityAsMob(this.getAttackTarget());
-                if (!isEntitySmallerThan(this.getAttackTarget(), 1.5F * (this.getAgeScale() / this.maxSize)) || this.getRNG().nextInt(5) != 0) {
+                this.doHurtTarget(this.getTarget());
+                if (!isEntitySmallerThan(this.getTarget(), 1.5F * (this.getAgeScale() / this.maxSize)) || this.getRandom().nextInt(5) != 0) {
                     this.setAnimation(ATTACK_ANIMATION);
 
-                    this.faceEntity(this.getAttackTarget(), 30, 30);
+                    this.lookAt(this.getTarget(), 30, 30);
                 } else if (this.getAnimation() != ATTACK_ANIMATION) {
-                    destroyBoat(this.getAttackTarget());
-                    this.getAttackTarget().startRiding(this);
+                    destroyBoat(this.getTarget());
+                    this.getTarget().startRiding(this);
                     if (this.getAnimation() != SHAKE_ANIMATION) {
                         this.setAnimation(SHAKE_ANIMATION);
                     }
                 }
             }
             if (this.getAnimation() == ATTACK_ANIMATION && (this.getAnimationTick() == 5 || this.getAnimationTick() == 6)) {
-                this.getAttackTarget().attackEntityFrom(DamageSource.causeMobDamage(this), (float) this.getAttributeMap().getAttributeInstance(SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue());
-                destroyBoat(this.getAttackTarget());
+                this.getTarget().hurt(this.damageSources().mobAttack(this), (float) this.getAttributes().getInstance(Attributes.ATTACK_DAMAGE).getValue());
+                destroyBoat(this.getTarget());
             }
         }
 
     }
 
     @Override
-    public void updatePassenger(Entity passenger) {
-        super.updatePassenger(passenger);
-        if (passenger instanceof EntityLivingBase && this.getRidingPlayer() == null || this.getRidingPlayer() != null && passenger != this.getRidingPlayer()) {
+    protected void positionRider(Entity passenger, MoveFunction callback) {
+        super.positionRider(passenger, callback);
+        if (passenger instanceof LivingEntity && this.getRidingPlayer() == null || this.getRidingPlayer() != null && passenger != this.getRidingPlayer()) {
             Entity riddenByEntity = passenger;
             if ((this.getAnimationTick() > 55 || this.getAnimation() == NO_ANIMATION)) {
                 if (riddenByEntity instanceof EntityToyBase) {
-                    riddenByEntity.dismountRidingEntity();
-                    this.setAttackTarget(null);
+                    riddenByEntity.ejectPassengers();
+                    this.setTarget(null);
                     this.doPlayBonus(((EntityToyBase) riddenByEntity).toyBonus);
                     return;
                 } else {
-                    if (passenger instanceof EntityLivingBase) {
-                        riddenByEntity.attackEntityFrom(DamageSource.causeMobDamage(this), (float) getStrongAttackPower());
+                    if (passenger instanceof LivingEntity) {
+                        riddenByEntity.hurt(this.damageSources().mobAttack(this), (float) getStrongAttackPower());
                     }
-                    this.onKillEntity((EntityLivingBase) riddenByEntity);
+                    if (!this.level().isClientSide())
+                        this.killedEntity((ServerLevel) this.level(), (LivingEntity) riddenByEntity);
                 }
             }
 
-            float modTick_1 = 5 * MathHelper.sin((float) (Math.PI + (this.getAnimationTick() * 0.275F)));
-            rotationYaw = renderYawOffset;
+            float modTick_1 = 5 * Mth.sin((float) (Math.PI + (this.getAnimationTick() * 0.275F)));
+            setYRot(yBodyRot);
             float radius = 0.5F * (0.7F * getAgeScale()) * -3;
-            float angle = (0.01745329251F * this.renderYawOffset) + 3.15F + (modTick_1 * 1.75F) * 0.05F;
-            double extraX = radius * MathHelper.sin((float) (Math.PI + angle));
-            double extraZ = radius * MathHelper.cos(angle);
+            float angle = (0.01745329251F * this.yBodyRot) + 3.15F + (modTick_1 * 1.75F) * 0.05F;
+            double extraX = radius * Mth.sin((float) (Math.PI + angle));
+            double extraZ = radius * Mth.cos(angle);
             double extraY = 0.15F * (getAgeScale());
-            super.updateRidden();
-            riddenByEntity.setPosition(this.posX + extraX, this.posY + extraY, this.posZ + extraZ);
+            super.rideTick();
+            callback.accept(passenger, this.xo + extraX, this.yo + extraY, this.zo + extraZ);
         }
     }
 
     @Override
-    public void updateRidden() {
-        if (this.getRidingPlayer() != null && this.isOwner(this.getRidingPlayer())) {
-            super.updateRidden();
+    public void rideTick() {
+        if (this.getRidingPlayer() != null && this.isOwnedBy(this.getRidingPlayer())) {
+            super.rideTick();
         }
     }
 
     @Override
-    public boolean attackEntityAsMob(Entity entityIn) {
+    public boolean doHurtTarget(Entity entityIn) {
         return true;
     }
 

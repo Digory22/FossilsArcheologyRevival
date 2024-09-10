@@ -1,10 +1,13 @@
 package fossilsarcheology.server.block.entity;
 
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraftforge.common.util.INBTSerializable;
-import net.minecraftforge.energy.IEnergyStorage;
+import io.github.fabricators_of_create.porting_lib.core.util.INBTSerializable;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import team.reborn.energy.api.EnergyStorage;
 
-public class FAEnergyStorage implements IEnergyStorage, INBTSerializable<NBTTagCompound> {
+public class FAEnergyStorage implements EnergyStorage, INBTSerializable<CompoundTag> {
 
     public int energy;
     protected int capacity;
@@ -31,56 +34,85 @@ public class FAEnergyStorage implements IEnergyStorage, INBTSerializable<NBTTagC
     }
 
     @Override
-    public int receiveEnergy(int maxReceive, boolean simulate) {
-        if (!canReceive())
+    public long insert(long maxAmount, TransactionContext transaction) {
+        if (!supportsInsertion())
             return 0;
 
-        int energyReceived = Math.min(capacity - energy, Math.min(this.maxReceive, maxReceive));
-        if (!simulate)
-            energy += energyReceived;
+        var snapshot = new TransactionalInteger(energy);
+        snapshot.updateSnapshots(transaction);
+
+        long energyReceived = Math.min(capacity - energy, Math.min(this.maxReceive, maxAmount));
+        snapshot.total += energyReceived;
+
         return energyReceived;
     }
 
     @Override
-    public int extractEnergy(int maxExtract, boolean simulate) {
-        if (!canExtract())
+    public long extract(long maxAmount, TransactionContext transaction) {
+        if (!supportsExtraction())
             return 0;
 
-        int energyExtracted = Math.min(energy, Math.min(this.maxExtract, maxExtract));
-        if (!simulate)
-            energy -= energyExtracted;
+        var snapshot = new TransactionalInteger(energy);
+        snapshot.updateSnapshots(transaction);
+
+        long energyExtracted = Math.min(energy, Math.min(this.maxExtract, maxAmount));
+        snapshot.total -= energyExtracted;
+
         return energyExtracted;
     }
 
     @Override
-    public int getEnergyStored() {
+    public long getAmount() {
         return energy;
     }
 
     @Override
-    public int getMaxEnergyStored() {
+    public long getCapacity() {
         return capacity;
     }
 
     @Override
-    public boolean canExtract() {
+    public boolean supportsExtraction() {
         return this.maxExtract > 0;
     }
 
     @Override
-    public boolean canReceive() {
+    public boolean supportsInsertion() {
         return this.maxReceive > 0;
     }
 
     @Override
-    public NBTTagCompound serializeNBT() {
-        NBTTagCompound tag = new NBTTagCompound();
-        tag.setInteger("EnergyStored", energy);
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("EnergyStored", energy);
         return tag;
     }
 
     @Override
-    public void deserializeNBT(NBTTagCompound nbt) {
-        energy = nbt.getInteger("EnergyStored");
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+        energy = nbt.getInt("EnergyStored");
+    }
+
+    public class TransactionalInteger extends SnapshotParticipant<Long> {
+        public long total;
+
+        public TransactionalInteger(long total) {
+            this.total = total;
+        }
+
+        @Override
+        protected Long createSnapshot() {
+            return this.total;
+        }
+
+        @Override
+        protected void readSnapshot(Long snapshot) {
+            this.total = snapshot;
+        }
+
+        @Override
+        protected void onFinalCommit() {
+            energy = (int) total;
+        }
     }
 }

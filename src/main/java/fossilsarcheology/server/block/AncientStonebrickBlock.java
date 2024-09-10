@@ -1,15 +1,18 @@
 package fossilsarcheology.server.block;
 
 import fossilsarcheology.server.api.DefaultRenderedItem;
+import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.Block;
-import net.minecraft.block.material.Material;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 
 public class AncientStonebrickBlock extends Block implements DefaultRenderedItem {
     public AncientStonebrickBlock() {
-        super(Material.ROCK);
-        this.setCreativeTab(FATabRegistry.BLOCKS);
-        this.setHardness(1.5F);
-        this.setTranslationKey("ancient_stone_brick");
+        super(
+            BlockBehaviour.Properties.ofFullCopy(Blocks.STONE)
+                .strength(1.5f)
+        );
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
     }
 }

@@ -1,49 +1,76 @@
 package fossilsarcheology.server.entity;
 
 import com.google.common.collect.Lists;
+import com.mojang.serialization.Codec;
+import fossilsarcheology.Revival;
 import fossilsarcheology.server.item.FAItemRegistry;
+import io.github.fabricators_of_create.porting_lib.entity.IEntityWithComplexSpawn;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityHanging;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.RayTraceResult;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.common.registry.IEntityAdditionalSpawnData;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializer;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.RelativeMovement;
+import net.minecraft.world.entity.decoration.HangingEntity;
+import net.minecraft.world.entity.decoration.Painting;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.level.Level;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.UnknownNullability;
 
 import java.util.List;
+import java.util.Set;
 
-public class StoneTabletEntity extends EntityHanging implements IEntityAdditionalSpawnData {
+public class StoneTabletEntity extends HangingEntity implements IEntityWithComplexSpawn {
+    public static final EntityDataSerializer<Variant> VARIANT_SERIALIZER = EntityDataSerializer.forValueType(ByteBufCodecs.fromCodec(
+        Codec.stringResolver(Enum::name, Variant::valueOf)
+    ));
+    private static final EntityDataAccessor<Variant> VARIANT = SynchedEntityData.defineId(StoneTabletEntity.class, VARIANT_SERIALIZER);
+
     public StoneTabletEntity.Variant variant;
 
-    public StoneTabletEntity(World world) {
-        super(world);
+    public StoneTabletEntity(Level world) {
+        super(FAEntityRegistry.getType("fossil.stone_tablet"), world);
     }
 
-    public StoneTabletEntity(World world, BlockPos pos, EnumFacing facing) {
-        super(world, pos);
+    public StoneTabletEntity(Level world, BlockPos pos, Direction facing) {
+        super(FAEntityRegistry.getType("fossil.stone_tablet"), world, pos);
         List<StoneTabletEntity.Variant> validVariants = Lists.newArrayList();
         for (StoneTabletEntity.Variant variant : StoneTabletEntity.Variant.values()) {
             this.variant = variant;
-            this.updateFacingWithBoundingBox(facing);
-            if (this.onValidSurface()) {
+            this.setDirection(facing);
+            if (this.survives()) {
                 validVariants.add(variant);
             }
         }
         if (!validVariants.isEmpty()) {
-            this.variant = validVariants.get(this.rand.nextInt(validVariants.size()));
+            this.variant = validVariants.get(this.random.nextInt(validVariants.size()));
         }
-        this.updateFacingWithBoundingBox(facing);
+        this.setDirection(facing);
     }
 
-    @SideOnly(Side.CLIENT)
-    public StoneTabletEntity(World world, BlockPos pos, EnumFacing facing, String title) {
+    @Environment(EnvType.CLIENT)
+    public StoneTabletEntity(Level world, BlockPos pos, Direction facing, String title) {
         this(world, pos, facing);
         for (StoneTabletEntity.Variant variant : StoneTabletEntity.Variant.values()) {
             if (variant.title.equals(title)) {
@@ -51,17 +78,17 @@ public class StoneTabletEntity extends EntityHanging implements IEntityAdditiona
                 break;
             }
         }
-        this.updateFacingWithBoundingBox(facing);
+        this.setDirection(facing);
     }
 
     @Override
-    public void writeEntityToNBT(NBTTagCompound compound) {
-        compound.setString("Variant", this.variant.title);
-        super.writeEntityToNBT(compound);
+    public void addAdditionalSaveData(CompoundTag compound) {
+        compound.putString("Variant", this.variant.title);
+        super.addAdditionalSaveData(compound);
     }
 
     @Override
-    public void readEntityFromNBT(NBTTagCompound compound) {
+    public void readAdditionalSaveData(CompoundTag compound) {
         String variantName = compound.getString("Variant");
         for (StoneTabletEntity.Variant variant : StoneTabletEntity.Variant.values()) {
             if (variant.title.equals(variantName)) {
@@ -71,66 +98,68 @@ public class StoneTabletEntity extends EntityHanging implements IEntityAdditiona
         if (this.variant == null) {
             this.variant = Variant.FLAT_CREEP;
         }
-        super.readEntityFromNBT(compound);
+        super.readAdditionalSaveData(compound);
     }
 
     @Override
-    public int getWidthPixels() {
-        return this.variant.sizeX;
+    protected AABB calculateBoundingBox(BlockPos pos, Direction direction) {
+        var axis = direction.getAxis();
+        return AABB.ofSize(pos.getCenter(), axis == Direction.Axis.X ? 0.0 : this.variant.sizeX, this.variant.sizeY, axis == Direction.Axis.Z ? 0.0 : this.variant.sizeX);
     }
 
     @Override
-    public int getHeightPixels() {
-        return this.variant.sizeY;
-    }
-
-    @Override
-    public void onBroken(Entity brokenEntity) {
-        if (this.world.getGameRules().getBoolean("doEntityDrops")) {
-            this.playSound(SoundEvents.BLOCK_STONE_PLACE, 1.0F, 1.0F);
-            if (brokenEntity instanceof EntityPlayer) {
-                EntityPlayer player = (EntityPlayer) brokenEntity;
-                if (player.capabilities.isCreativeMode) {
+    public void dropItem(@Nullable Entity brokenEntity) {
+        if (this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+            this.playSound(SoundEvents.STONE_PLACE, 1.0F, 1.0F);
+            if (brokenEntity instanceof Player) {
+                Player player = (Player) brokenEntity;
+                if (player.isCreative()) {
                     return;
                 }
             }
-            this.entityDropItem(new ItemStack(FAItemRegistry.STONE_TABLET), 0.0F);
+
+            if (!this.level().isClientSide()) {
+                var level = (ServerLevel) this.level();
+
+                this.spawnAtLocation(new ItemStack(FAItemRegistry.STONE_TABLET), 0.0F);
+            }
         }
     }
 
     @Override
-    public void playPlaceSound() {
-        this.playSound(SoundEvents.BLOCK_STONE_PLACE, 1.0F, 1.0F);
+    public void playPlacementSound() {
+        this.playSound(SoundEvents.STONE_PLACE, 1.0F, 1.0F);
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
-    public void setPositionAndRotationDirect(double x, double y, double z, float yaw, float pitch, int posRotationIncrements, boolean teleport) {
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(VARIANT, Variant.LIGHTNING);
     }
 
     @Override
-    public void setLocationAndAngles(double x, double y, double z, float yaw, float pitch) {
-        BlockPos positionOffset = new BlockPos(x - this.posX, y - this.posY, z - this.posZ);
-        BlockPos newPosition = this.hangingPosition.add(positionOffset);
-        this.setPosition(newPosition.getX(), newPosition.getY(), newPosition.getZ());
+    public void absMoveTo(double x, double y, double z, float yRot, float xRot) {
+        BlockPos positionOffset = BlockPos.containing(x - this.xo, y - this.yo, z - this.zo);
+        BlockPos newPosition = this.pos.offset(positionOffset);
+        this.absMoveTo(newPosition.getX(), newPosition.getY(), newPosition.getZ());
     }
 
     @Override
-    public void writeSpawnData(ByteBuf buffer) {
+    public void writeSpawnData(RegistryFriendlyByteBuf buffer) {
         buffer.writeByte(this.variant.ordinal());
-        buffer.writeLong(this.hangingPosition.toLong());
-        buffer.writeByte(this.facingDirection.getHorizontalIndex());
+        buffer.writeLong(this.pos.asLong());
+        buffer.writeByte(this.direction.get2DDataValue());
     }
 
     @Override
-    public void readSpawnData(ByteBuf buffer) {
+    public void readSpawnData(RegistryFriendlyByteBuf buffer) {
         this.variant = Variant.values()[buffer.readByte()];
-        this.hangingPosition = BlockPos.fromLong(buffer.readLong());
-        this.updateFacingWithBoundingBox(EnumFacing.byHorizontalIndex(buffer.readByte()));
+        this.pos = BlockPos.of(buffer.readLong());
+        this.setDirection(Direction.from2DDataValue(buffer.readByte()));
     }
 
+    @Nullable
     @Override
-    public ItemStack getPickedResult(RayTraceResult target) {
+    public ItemStack getPickResult() {
         return new ItemStack(FAItemRegistry.STONE_TABLET, 1);
     }
 

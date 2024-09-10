@@ -1,27 +1,22 @@
 package fossilsarcheology.server.block;
 
 import fossilsarcheology.server.api.DefaultRenderedItem;
+import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.BlockRotatedPillar;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.material.Material;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 
-public class AncientWoodPillarBlock extends BlockRotatedPillar implements DefaultRenderedItem {
+public class AncientWoodPillarBlock extends RotatedPillarBlock implements DefaultRenderedItem {
     protected AncientWoodPillarBlock() {
-        super(Material.WOOD);
-        this.setCreativeTab(FATabRegistry.BLOCKS);
-        this.setSoundType(SoundType.WOOD);
-        this.setHardness(1.4F);
-        this.setResistance(1.0F);
+        super(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD)
+            .sound(SoundType.WOOD)
+            .strength(1.4f, 1.0f)
+        );
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
 
-        this.setTranslationKey("ancient_wood_pillar");
-    }
-
-    @Override
-    public boolean isFlammable(IBlockAccess world, BlockPos pos, EnumFacing face) {
-        return true;
+        FlammableBlockRegistry.getDefaultInstance().add(this, 5, 5);
     }
 }

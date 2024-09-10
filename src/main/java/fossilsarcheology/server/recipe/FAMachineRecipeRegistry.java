@@ -5,24 +5,29 @@ import fossilsarcheology.server.block.EnumFossilPlant;
 import fossilsarcheology.server.block.FABlockRegistry;
 import fossilsarcheology.server.block.entity.TileEntityCultivate;
 import fossilsarcheology.server.block.entity.TileEntitySifter;
-import fossilsarcheology.server.compat.jei.sifter.RecipeSifter;
 import fossilsarcheology.server.entity.prehistoric.PrehistoricEntityType;
 import fossilsarcheology.server.entity.prehistoric.TimePeriod;
 import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.item.FossilSeedsItem;
+import fossilsarcheology.server.item.components.FAComponents;
 import fossilsarcheology.server.item.variant.DinosaurBoneType;
-import net.minecraft.init.Blocks;
-import net.minecraft.init.Items;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemBlock;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.NonNullList;
-import net.minecraftforge.oredict.OreDictionary;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 
 public class FAMachineRecipeRegistry {
     public static List<RecipeAnalyzer> analyzerRecipes = new ArrayList<>();
@@ -39,7 +44,7 @@ public class FAMachineRecipeRegistry {
     public static void init() {
         RecipeAnalyzer plantFossil = new RecipeAnalyzer(FAItemRegistry.PLANT_FOSSIL)
                 .addOutput(new ItemStack(Blocks.SAND, 2), 35F)
-                .addOutput(new ItemStack(Items.DYE, 1, 2), 20F)
+                .addOutput(new ItemStack(Items.GREEN_DYE, 1), 20F)
                 .addOutput(new ItemStack(FAItemRegistry.FOSSIL_SEED_FERN, 1), 5F)
                 .addOutput(new ItemStack(FAItemRegistry.PALAE_SAPLING_FOSSIL, 1), 2.5F)
                 .addOutput(new ItemStack(FAItemRegistry.CALAMITES_SAPLING_FOSSIL, 1), 2.5F)
@@ -47,12 +52,14 @@ public class FAMachineRecipeRegistry {
                 .addOutput(new ItemStack(FAItemRegistry.CORDAITES_SAPLING_FOSSIL, 1), 2.5F);
 
         float seedWeight = (100F - plantFossil.getTotalWeight()) / (float) EnumFossilPlant.values().length;
-        for (int i = 0; i < EnumFossilPlant.values().length; i++) {
-            plantFossil.addOutput(new ItemStack(FAItemRegistry.FOSSIL_SEED, 1, i), seedWeight);
+        for (EnumFossilPlant type : EnumFossilPlant.values()) {
+            var stack = new ItemStack(FAItemRegistry.FOSSIL_SEED);
+            stack.set(FAComponents.FOSSIL_PLANT, type);
+            plantFossil.addOutput(stack, seedWeight);
         }
         registerAnalyzer(plantFossil);
         RecipeAnalyzer bioFossil = new RecipeAnalyzer(FAItemRegistry.BIOFOSSIL)
-                .addOutput(new ItemStack(Items.DYE, 1, 15), 50F)
+                .addOutput(new ItemStack(Items.WHITE_DYE, 1), 50F)
                 .addOutput(new ItemStack(Blocks.SAND, 2), 35F);
         List<PrehistoricEntityType> bioFossilEntityList = PrehistoricEntityType.getTimePeriodList(TimePeriod.MESOZOIC, TimePeriod.PALEOZOIC);
         float bioFossilDNAChance = 15F / (float) bioFossilEntityList.size();
@@ -61,42 +68,48 @@ public class FAMachineRecipeRegistry {
         }
         registerAnalyzer(bioFossil);
         for (DinosaurBoneType type : DinosaurBoneType.values()) {
-            registerAnalyzer(new RecipeAnalyzer(new ItemStack(FAItemRegistry.LEG_BONE, 1, type.ordinal()))
-                    .addOutput(new ItemStack(Items.DYE, 1, 15), 30)
+            BiFunction<Item, Integer, ItemStack> createStack = (item, count) -> {
+                var stack = new ItemStack(item, count);
+                stack.set(FAComponents.BONE_TYPE, type);
+                return stack;
+            };
+
+            registerAnalyzer(new RecipeAnalyzer(createStack.apply(FAItemRegistry.LEG_BONE, 1))
+                    .addOutput(new ItemStack(Items.WHITE_DYE, 1), 30)
                     .addOutput(new ItemStack(Items.BONE), 35)
                     .addOutput(new ItemStack(DinosaurBoneType.getEntity(DinosaurBoneType.values()[type.ordinal()]).dnaItem), 35));
-            registerAnalyzer(new RecipeAnalyzer(new ItemStack(FAItemRegistry.UNIQUE_ITEM, 1, type.ordinal()))
-                    .addOutput(new ItemStack(Items.DYE, 1, 15), 30)
+            registerAnalyzer(new RecipeAnalyzer(createStack.apply(FAItemRegistry.UNIQUE_ITEM, 1))
+                    .addOutput(new ItemStack(Items.WHITE_DYE, 1), 30)
                     .addOutput(new ItemStack(Items.BONE), 35)
                     .addOutput(new ItemStack(DinosaurBoneType.getEntity(DinosaurBoneType.values()[type.ordinal()]).dnaItem), 35));
-            registerAnalyzer(new RecipeAnalyzer(new ItemStack(FAItemRegistry.FOOT, 1, type.ordinal()))
-                    .addOutput(new ItemStack(Items.DYE, 1, 15), 30)
+            registerAnalyzer(new RecipeAnalyzer(createStack.apply(FAItemRegistry.FOOT, 1))
+                    .addOutput(new ItemStack(Items.WHITE_DYE, 1), 30)
                     .addOutput(new ItemStack(Items.BONE), 35)
                     .addOutput(new ItemStack(DinosaurBoneType.getEntity(DinosaurBoneType.values()[type.ordinal()]).dnaItem), 35));
-            registerAnalyzer(new RecipeAnalyzer(new ItemStack(FAItemRegistry.SKULL, 1, type.ordinal()))
-                    .addOutput(new ItemStack(Items.DYE, 1, 15), 30)
+            registerAnalyzer(new RecipeAnalyzer(createStack.apply(FAItemRegistry.SKULL, 1))
+                    .addOutput(new ItemStack(Items.WHITE_DYE, 1), 30)
                     .addOutput(new ItemStack(Items.BONE), 35)
                     .addOutput(new ItemStack(DinosaurBoneType.getEntity(DinosaurBoneType.values()[type.ordinal()]).dnaItem), 35));
-            registerAnalyzer(new RecipeAnalyzer(new ItemStack(FAItemRegistry.ARM_BONE, 1, type.ordinal()))
-                    .addOutput(new ItemStack(Items.DYE, 1, 15), 30)
+            registerAnalyzer(new RecipeAnalyzer(createStack.apply(FAItemRegistry.ARM_BONE, 1))
+                    .addOutput(new ItemStack(Items.WHITE_DYE, 1), 30)
                     .addOutput(new ItemStack(Items.BONE), 35)
                     .addOutput(new ItemStack(DinosaurBoneType.getEntity(DinosaurBoneType.values()[type.ordinal()]).dnaItem), 35));
-            registerAnalyzer(new RecipeAnalyzer(new ItemStack(FAItemRegistry.RIBCAGE, 1, type.ordinal()))
-                    .addOutput(new ItemStack(Items.DYE, 1, 15), 30)
+            registerAnalyzer(new RecipeAnalyzer(createStack.apply(FAItemRegistry.RIBCAGE, 1))
+                    .addOutput(new ItemStack(Items.WHITE_DYE, 1), 30)
                     .addOutput(new ItemStack(Items.BONE), 35)
                     .addOutput(new ItemStack(DinosaurBoneType.getEntity(DinosaurBoneType.values()[type.ordinal()]).dnaItem), 35));
-            registerAnalyzer(new RecipeAnalyzer(new ItemStack(FAItemRegistry.VERTEBRAE, 1, type.ordinal()))
-                    .addOutput(new ItemStack(Items.DYE, 1, 15), 30)
+            registerAnalyzer(new RecipeAnalyzer(createStack.apply(FAItemRegistry.VERTEBRAE, 1))
+                    .addOutput(new ItemStack(Items.WHITE_DYE, 1), 30)
                     .addOutput(new ItemStack(Items.BONE), 35)
                     .addOutput(new ItemStack(DinosaurBoneType.getEntity(DinosaurBoneType.values()[type.ordinal()]).dnaItem), 35));
         }
         registerAnalyzer(new RecipeAnalyzer(new ItemStack(FAItemRegistry.TARDROP))
                 .addOutput(new ItemStack(Items.COAL), 20)
-                .addOutput(new ItemStack(Items.COAL, 1, 1), 20)
+                .addOutput(new ItemStack(Items.CHARCOAL, 1), 20)
                 .addOutput(new ItemStack(FAItemRegistry.TAR_FOSSIL), 45)
                 .addOutput(new ItemStack(FABlockRegistry.VOLCANIC_ROCK), 15));
         RecipeAnalyzer tarFossil = new RecipeAnalyzer(FAItemRegistry.TAR_FOSSIL)
-                .addOutput(new ItemStack(Items.DYE, 3, 15), 50)
+                .addOutput(new ItemStack(Items.WHITE_DYE, 3), 50)
                 .addOutput(new ItemStack(FABlockRegistry.VOLCANIC_ROCK), 30);
         List<PrehistoricEntityType> tarFossilEntityList = PrehistoricEntityType.getTimePeriodList(TimePeriod.CENOZOIC);
         float tarFossilDNAChance = 20F / tarFossilEntityList.size();
@@ -104,7 +117,7 @@ public class FAMachineRecipeRegistry {
             tarFossil.addOutput(new ItemStack(type.dnaItem), tarFossilDNAChance);
         }
         registerAnalyzer(tarFossil);
-        registerAnalyzer(new RecipeAnalyzer(new ItemStack(Blocks.WOOL))
+        registerAnalyzer(new RecipeAnalyzer(ItemTags.WOOL)
                 .addOutput(new ItemStack(Items.STRING, 3), 60)
                 .addOutput(new ItemStack(PrehistoricEntityType.SHEEP.dnaItem), 27)
                 .addOutput(new ItemStack(PrehistoricEntityType.LLAMA.dnaItem), 13));
@@ -119,10 +132,10 @@ public class FAMachineRecipeRegistry {
         registerAnalyzer(new RecipeAnalyzer(new ItemStack(Items.RABBIT)).addOutput(new ItemStack(PrehistoricEntityType.RABBIT.dnaItem), 100));
         registerAnalyzer(new RecipeAnalyzer(new ItemStack(Items.RABBIT_FOOT)).addOutput(new ItemStack(PrehistoricEntityType.RABBIT.dnaItem), 100));
         registerAnalyzer(new RecipeAnalyzer(new ItemStack(Items.RABBIT_HIDE)).addOutput(new ItemStack(PrehistoricEntityType.RABBIT.dnaItem), 100));
-        registerAnalyzer(new RecipeAnalyzer(new ItemStack(Items.FISH))
+        registerAnalyzer(new RecipeAnalyzer(ConventionalItemTags.RAW_FISHES_FOODS)
                 .addOutput(new ItemStack(PrehistoricEntityType.POLARBEAR.dnaItem), 10)
                 .addOutput(new ItemStack(Items.PRISMARINE_CRYSTALS), 15)
-                .addOutput(new ItemStack(Items.DYE, 1, 15), 75));
+                .addOutput(new ItemStack(Items.WHITE_DYE, 1), 75));
         RecipeAnalyzer failuresaurusFlesh = new RecipeAnalyzer(FAItemRegistry.FAILURESAURUS_FLESH).addOutput(new ItemStack(Items.ROTTEN_FLESH), 33);
         float failuresaurusDNAChance = 67F / PrehistoricEntityType.values().length;
         for (PrehistoricEntityType type : PrehistoricEntityType.values()) {
@@ -171,11 +184,11 @@ public class FAMachineRecipeRegistry {
         relicScrap.addOutput(new ItemStack(FAItemRegistry.BROKEN_SWORD), 4);
         float damagedFigureWeight = (100F - relicScrap.getTotalWeight()) / 5;
         for (int i = 0; i <= 5; i++) {
-            relicScrap.addOutput(new ItemStack(FABlockRegistry.FIGURINE, 1, 5 + i), damagedFigureWeight);
+            relicScrap.addOutput(FABlockRegistry.FIGURINE.createStackFromMeta(1, 5 + i), damagedFigureWeight);
         }
         float brokenFigureWeight = (100F - relicScrap.getTotalWeight()) / 5;
         for (int i = 0; i <= 5; i++) {
-            relicScrap.addOutput(new ItemStack(FABlockRegistry.FIGURINE, 1, 10 + i), brokenFigureWeight);
+            relicScrap.addOutput(FABlockRegistry.FIGURINE.createStackFromMeta(1, 10 + i), brokenFigureWeight);
         }
         registerAnalyzer(relicScrap);
         registerAnalyzer(new RecipeAnalyzer(FAItemRegistry.DOMINICAN_AMBER)
@@ -194,18 +207,14 @@ public class FAMachineRecipeRegistry {
                 .addOutput(new ItemStack(Items.MELON_SEEDS), 1)
         );
         List<ItemStack> sediment = new ArrayList<>();
-        for (Item item : Item.REGISTRY) {
-            if (item instanceof ItemBlock && TileEntitySifter.getSiftTypeFromStack(new ItemStack(item)) != TileEntitySifter.EnumSiftType.NONE) {
-                NonNullList<ItemStack> items = NonNullList.create();
-                if (item.getCreativeTab() != null) {
-                    item.getSubItems(item.getCreativeTab(), items);
-                    sediment.addAll(items);
-                }
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (item instanceof BlockItem && TileEntitySifter.getSiftTypeFromStack(new ItemStack(item)) != TileEntitySifter.EnumSiftType.NONE) {
+                sediment.add(new ItemStack(item));
             }
         }
         for (ItemStack itemstack : sediment) {
             RecipeAnalyzer sifterRecipe = new RecipeAnalyzer(itemstack);
-            if (itemstack.getItem() == Item.getItemFromBlock(Blocks.SAND)) {
+            if (itemstack.getItem() == Item.byBlock(Blocks.SAND)) {
                 sifterRecipe.addOutput(new ItemStack(Blocks.SAND), 25);
             } else {
                 sifterRecipe.addOutput(new ItemStack(Blocks.SAND), 20);
@@ -214,7 +223,7 @@ public class FAMachineRecipeRegistry {
             sifterRecipe.addOutput(new ItemStack(FAItemRegistry.PLANT_FOSSIL), 14);
             sifterRecipe.addOutput(new ItemStack(Items.POTATO), 15);
             sifterRecipe.addOutput(new ItemStack(Items.CARROT), 10);
-            sifterRecipe.addOutput(new ItemStack(Items.DYE, 1, 15), 20);
+            sifterRecipe.addOutput(new ItemStack(Items.WHITE_DYE, 1), 20);
             sifterRecipe.addOutput(new ItemStack(FAItemRegistry.FOSSIL_SEED_FERN), 10);
             sifterRecipe.addOutput(new ItemStack(FAItemRegistry.POTTERY_SHARD), 5);
             sifterRecipe.addOutput(new ItemStack(FAItemRegistry.BIOFOSSIL), 2);
@@ -223,8 +232,14 @@ public class FAMachineRecipeRegistry {
         for (PrehistoricEntityType type : PrehistoricEntityType.values()) {
             registerCultivate(new ItemStack(type.dnaItem), TileEntityCultivate.getCultivationOutput(new ItemStack(type.dnaItem)));
         }
-        for (int i = 0; i < EnumFossilPlant.values().length; i++) {
-            registerCultivate(new ItemStack(FAItemRegistry.FOSSIL_SEED, 1, i), new ItemStack(FAItemRegistry.SEED, 1, i));
+        for (EnumFossilPlant type : EnumFossilPlant.values()) {
+            var stack = new ItemStack(FAItemRegistry.FOSSIL_SEED, 1);
+            stack.set(FAComponents.FOSSIL_PLANT, type);
+
+            var stack2 = new ItemStack(FAItemRegistry.SEED, 1);
+            stack.set(FAComponents.FOSSIL_PLANT, type);
+
+            registerCultivate(stack, stack2);
         }
         registerCultivate(new ItemStack(FAItemRegistry.FOSSIL_SEED_FERN), new ItemStack(FAItemRegistry.FERN_SEED));
         registerCultivate(new ItemStack(FAItemRegistry.PALAE_SAPLING_FOSSIL), new ItemStack(FABlockRegistry.PALM_SAPLING));
@@ -246,11 +261,11 @@ public class FAMachineRecipeRegistry {
         registerWorktable(new ItemStack(FAItemRegistry.GOLD_JAVELIN), new ItemStack(FAItemRegistry.GOLD_JAVELIN), new ItemStack(FAItemRegistry.RELIC_SCRAP));
         registerWorktable(new ItemStack(FAItemRegistry.DIAMOND_JAVELIN), new ItemStack(FAItemRegistry.DIAMOND_JAVELIN), new ItemStack(FAItemRegistry.RELIC_SCRAP));
         registerWorktable(new ItemStack(FAItemRegistry.ANCIENT_JAVELIN), new ItemStack(FAItemRegistry.ANCIENT_JAVELIN), new ItemStack(FAItemRegistry.RELIC_SCRAP));
-        registerWorktable(new ItemStack(FABlockRegistry.KYLIX_VASE, 1, 0), new ItemStack(FABlockRegistry.KYLIX_VASE, 1, 1), new ItemStack(FAItemRegistry.POTTERY_SHARD));
-        registerWorktable(new ItemStack(FABlockRegistry.VOLUTE_VASE, 1, 0), new ItemStack(FABlockRegistry.VOLUTE_VASE, 1, 1), new ItemStack(FAItemRegistry.POTTERY_SHARD));
-        registerWorktable(new ItemStack(FABlockRegistry.AMPHORA_VASE, 1, 0), new ItemStack(FABlockRegistry.AMPHORA_VASE, 1, 1), new ItemStack(FAItemRegistry.POTTERY_SHARD));
+        registerWorktable(FABlockRegistry.KYLIX_VASE.createStackFromMeta(1, 0), FABlockRegistry.KYLIX_VASE.createStackFromMeta(1, 1), new ItemStack(FAItemRegistry.POTTERY_SHARD));
+        registerWorktable(FABlockRegistry.VOLUTE_VASE.createStackFromMeta(1, 0), FABlockRegistry.VOLUTE_VASE.createStackFromMeta(1, 1), new ItemStack(FAItemRegistry.POTTERY_SHARD));
+        registerWorktable(FABlockRegistry.AMPHORA_VASE.createStackFromMeta(1, 0), FABlockRegistry.AMPHORA_VASE.createStackFromMeta(1, 1), new ItemStack(FAItemRegistry.POTTERY_SHARD));
         for (int i = 5; i <= 14; i++) {
-            registerWorktable(new ItemStack(FABlockRegistry.FIGURINE, 1, i), new ItemStack(FABlockRegistry.FIGURINE, 1, i - 5), new ItemStack(FAItemRegistry.POTTERY_SHARD));
+            registerWorktable(FABlockRegistry.FIGURINE.createStackFromMeta(1, i), FABlockRegistry.FIGURINE.createStackFromMeta(1, i - 5), new ItemStack(FAItemRegistry.POTTERY_SHARD));
         }
         cultivateFuelValues.put(new ItemStack(FAItemRegistry.BIO_GOO), 6000);
     }
@@ -273,7 +288,7 @@ public class FAMachineRecipeRegistry {
 
     public static ItemStack getCultivateResult(ItemStack stack) {
         for (Map.Entry<ItemStack, ItemStack> entry : cultivateRecipes.entrySet()) {
-            if (OreDictionary.itemMatches(stack, entry.getKey(), false)) {
+            if (stack.getTags().anyMatch(e -> entry.getKey().getTags().toList().contains(e))) {
                 return entry.getValue();
             }
         }
@@ -282,7 +297,7 @@ public class FAMachineRecipeRegistry {
 
     public static RecipeWorktable getWorktableRecipeForItem(ItemStack stack) {
         for (RecipeWorktable recipe : worktableRecipes) {
-            if (stack.isItemStackDamageable() && stack.getItem() == recipe.getInput().getItem() || OreDictionary.itemMatches(recipe.getInput(), stack, false)) {
+            if (stack.isDamageableItem() && stack.getItem() == recipe.getInput().getItem() || stack.getTags().anyMatch(e -> recipe.getInput().getTags().toList().contains(e))) {
                 return recipe;
             }
         }
@@ -292,7 +307,7 @@ public class FAMachineRecipeRegistry {
 
     public static RecipeAnalyzer getAnalyzerRecipeForItem(ItemStack stack) {
         for (RecipeAnalyzer recipe : analyzerRecipes) {
-            if (OreDictionary.itemMatches(recipe.getInput(), stack, false)) {
+            if (recipe.matchesInput(stack)) {
                 return recipe;
             }
         }
@@ -301,7 +316,7 @@ public class FAMachineRecipeRegistry {
 
     public static RecipeAnalyzer getSifterRecipeForItem(ItemStack stack) {
         for (RecipeAnalyzer recipe : sifterRecipes) {
-            if (OreDictionary.itemMatches(recipe.getInput(), stack, false)) {
+            if (recipe.matchesInput(stack)) {
                 return recipe;
             }
         }
@@ -313,7 +328,7 @@ public class FAMachineRecipeRegistry {
         while (itr.hasNext()) {
             RecipeAnalyzer recipe = itr.next();
             for (ItemStack stack : FAMachineRecipeRegistry.toBeRemovedAnalyzer) {
-                if (recipe.getInput().isItemEqual(stack)) {
+                if (recipe.matchesInput(stack)) {
                     itr.remove();
                 }
             }
@@ -322,7 +337,7 @@ public class FAMachineRecipeRegistry {
         while (itr1.hasNext()) {
             RecipeAnalyzer recipe = itr1.next();
             for (ItemStack stack : FAMachineRecipeRegistry.toBeRemovedSifter) {
-                if (recipe.getInput().isItemEqual(stack)) {
+                if (recipe.matchesInput(stack)) {
                     itr1.remove();
                 }
             }
@@ -334,7 +349,7 @@ public class FAMachineRecipeRegistry {
         while (itr3.hasNext()) {
             RecipeWorktable recipe = itr3.next();
             for (ItemStack stack : FAMachineRecipeRegistry.toBeRemovedWorktable) {
-                if (recipe.getInput().isItemEqual(stack)) {
+                if (ItemStack.isSameItem(recipe.getInput(), stack)) {
                     itr3.remove();
                 }
             }

@@ -1,113 +1,113 @@
 package fossilsarcheology.server.block;
 
-import fossilsarcheology.server.api.BlockEntity;
+import com.mojang.serialization.MapCodec;
+import fossilsarcheology.server.api.RevivalBlockEntity;
 import fossilsarcheology.server.api.IgnoreRenderProperty;
 import fossilsarcheology.server.api.SubtypeRenderedItem;
 import fossilsarcheology.server.block.entity.TileEntityVase;
+import fossilsarcheology.server.item.FAItemRegistry;
+import fossilsarcheology.server.item.components.FAComponents;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockContainer;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.properties.IProperty;
-import net.minecraft.block.properties.PropertyEnum;
-import net.minecraft.block.state.BlockFaceShape;
-import net.minecraft.block.state.BlockStateContainer;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.creativetab.CreativeTabs;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.item.ItemBlock;
-import net.minecraft.item.ItemStack;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.*;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.core.Direction;
+import net.minecraft.core.NonNullList;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
-public abstract class VaseBlock extends BlockContainer implements BlockEntity, IBlockItem, SubtypeRenderedItem, IgnoreRenderProperty {
-    public static final PropertyEnum<VaseVariant> VARIANT = PropertyEnum.create("variant", VaseVariant.class);
+public abstract class VaseBlock extends BaseEntityBlock implements RevivalBlockEntity, IBlockItem, SubtypeRenderedItem, IgnoreRenderProperty {
+    public static final EnumProperty<VaseVariant> VARIANT = EnumProperty.create("variant", VaseVariant.class);
+    private final String type;
 
     protected VaseBlock(String type) {
-        super(Material.ROCK);
-        this.setCreativeTab(FATabRegistry.BLOCKS);
-        this.setTranslationKey("vase_" + type);
-        this.setHardness(2);
-        this.setDefaultState(this.blockState.getBaseState().withProperty(VARIANT, VaseVariant.DAMAGED));
+        super(
+            BlockBehaviour.Properties.of()
+                .strength(2)
+        );
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
+        this.type = type;
+        this.registerDefaultState(this.defaultBlockState().setValue(VARIANT, VaseVariant.DAMAGED));
     }
 
-    @SuppressWarnings("deprecation")
-    public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face) {
-        return BlockFaceShape.UNDEFINED;
-    }
-
-    @Override
-    public IProperty[] getIgnoredProperties() {
-        return new IProperty[]{VARIANT};
-    }
-
-    @Override
-    public int damageDropped(IBlockState state) {
-        return state.getValue(VARIANT).ordinal();
+    public ItemStack createStackFromMeta(int count, int meta) {
+        var stack = new ItemStack(this, count);
+        stack.set(FAComponents.VASE_VARIANT, VaseVariant.get(meta));
+        return stack;
     }
 
     @Override
-    public void onBlockPlacedBy(World world, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack) {
-        EnumFacing rotation = placer.getHorizontalFacing().rotateY();
-        TileEntity entity = world.getTileEntity(pos);
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return null;
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return Shapes.empty();
+    }
+
+    @Override
+    public Property[] getIgnoredProperties() {
+        return new Property[]{VARIANT};
+    }
+
+    @Override
+    public void setPlacedBy(Level world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        Direction rotation = placer.getDirection().getClockWise();
+        BlockEntity entity = world.getBlockEntity(pos);
         if (entity instanceof TileEntityVase) {
             TileEntityVase vase = (TileEntityVase) entity;
             vase.setVaseRotation(rotation);
         }
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public IBlockState getStateFromMeta(int meta) {
-        return this.getDefaultState().withProperty(VARIANT, VaseVariant.get(meta));
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(VARIANT);
     }
 
     @Override
-    public int getMetaFromState(IBlockState state) {
-        return state.getValue(VARIANT).ordinal();
-    }
-
-    @Override
-    protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, VARIANT);
-    }
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public boolean isFullCube(IBlockState state) {
+    protected boolean isCollisionShapeFullBlock(BlockState state, BlockGetter level, BlockPos pos) {
         return false;
     }
 
     @Override
-    public ItemBlock getItemBlock(Block block) {
-        return new VaseItemBlock(block);
+    public BlockItem getBlockItem(Block block) {
+        return new VaseBlockItem(block);
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
-    public BlockRenderLayer getRenderLayer() {
-        return BlockRenderLayer.CUTOUT;
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.ENTITYBLOCK_ANIMATED;
     }
 
     @Override
-    @SuppressWarnings("deprecation")
-    public EnumBlockRenderType getRenderType(IBlockState state) {
-        return EnumBlockRenderType.ENTITYBLOCK_ANIMATED;
-    }
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public boolean isOpaqueCube(IBlockState state) {
+    protected boolean isOcclusionShapeFullBlock(BlockState state, BlockGetter level, BlockPos pos) {
         return false;
     }
 
+    @Nullable
     @Override
-    public abstract TileEntity createNewTileEntity(World world, int meta);
+    public abstract BlockEntity newBlockEntity(BlockPos pos, BlockState state);
 
     @Override
     public int[] getUsedSubtypes() {
@@ -123,12 +123,13 @@ public abstract class VaseBlock extends BlockContainer implements BlockEntity, I
         return name.getPath() + "_" + metadata;
     }
 
-    public class VaseItemBlock extends ItemBlock {
-        private VaseItemBlock(Block block) {
-            super(block);
-            this.setHasSubtypes(true);
+    public class VaseBlockItem extends BlockItem {
+        private VaseBlockItem(Block block) {
+            super(block, new Properties());
+            //this.setHasSubtypes(true);
         }
 
+        /*
         @Override
         public String getTranslationKey(ItemStack stack) {
             return this.getTranslationKey() + "." + VaseVariant.get(stack.getItemDamage()).getName();
@@ -146,6 +147,6 @@ public abstract class VaseBlock extends BlockContainer implements BlockEntity, I
         @Override
         public int getMetadata(int damage) {
             return damage;
-        }
+        }*/
     }
 }

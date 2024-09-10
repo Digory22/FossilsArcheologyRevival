@@ -1,56 +1,63 @@
 package fossilsarcheology.server.entity.prehistoric;
 
 import fossilsarcheology.server.entity.EntityFishBase;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.datasync.DataParameter;
-import net.minecraft.network.datasync.DataSerializers;
-import net.minecraft.network.datasync.EntityDataManager;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.world.World;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.loot.LootTable;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
 import java.util.List;
 
 public class EntityNautilus extends EntityFishBase {
 
-    private static final DataParameter<Boolean> ISINSHELL = EntityDataManager.createKey(EntityNautilus.class, DataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> ISINSHELL = SynchedEntityData.defineId(EntityNautilus.class, EntityDataSerializers.BOOLEAN);
     public float shellProgress;
     public boolean isInShell;
     public int ticksToShell;
 
-    public EntityNautilus(World world) {
+    public EntityNautilus(Level world) {
         super(world, PrehistoricEntityType.NAUTILUS);
-        this.setSize(0.8F, 0.95F);
     }
 
     @Override
-    protected void entityInit() {
-        super.entityInit();
-        this.dataManager.register(ISINSHELL, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ISINSHELL, false);
     }
 
     @Override
-    public void writeEntityToNBT(NBTTagCompound compound) {
-        super.writeEntityToNBT(compound);
-        compound.setBoolean("InShell", this.isInShell);
-        compound.setInteger("ShellTick", this.ticksToShell);
+    public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        compound.putBoolean("InShell", this.isInShell);
+        compound.putInt("ShellTick", this.ticksToShell);
     }
 
     @Override
-    public void readEntityFromNBT(NBTTagCompound compound) {
-        super.writeEntityToNBT(compound);
+    public void readAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
         this.setInShell(compound.getBoolean("InShell"));
-        this.ticksToShell = compound.getInteger("ShellTick");
+        this.ticksToShell = compound.getInt("ShellTick");
+    }
+
+    @Override
+    public boolean isFood(ItemStack stack) {
+        return false;
     }
 
     public boolean isInShell() {
-        if (world.isRemote) {
-            boolean isSleeping = this.dataManager.get(ISINSHELL);
+        if (level().isClientSide) {
+            boolean isSleeping = this.entityData.get(ISINSHELL);
             this.isInShell = isSleeping;
             return isSleeping;
         }
@@ -58,15 +65,15 @@ public class EntityNautilus extends EntityFishBase {
     }
 
     public void setInShell(boolean inShell) {
-        this.dataManager.set(ISINSHELL, inShell);
-        if (!world.isRemote) {
+        this.entityData.set(ISINSHELL, inShell);
+        if (!level().isClientSide) {
             this.isInShell = inShell;
         }
     }
 
     @Override
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
+    public void tick() {
+        super.tick();
         boolean inshell = isInShell();
         if (inshell && shellProgress < 20.0F) {
             shellProgress += 0.5F;
@@ -76,8 +83,8 @@ public class EntityNautilus extends EntityFishBase {
         if (ticksToShell > 0) {
             ticksToShell--;
         }
-        if (!this.world.isRemote) {
-            if (isThereNearbyMobs() && this.ticksToShell == 0 || !this.isInWater() && this.onGround && this.ticksToShell == 0) {
+        if (!this.level().isClientSide) {
+            if (isThereNearbyMobs() && this.ticksToShell == 0 || !this.isInWater() && this.onGround() && this.ticksToShell == 0) {
                 if (!this.isInShell()) {
                     this.setInShell(true);
                     //    Revival.NETWORK_WRAPPER.sendToAll(new MessageUpdateNautilus(this.getEntityId(), true));
@@ -92,31 +99,31 @@ public class EntityNautilus extends EntityFishBase {
     }
 
     @Nullable
-    protected ResourceLocation getLootTable() {
-        return PrehistoricEntityType.NAUTILUS_LOOT;
+    protected ResourceKey<LootTable> getDefaultLootTable() {
+        return ResourceKey.create(Registries.LOOT_TABLE, PrehistoricEntityType.NAUTILUS_LOOT);
     }
 
     public boolean isThereNearbyMobs() {
-        List<EntityLivingBase> list = world.getEntitiesWithinAABB(EntityLivingBase.class, this.getEntityBoundingBox().grow(2.0D, 2.0D, 2.0D), null);
+        List<LivingEntity> list = level().getEntitiesOfClass(LivingEntity.class, this.getAttackBoundingBox().inflate(2.0D, 2.0D, 2.0D), $ -> true);
         return list.stream().anyMatch(this::isAScaryAnimal);
     }
 
     public boolean isAScaryAnimal(Entity entity) {
-        if (entity instanceof EntityPlayer && !((EntityPlayer) entity).isCreative()) {
+        if (entity instanceof Player && !((Player) entity).isCreative()) {
             return true;
         }
         if (entity instanceof EntityPrehistoric) {
             return ((EntityPrehistoric) entity).type.diet.getFearIndex() >= 2;
         }
-        return entity.width >= 1.2;
+        return entity.getBbWidth() >= 1.2;
     }
 
     @Override
-    public boolean attackEntityFrom(DamageSource dmg, float f) {
-        if (f > 0 && this.isInShell() && dmg.getTrueSource() != null) {
-            this.playSound(SoundEvents.ENTITY_ITEM_BREAK, 1, this.getRNG().nextFloat() + 0.8F);
-            if (this.getRidingEntity() != null) {
-                return super.attackEntityFrom(dmg, f);
+    public boolean hurt(DamageSource dmg, float f) {
+        if (f > 0 && this.isInShell() && dmg.getDirectEntity() != null) {
+            this.playSound(SoundEvents.ITEM_BREAK, 1, this.getRandom().nextFloat() + 0.8F);
+            if (this.getControllingPassenger() != null) {
+                return super.hurt(dmg, f);
             }
             return false;
         }
@@ -124,7 +131,7 @@ public class EntityNautilus extends EntityFishBase {
             this.setInShell(true);
             // Revival.NETWORK_WRAPPER.sendToAll(new MessageUpdateNautilus(this.getEntityId(), true));
         }
-        return super.attackEntityFrom(dmg, f);
+        return super.hurt(dmg, f);
     }
 
     @Override

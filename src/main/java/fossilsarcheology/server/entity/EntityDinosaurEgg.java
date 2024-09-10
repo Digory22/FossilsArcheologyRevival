@@ -2,40 +2,43 @@ package fossilsarcheology.server.entity;
 
 import fossilsarcheology.Revival;
 import fossilsarcheology.client.sound.FASoundRegistry;
-import fossilsarcheology.server.ServerProxy;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.entity.prehistoric.OrderType;
 import fossilsarcheology.server.entity.prehistoric.PrehistoricEntityType;
 import fossilsarcheology.server.entity.prehistoric.PrehistoricEntityTypeAI;
 import fossilsarcheology.server.entity.utility.FossilsPlayerProperties;
+import fossilsarcheology.server.fabric.EntityProperties;
 import fossilsarcheology.server.item.FAItemRegistry;
-import io.netty.buffer.ByteBuf;
-import net.ilexiconn.llibrary.server.entity.EntityPropertiesHandler;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLiving;
-import net.minecraft.entity.item.EntityItem;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.datasync.DataParameter;
-import net.minecraft.network.datasync.DataSerializers;
-import net.minecraft.network.datasync.EntityDataManager;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.EnumParticleTypes;
-import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextComponentTranslation;
-import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome;
-import net.minecraftforge.fml.common.FMLCommonHandler;
-import net.minecraftforge.fml.common.registry.IEntityAdditionalSpawnData;
+import io.github.fabricators_of_create.porting_lib.entity.IEntityWithComplexSpawn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.biome.Biome;
 
-public class EntityDinosaurEgg extends EntityLiving implements IEntityAdditionalSpawnData {
-    private static final DataParameter<Integer> HATCHING_INDEX = EntityDataManager.createKey(EntityDinosaurEgg.class, DataSerializers.VARINT);
+public class EntityDinosaurEgg extends Mob implements IEntityWithComplexSpawn {
+    private static final EntityDataAccessor<Integer> HATCHING_INDEX = SynchedEntityData.defineId(EntityDinosaurEgg.class, EntityDataSerializers.INT);
 
     public static int lastBirthTick;
     public final int totalHatchTime;
@@ -44,50 +47,52 @@ public class EntityDinosaurEgg extends EntityLiving implements IEntityAdditional
     private int hatchTime;
     private boolean hasMessagedPlayer = false;
 
-    public EntityDinosaurEgg(World world, PrehistoricEntityType prehistoric) {
-        super(world);
+    public EntityDinosaurEgg(Level world, PrehistoricEntityType prehistoric) {
+        super(FAEntityRegistry.getType("fossil.dinoegg"), world);
         this.parentOwner = "";
         this.totalHatchTime = this.hatchTime;
-        this.preventEntitySpawning = true;
-        this.setSize(0.5F, 0.6F);
+        this.blocksBuilding = true;
         this.selfType = prehistoric;
         lastBirthTick = 0;
     }
 
-    public EntityDinosaurEgg(World world) {
+    public EntityDinosaurEgg(Level world) {
         this(world, PrehistoricEntityType.TRICERATOPS);
     }
 
-    public EntityDinosaurEgg(World world, PrehistoricEntityType prehistoric, EntityPrehistoric entity) {
+    public EntityDinosaurEgg(Level world, PrehistoricEntityType prehistoric, EntityPrehistoric entity) {
         this(world, prehistoric);
         this.parentOwner = entity.getDisplayName().toString();
     }
 
-    public EntityDinosaurEgg(World world, double x, double y, double z, PrehistoricEntityType prehistoric) {
+    public EntityDinosaurEgg(Level world, double x, double y, double z, PrehistoricEntityType prehistoric) {
         this(world, prehistoric);
-        this.setPosition(x, y, z);
-        this.motionX = 0.0D;
-        this.motionY = 0.0D;
-        this.motionZ = 0.0D;
-        this.prevPosX = x;
-        this.prevPosY = y;
-        this.prevPosZ = z;
+        this.absMoveTo(x, y, z);
+        this.setDeltaMovement(0.0, 0.0, 0.0);
+        this.xOld = x;
+        this.yOld = y;
+        this.zOld = z;
     }
 
     @Override
-    protected boolean canDespawn() {
-        return false;
+    public boolean isPersistenceRequired() {
+        return true;
     }
 
     @Override
-    protected void entityInit() {
-        super.entityInit();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         if (Revival.RELEASE_TYPE.enableDebugging()) {
             this.hatchTime = 1000;
         } else {
             this.hatchTime = 3000;
         }
-        this.dataManager.register(HATCHING_INDEX, 0);
+        builder.define(HATCHING_INDEX, 0);
+    }
+
+    @Override
+    public boolean isNoAi() {
+        return false;
     }
 
     protected boolean isAIEnabled() {
@@ -103,43 +108,38 @@ public class EntityDinosaurEgg extends EntityLiving implements IEntityAdditional
     }
 
     @Override
-    protected boolean canTriggerWalking() {
-        return false;
+    protected MovementEmission getMovementEmission() {
+        return MovementEmission.NONE;
     }
 
     public int getBirthTick() {
-        return this.dataManager.get(HATCHING_INDEX);
+        return this.entityData.get(HATCHING_INDEX);
     }
 
     public void setBirthTick(int i) {
-        this.dataManager.set(HATCHING_INDEX, i);
+        this.entityData.set(HATCHING_INDEX, i);
     }
 
     @Override
-    public AxisAlignedBB getCollisionBox(Entity entity) {
-        return this.getEntityBoundingBox();
-    }
-
-    @Override
-    public boolean canBePushed() {
+    public boolean isPushable() {
         return true;
     }
 
     @Override
     public boolean canBeCollidedWith() {
-        return !this.isDead;
+        return !this.isDeadOrDying();
     }
 
     @Override
-    public void onUpdate() {
-        super.onUpdate();
+    public void tick() {
+        super.tick();
         this.tickHatching();
     }
 
     public boolean isCold() {
-        Biome biome = this.world.getBiome(new BlockPos(this));
-        float light = world.getLightBrightness(new BlockPos(this));
-        float temperature = biome.getTemperature(new BlockPos(this));
+        Holder<Biome> biome = this.level().getBiome(this.blockPosition());
+        float light = this.level().getLightEmission(this.blockPosition());
+        float temperature = biome.value().getBaseTemperature();
         if (temperature <= 0.15F) {
             return light < 0.75F;
         } else {
@@ -149,8 +149,8 @@ public class EntityDinosaurEgg extends EntityLiving implements IEntityAdditional
 
 
     private void tickHatching() {
-        EntityPlayer player = this.world.getClosestPlayerToEntity(this, 16.0D);
-        if (isCold() || this.inWater) {
+        Player player = this.level().getNearestPlayer(this, 16.0D);
+        if (isCold() || this.isInWater()) {
             if (this.getBirthTick() > 0) {
                 this.setBirthTick(this.getBirthTick() - 1);
             }
@@ -161,111 +161,114 @@ public class EntityDinosaurEgg extends EntityLiving implements IEntityAdditional
 
         if (this.getBirthTick() >= this.totalHatchTime) {
 
-            Entity entity = this.selfType.invokeClass(this.world);
+            Entity entity = this.selfType.invokeClass(this.level());
             if (entity != null) {
                 if (entity instanceof EntityPrehistoric) {
                     EntityPrehistoric prehistoricEntity = (EntityPrehistoric) entity;
                     if (prehistoricEntity.type.isTameable() && player != null) {
                         if (prehistoricEntity.aiTameType() == PrehistoricEntityTypeAI.Taming.IMPRINTING) {
-                            prehistoricEntity.setTamed(true);
-                            prehistoricEntity.setOwnerId(player.getUniqueID());
-                            FossilsPlayerProperties properties = EntityPropertiesHandler.INSTANCE.getProperties(player, FossilsPlayerProperties.class);
+                            prehistoricEntity.setTame(true, true);
+                            prehistoricEntity.setOwnerUUID(player.getUUID());
+                            FossilsPlayerProperties properties = EntityProperties.getProperties(player, FossilsPlayerProperties.class);
                             if (properties != null && !properties.hasHatchedDinosaur) {
                                 properties.hasHatchedDinosaur = true;
                                 Revival.PROXY.playSound(FASoundRegistry.MUSIC_FIRST_DINOSAUR);
                             }
-                            prehistoricEntity.setOwnerDisplayName(player.getName());
+                            prehistoricEntity.setOwnerDisplayName(player.getGameProfile().getName());
                             prehistoricEntity.currentOrder = OrderType.WANDER;
                             prehistoricEntity.setHealth((float) prehistoricEntity.baseHealth);
                         }
                     }
-                    prehistoricEntity.onInitialSpawn(world.getDifficultyForLocation(new BlockPos(prehistoricEntity)), null);
-                    prehistoricEntity.setAgeInDays(0);
-                    prehistoricEntity.grow(0);
-                    prehistoricEntity.updateAbilities();
-                    prehistoricEntity.setNoAI(false);
+                    if (!this.level().isClientSide()) {
+                        prehistoricEntity.finalizeSpawn((ServerLevelAccessor) this.level(), this.level().getCurrentDifficultyAt(prehistoricEntity.blockPosition()), MobSpawnType.NATURAL, null);
+                        prehistoricEntity.setAgeInDays(0);
+                        prehistoricEntity.grow(0);
+                        prehistoricEntity.updateAbilities();
+                        prehistoricEntity.setNoAi(false);
+                    }
                 }
 
-                entity.setLocationAndAngles(Math.floor(this.posX), Math.floor(this.posY) + 1, Math.floor(this.posZ), this.world.rand.nextFloat() * 360.0F, 0.0F);
+                entity.absMoveTo(Math.floor(this.xo), Math.floor(this.yo) + 1, Math.floor(this.zo), this.level().random.nextFloat() * 360.0F, 0.0F);
 
                 if (!hasMessagedPlayer) {
                     for (int i = 0; i < 4; i++) {
-                        double x = this.posX + (this.rand.nextFloat() - 0.5D) * this.width;
-                        double y = this.getEntityBoundingBox().minY + 0.1D;
-                        double z = this.posZ + (this.rand.nextFloat() - 0.5D) * this.width;
-                        double motionX = (this.rand.nextFloat() - 0.5D);
-                        double motionZ = (this.rand.nextFloat() - 0.5D);
-                        this.world.spawnParticle(EnumParticleTypes.ITEM_CRACK, x, y, z, motionX, 0.5D, motionZ, Item.getIdFromItem(this.selfType.eggItem));
+                        double x = this.xo + (this.random.nextFloat() - 0.5D) * this.getBbWidth();
+                        double y = this.getBoundingBox().minY + 0.1D;
+                        double z = this.zo + (this.random.nextFloat() - 0.5D) * this.getBbWidth();
+                        double motionX = (this.random.nextFloat() - 0.5D);
+                        double motionZ = (this.random.nextFloat() - 0.5D);
+                        this.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, this.selfType.eggItem.getDefaultInstance()), false, x, y, z, motionX, 0.5D, motionZ);
                     }
-                    if (this.world.isRemote) {
+                    if (this.level().isClientSide) {
                         if (player != null) {
-                            player.sendStatusMessage(new TextComponentTranslation("dinoegg.hatched"), false);
+                            player.displayClientMessage(Component.translatable("dinoegg.hatched"), false);
                         }
                     }
                     hasMessagedPlayer = true;
                 }
-                if (!this.world.isRemote) {
-                    this.world.spawnEntity(entity);
+                if (!this.level().isClientSide) {
+                    this.level().addFreshEntity(entity);
                 }
-                this.setDead();
+                this.discard();
             }
         }
     }
 
     @Override
-    public void writeEntityToNBT(NBTTagCompound compound) {
-        compound.setInteger("BirthTick", this.getBirthTick());
-        compound.setInteger("DinoType", this.selfType.ordinal());
-        compound.setString("ParentOwner", this.parentOwner);
+    public void addAdditionalSaveData(CompoundTag compound) {
+        compound.putInt("BirthTick", this.getBirthTick());
+        compound.putInt("DinoType", this.selfType.ordinal());
+        compound.putString("ParentOwner", this.parentOwner);
     }
 
     @Override
-    public void readEntityFromNBT(NBTTagCompound compound) {
-        this.setBirthTick(compound.getInteger("BirthTick"));
-        this.selfType = PrehistoricEntityType.values()[compound.getInteger("DinoType")];
+    public void readAdditionalSaveData(CompoundTag compound) {
+        this.setBirthTick(compound.getInt("BirthTick"));
+        this.selfType = PrehistoricEntityType.values()[compound.getInt("DinoType")];
         this.parentOwner = compound.getString("ParentOwner");
     }
 
     @Override
-    public boolean attackEntityFrom(DamageSource source, float damage) {
-        if (damage > 0 && !this.isDead && !this.world.isRemote) {
+    public boolean hurt(DamageSource source, float damage) {
+        if (damage > 0 && !this.isDeadOrDying() && !this.level().isClientSide) {
             Item item = this.selfType.eggItem;
             ItemStack stack = new ItemStack(item);
-            this.world.spawnEntity(new EntityItem(this.world, this.posX, this.posY, this.posZ, stack));
-            this.world.playSound(null, new BlockPos(this), SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.NEUTRAL, 0.2F, ((this.rand.nextFloat() - this.rand.nextFloat()) * 0.7F + 1.0F) * 2.0F);
-            this.setDead();
+            this.level().addFreshEntity(new ItemEntity(this.level(), this.xo, this.yo, this.zo, stack));
+            this.level().playSound(null, this.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+            this.discard();
         }
-        return super.attackEntityFrom(source, damage);
+        return super.hurt(source, damage);
     }
 
     @Override
-    public boolean processInteract(EntityPlayer player, EnumHand hand) {
-        ItemStack itemstack = player.inventory.getCurrentItem();
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack itemstack = player.getMainHandItem();
         if (itemstack == null) {
             Item item = this.selfType.eggItem;
             ItemStack eggstack = new ItemStack(item);
-            if (!player.capabilities.isCreativeMode) {
-                if (player.inventory.addItemStackToInventory(eggstack)) {
-                    this.world.playSound(null, new BlockPos(this), SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.NEUTRAL, 0.2F, ((this.rand.nextFloat() - this.rand.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+            if (!player.isCreative()) {
+                if (player.getInventory().add(eggstack)) {
+                    this.level().playSound(null, this.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
                 }
             }
-            this.setDead();
-            return true;
-        } else if (FMLCommonHandler.instance().getSide().isClient() && itemstack.getItem() == FAItemRegistry.DINOPEDIA) {
+            this.discard();
+            return InteractionResult.SUCCESS;
+        } else if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT && itemstack.getItem() == FAItemRegistry.DINOPEDIA) {
             this.setPedia();
-            player.openGui(Revival.INSTANCE, ServerProxy.GUI_DINOPEDIA, world, (int) posX, (int) posY, (int) posZ);
-            return true;
+            Revival.PEDIA_OBJECT = this;
+            Revival.PROXY.openPedia();
+            return InteractionResult.SUCCESS;
         }
-        return false;
+        return InteractionResult.PASS;
     }
 
     @Override
-    public void writeSpawnData(ByteBuf buffer) {
+    public void writeSpawnData(RegistryFriendlyByteBuf buffer) {
         buffer.writeInt(this.selfType.ordinal());
     }
 
     @Override
-    public void readSpawnData(ByteBuf additionalData) {
+    public void readSpawnData(RegistryFriendlyByteBuf additionalData) {
         this.selfType = PrehistoricEntityType.values()[additionalData.readInt()];
     }
 }

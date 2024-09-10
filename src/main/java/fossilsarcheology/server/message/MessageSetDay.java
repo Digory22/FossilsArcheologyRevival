@@ -1,17 +1,14 @@
 package fossilsarcheology.server.message;
 
+import com.github.alexthe666.citadel.server.message.CitadelPacket;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
-import io.netty.buffer.ByteBuf;
-import net.ilexiconn.llibrary.server.network.AbstractMessage;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.server.MinecraftServer;
-import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.world.entity.Entity;
 
-public class MessageSetDay extends AbstractMessage<MessageSetDay> {
+public class MessageSetDay implements CitadelPacket {
 
     public int dinosaurID;
     public boolean isDay;
@@ -24,31 +21,28 @@ public class MessageSetDay extends AbstractMessage<MessageSetDay> {
     public MessageSetDay() {
     }
 
+    public int getDinosaurID() {
+        return dinosaurID;
+    }
+
+    public boolean isDay() {
+        return isDay;
+    }
+
     @Override
-    @SideOnly(Side.CLIENT)
-    public void onClientReceived(Minecraft client, MessageSetDay message, EntityPlayer player, MessageContext messageContext) {
-        Entity entity = player.world.getEntityByID(message.dinosaurID);
+    @Environment(EnvType.CLIENT)
+    public void handleClient() {
+        var player = Minecraft.getInstance().player;
+        Entity entity = player.level().getEntity(this.dinosaurID);
 
         if (entity instanceof EntityPrehistoric) {
             EntityPrehistoric prehistoric = (EntityPrehistoric) entity;
-            prehistoric.isDaytime = message.isDay;
+            prehistoric.isDaytime = this.isDay;
         }
     }
 
     @Override
-    public void onServerReceived(MinecraftServer server, MessageSetDay message, EntityPlayer player, MessageContext messageContext) {
-    }
-
-    @Override
-    public void fromBytes(ByteBuf buf) {
-        dinosaurID = buf.readInt();
-        isDay = buf.readBoolean();
-
-    }
-
-    @Override
-    public void toBytes(ByteBuf buf) {
-        buf.writeInt(dinosaurID);
-        buf.writeBoolean(isDay);
+    public Type<? extends CustomPacketPayload> type() {
+        return RevivalMessages.SET_DAY_TYPE;
     }
 }

@@ -1,32 +1,42 @@
 package fossilsarcheology.server.entity.monster;
 
-import net.minecraft.entity.*;
-import net.minecraft.entity.ai.EntityAIHurtByTarget;
-import net.minecraft.entity.ai.EntityAINearestAttackableTarget;
-import net.minecraft.entity.ai.attributes.AttributeModifier;
-import net.minecraft.entity.ai.attributes.IAttributeInstance;
-import net.minecraft.entity.monster.EntityZombie;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Items;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.inventory.EntityEquipmentSlot;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.SoundEvent;
+import fossilsarcheology.Revival;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.ZombifiedPiglin;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.EnumDifficulty;
-import net.minecraft.world.World;
-import net.minecraft.world.storage.loot.LootTableList;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
 import java.util.UUID;
 
-public class EntitySentryPigman extends EntityZombie {
-    private static final UUID ATTACK_SPEED_BOOST_MODIFIER_UUID = UUID.fromString("49455A49-7EC5-45BA-B886-3B90B23A1718");
-    private static final AttributeModifier ATTACK_SPEED_BOOST_MODIFIER = (new AttributeModifier(ATTACK_SPEED_BOOST_MODIFIER_UUID, "Attacking speed boost", 0.05D, 0)).setSaved(false);
+public class EntitySentryPigman extends Zombie {
+    private static final ResourceLocation ATTACK_SPEED_BOOST_MODIFIER_UUID = Revival.id("sentry_pigman_attack_boost");
+    private static final AttributeModifier ATTACK_SPEED_BOOST_MODIFIER = (new AttributeModifier(ATTACK_SPEED_BOOST_MODIFIER_UUID, 0.05D, AttributeModifier.Operation.ADD_VALUE));
     /**
      * Above zero if this PigZombie is Angry.
      */
@@ -37,99 +47,97 @@ public class EntitySentryPigman extends EntityZombie {
     private int randomSoundDelay;
     private UUID angerTargetUUID;
 
-    public EntitySentryPigman(World worldIn) {
+    public EntitySentryPigman(Level worldIn) {
         super(worldIn);
-        this.isImmuneToFire = true;
     }
 
     @Override
-    public void setRevengeTarget(@Nullable EntityLivingBase livingBase) {
-        super.setRevengeTarget(livingBase);
+    public void setLastHurtByMob(@Nullable LivingEntity livingBase) {
+        super.setLastHurtByMob(livingBase);
 
         if (livingBase != null) {
-            this.angerTargetUUID = livingBase.getUniqueID();
+            this.angerTargetUUID = livingBase.getUUID();
         }
     }
 
     @Override
-    protected void applyEntityAI() {
-        this.targetTasks.addTask(1, new EntitySentryPigman.AIHurtByAggressor(this));
-        this.targetTasks.addTask(2, new EntitySentryPigman.AITargetAggressor(this));
+    protected void registerGoals() {
+        this.targetSelector.addGoal(1, new EntitySentryPigman.AIHurtByAggressor(this));
+        this.targetSelector.addGoal(2, new EntitySentryPigman.AITargetAggressor(this));
     }
 
-    @Override
-    protected void applyEntityAttributes() {
-        super.applyEntityAttributes();
-        this.getEntityAttribute(SPAWN_REINFORCEMENTS_CHANCE).setBaseValue(0.0D);
-        this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.3D);
-        this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).setBaseValue(5.0D);
-        this.getEntityAttribute(SharedMonsterAttributes.ARMOR).setBaseValue(8.0D);
+    public static AttributeSupplier.Builder createSentryPigmanAttributes() {
+        return Zombie.createAttributes()
+            .add(Attributes.SPAWN_REINFORCEMENTS_CHANCE, 0.0D)
+            .add(Attributes.MOVEMENT_SPEED, 0.3D)
+            .add(Attributes.ATTACK_DAMAGE, 5.0D)
+            .add(Attributes.ARMOR, 8.0D);
     }
 
     /**
      * Called to update the entity's position/logic.
      */
     @Override
-    public void onUpdate() {
-        super.onUpdate();
+    public void tick() {
+        super.tick();
     }
 
     @Override
-    protected void updateAITasks() {
-        IAttributeInstance iattributeinstance = this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
+    protected void customServerAiStep() {
+        AttributeInstance iattributeinstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
 
         if (this.isAngry()) {
-            if (!this.isChild() && !iattributeinstance.hasModifier(ATTACK_SPEED_BOOST_MODIFIER)) {
-                iattributeinstance.applyModifier(ATTACK_SPEED_BOOST_MODIFIER);
+            if (!this.isBaby() && !iattributeinstance.hasModifier(ATTACK_SPEED_BOOST_MODIFIER_UUID)) {
+                iattributeinstance.addPermanentModifier(ATTACK_SPEED_BOOST_MODIFIER);
             }
 
             --this.angerLevel;
-        } else if (iattributeinstance.hasModifier(ATTACK_SPEED_BOOST_MODIFIER)) {
+        } else if (iattributeinstance.hasModifier(ATTACK_SPEED_BOOST_MODIFIER_UUID)) {
             iattributeinstance.removeModifier(ATTACK_SPEED_BOOST_MODIFIER);
         }
 
         if (this.randomSoundDelay > 0 && --this.randomSoundDelay == 0) {
-            this.playSound(SoundEvents.ENTITY_ZOMBIE_PIG_ANGRY, this.getSoundVolume() * 2.0F, ((this.rand.nextFloat() - this.rand.nextFloat()) * 0.2F + 1.0F) * 1.8F);
+            this.playSound(SoundEvents.ZOMBIFIED_PIGLIN_ANGRY, this.getSoundVolume() * 2.0F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * 1.8F);
         }
 
-        if (this.angerLevel > 0 && this.angerTargetUUID != null && this.getAttackTarget() == null) {
-            EntityPlayer entityplayer = this.world.getPlayerEntityByUUID(this.angerTargetUUID);
-            this.setRevengeTarget(entityplayer);
-            this.attackingPlayer = entityplayer;
-            this.recentlyHit = this.getRevengeTimer();
+        if (this.angerLevel > 0 && this.angerTargetUUID != null && this.getTarget() == null) {
+            Player Player = this.level().getPlayerByUUID(this.angerTargetUUID);
+            this.setTarget(Player);
+            this.lastHurtByPlayer = Player;
+            this.lastHurtByPlayerTime = this.getLastHurtByMobTimestamp();
         }
 
-        super.updateAITasks();
+        super.customServerAiStep();
     }
 
     /**
      * Checks if the entity's current position is a valid location to spawn this entity.
      */
     @Override
-    public boolean getCanSpawnHere() {
-        return this.world.getDifficulty() != EnumDifficulty.PEACEFUL;
+    public boolean checkSpawnRules(LevelAccessor level, MobSpawnType reason) {
+        return level.getDifficulty() != Difficulty.PEACEFUL;
     }
 
     /**
      * Checks that the entity is not colliding with any blocks / liquids
      */
     @Override
-    public boolean isNotColliding() {
-        return this.world.checkNoEntityCollision(this.getEntityBoundingBox(), this) && this.world.getCollisionBoxes(this, this.getEntityBoundingBox()).isEmpty() && !this.world.containsAnyLiquid(this.getEntityBoundingBox());
+    public boolean checkSpawnObstruction(LevelReader level) {
+        return level.noCollision(this, this.getAttackBoundingBox()) && level.getEntityCollisions(this, this.getAttackBoundingBox()).isEmpty() && !level.containsAnyLiquid(this.getAttackBoundingBox());
     }
 
     /**
      * (abstract) Protected helper method to write subclass entity data to NBT.
      */
     @Override
-    public void writeEntityToNBT(NBTTagCompound compound) {
-        super.writeEntityToNBT(compound);
-        compound.setShort("Anger", (short) this.angerLevel);
+    public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        compound.putShort("Anger", (short) this.angerLevel);
 
         if (this.angerTargetUUID != null) {
-            compound.setString("HurtBy", this.angerTargetUUID.toString());
+            compound.putString("HurtBy", this.angerTargetUUID.toString());
         } else {
-            compound.setString("HurtBy", "");
+            compound.putString("HurtBy", "");
         }
     }
 
@@ -137,19 +145,19 @@ public class EntitySentryPigman extends EntityZombie {
      * (abstract) Protected helper method to read subclass entity data from NBT.
      */
     @Override
-    public void readEntityFromNBT(NBTTagCompound compound) {
-        super.readEntityFromNBT(compound);
+    public void readAdditionalSaveData(CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
         this.angerLevel = compound.getShort("Anger");
         String s = compound.getString("HurtBy");
 
         if (!s.isEmpty()) {
             this.angerTargetUUID = UUID.fromString(s);
-            EntityPlayer entityplayer = this.world.getPlayerEntityByUUID(this.angerTargetUUID);
-            this.setRevengeTarget(entityplayer);
+            Player Player = this.level().getPlayerByUUID(this.angerTargetUUID);
+            this.setLastHurtByMob(Player);
 
-            if (entityplayer != null) {
-                this.attackingPlayer = entityplayer;
-                this.recentlyHit = this.getRevengeTimer();
+            if (Player != null) {
+                this.lastHurtByPlayer = Player;
+                this.lastHurtByPlayerTime = this.getLastHurtByMobTimestamp();
             }
         }
     }
@@ -158,17 +166,17 @@ public class EntitySentryPigman extends EntityZombie {
      * Called when the entity is attacked.
      */
     @Override
-    public boolean attackEntityFrom(DamageSource source, float amount) {
-        if (this.isEntityInvulnerable(source)) {
+    public boolean hurt(DamageSource source, float amount) {
+        if (this.isInvulnerableTo(source)) {
             return false;
         } else {
-            Entity entity = source.getTrueSource();
+            Entity entity = source.getDirectEntity();
 
-            if (entity instanceof EntityPlayer) {
+            if (entity instanceof Player) {
                 this.becomeAngryAt(entity);
             }
 
-            return super.attackEntityFrom(source, amount);
+            return super.hurt(source, amount);
         }
     }
 
@@ -176,11 +184,11 @@ public class EntitySentryPigman extends EntityZombie {
      * Causes this PigZombie to become angry at the supplied Entity (which will be a player).
      */
     private void becomeAngryAt(Entity p_70835_1_) {
-        this.angerLevel = 400 + this.rand.nextInt(400);
-        this.randomSoundDelay = this.rand.nextInt(40);
+        this.angerLevel = 400 + this.random.nextInt(400);
+        this.randomSoundDelay = this.random.nextInt(40);
 
-        if (p_70835_1_ instanceof EntityLivingBase) {
-            this.setRevengeTarget((EntityLivingBase) p_70835_1_);
+        if (p_70835_1_ instanceof LivingEntity) {
+            this.setLastHurtByMob((LivingEntity) p_70835_1_);
         }
     }
 
@@ -190,59 +198,55 @@ public class EntitySentryPigman extends EntityZombie {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.ENTITY_ZOMBIE_PIG_ANGRY;
+        return SoundEvents.ZOMBIFIED_PIGLIN_AMBIENT;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ENTITY_ZOMBIE_PIG_HURT;
+        return SoundEvents.ZOMBIFIED_PIGLIN_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ENTITY_ZOMBIE_PIG_DEATH;
+        return SoundEvents.ZOMBIFIED_PIGLIN_DEATH;
     }
 
     @Override
     @Nullable
-    protected ResourceLocation getLootTable() {
-        return LootTableList.ENTITIES_ZOMBIE_PIGMAN;
+    public ResourceKey<LootTable> getDefaultLootTable() {
+        return EntityType.ZOMBIFIED_PIGLIN.getDefaultLootTable();
     }
 
     @Override
-    protected boolean processInteract(EntityPlayer player, EnumHand hand) {
-        return false;
+    public InteractionResult interactAt(Player player, Vec3 vec, InteractionHand hand) {
+        return InteractionResult.FAIL;
     }
 
-    @Override
-    protected void setEquipmentBasedOnDifficulty(DifficultyInstance difficulty) {
-        this.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
-    }
-
-    @Override
     @Nullable
-    public IEntityLivingData onInitialSpawn(DifficultyInstance difficulty, @Nullable IEntityLivingData livingdata) {
-        super.onInitialSpawn(difficulty, livingdata);
-        return livingdata;
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData) {
+        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
-    static class AIHurtByAggressor extends EntityAIHurtByTarget {
+    static class AIHurtByAggressor extends HurtByTargetGoal {
         public AIHurtByAggressor(EntitySentryPigman entity) {
-            super(entity, true);
+            super(entity);
+            this.setAlertOthers();
         }
 
         @Override
-        protected void setEntityAttackTarget(EntityCreature target, EntityLivingBase entity) {
-            super.setEntityAttackTarget(target, entity);
+        protected void alertOther(Mob target, LivingEntity entity) {
+            super.alertOther(target, entity);
             if (target instanceof EntitySentryPigman) {
                 ((EntitySentryPigman) target).becomeAngryAt(entity);
             }
         }
     }
 
-    static class AITargetAggressor extends EntityAINearestAttackableTarget<EntityPlayer> {
+    static class AITargetAggressor extends NearestAttackableTargetGoal<Player> {
         public AITargetAggressor(EntitySentryPigman entity) {
-            super(entity, EntityPlayer.class, true);
+            super(entity, Player.class, true);
         }
     }
 }

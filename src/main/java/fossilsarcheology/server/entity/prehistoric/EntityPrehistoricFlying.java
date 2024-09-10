@@ -1,62 +1,59 @@
 package fossilsarcheology.server.entity.prehistoric;
 
+import com.github.alexthe666.citadel.animation.Animation;
 import fossilsarcheology.Revival;
-import net.ilexiconn.llibrary.server.animation.Animation;
-import net.minecraft.block.material.Material;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.passive.EntityFlying;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.datasync.DataParameter;
-import net.minecraft.network.datasync.DataSerializers;
-import net.minecraft.network.datasync.EntityDataManager;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RayTraceResult;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import fossilsarcheology.server.entity.FAEntityRegistry;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.animal.FlyingAnimal;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
+public abstract class EntityPrehistoricFlying extends EntityPrehistoric implements FlyingAnimal {
 
-public abstract class EntityPrehistoricFlying extends EntityPrehistoric implements EntityFlying {
-
-    private static final DataParameter<Boolean> FLYING = EntityDataManager.createKey(EntityPrehistoricFlying.class, DataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(EntityPrehistoricFlying.class, EntityDataSerializers.BOOLEAN);
     public BlockPos airTarget;
     public float flyProgress;
     private boolean isFlying;
     private int ticksFlying;
     public Animation TAKEOFF_ANIMATION;
 
-    public EntityPrehistoricFlying(World world, PrehistoricEntityType type, double baseDamage, double maxDamage, double baseHealth, double maxHealth, double baseSpeed, double maxSpeed, double baseArmor, double maxArmor) {
-        super(world, type, baseDamage, maxDamage, baseHealth, maxHealth, baseSpeed, maxSpeed, baseArmor, maxArmor);
-    }
-
-    public boolean isDirectPathBetweenPoints(Vec3d vec1, Vec3d vec2) {
-        RayTraceResult movingobjectposition = this.world.rayTraceBlocks(vec1, new Vec3d(vec2.x, vec2.y + (double) this.height * 0.5D, vec2.z), false, true, false);
-        return movingobjectposition == null || movingobjectposition.typeOfHit != RayTraceResult.Type.BLOCK;
+    public EntityPrehistoricFlying(Level world, PrehistoricEntityType type, double baseDamage, double maxDamage, double baseHealth, double maxHealth, double baseSpeed, double maxSpeed, double baseArmor, double maxArmor) {
+        super(FAEntityRegistry.getType("fossil." + type.resourceName), world, type, baseDamage, maxDamage, baseHealth, maxHealth, baseSpeed, maxSpeed, baseArmor, maxArmor);
     }
 
     @Override
-    protected void entityInit() {
-        super.entityInit();
-        this.dataManager.register(FLYING, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(FLYING, false);
     }
 
     @Override
-    public void writeEntityToNBT(NBTTagCompound compound) {
-        super.writeEntityToNBT(compound);
-        compound.setBoolean("Flying", this.isFlying());
+    public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        compound.putBoolean("Flying", this.isFlying());
     }
 
     @Override
-    public void readEntityFromNBT(NBTTagCompound compound) {
-        super.readEntityFromNBT(compound);
+    public void readAdditionalSaveData(CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
         this.setFlying(compound.getBoolean("Flying"));
 
     }
 
     public boolean isFlying() {
-        if (world.isRemote) {
-            boolean isFlying = this.dataManager.get(FLYING);
+        if (level().isClientSide) {
+            boolean isFlying = this.entityData.get(FLYING);
             this.isFlying = isFlying;
             return isFlying;
         }
@@ -65,30 +62,27 @@ public abstract class EntityPrehistoricFlying extends EntityPrehistoric implemen
     }
 
     public void setFlying(boolean flying) {
-        this.dataManager.set(FLYING, flying);
-        if (!world.isRemote) {
+        this.entityData.set(FLYING, flying);
+        if (!level().isClientSide) {
             this.isFlying = flying;
         }
     }
 
     @Override
-    public void jump() {
-        super.jump();
-    }
-
-    @Override
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
-        boolean flying = world.isAirBlock(this.getPosition().down());
+    public void tick() {
+        super.tick();
+        boolean flying = level().isEmptyBlock(this.blockPosition().below());
         if (isFlying() && isSleeping()) {
             setSleeping(false);
         }
-        if (!this.onGround && this.motionY < 0.0D) {
-            this.motionY *= 0.6D;
+        if (!this.onGround() && this.getDeltaMovement().y < 0.0D) {
+            this.setDeltaMovement(this.getDeltaMovement().multiply(
+                1.0, 0.6, 1.0
+            ));
         }
-        if (!isFlying() && !this.onGround) {
-            this.limbSwingAmount += 0.4F;
-            this.limbSwing += this.limbSwingAmount;
+        if (!isFlying() && !this.onGround()) {
+            this.attackAnim += 0.4F;
+            this.swingTime += (int) this.attackAnim;
         }
         if (flying && flyProgress < 20.0F) {
             flyProgress += 2F;
@@ -100,25 +94,25 @@ public abstract class EntityPrehistoricFlying extends EntityPrehistoric implemen
                 sitProgress = sleepProgress = 0F;
         }
         int flightChance = 250;
-        if (!this.isFlying() && !this.isMovementBlockedSoft() && rand.nextInt(flightChance) == 0 && !this.world.isRemote && this.isAdult() && this.getControllingPassenger() == null && this.onGround && ticksExisted > 50) {
+        if (!this.isFlying() && !this.isMovementBlockedSoft() && random.nextInt(flightChance) == 0 && !this.level().isClientSide && this.isAdult() && this.getControllingPassenger() == null && this.onGround() && tickCount > 50) {
             this.startFlying();
         }
-        if (!this.world.isRemote && isFlying()) {
+        if (!this.level().isClientSide && isFlying()) {
             ticksFlying++;
         }
-        if (!this.world.isRemote && !isFlying()) {
+        if (!this.level().isClientSide && !isFlying()) {
             ticksFlying = 0;
         }
-        if (!this.world.isRemote && ticksFlying > 80 && this.onGround) {
+        if (!this.level().isClientSide && ticksFlying > 80 && this.onGround()) {
             this.setFlying(false);
         }
-        if (this.isFlying() && this.canSleep() && !world.isAirBlock(this.getPosition().down(2)) && !this.isOverWater()) {
+        if (this.isFlying() && this.canSleep() && !level().isEmptyBlock(this.blockPosition().below(2)) && !this.isInWaterOrRain()) {
             this.setFlying(false);
 
         }
-        if (this.isFlying() && getAttackTarget() == null) {
+        if (this.isFlying() && getTarget() == null) {
             flyAround();
-        } else if (getAttackTarget() != null) {
+        } else if (getTarget() != null) {
             flyTowardsTarget();
         }
         if (this.hasTakeoffAnimation() && !this.isFlying() && this.getAnimation() == TAKEOFF_ANIMATION && this.getAnimationTick() >= getTakeoffTick()) {
@@ -144,10 +138,13 @@ public abstract class EntityPrehistoricFlying extends EntityPrehistoric implemen
     }
 
     public void flyTowardsTarget() {
-        double bbLength = this.getEntityBoundingBox().getAverageEdgeLength() * 2.5D;
+        double posX = xo, posY = yo, posZ = zo,
+            motionX = getDeltaMovement().x, motionY = getDeltaMovement().y, motionZ = getDeltaMovement().z;
+
+        double bbLength = this.getAttackBoundingBox().getSize() * 2.5D;
         double maxDist = Math.max(3, bbLength * bbLength);
         if (airTarget != null && isTargetInAir() && this.isFlying()) {
-            if(this.getDistanceSquared(new Vec3d(airTarget.getX() + 0.5D, airTarget.getY() + 0.5D, airTarget.getZ() + 0.5D)) > maxDist){
+            if(this.distanceToSqr(new Vec3(airTarget.getX() + 0.5D, airTarget.getY() + 0.5D, airTarget.getZ() + 0.5D)) > maxDist){
                 double targetX = airTarget.getX() + 0.5D - posX;
                 double targetY = Math.min(airTarget.getY(), 256) + 1D - posY;
                 double targetZ = airTarget.getZ() + 0.5D - posZ;
@@ -155,11 +152,11 @@ public abstract class EntityPrehistoricFlying extends EntityPrehistoric implemen
                 motionY += (Math.signum(targetY) * 0.5D - motionY) * 0.100000000372529 * 2;
                 motionZ += (Math.signum(targetZ) * 0.5D - motionZ) * 0.100000000372529 * 2;
                 float angle = (float) (Math.atan2(motionZ, motionX) * 180.0D / Math.PI) - 90.0F;
-                float rotation = MathHelper.wrapDegrees(angle - rotationYaw);
-                moveForward = 0.5F;
-                prevRotationYaw = rotationYaw;
+                float rotation = Mth.wrapDegrees(angle - getYRot());
+                setZza(0.5F);
+                yRotO = getYRot();
                 if(Math.abs(motionX) > 0.12 || Math.abs(motionZ) > 0.12){
-                    rotationYaw += rotation;
+                    this.setYRot(this.getYRot() + rotation);
                 }
             }else{
                 this.onReachAirTarget(this.airTarget);
@@ -168,50 +165,52 @@ public abstract class EntityPrehistoricFlying extends EntityPrehistoric implemen
         } else {
             this.airTarget = null;
         }
-        if(collidedHorizontally){
+        if(horizontalCollision){
             this.airTarget = null;
         }
+
+        this.setDeltaMovement(motionX, motionY, motionZ);
     }
 
     protected void onReachAirTarget(BlockPos airTarget) {
     }
 
     protected boolean isTargetInAir() {
-        return airTarget != null && ((world.getBlockState(airTarget).getMaterial() == Material.AIR) || world.getBlockState(airTarget).getMaterial() == Material.AIR);
+        return airTarget != null && ((level().getBlockState(airTarget).isAir()) || level().getBlockState(airTarget).isAir());
     }
 
-    public float getDistanceSquared(Vec3d vec) {
-        float f = (float) (this.posX - vec.x);
-        float f1 = (float) (this.posY - vec.y);
-        float f2 = (float) (this.posZ - vec.z);
+    public double distanceToSqr(Vec3 vec) {
+        float f = (float) (this.xo - vec.x);
+        float f1 = (float) (this.yo - vec.y);
+        float f2 = (float) (this.zo - vec.z);
         return f * f + f1 * f1 + f2 * f2;
     }
 
     protected abstract double getFlySpeed();
 
     public static BlockPos getBlockInView(EntityPrehistoricFlying dinosaur) {
-        float radius = 0.75F * (0.7F * 4) * -3 - dinosaur.getRNG().nextInt(20);
-        float neg = dinosaur.getRNG().nextBoolean() ? 1 : -1;
-        float angle = (0.01745329251F * dinosaur.renderYawOffset) + 3.15F + (dinosaur.getRNG().nextFloat() * neg);
-        double extraX = radius * MathHelper.sin((float) (Math.PI + angle));
-        double extraZ = radius * MathHelper.cos(angle);
-        BlockPos radialPos = new BlockPos(dinosaur.posX + extraX, 0, dinosaur.posZ + extraZ);
-        BlockPos ground = dinosaur.world.getHeight(radialPos);
-        int distFromGround = (int) dinosaur.posY - ground.getY();
-        BlockPos newPos = radialPos.up(distFromGround > 16 ? (int) Math.min(Revival.CONFIG_OPTIONS.flyingTargetMaxHeight, dinosaur.posY + dinosaur.getRNG().nextInt(16) - 8) : (int) dinosaur.posY + dinosaur.getRNG().nextInt(16) + 1);
-        if (!isTargetBlocked(dinosaur, new Vec3d(newPos)) && dinosaur.getDistanceSqToCenter(newPos) > 6) {
+        float radius = 0.75F * (0.7F * 4) * -3 - dinosaur.getRandom().nextInt(20);
+        float neg = dinosaur.getRandom().nextBoolean() ? 1 : -1;
+        float angle = (0.01745329251F * dinosaur.yBodyRot) + 3.15F + (dinosaur.getRandom().nextFloat() * neg);
+        double extraX = radius * Mth.sin((float) (Math.PI + angle));
+        double extraZ = radius * Mth.cos(angle);
+        BlockPos radialPos = BlockPos.containing(dinosaur.xo + extraX, 0, dinosaur.zo + extraZ);
+        BlockPos ground = dinosaur.level().getHeightmapPos(Heightmap.Types.WORLD_SURFACE, radialPos);
+        int distFromGround = (int) dinosaur.yo - ground.getY();
+        BlockPos newPos = radialPos.above(distFromGround > 16 ? (int) Math.min(Revival.CONFIG_OPTIONS.flyingTargetMaxHeight, dinosaur.yo + dinosaur.getRandom().nextInt(16) - 8) : (int) dinosaur.yo + dinosaur.getRandom().nextInt(16) + 1);
+        if (!isTargetBlocked(dinosaur, newPos.getCenter()) && dinosaur.distanceToSqr(newPos.getCenter()) > 6) {
             return newPos;
         }
         return null;
     }
 
-    public static boolean isTargetBlocked(Entity entity, Vec3d target) {
+    public static boolean isTargetBlocked(Entity entity, Vec3 target) {
         if (target != null) {
-            RayTraceResult rayTrace = entity.world.rayTraceBlocks(new Vec3d(entity.getPosition()), target, false);
-            if (rayTrace != null && rayTrace.hitVec != null) {
+            BlockHitResult rayTrace = entity.level().clip(new ClipContext(entity.position(), target, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
+            if (rayTrace != null && rayTrace.getLocation() != null) {
                 BlockPos sidePos = rayTrace.getBlockPos();
-                BlockPos pos = new BlockPos(rayTrace.hitVec);
-                return !entity.world.isAirBlock(pos) || !entity.world.isAirBlock(sidePos);
+                BlockPos pos = BlockPos.containing(rayTrace.getLocation());
+                return !entity.level().isEmptyBlock(pos) || !entity.level().isEmptyBlock(sidePos);
             }
         }
         return false;
@@ -222,7 +221,7 @@ public abstract class EntityPrehistoricFlying extends EntityPrehistoric implemen
         BlockPos pos = null;
         for (int i = 0; i < 10; i++) {
             pos = getBlockInView(this);
-            if (pos != null && this.world.getBlockState(pos).getMaterial() == Material.AIR && !isTargetBlocked(this, new Vec3d(pos))) {
+            if (pos != null && this.level().getBlockState(pos).isAir() && !isTargetBlocked(this, pos.getCenter())) {
                 return pos;
             }
         }

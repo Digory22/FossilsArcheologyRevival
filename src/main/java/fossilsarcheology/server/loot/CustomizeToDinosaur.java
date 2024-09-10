@@ -1,24 +1,26 @@
 package fossilsarcheology.server.loot;
 
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.entity.prehistoric.PrehistoricEntityType;
 import fossilsarcheology.server.item.DinosaurBoneItem;
 import fossilsarcheology.server.item.ItemDinoMeat;
+import fossilsarcheology.server.item.components.FAComponents;
 import fossilsarcheology.server.item.variant.DinosaurBoneType;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.world.storage.loot.LootContext;
-import net.minecraft.world.storage.loot.conditions.LootCondition;
-import net.minecraft.world.storage.loot.functions.LootFunction;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
-import java.util.Random;
+import java.util.List;
+import java.util.Optional;
 
-public class CustomizeToDinosaur extends LootFunction {
+public class CustomizeToDinosaur extends LootItemConditionalFunction {
 
-    public CustomizeToDinosaur(LootCondition[] conditionsIn) {
+    public CustomizeToDinosaur(List<LootItemCondition> conditionsIn) {
         super(conditionsIn);
     }
 
@@ -30,32 +32,46 @@ public class CustomizeToDinosaur extends LootFunction {
         }
     }
 
-    public ItemStack apply(ItemStack stack, Random rand, LootContext context) {
-        if (!stack.isEmpty() && context.getLootedEntity() instanceof EntityPrehistoric) {
-            EntityPrehistoric dino = (EntityPrehistoric) context.getLootedEntity();
+    @Override
+    protected ItemStack run(ItemStack stack, LootContext context) {
+        if (!stack.isEmpty() && context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof EntityPrehistoric) {
+            EntityPrehistoric dino = (EntityPrehistoric) context.getParam(LootContextParams.THIS_ENTITY);
             PrehistoricEntityType type = dino.type;
             if (stack.getItem() instanceof ItemDinoMeat) {
                 stack.setCount(Math.min(dino.getAgeInDays(), dino.getAdultAge()));
-                return new ItemStack(dino.isBurning() ? type.cookedFoodItem : type.foodItem, stack.getCount(), stack.getMetadata());
+                var newStack = new ItemStack(dino.isOnFire() ? type.cookedFoodItem : type.foodItem, stack.getCount());
+                newStack.applyComponents(stack.getComponentsPatch());
+                return newStack;
             }
             if (stack.getItem() instanceof DinosaurBoneItem) {
-                return new ItemStack(stack.getItem(), stack.getCount(), getMetaForDino(type));
+                var newStack = new ItemStack(stack.getItem(), stack.getCount());
+
+                var boneType = DinosaurBoneType.get(type);
+                if (boneType != null) {
+                    newStack.set(FAComponents.BONE_TYPE, boneType);
+                }
+                return newStack;
             }
 
         }
         return stack;
     }
 
-    public static class Serializer extends LootFunction.Serializer<CustomizeToDinosaur> {
-        public Serializer() {
-            super(new ResourceLocation("fossil:customize_to_dinosaur"), CustomizeToDinosaur.class);
-        }
+    private static final MapCodec<CustomizeToDinosaur> CODEC = RecordCodecBuilder
+        .mapCodec(instance ->
+            instance.group(
+                LootItemCondition.DIRECT_CODEC
+                    .listOf()
+                    .optionalFieldOf("conditions")
+                    .forGetter(d -> Optional.of(d.predicates))
+            )
+                .apply(instance, p -> new CustomizeToDinosaur(p.orElse(List.of())))
+        );
 
-        public void serialize(JsonObject object, CustomizeToDinosaur functionClazz, JsonSerializationContext serializationContext) {
-        }
+    public static final LootItemFunctionType<CustomizeToDinosaur> TYPE = new LootItemFunctionType<>(CODEC);
 
-        public CustomizeToDinosaur deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootCondition[] conditionsIn) {
-            return new CustomizeToDinosaur(conditionsIn);
-        }
+    @Override
+    public LootItemFunctionType<? extends LootItemConditionalFunction> getType() {
+        return TYPE;
     }
 }

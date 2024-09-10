@@ -1,30 +1,30 @@
 package fossilsarcheology.client.gui.dinopedia;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import fossilsarcheology.Revival;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiButton;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
-@SideOnly(Side.CLIENT)
-public class ButtonDinopediaPage extends GuiButton {
-    private static final ResourceLocation BOOK_TEXTURE = new ResourceLocation(Revival.MODID, "textures/gui/dinopedia.png");
+@Environment(EnvType.CLIENT)
+public class ButtonDinopediaPage extends Button {
+    private static final ResourceLocation BOOK_TEXTURE = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/gui/dinopedia.png");
     private final boolean nextPage;
     private final int page;
 
     public ButtonDinopediaPage(int id, int xPos, int yPos, boolean nextPage, int bookpage) {
-        super(id, xPos, yPos, 34, 24, "");
+        super(xPos, yPos, 34, 24, Component.empty(), $ -> {}, $ -> Component.empty());
         this.nextPage = nextPage;
         page = bookpage;
     }
 
     @Override
-    public void drawButton(Minecraft mc, int mouseX, int mouseY, float partialTicks) {
-        if (this.enabled) {
-            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            mc.renderEngine.bindTexture(BOOK_TEXTURE);
+    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        if (this.active) {
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             int width = 0;
             int height = 223;
 
@@ -39,7 +39,7 @@ public class ButtonDinopediaPage extends GuiButton {
                 width += 34;
             }
 
-            this.drawTexturedModalRect(this.x, this.y, width, height, 34, 30);
+            guiGraphics.blit(BOOK_TEXTURE, this.getX(), this.getY(), 0, 0, width, height, 34, 30);
         }
     }
 }

@@ -1,6 +1,6 @@
 package fossilsarcheology.server.recipe;
 
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.ItemStack;
 
 public class RecipeWorktable {
 

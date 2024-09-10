@@ -1,110 +1,108 @@
 package fossilsarcheology.server.entity.monster;
 
-import com.google.common.collect.Multimap;
-import net.minecraft.block.Block;
-import net.minecraft.entity.*;
-import net.minecraft.entity.ai.*;
-import net.minecraft.entity.ai.attributes.AttributeModifier;
-import net.minecraft.entity.passive.EntityHorse;
-import net.minecraft.entity.passive.EntityTameable;
-import net.minecraft.entity.passive.EntityWolf;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.projectile.EntityArrow;
-import net.minecraft.init.Items;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.inventory.EntityEquipmentSlot;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextComponentTranslation;
+import fossilsarcheology.server.entity.FAEntityRegistry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.World;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
+import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.horse.Horse;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
-public class EntityFriendlyPigZombie extends EntityTameable {
+public class EntityFriendlyPigZombie extends TamableAnimal {
 
-    public EntityFriendlyPigZombie(World var1) {
-        super(var1);
-        this.setSize(0.5F, 1.9F);
-        this.isImmuneToFire = true;
-        this.aiSit = new EntityAISit(this);
-        this.tasks.addTask(1, new EntityAISwimming(this));
-        this.tasks.addTask(2, this.aiSit);
-        this.tasks.addTask(3, new EntityAIAttackMelee(this, 1.0D, true));
-        this.tasks.addTask(4, new EntityAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
-        this.tasks.addTask(5, new EntityAIWander(this, 1.0D));
-        this.tasks.addTask(6, new EntityAIWatchClosest(this, EntityPlayer.class, 8.0F));
-        this.tasks.addTask(6, new EntityAILookIdle(this));
-        this.targetTasks.addTask(1, new EntityAIOwnerHurtByTarget(this));
-        this.targetTasks.addTask(2, new EntityAIOwnerHurtTarget(this));
-        this.targetTasks.addTask(3, new EntityAIHurtByTarget(this, true));
-        this.setTamed(false);
+    public EntityFriendlyPigZombie(Level var1) {
+        super(FAEntityRegistry.getSingleTypeFromClass(EntityFriendlyPigZombie.class), var1);
+        this.goalSelector.addGoal(1, new FloatGoal(this));
+        this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
+        this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.0D, true));
+        this.goalSelector.addGoal(4, new FollowOwnerGoal(this, 1.0D, 10.0F, 2.0F));
+        this.goalSelector.addGoal(5, new RandomStrollGoal(this, 1.0D));
+        this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
+        this.targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
+        this.targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
+        this.targetSelector.addGoal(3, new HurtByTargetGoal(this));
+        this.setTame(false, false);
     }
 
-    public EnumCreatureAttribute getCreatureAttribute() {
-        return EnumCreatureAttribute.UNDEAD;
-    }
-
-    public void onLivingUpdate() {
-        this.updateArmSwingProgress();
-        float f = this.getBrightness();
+    public void tick() {
+        this.updateSwingTime();
+        float f = this.getLightLevelDependentMagicValue();
 
         if (f > 0.5F) {
-            this.idleTime += 2;
+            this.noActionTime += 2;
         }
 
-        super.onLivingUpdate();
-    }
-
-
-    @Override
-    public void onKillEntity(EntityLivingBase entity) {
-        super.onKillEntity(entity);
-        sendMessageToOwner("pigman.kill");
+        super.tick();
     }
 
     @Override
-    public void setDead() {
-        if (!this.world.isRemote && isTamed() && getHealth() > 0) {
+    public boolean killedEntity(ServerLevel level, LivingEntity entity) {
+        var value = super.killedEntity(level, entity);
+
+        if (value) {
+            sendMessageToOwner("pigman.kill");
+        }
+
+        return value;
+    }
+
+    @Override
+    public void kill() {
+        if (!this.level().isClientSide && isTame() && getHealth() > 0) {
             return;
         }
-        super.setDead();
+        super.discard();
     }
 
     @Override
-    public boolean attackEntityFrom(DamageSource damage, float f) {
-        if (this.isEntityInvulnerable(damage)) {
+    public boolean hurt(DamageSource damage, float f) {
+        if (this.isInvulnerableTo(damage)) {
             return false;
         } else {
-            Entity entity = damage.getTrueSource();
-            this.aiSit.setSitting(false);
+            Entity entity = damage.getDirectEntity();
+            this.setOrderedToSit(false);
 
-            if (entity != null && !(entity instanceof EntityPlayer) && !(entity instanceof EntityArrow)) {
+            if (entity != null && !(entity instanceof Player) && !(entity instanceof Arrow)) {
                 f = (f + 1.0F) / 2.0F;
             }
 
-            return super.attackEntityFrom(damage, f);
+            return super.hurt(damage, f);
         }
     }
 
     @Override
-    public boolean attackEntityAsMob(Entity entity) {
-        float amount = 1;
-        if (!this.getHeldItemMainhand().isEmpty()) {
-            Multimap<String, AttributeModifier> map = this.getHeldItemMainhand().getItem().getAttributeModifiers(EntityEquipmentSlot.MAINHAND, this.getHeldItemMainhand());
-            for (AttributeModifier mod : map.get(SharedMonsterAttributes.ATTACK_DAMAGE.getName())) {
-                amount += mod.getAmount();
-            }
-        }
-        boolean flag = entity.attackEntityFrom(DamageSource.causeMobDamage(this), amount);
-        this.swingArm(EnumHand.MAIN_HAND);
+    public boolean doHurtTarget(Entity entity) {
+        float amount = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        boolean flag = entity.hurt(this.damageSources().mobAttack(this), amount);
+        this.swing(InteractionHand.MAIN_HAND);
         if (flag) {
-            this.swingArm(EnumHand.MAIN_HAND);
-            int i = this.world.getDifficulty().getId();
+            this.swing(InteractionHand.MAIN_HAND);
+            int i = this.level().getDifficulty().getId();
 
-            if (this.getHeldItemMainhand().isEmpty() && this.isBurning() && this.rand.nextFloat() < (float) i * 0.3F) {
-                entity.setFire(2 * i);
+            if (this.getMainHandItem().isEmpty() && this.isOnFire() && this.random.nextFloat() < (float) i * 0.3F) {
+                entity.setRemainingFireTicks(2 * i);
             }
         }
 
@@ -112,106 +110,117 @@ public class EntityFriendlyPigZombie extends EntityTameable {
     }
 
     @Override
-    protected void playStepSound(BlockPos pos, Block blockIn) {
-        this.playSound(SoundEvents.ENTITY_ZOMBIE_STEP, 0.15F, 1.0F);
+    protected void playStepSound(BlockPos pos, BlockState blockIn) {
+        this.playSound(SoundEvents.ZOMBIE_STEP, 0.15F, 1.0F);
+    }
+
+    public static AttributeSupplier.Builder createFriendlyPigZombieAttributes() {
+        return TamableAnimal.createMobAttributes()
+            .add(Attributes.MOVEMENT_SPEED, 0.30000001192092896D)
+            .add(Attributes.ATTACK_DAMAGE, 5)
+            .add(Attributes.ARMOR, 2)
+            .add(Attributes.MAX_HEALTH, 20);
     }
 
     @Override
-    protected void applyEntityAttributes() {
-        super.applyEntityAttributes();
-        this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.30000001192092896D);
-        this.getAttributeMap().registerAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
-        this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).setBaseValue(5.0D);
-        this.getEntityAttribute(SharedMonsterAttributes.ARMOR).setBaseValue(2.0D);
-        if (this.isTamed()) {
-            this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(25.0D);
+    protected void applyTamingSideEffects() {
+        super.applyTamingSideEffects();
+
+        if (this.isTame()) {
+            this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(25);
         } else {
-            this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(20.0D);
+            this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(20);
         }
     }
 
 
     public void sendMessageToOwner(String words) {
-        if (this.getOwner() instanceof EntityPlayer) {
-            ((EntityPlayer) this.getOwner()).sendStatusMessage(new TextComponentTranslation(words), false);
+        if (this.getOwner() instanceof Player) {
+            ((Player) this.getOwner()).displayClientMessage(Component.translatable(words), false);
         }
     }
 
     @Override
-    public boolean shouldAttackEntity(EntityLivingBase entity, EntityLivingBase thisMobsOwner) {
-
-        if (entity instanceof EntityWolf) {
-            EntityWolf entitywolf = (EntityWolf) entity;
-            if (entitywolf.isTamed() && entitywolf.getOwner() == thisMobsOwner) {
+    public boolean wantsToAttack(LivingEntity entity, LivingEntity thisMobsOwner) {
+        if (entity instanceof Wolf) {
+            Wolf entitywolf = (Wolf) entity;
+            if (entitywolf.isTame() && entitywolf.getOwner() == thisMobsOwner) {
                 return false;
             }
         }
         if (entity instanceof EntityFriendlyPigZombie) {
             EntityFriendlyPigZombie entitywfpz = (EntityFriendlyPigZombie) entity;
 
-            if (entitywfpz.isTamed() && entitywfpz.getOwner() == thisMobsOwner) {
+            if (entitywfpz.isTame() && entitywfpz.getOwner() == thisMobsOwner) {
                 return false;
             }
         }
 
-        return !(entity instanceof EntityPlayer && thisMobsOwner instanceof EntityPlayer && !((EntityPlayer) thisMobsOwner).canAttackPlayer((EntityPlayer) entity)) && (!(entity instanceof EntityHorse) || !((EntityHorse) entity).isTame());
+        return !(entity instanceof Player && thisMobsOwner instanceof Player && !((Player) thisMobsOwner).canHarmPlayer((Player) entity)) && (!(entity instanceof Horse) || !((Horse) entity).isTamed());
 
     }
 
 
     @Override
-    public boolean isAIDisabled() {
+    public boolean isNoAi() {
         return false;
     }
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.ENTITY_ZOMBIE_PIG_AMBIENT;
+        return SoundEvents.ZOMBIFIED_PIGLIN_AMBIENT;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource soucre) {
-        return SoundEvents.ENTITY_ZOMBIE_PIG_HURT;
+        return SoundEvents.ZOMBIFIED_PIGLIN_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ENTITY_ZOMBIE_PIG_DEATH;
+        return SoundEvents.ZOMBIFIED_PIGLIN_DEATH;
     }
 
     @Override
-    public boolean processInteract(EntityPlayer player, EnumHand hand) {
-        ItemStack itemstack = player.getHeldItem(hand);
+    public InteractionResult interactAt(Player player, Vec3 vec, InteractionHand hand) {
+        ItemStack itemstack = player.getItemInHand(hand);
         boolean flag = false;
-        if (this.isTamed()) {
+        if (this.isTame()) {
             if (!itemstack.isEmpty()) {
                 if (itemstack.getItem() == Items.GOLD_NUGGET && this.getHealth() < this.getMaxHealth()) {
                     flag = true;
-                    if (!player.capabilities.isCreativeMode) {
+                    if (!player.isCreative()) {
                         itemstack.shrink(1);
                     }
                     this.heal(2);
-                    world.setEntityState(this, (byte) 7);
-                    return true;
+                    level().broadcastEntityEvent(this, (byte) 7);
+                    return InteractionResult.SUCCESS;
                 }
             }
-            if (this.isOwner(player) && !this.world.isRemote && !flag) {
-                this.aiSit.setSitting(!this.isSitting());
-                this.isJumping = false;
-                this.navigator.clearPath();
-                this.setAttackTarget(null);
+            if (this.isOwnedBy(player) && !this.level().isClientSide && !flag) {
+                this.setOrderedToSit(!this.isInSittingPose());
+                this.jumping = false;
+                this.navigation.stop();
+                this.setTarget(null);
             }
         }
-        return super.processInteract(player, hand);
+        return super.interactAt(player, vec, hand);
     }
 
     @Override
-    protected void setEquipmentBasedOnDifficulty(DifficultyInstance difficulty) {
-        this.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData) {
+        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
+    @Nullable
     @Override
-    public EntityAgeable createChild(EntityAgeable ageble) {
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         return null;
+    }
+
+    @Override
+    public boolean isFood(ItemStack stack) {
+        return false;
     }
 }

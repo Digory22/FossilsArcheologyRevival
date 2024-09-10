@@ -5,133 +5,137 @@ import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.entity.projectile.JavelinEntity;
 import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.message.MessageRollBall;
-import net.minecraft.block.material.Material;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.item.EntityItem;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.datasync.DataParameter;
-import net.minecraft.network.datasync.DataSerializers;
-import net.minecraft.network.datasync.EntityDataManager;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 public class EntityToyBall extends EntityToyBase {
 
-    private static final DataParameter<Integer> COLOR = EntityDataManager.createKey(EntityToyBall.class, DataSerializers.VARINT);
+    private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(EntityToyBall.class, EntityDataSerializers.INT);
     public int rollValue;
 
-    public EntityToyBall(World world) {
-        super(world, 15);
-        this.setSize(0.5F, 0.5F);
+    public EntityToyBall(Level world) {
+        super(EntityToyBall.class, world, 15);
+    }
+
+    public static AttributeSupplier.Builder createToyBallAttributes() {
+        return EntityToyBase.createMobAttributes()
+            .add(Attributes.MOVEMENT_SPEED, 0)
+            .add(Attributes.MAX_HEALTH, 1);
     }
 
     @Override
-    protected void applyEntityAttributes() {
-        super.applyEntityAttributes();
-        getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0);
-        getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(1);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(COLOR, 0);
     }
 
     @Override
-    protected void entityInit() {
-        super.entityInit();
-        this.dataManager.register(COLOR, 0);
+    public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        compound.putInt("Color", this.getColor());
     }
 
     @Override
-    public void writeEntityToNBT(NBTTagCompound compound) {
-        super.writeEntityToNBT(compound);
-        compound.setInteger("Color", this.getColor());
-    }
-
-    @Override
-    public void readEntityFromNBT(NBTTagCompound compound) {
-        super.readEntityFromNBT(compound);
-        this.setColor(compound.getInteger("Color"));
+    public void readAdditionalSaveData(CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
+        this.setColor(compound.getInt("Color"));
     }
 
     public int getColor() {
-        return this.dataManager.get(COLOR);
+        return this.entityData.get(COLOR);
     }
 
     public void setColor(int color) {
-        this.dataManager.set(COLOR, color);
+        this.entityData.set(COLOR, color);
     }
 
     @Override
-    public void applyEntityCollision(Entity entity) {
+    public void push(Entity entity) {
         if (entity != null && !(entity instanceof EntityToyBase)) {
-            this.rotationYaw = entity.rotationYaw;
-            this.addVelocity(-MathHelper.sin(this.rotationYaw * (float) Math.PI / 180.0F) * 0.5F, 0.1D, MathHelper.cos(this.rotationYaw * (float) Math.PI / 180.0F) * 0.5F);
+            this.setYRot(entity.getYRot());
+            this.addDeltaMovement(new Vec3(-Mth.sin(this.getYRot() * (float) Math.PI / 180.0F) * 0.5F, 0.1D, Mth.cos(this.getYRot() * (float) Math.PI / 180.0F) * 0.5F));
         }
     }
 
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
-        if (this.isInsideOfMaterial(Material.WATER)) {
-            this.addVelocity(0, 0.1D, 0);
+    public void tick() {
+        super.tick();
+        if (this.isInWaterRainOrBubble()) {
+            this.addDeltaMovement(new Vec3(0, 0.1D, 0));
         }
-        if (this.collidedHorizontally) {
-            this.rotationYaw += 180D;
-            this.addVelocity(-MathHelper.sin(this.rotationYaw * (float) Math.PI / 180.0F) * 0.5F, 0.1D, MathHelper.cos(this.rotationYaw * (float) Math.PI / 180.0F) * 0.5F);
+        if (this.horizontalCollision) {
+            this.setYRot(this.getYRot() + 180);
+            this.addDeltaMovement(new Vec3(-Mth.sin(this.getYRot() * (float) Math.PI / 180.0F) * 0.5F, 0.1D, Mth.cos(this.getYRot() * (float) Math.PI / 180.0F) * 0.5F));
         }
     }
 
     @Override
-    public void onUpdate() {
-        super.onUpdate();
+    public void baseTick() {
+        super.baseTick();
 
-        if (Math.abs(this.motionX) > 0.01 || Math.abs(this.motionZ) > 0.01) {
+        if (Math.abs(this.getDeltaMovement().x) > 0.01 || Math.abs(this.getDeltaMovement().z) > 0.01) {
             rollValue++;
-            Revival.NETWORK_WRAPPER.sendToAll(new MessageRollBall(this.getEntityId(), this.rollValue));
+            Revival.NETWORK_WRAPPER.sendToAll(new MessageRollBall(this.getId(), this.rollValue));
         }
 
     }
 
     @Override
     protected ItemStack getItem() {
-        return new ItemStack(FAItemRegistry.TOY_BALL, 1, this.getColor());
+        var stack = new ItemStack(FAItemRegistry.TOY_BALL, 1);
+        stack.set(DataComponents.BASE_COLOR, DyeColor.byId(this.getColor()));
+        return stack;
     }
 
     @Override
-    public boolean attackEntityFrom(DamageSource dmg, float f) {
-        if (dmg.getTrueSource() != null) {
-            if (dmg.getTrueSource() instanceof EntityPlayer) {
-                this.playSound(getAttackNoise(), 1, this.getSoundPitch());
-                if (!this.world.isRemote && !spawnedItem && !this.isDead) {
-                    this.world.spawnEntity(new EntityItem(this.world, this.posX, this.posY, this.posZ, this.getItem()));
+    public boolean hurt(DamageSource dmg, float f) {
+        if (dmg.getDirectEntity() != null) {
+            if (dmg.getDirectEntity() instanceof Player) {
+                this.playSound(getAttackNoise(), 1, this.getVoicePitch());
+                if (!this.level().isClientSide && !spawnedItem && !this.isDeadOrDying()) {
+                    this.level().addFreshEntity(new ItemEntity(this.level(), this.xo, this.yo, this.zo, this.getItem()));
                     spawnedItem = true;
                 }
-                this.setDead();
+                this.discard();
                 return true;
             }
-            if (dmg.getTrueSource() instanceof JavelinEntity) {
-                this.playSound(getAttackNoise(), 1, this.getSoundPitch());
-                this.rotationYaw = dmg.getTrueSource().rotationYaw;
-                this.addVelocity(-MathHelper.sin(this.rotationYaw * (float) Math.PI / 180.0F) * 0.5F, 0.1D, MathHelper.cos(this.rotationYaw * (float) Math.PI / 180.0F) * 0.5F);
+            if (dmg.getDirectEntity() instanceof JavelinEntity) {
+                this.playSound(getAttackNoise(), 1, this.getVoicePitch());
+                this.setYRot(dmg.getDirectEntity().getYRot());
+                this.addDeltaMovement(new Vec3(-Mth.sin(this.getYRot() * (float) Math.PI / 180.0F) * 0.5F, 0.1D, Mth.cos(this.getYRot() * (float) Math.PI / 180.0F) * 0.5F));
                 return true;
             }
-            if (dmg.getTrueSource() instanceof EntityPrehistoric) {
-                ((EntityPrehistoric) dmg.getTrueSource()).doPlayBonus(toyBonus);
+            if (dmg.getDirectEntity() instanceof EntityPrehistoric) {
+                ((EntityPrehistoric) dmg.getDirectEntity()).doPlayBonus(toyBonus);
                 if (getAttackNoise() != null) {
-                    this.playSound(getAttackNoise(), 1, this.getSoundPitch());
-                    this.rotationYaw = dmg.getTrueSource().rotationYaw;
-                    this.addVelocity(-MathHelper.sin(this.rotationYaw * (float) Math.PI / 180.0F) * 0.5F, 0.1D, MathHelper.cos(this.rotationYaw * (float) Math.PI / 180.0F) * 0.5F);
+                    this.playSound(getAttackNoise(), 1, this.getVoicePitch());
+                    this.setYRot(dmg.getDirectEntity().getYRot());
+                    this.addDeltaMovement(new Vec3(-Mth.sin(this.getYRot() * (float) Math.PI / 180.0F) * 0.5F, 0.1D, Mth.cos(this.getYRot() * (float) Math.PI / 180.0F) * 0.5F));
                 }
-                this.dismountRidingEntity();
+                this.ejectPassengers();
             }
         }
-        return dmg != DamageSource.OUT_OF_WORLD;
+        return !dmg.is(DamageTypes.FELL_OUT_OF_WORLD);
     }
 
     @Override
     protected SoundEvent getAttackNoise() {
-        return SoundEvents.ENTITY_SLIME_ATTACK;
+        return SoundEvents.SLIME_ATTACK;
     }
 }

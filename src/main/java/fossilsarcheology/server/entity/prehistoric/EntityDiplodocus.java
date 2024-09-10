@@ -1,31 +1,32 @@
 package fossilsarcheology.server.entity.prehistoric;
 
+import com.github.alexthe666.citadel.animation.Animation;
 import com.google.common.base.Predicate;
 import fossilsarcheology.client.sound.FASoundRegistry;
+import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.entity.ai.*;
 import fossilsarcheology.server.util.FoodMappings;
-import net.ilexiconn.llibrary.server.animation.Animation;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.ai.EntityAISit;
-import net.minecraft.entity.ai.EntityAISwimming;
-import net.minecraft.entity.ai.EntityAITasks;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
-import net.minecraft.init.Items;
-import net.minecraft.item.Item;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 
 public class EntityDiplodocus extends EntityPrehistoric {
 
     public static final Animation ANIMATION_EATLEAVES = Animation.create(50);
 
-    public EntityDiplodocus(World world) {
-        super(world, PrehistoricEntityType.DIPLODOCUS, 2, 40, 15, 170, 0.2, 0.3, 0, 15);
+    public EntityDiplodocus(Level world) {
+        super(FAEntityRegistry.getSingleTypeFromClass(EntityDiplodocus.class), world, PrehistoricEntityType.DIPLODOCUS, 2, 40, 15, 170, 0.2, 0.3, 0, 15);
         this.setActualSize(1.85F, 1.85F);
         this.nearByMobsAllowed = 8;
         minSize = 0.2F;
@@ -39,21 +40,21 @@ public class EntityDiplodocus extends EntityPrehistoric {
     }
 
     public void initEntityAI() {
-        this.tasks.addTask(0, new DinoAIFleeBattle(this, 1.0D));
-        this.tasks.addTask(1, new DinoMeleeAttackAI(this, 1.0D, false));
-        this.tasks.addTask(1, new EntityAISwimming(this));
-        this.tasks.addTask(2, this.aiSit = new EntityAISit(this));
-        this.tasks.addTask(3, new DinoAIWander(this, 1.0D));
-        this.tasks.addTask(3, new DinoAIEatFeedersAndBlocks(this));
-        this.targetTasks.addTask(0, new DinoAIEatItems(this));
-        this.tasks.addTask(4, new DinoAIRiding(this, 1.0F));
-        this.tasks.addTask(5, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
-        this.tasks.addTask(6, new DinoAIWatchClosest(this, EntityPlayer.class, 8.0F));
-        this.tasks.addTask(6, new DinoAILookIdle(this));
-        this.targetTasks.addTask(1, new DinoAIOwnerHurtByTarget(this));
-        this.targetTasks.addTask(2, new DinoAIOwnerHurtTarget(this));
-        this.targetTasks.addTask(3, new DinoAIHurtByTarget(this));
-        this.targetTasks.addTask(4, new DinoAIHunt(this, EntityLivingBase.class, true, (Predicate<Entity>) entity -> entity instanceof EntityLivingBase));
+        this.goalSelector.addGoal(0, new DinoAIFleeBattle(this, 1.0D));
+        this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.0D, false));
+        this.goalSelector.addGoal(1, new FloatGoal(this));
+        this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
+        this.goalSelector.addGoal(3, new DinoAIWander(this, 1.0D));
+        this.goalSelector.addGoal(3, new DinoAIEatFeedersAndBlocks(this));
+        this.targetSelector.addGoal(0, new DinoAIEatItems(this));
+        this.goalSelector.addGoal(4, new DinoAIRiding(this, 1.0F));
+        this.goalSelector.addGoal(5, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
+        this.goalSelector.addGoal(6, new DinoAIWatchClosest(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(6, new DinoAILookIdle(this));
+        this.targetSelector.addGoal(1, new DinoAIOwnerHurtByTarget(this));
+        this.targetSelector.addGoal(2, new DinoAIOwnerHurtTarget(this));
+        this.targetSelector.addGoal(3, new DinoAIHurtByTarget(this));
+        this.targetSelector.addGoal(4, new DinoAIHunt(this, LivingEntity.class, true, (Predicate<Entity>) entity -> entity instanceof LivingEntity));
     }
 
     @Override
@@ -141,61 +142,61 @@ public class EntityDiplodocus extends EntityPrehistoric {
     }
 
     @Override
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
-        if(this.isHungry() && !this.isMovementBlockedSoft() && this.getAnimation() == NO_ANIMATION && rand.nextInt(100) == 0 && this.posY < world.getHeight((int)posX, (int)posZ)){
-            BlockPos pos = new BlockPos(this).up((int) height);
+    public void tick() {
+        super.tick();
+        if(this.isHungry() && !this.isMovementBlockedSoft() && this.getAnimation() == NO_ANIMATION && random.nextInt(100) == 0 && this.yo < level().getHeight(Heightmap.Types.WORLD_SURFACE, (int)xo, (int)zo)){
+            BlockPos pos = this.blockPosition().above((int) this.getBbHeight());
             float scale = this.getAgeScale() / maxSize;
-            while(pos.getY() < 256 && pos.getY() - this.posY <= 19F * scale){
-                if(world.getBlockState(pos).getBlock().isLeaves(world.getBlockState(pos), world, pos)){
+            while(pos.getY() < 256 && pos.getY() - this.yo <= 19F * scale){
+                if(level().getBlockState(pos).is(BlockTags.LEAVES)){
                     break;
                 }
-                pos = pos.up();
+                pos = pos.above();
             }
-            if(world.getBlockState(pos).getBlock().isLeaves(world.getBlockState(pos), world, pos)){
+            if(level().getBlockState(pos).is(BlockTags.LEAVES)){
                 this.setAnimation(ANIMATION_EATLEAVES);
             }
         }
         if(this.getAnimation() == ANIMATION_EATLEAVES){
-            this.motionX = 0.0D;
-            this.motionZ = 0.0D;
+            this.setDeltaMovement(0, this.getDeltaMovement().y, 0);
         }
         if(this.getAnimation() == ANIMATION_EATLEAVES && this.getAnimationTick() == 16){
-            BlockPos pos = new BlockPos(this).up((int) height);
-            while(pos.getY() < 256 && pos.getY() - this.posY <= 19F){
-                if(world.getBlockState(pos).getBlock().isLeaves(world.getBlockState(pos), world, pos)){
+            BlockPos pos = this.blockPosition().above((int) this.getBbHeight());
+            while(pos.getY() < 256 && pos.getY() - this.yo <= 19F){
+                if(level().getBlockState(pos).is(BlockTags.LEAVES)){
                     break;
                 }
-                pos = pos.up();
+                pos = pos.above();
             }
-            if(world.getBlockState(pos).getBlock().isLeaves(world.getBlockState(pos), world, pos)){
+            if(level().getBlockState(pos).is(BlockTags.LEAVES)){
                 int range = 2;
                 for(int i = -range; i < range; i++){
                     for(int j = -range; j < range; j++){
                         for(int k = -range; k < range; k++){
-                            BlockPos leafPos = pos.add(i, j, k);
-                            if(world.getBlockState(leafPos).getBlock().isLeaves(world.getBlockState(leafPos), world, leafPos)) {
-                                this.setHunger(Math.min(this.getMaxHunger(), this.getHunger() + FoodMappings.INSTANCE.getBlockFoodAmount(world.getBlockState(leafPos).getBlock(), this.type.diet)));
-                                world.destroyBlock(leafPos, false);
+                            BlockPos leafPos = pos.offset(i, j, k);
+                            if(level().getBlockState(leafPos).is(BlockTags.LEAVES)) {
+                                this.setHunger(Math.min(this.getMaxHunger(), this.getHunger() + FoodMappings.INSTANCE.getBlockFoodAmount(level().getBlockState(leafPos).getBlock(), this.type.diet)));
+                                level().destroyBlock(leafPos, false);
                             }
                         }
                     }
                 }
             }
         }
-        if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 19 && this.getAttackTarget() != null) {
+        if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 19 && this.getTarget() != null) {
             doAttack();
             doAttackKnockback(0.5F);
         }
     }
 
-    public AxisAlignedBB getAttackBounds() {
-        return this.getEntityBoundingBox().grow(6.0F, 6.0F, 6.0F);
+    @Override
+    public AABB getAttackBoundingBox() {
+        return this.getAttackBoundingBox().inflate(6.0F, 6.0F, 6.0F);
     }
 
 
     @Override
-    public boolean attackEntityAsMob(Entity entity) {
+    public boolean doHurtTarget(Entity entity) {
         if (this.getAnimation() != ATTACK_ANIMATION) {
             this.setAnimation(ATTACK_ANIMATION);
         }

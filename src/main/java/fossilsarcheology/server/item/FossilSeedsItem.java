@@ -2,22 +2,26 @@ package fossilsarcheology.server.item;
 
 import fossilsarcheology.server.block.EnumFossilPlant;
 import fossilsarcheology.server.block.FABlockRegistry;
-import fossilsarcheology.server.block.TallFlowerBlock;
-import fossilsarcheology.server.block.FourTallFlowerBlock;
+import fossilsarcheology.server.item.components.FAComponents;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.creativetab.CreativeTabs;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.*;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
-import net.minecraftforge.common.EnumPlantType;
-import net.minecraftforge.common.IPlantable;
+import fossilsarcheology.server.util.PlayerUtils;
+import io.github.fabricators_of_create.porting_lib.common.util.IPlantable;
+import io.github.fabricators_of_create.porting_lib.common.util.PlantType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Random;
 
@@ -25,85 +29,71 @@ public class FossilSeedsItem extends Item implements IPlantable {
     public final boolean isFossil;
 
     public FossilSeedsItem(boolean isFossil) {
-        super();
-        this.setHasSubtypes(true);
+        super(new Properties());
         this.isFossil = isFossil;
-        this.setCreativeTab(FATabRegistry.ITEMS);
-        this.setTranslationKey(isFossil ? "fossilseed" : "seed");
-    }
-
-    @Override
-    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
-        if (this.isInCreativeTab(tab)) {
-            for (int i = 0; i < EnumFossilPlant.values().length; ++i) {
-                list.add(new ItemStack(this, 1, i));
-            }
+        for (EnumFossilPlant type : EnumFossilPlant.values()) {
+            var stack = new ItemStack(this, 1);
+            stack.set(FAComponents.FOSSIL_PLANT, type);
+            FAItemRegistry.addItemToCreativeTab(stack, FATabRegistry.ITEMS);
         }
+        FAItemRegistry.setItemId(this, isFossil ? "fossilseed" : "seed");
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos pos, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
-        ItemStack stack = player.getHeldItem(hand);
-        if (!isFossil && player.canPlayerEdit(pos, facing, stack) && player.canPlayerEdit(pos.up(), facing, stack)) {
-            int meta = stack.getItemDamage();
-            if (meta < 0 || meta >= EnumFossilPlant.values().length) {
-                meta = 0;
-            }
-            EnumFossilPlant enumType = EnumFossilPlant.values()[meta];
+    public InteractionResult useOn(UseOnContext context) {
+        InteractionHand hand = context.getHand();
+        Player player = context.getPlayer();
+        Level world = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        Direction facing = context.getClickedFace();
+
+        ItemStack stack = player.getItemInHand(hand);
+        if (!isFossil && PlayerUtils.canPlayerEdit(player, pos, facing, stack) && PlayerUtils.canPlayerEdit(player, pos.above(), facing, stack)) {
+            EnumFossilPlant enumType = stack.get(FAComponents.FOSSIL_PLANT);
             int clearance = enumType.getClearance();
             boolean hasClearance = true;
             for (int i = 0; i < clearance; i++) {
-                BlockPos up = pos.up(1 + i);
-                if (!world.isAirBlock(up)) {
+                BlockPos up = pos.above(1 + i);
+                if (!world.isEmptyBlock(up)) {
                     hasClearance = false;
                 }
             }
-            if (hasClearance && canPlant(world.getBlockState(pos)) && world.isAirBlock(pos.up()) && (world.getBlockState(pos).getBlock() != FABlockRegistry.WELWITSCHIA_FLOWER)) {
-                if (this.placePlantBlock(stack, world, pos.up(), new Random())) {
-                    world.playSound(player, pos, SoundType.PLANT.getBreakSound(), SoundCategory.BLOCKS, 1F, new Random().nextFloat() * 0.1F + 0.8F);
+            if (hasClearance && canPlant(world.getBlockState(pos)) && world.isEmptyBlock(pos.above()) && (world.getBlockState(pos).getBlock() != FABlockRegistry.WELWITSCHIA_FLOWER)) {
+                if (this.placePlantBlock(stack, world, pos.above(), RandomSource.create())) {
+                    world.playSound(player, pos, SoundType.GRASS.getBreakSound(), SoundSource.BLOCKS, 1F, new Random().nextFloat() * 0.1F + 0.8F);
                 }
                 stack.shrink(1);
-                return EnumActionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             } else {
-                return EnumActionResult.PASS;
+                return InteractionResult.PASS;
             }
         } else {
-            return EnumActionResult.PASS;
+            return InteractionResult.PASS;
         }
     }
 
-    public boolean canPlant(IBlockState state) {
-        return state.getBlock() == net.minecraft.init.Blocks.GRASS || state.getMaterial() == Material.GROUND || state.getBlock() == net.minecraft.init.Blocks.FARMLAND;
+    public boolean canPlant(BlockState state) {
+        return state.getBlock() == Blocks.GRASS_BLOCK || state.getSoundType().equals(SoundType.GRAVEL) || state.getSoundType().equals(SoundType.SAND) || state.getBlock() == Blocks.FARMLAND;
     }
 
-    private boolean placePlantBlock(ItemStack stack, World world, BlockPos pos, Random rand) {
-        int meta = stack.getItemDamage();
-        if (meta < 0 || meta >= EnumFossilPlant.values().length) {
-            meta = 0;
-        }
-        EnumFossilPlant enumType = EnumFossilPlant.values()[meta];
+    private boolean placePlantBlock(ItemStack stack, Level world, BlockPos pos, RandomSource rand) {
+        EnumFossilPlant enumType = stack.get(FAComponents.FOSSIL_PLANT);
         enumType.onPlace(world, pos);
         return true;
     }
 
     @Override
-    public String getTranslationKey(ItemStack itemStack) {
-        int meta = itemStack.getItemDamage();
-        if (meta < 0 || meta >= EnumFossilPlant.values().length) {
-            meta = 0;
-        }
-
-        return super.getTranslationKey() + "_" + EnumFossilPlant.values()[meta].name().toLowerCase();
+    public String getDescriptionId(ItemStack itemStack) {
+        return super.getDescriptionId() + "_" + itemStack.get(FAComponents.FOSSIL_PLANT).getSerializedName();
     }
 
     @Override
-    public EnumPlantType getPlantType(IBlockAccess world, BlockPos pos) {
-        return EnumPlantType.Plains;
+    public PlantType getPlantType(BlockGetter world, BlockPos pos) {
+        return PlantType.PLAINS;
     }
 
     @Override
-    public IBlockState getPlant(IBlockAccess world, BlockPos pos) {
+    public BlockState getPlant(BlockGetter world, BlockPos pos) {
         EnumFossilPlant enumType = EnumFossilPlant.values()[0];
         return enumType.defaultState();
     }

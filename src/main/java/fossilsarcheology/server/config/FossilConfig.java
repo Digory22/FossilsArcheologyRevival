@@ -1,6 +1,11 @@
 package fossilsarcheology.server.config;
 
-import net.minecraftforge.common.config.Configuration;
+import fossilsarcheology.server.fabric.config.Configuration;
+import fossilsarcheology.server.world.FADimension;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
 
 public class FossilConfig {
     public boolean generatePrehistoricTrees = false;
@@ -54,9 +59,9 @@ public class FossilConfig {
     public boolean helmetOverlays = true;
     public int flyingTargetMaxHeight = 128;
     public int dinosaurUpdateTick = 10;
-    public int dimensionIDDarknessLair = -23;
-    public int dimensionIDTreasure = -24;
-    public int homePortalExitDimension = 0;
+    public ResourceKey<Level> dimensionIDDarknessLair = FADimension.DARKNESS_LAIR;
+    public ResourceKey<Level> dimensionIDTreasure = FADimension.TREASURE;
+    public ResourceKey<Level> homePortalExitDimension = Level.OVERWORLD;
     public boolean logCascadingWorldGen = false;
     public boolean animalsFearDinosaurs = true;
     public boolean machinesRequireEnergy = false;
@@ -124,10 +129,11 @@ public class FossilConfig {
         this.dinosaurBreeding = config.getBoolean("Dinosaur Breeding", "all", true, "True if Dinosaurs should breed");
         this.helmetOverlays = config.getBoolean("Helmet Overlays", "all", true, "True if skull helmet and ancient helmet render overlays like vanilla pumpkin.");
         this.flyingTargetMaxHeight = config.getInt("Flying Target Max Height", "all", 128, 1, 512, "Maximum height that flying creatures should soar to");
-        this.dimensionIDDarknessLair = config.getInt("Lair of Darkness Dimension ID", "all", -23, -1000000, 1000000, "Lair of Darkness Dimension ID");
-        this.dimensionIDTreasure = config.getInt("Treasure Room Dimension ID", "all", -24, -1000000, 1000000, "Treasure Room Dimension ID");
-        this.homePortalExitDimension = config.getInt("Home Portal Exit Dimension ID", "all", 0, -1000000, 1000000, "Dimension ID that home portals should return players to");
-        this.logCascadingWorldGen = config.getBoolean("Log Cascading World Gen", "all", false, "True if you want to spam the console");
+        //this.dimensionIDDarknessLair = config.getInt("Lair of Darkness Dimension ID", "all", -23, -1000000, 1000000, "Lair of Darkness Dimension ID");
+        //this.dimensionIDTreasure = config.getInt("Treasure Room Dimension ID", "all", -24, -1000000, 1000000, "Treasure Room Dimension ID");
+        this.homePortalExitDimension = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(config.getString("Home Portal Exit Dimension ID", "all", Level.OVERWORLD.location().toString(), "Diemnsion ID that home portals should return players to")));
+        //this.homePortalExitDimension = config.getInt("Home Portal Exit Dimension ID", "all", 0, -1000000, 1000000, "Dimension ID that home portals should return players to");
+        this.logCascadingWorldGen = config.getBoolean("Log Cascading Level Gen", "all", false, "True if you want to spam the console");
         this.animalsFearDinosaurs = config.getBoolean("Animals Fear Dinosaurs", "all", false, "True if vanilla animals should run away from dinosaurs");
         this.machinesRequireEnergy = config.getBoolean("Machines require Redstone Flux(RF)", "all", false, "True if machines require Redstone Flux(RF) to operate");
         this.machineMaxEnergy = config.getInt("Machine Max Stored Energy", "all", 1000, 1, 1000000, "Max stored Redstone Flux(RF) machines can have");

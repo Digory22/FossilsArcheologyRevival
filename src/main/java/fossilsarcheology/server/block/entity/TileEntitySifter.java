@@ -1,41 +1,56 @@
 package fossilsarcheology.server.block.entity;
 
 import fossilsarcheology.server.block.SifterBlock;
+import fossilsarcheology.server.fabric.FieldedDataBlockEntity;
+import fossilsarcheology.server.fabric.transfer.SidedInvWrapper;
 import fossilsarcheology.server.recipe.FAMachineRecipeRegistry;
-import net.minecraft.block.BlockConcretePowder;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Items;
-import net.minecraft.inventory.IInventory;
-import net.minecraft.inventory.ISidedInventory;
-import net.minecraft.inventory.ItemStackHelper;
-import net.minecraft.item.ItemBlock;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.NetworkManager;
-import net.minecraft.network.play.server.SPacketUpdateTileEntity;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.ITickable;
-import net.minecraft.util.NonNullList;
+import io.github.fabricators_of_create.porting_lib.transfer.item.SlottedStackStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Nameable;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
 
-import javax.annotation.Nullable;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
+
 import java.util.Random;
 
-public class TileEntitySifter extends TileEntity implements IInventory, ISidedInventory, ITickable {
+public class TileEntitySifter extends BlockEntity implements Container, WorldlyContainer, BlockEntityTicker, FieldedDataBlockEntity, Nameable {
 
     private static final int[] slots_bottom = new int[]{1, 2, 3, 4, 5}; // output
     private static final int[] slots_top = new int[]{0};// fuel
     public int sifterBurnTime = 0;
     public int currentItemBurnTime = 0;
     public int sifterCookTime = 0;
-    net.minecraftforge.items.IItemHandler handlerTop = new net.minecraftforge.items.wrapper.SidedInvWrapper(this, net.minecraft.util.EnumFacing.UP);
-    net.minecraftforge.items.IItemHandler handlerBottom = new net.minecraftforge.items.wrapper.SidedInvWrapper(this, net.minecraft.util.EnumFacing.DOWN);
+    SlottedStackStorage handlerTop = new SidedInvWrapper(this, net.minecraft.core.Direction.UP);
+    SlottedStackStorage handlerBottom = new SidedInvWrapper(this, net.minecraft.core.Direction.DOWN);
     private String customName;
     private NonNullList<ItemStack> stacks = NonNullList.withSize(6, ItemStack.EMPTY);
     private int rawIndex = -1;
     private int spaceIndex = -1;
+
+    public TileEntitySifter(BlockPos pos, BlockState blockState) {
+        super(FABlockEntityRegistry.getBlockEntityByClass(TileEntitySifter.class), pos, blockState);
+    }
 
     private static int getItemBurnTime(ItemStack stack) {
         return 100;
@@ -50,12 +65,12 @@ public class TileEntitySifter extends TileEntity implements IInventory, ISidedIn
     }
 
     public static EnumSiftType getSiftTypeFromStack(ItemStack stack) {
-        if (stack.getItem() instanceof ItemBlock) {
-            IBlockState block = ((ItemBlock) stack.getItem()).getBlock().getDefaultState();
-            if (block.getMaterial() == Material.SAND && !(block.getBlock() instanceof BlockConcretePowder)) {
+        if (stack.getItem() instanceof BlockItem) {
+            BlockState block = ((BlockItem) stack.getItem()).getBlock().defaultBlockState();
+            if (block.is(BlockTags.SAND) && !(block.is(BlockTags.CONCRETE_POWDER))) {
                 return EnumSiftType.SAND;
             }
-            if (block.getMaterial() == Material.GROUND) {
+            if (block.is(BlockTags.DIRT)) {
                 return EnumSiftType.GROUND;
             }
         }
@@ -63,7 +78,7 @@ public class TileEntitySifter extends TileEntity implements IInventory, ISidedIn
     }
 
     @Override
-    public int getSizeInventory() {
+    public int getContainerSize() {
         return this.stacks.size();
     }
 
@@ -78,19 +93,19 @@ public class TileEntitySifter extends TileEntity implements IInventory, ISidedIn
     }
 
     @Override
-    public ItemStack getStackInSlot(int slot) {
+    public ItemStack getItem(int slot) {
         return this.stacks.get(slot);
     }
 
     @Override
-    public ItemStack decrStackSize(int slot, int count) {
+    public ItemStack removeItem(int slot, int count) {
         if (!this.stacks.get(slot).isEmpty()) {
             if (this.stacks.get(slot).getCount() <= count) {
                 ItemStack var3 = this.stacks.get(slot);
                 this.stacks.set(slot, ItemStack.EMPTY);
                 return var3;
             } else {
-                ItemStack var3 = this.stacks.get(slot).splitStack(count);
+                ItemStack var3 = this.stacks.get(slot).split(count);
                 if (this.stacks.get(slot).getCount() == 0) {
                     this.stacks.set(slot, ItemStack.EMPTY);
                 }
@@ -100,25 +115,24 @@ public class TileEntitySifter extends TileEntity implements IInventory, ISidedIn
         return ItemStack.EMPTY;
     }
 
-    @Nullable
     @Override
-    public ItemStack removeStackFromSlot(int index) {
-        return ItemStackHelper.getAndRemove(this.stacks, index);
+    public ItemStack removeItemNoUpdate(int index) {
+        return ContainerHelper.takeItem(this.stacks, index);
     }
 
     @Override
-    public void setInventorySlotContents(int slot, ItemStack stack) {
+    public void setItem(int slot, ItemStack stack) {
         this.stacks.set(slot, stack);
-        if (!stack.isEmpty() && stack.getCount() > this.getInventoryStackLimit()) {
-            stack.setCount(this.getInventoryStackLimit());
+        if (!stack.isEmpty() && stack.getCount() > this.getMaxStackSize()) {
+            stack.setCount(this.getMaxStackSize());
         }
     }
 
     @Override
-    public void readFromNBT(NBTTagCompound var1) {
-        super.readFromNBT(var1);
-        this.stacks = NonNullList.withSize(this.getSizeInventory(), ItemStack.EMPTY);
-        ItemStackHelper.loadAllItems(var1, this.stacks);
+    protected void loadAdditional(CompoundTag var1, HolderLookup.Provider registries) {
+        super.loadAdditional(var1, registries);
+        this.stacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(var1, this.stacks, registries);
 
         this.sifterBurnTime = var1.getShort("BurnTime");
         this.sifterCookTime = var1.getShort("CookTime");
@@ -126,43 +140,43 @@ public class TileEntitySifter extends TileEntity implements IInventory, ISidedIn
     }
 
     @Override
-    public NBTTagCompound writeToNBT(NBTTagCompound var1) {
-        super.writeToNBT(var1);
-        var1.setShort("BurnTime", (short) this.sifterBurnTime);
-        var1.setShort("CookTime", (short) this.sifterCookTime);
-        ItemStackHelper.saveAllItems(var1, this.stacks);
-        return var1;
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+
+        tag.putShort("BurnTime", (short) this.sifterBurnTime);
+        tag.putShort("CookTime", (short) this.sifterCookTime);
+        ContainerHelper.saveAllItems(tag, this.stacks, registries);
     }
 
     @Override
-    public SPacketUpdateTileEntity getUpdatePacket() {
-        NBTTagCompound tag = new NBTTagCompound();
-        this.writeToNBT(tag);
-        return new SPacketUpdateTileEntity(pos, 1, tag);
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
-    public void onDataPacket(NetworkManager netManager, net.minecraft.network.play.server.SPacketUpdateTileEntity packet) {
-        readFromNBT(packet.getNbtCompound());
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        var tag = new CompoundTag();
+        this.saveAdditional(tag, registries);
+        return tag;
     }
 
     @Override
-    public int getInventoryStackLimit() {
+    public int getMaxStackSize() {
         return 64;
     }
 
     @Override
-    public boolean isUsableByPlayer(EntityPlayer player) {
+    public boolean stillValid(Player player) {
         return true;
     }
 
     @Override
-    public void openInventory(EntityPlayer player) {
+    public void startOpen(Player player) {
 
     }
 
     @Override
-    public void closeInventory(EntityPlayer player) {
+    public void stopOpen(Player player) {
 
     }
 
@@ -183,14 +197,14 @@ public class TileEntitySifter extends TileEntity implements IInventory, ISidedIn
     }
 
     @Override
-    public void update() {
+    public void tick(Level world, BlockPos pos, BlockState blockState, BlockEntity blockEntity) {
         boolean var1 = this.sifterBurnTime > 0;
         boolean var2 = false;
         if (this.sifterBurnTime > 0) {
             --this.sifterBurnTime;
         }
 
-        if (!this.world.isRemote) {
+        if (!world.isClientSide) {
             if (this.sifterBurnTime == 0 && this.canSmelt()) {
                 this.currentItemBurnTime = this.sifterBurnTime = 100;
 
@@ -213,12 +227,12 @@ public class TileEntitySifter extends TileEntity implements IInventory, ISidedIn
 
             if (var1 != this.sifterBurnTime > 0) {
                 var2 = true;
-                SifterBlock.setState(this.sifterBurnTime > 0, this.world, this.pos);
+                SifterBlock.setState(this.sifterBurnTime > 0, world, pos);
             }
         }
 
         if (var2) {
-            this.markDirty();
+            this.setChanged();
         }
     }
 
@@ -253,7 +267,7 @@ public class TileEntitySifter extends TileEntity implements IInventory, ISidedIn
             for (int slots = 1; slots < 5; slots++) {
                 ItemStack stackInSlot = this.stacks.get(slots);
                 if (!stackInSlot.isEmpty()) {
-                    if (stackInSlot.isItemEqual(result) && stackInSlot.getCount() + result.getCount() < 64) {
+                    if (ItemStack.isSameItemSameComponents(stackInSlot, result) && stackInSlot.getCount() + result.getCount() < 64) {
                         stackInSlot.grow(result.getCount());
                         if (this.stacks.get(this.rawIndex).getCount() > 1) {
                             this.stacks.get(this.rawIndex).shrink(1);
@@ -276,7 +290,7 @@ public class TileEntitySifter extends TileEntity implements IInventory, ISidedIn
     }
 
     @Override
-    public boolean isItemValidForSlot(int par1, ItemStack par2ItemStack) {
+    public boolean canPlaceItem(int par1, ItemStack par2ItemStack) {
         return par1 == 0 && isItemFuel(par2ItemStack);
     }
 
@@ -315,28 +329,28 @@ public class TileEntitySifter extends TileEntity implements IInventory, ISidedIn
     }
 
     @Override
-    public void clear() {
+    public void clearContent() {
         this.stacks.clear();
     }
 
     @Override
-    public int[] getSlotsForFace(EnumFacing side) {
-        return side == EnumFacing.UP ? slots_top : slots_bottom;
+    public int[] getSlotsForFace(Direction side) {
+        return side == Direction.UP ? slots_top : slots_bottom;
     }
 
     @Override
-    public boolean canInsertItem(int index, ItemStack itemStackIn, EnumFacing direction) {
-        return this.isItemValidForSlot(index, itemStackIn);
+    public boolean canPlaceItemThroughFace(int index, ItemStack itemStackIn, Direction direction) {
+        return this.canPlaceItem(index, itemStackIn);
     }
 
     @Override
-    public boolean canExtractItem(int index, ItemStack stack, EnumFacing direction) {
-        return direction != EnumFacing.UP || index != 1 || stack.getItem() == Items.BUCKET;
+    public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
+        return direction != Direction.UP || index != 1 || stack.getItem() == Items.BUCKET;
     }
 
     @Override
-    public String getName() {
-        return "tile.sifter.name";
+    public Component getName() {
+        return Component.translatable("tile.sifter.name");
     }
 
     @Override
@@ -344,16 +358,17 @@ public class TileEntitySifter extends TileEntity implements IInventory, ISidedIn
         return false;
     }
 
-    @SuppressWarnings("unchecked")
-    @Override
-    @javax.annotation.Nullable
-    public <T> T getCapability(net.minecraftforge.common.capabilities.Capability<T> capability, @javax.annotation.Nullable net.minecraft.util.EnumFacing facing) {
-        if (facing != null && capability == net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
-            if (facing == EnumFacing.DOWN)
-                return (T) handlerBottom;
-            else
-                return (T) handlerTop;
-        return super.getCapability(capability, facing);
+    static {
+        ItemStorage.SIDED.registerFallback((world, pos, state, blockEntity, context) -> {
+            if (context != null && blockEntity instanceof TileEntitySifter sifter) {
+                if (context == Direction.DOWN)
+                    return sifter.handlerBottom;
+                else if (context == Direction.UP)
+                    return sifter.handlerTop;
+            }
+
+            return null;
+        });
     }
 
     public enum EnumSiftType {

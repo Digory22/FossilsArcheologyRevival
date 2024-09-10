@@ -1,0 +1,8 @@
+{
+    "type": "fossil:permafrost",
+    "config": {
+        "state": "fossil:volcanic_rock",
+        "blockCount": 9
+    }
+}
+  

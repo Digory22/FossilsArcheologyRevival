@@ -1,14 +1,14 @@
 package fossilsarcheology.server.block;
 
-import fossilsarcheology.server.api.DefaultRenderedItem;
+/*import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.Block;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.IStringSerializable;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.material.Material;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.Direction;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.IBlockAccess;
 
 public class SarraceniaFlowerBlock extends Block implements DefaultRenderedItem {
@@ -21,17 +21,17 @@ public class SarraceniaFlowerBlock extends Block implements DefaultRenderedItem 
     }
 
     @Override
-    public boolean isFlammable(IBlockAccess world, BlockPos pos, EnumFacing face) {
+    public boolean isFlammable(IBlockAccess world, BlockPos pos, Direction face) {
         return true;
     }
 
     @SuppressWarnings("deprecation")
     @Override
-    public boolean isFullCube(IBlockState state) {
+    public boolean isFullCube(BlockState state) {
         return false;
     }
 
-    public enum EnumPlantTypes implements IStringSerializable {
+    public enum EnumPlantTypes implements StringRepresentable {
         SARRACENIA(6, "sarracenia_flower_bottom", "sarracenia_flower_top");
 
         private static final EnumPlantTypes[] META_LOOKUP = new EnumPlantTypes[values().length];
@@ -83,3 +83,4 @@ public class SarraceniaFlowerBlock extends Block implements DefaultRenderedItem 
     }
 
 }
+*/

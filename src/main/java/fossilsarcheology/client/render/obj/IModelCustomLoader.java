@@ -1,6 +1,6 @@
 package fossilsarcheology.client.render.obj;
 
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Instances of this class act as factories for their model type

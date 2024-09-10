@@ -2,33 +2,34 @@ package fossilsarcheology.server.entity.prehistoric;
 
 import com.google.common.base.Predicate;
 import fossilsarcheology.client.sound.FASoundRegistry;
+import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.entity.ai.*;
 import fossilsarcheology.server.entity.prehistoric.PrehistoricEntityTypeAI.*;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.ai.EntityAISit;
-import net.minecraft.entity.ai.EntityAISwimming;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Items;
-import net.minecraft.item.Item;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.datasync.DataParameter;
-import net.minecraft.network.datasync.DataSerializers;
-import net.minecraft.network.datasync.EntityDataManager;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.world.World;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 
 
 public class EntityParasaurolophus extends EntityPrehistoric {
 
-    private static final DataParameter<Boolean> STANDING = EntityDataManager.createKey(EntityParasaurolophus.class, DataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> STANDING = SynchedEntityData.defineId(EntityParasaurolophus.class, EntityDataSerializers.BOOLEAN);
     public float standProgress;
     private boolean isStanding;
     private int standTicks;
 
-    public EntityParasaurolophus(World world) {
-        super(world, PrehistoricEntityType.PARASAUROLOPHUS, 2, 9, 25, 70, 0.25, 0.35, 3, 12);
+    public EntityParasaurolophus(Level world) {
+        super(FAEntityRegistry.getSingleTypeFromClass(EntityParasaurolophus.class), world, PrehistoricEntityType.PARASAUROLOPHUS, 2, 9, 25, 70, 0.25, 0.35, 3, 12);
         this.setActualSize(2.2F, 1.9F);
         this.nearByMobsAllowed = 6;
         minSize = 0.15F;
@@ -41,21 +42,21 @@ public class EntityParasaurolophus extends EntityPrehistoric {
     }
 
     public void initEntityAI() {
-        this.tasks.addTask(0, new DinoAIFleeBattle(this, 1.0D));
-        this.tasks.addTask(1, new DinoMeleeAttackAI(this, 1.0D, false));
-        this.tasks.addTask(1, new EntityAISwimming(this));
-        this.tasks.addTask(2, this.aiSit = new EntityAISit(this));
-        this.tasks.addTask(3, new DinoAIWander(this, 1.0D));
-        this.tasks.addTask(3, new DinoAIEatFeedersAndBlocks(this));
-        this.targetTasks.addTask(0, new DinoAIEatItems(this));
-        this.tasks.addTask(4, new DinoAIRiding(this, 1.5F));
-        this.tasks.addTask(5, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
-        this.tasks.addTask(7, new DinoAIWatchClosest(this, EntityPlayer.class, 8.0F));
-        this.tasks.addTask(7, new DinoAILookIdle(this));
-        this.targetTasks.addTask(1, new DinoAIOwnerHurtByTarget(this));
-        this.targetTasks.addTask(2, new DinoAIOwnerHurtTarget(this));
-        this.targetTasks.addTask(3, new DinoAIHurtByTarget(this));
-        this.targetTasks.addTask(4, new DinoAIHunt(this, EntityLivingBase.class, true, (Predicate<Entity>) entity -> entity instanceof EntityLivingBase));
+        this.goalSelector.addGoal(0, new DinoAIFleeBattle(this, 1.0D));
+        this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.0D, false));
+        this.goalSelector.addGoal(1, new FloatGoal(this));
+        this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
+        this.goalSelector.addGoal(3, new DinoAIWander(this, 1.0D));
+        this.goalSelector.addGoal(3, new DinoAIEatFeedersAndBlocks(this));
+        this.targetSelector.addGoal(0, new DinoAIEatItems(this));
+        this.goalSelector.addGoal(4, new DinoAIRiding(this, 1.5F));
+        this.goalSelector.addGoal(5, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
+        this.goalSelector.addGoal(7, new DinoAIWatchClosest(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(7, new DinoAILookIdle(this));
+        this.targetSelector.addGoal(1, new DinoAIOwnerHurtByTarget(this));
+        this.targetSelector.addGoal(2, new DinoAIOwnerHurtTarget(this));
+        this.targetSelector.addGoal(3, new DinoAIHurtByTarget(this));
+        this.targetSelector.addGoal(4, new DinoAIHunt(this, LivingEntity.class, true, (Predicate<Entity>) entity -> entity instanceof LivingEntity));
 
     }
 
@@ -65,27 +66,27 @@ public class EntityParasaurolophus extends EntityPrehistoric {
     }
 
     @Override
-    protected void entityInit() {
-        super.entityInit();
-        this.dataManager.register(STANDING, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(STANDING, false);
     }
 
     @Override
-    public void writeEntityToNBT(NBTTagCompound compound) {
-        super.writeEntityToNBT(compound);
-        compound.setBoolean("Standing", this.isStanding);
+    public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        compound.putBoolean("Standing", this.isStanding);
     }
 
     @Override
-    public void readEntityFromNBT(NBTTagCompound compound) {
-        super.readEntityFromNBT(compound);
+    public void readAdditionalSaveData(CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
         this.setStanding(compound.getBoolean("Standing"));
 
     }
 
     public boolean isStanding() {
-        if (world.isRemote) {
-            boolean isStanding = this.dataManager.get(STANDING);
+        if (level().isClientSide) {
+            boolean isStanding = this.entityData.get(STANDING);
             this.isStanding = isStanding;
             return isStanding;
         }
@@ -94,8 +95,8 @@ public class EntityParasaurolophus extends EntityPrehistoric {
     }
 
     public void setStanding(boolean standing) {
-        this.dataManager.set(STANDING, standing);
-        if (!world.isRemote) {
+        this.entityData.set(STANDING, standing);
+        if (!level().isClientSide) {
             this.isStanding = standing;
         }
     }
@@ -198,7 +199,7 @@ public class EntityParasaurolophus extends EntityPrehistoric {
     }
 
     @Override
-    public boolean attackEntityAsMob(Entity entity) {
+    public boolean doHurtTarget(Entity entity) {
         if (this.getAnimation() != ATTACK_ANIMATION) {
             this.setAnimation(ATTACK_ANIMATION);
         }
@@ -206,8 +207,8 @@ public class EntityParasaurolophus extends EntityPrehistoric {
     }
 
     @Override
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
+    public void tick() {
+        super.tick();
         boolean standing = this.isStanding();
         if (standing && standProgress < 20.0F) {
             standProgress += 0.5F;
@@ -219,14 +220,14 @@ public class EntityParasaurolophus extends EntityPrehistoric {
         } else if (!standing && standTicks != 0) {
             standTicks = 0;
         }
-        if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 12 && this.getAttackTarget() != null) {
+        if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 12 && this.getTarget() != null) {
             doAttack();
             doAttackKnockback(0.5F);
         }
-        if (!this.world.isRemote && !this.isMovementBlockedSoft() && !this.isStanding() && this.getRNG().nextInt(100) == 0 && standTicks == 0) {
+        if (!this.level().isClientSide && !this.isMovementBlockedSoft() && !this.isStanding() && this.getRandom().nextInt(100) == 0 && standTicks == 0) {
             this.setStanding(true);
         }
-        if (!this.world.isRemote && this.isStanding() && this.getRNG().nextInt(800) == 0 && standTicks > 800) {
+        if (!this.level().isClientSide && this.isStanding() && this.getRandom().nextInt(800) == 0 && standTicks > 800) {
             this.setStanding(false);
         }
     }
@@ -240,11 +241,11 @@ public class EntityParasaurolophus extends EntityPrehistoric {
     }
 
     @Override
-    public void setSitting(boolean sitting) {
+    public void setInSittingPose(boolean sitting) {
         if (sitting) {
             this.setStanding(false);
         }
-        super.setSitting(sitting);
+        super.setInSittingPose(sitting);
     }
 
     @Override

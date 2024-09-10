@@ -1,23 +1,17 @@
 package fossilsarcheology.server.block;
 
 import fossilsarcheology.server.api.DefaultRenderedItem;
+import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.BlockStairs;
-import net.minecraft.block.state.IBlockState;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockState;
 
-public class FossilStairsBlock extends BlockStairs implements DefaultRenderedItem {
+public class FossilStairsBlock extends StairBlock implements DefaultRenderedItem {
 
-    protected FossilStairsBlock(IBlockState modelState, String name) {
-        super(modelState);
-        this.setLightOpacity(0);
-        this.setCreativeTab(FATabRegistry.BLOCKS);
-        this.setTranslationKey(name);
-        this.setRegistryName(name);
+    protected FossilStairsBlock(BlockState modelState, String name) {
+        super(modelState, Properties.of());
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
+        FAItemRegistry.setItemId(this, name);
     }
 
-    @SuppressWarnings("deprecation")
-    @Override
-    public boolean isOpaqueCube(IBlockState state) {
-        return false;
-    }
 }

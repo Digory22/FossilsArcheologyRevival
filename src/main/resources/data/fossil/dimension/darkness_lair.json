@@ -1,0 +1,11 @@
+{
+    "type": "fossil:anu",
+    "generator": {
+        "type": "minecraft:noise",
+        "settings": "fossil:anu",
+        "biome_source": {
+            "type": "fixed",
+            "biome": "fossil:anu"
+        }
+    }
+}

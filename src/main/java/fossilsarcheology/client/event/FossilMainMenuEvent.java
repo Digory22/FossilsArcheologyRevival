@@ -1,16 +1,19 @@
 package fossilsarcheology.client.event;
 
-import fossilsarcheology.Revival;
-import fossilsarcheology.client.gui.FAMainMenuGUI;
-import net.minecraft.client.gui.GuiMainMenu;
-import net.minecraftforge.client.event.GuiOpenEvent;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import dev.architectury.event.CompoundEventResult;
+import dev.architectury.event.events.client.ClientGuiEvent;
+import net.minecraft.client.gui.screens.Screen;
 
 public class FossilMainMenuEvent {
-    @SubscribeEvent
-    public void onGuiOpened(GuiOpenEvent event) {
-        if (Revival.CONFIG_OPTIONS.customMainMenu && event.getGui() instanceof GuiMainMenu && !(event.getGui() instanceof FAMainMenuGUI)) {
-            event.setGui(new FAMainMenuGUI());
-        }
+    public FossilMainMenuEvent() {
+        ClientGuiEvent.SET_SCREEN.register(this::onGuiOpened);
+    }
+
+    public CompoundEventResult<Screen> onGuiOpened(Screen screen) {
+        /*if (Revival.CONFIG_OPTIONS.customMainMenu && screen instanceof TitleScreen && !(screen instanceof FAMainMenuGUI)) {
+            return CompoundEventResult.interruptFalse(new FAMainMenuGUI());
+        }*/
+
+        return CompoundEventResult.pass();
     }
 }

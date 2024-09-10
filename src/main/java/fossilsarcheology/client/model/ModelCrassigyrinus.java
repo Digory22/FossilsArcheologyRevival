@@ -1,100 +1,103 @@
 package fossilsarcheology.client.model;
 
+import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
+import com.github.alexthe666.citadel.client.model.ModelAnimator;
+import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityCrassigyrinus;
-import fossilsarcheology.server.entity.prehistoric.EntityTiktaalik;
-import net.ilexiconn.llibrary.client.model.ModelAnimator;
-import net.ilexiconn.llibrary.client.model.tools.AdvancedModelRenderer;
-import net.ilexiconn.llibrary.server.animation.IAnimatedEntity;
-import net.minecraft.entity.Entity;
-import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.world.entity.Entity;
+
+import java.util.List;
 
 public class ModelCrassigyrinus extends ModelPrehistoric {
     private final ModelAnimator animator;
-    public AdvancedModelRenderer Body;
-    public AdvancedModelRenderer Tail1;
-    public AdvancedModelRenderer LeftArm;
-    public AdvancedModelRenderer RightArm;
-    public AdvancedModelRenderer Head;
-    public AdvancedModelRenderer Tail2;
-    public AdvancedModelRenderer LeftLeg;
-    public AdvancedModelRenderer RightLeg;
-    public AdvancedModelRenderer TailFin;
-    public AdvancedModelRenderer shape22;
-    public AdvancedModelRenderer shape23;
-    public AdvancedModelRenderer LeftFoot;
-    public AdvancedModelRenderer RightFoot;
-    public AdvancedModelRenderer Jaw;
-    public AdvancedModelRenderer Snout1;
-    public AdvancedModelRenderer shape31;
-    public AdvancedModelRenderer Snout2;
+    public AdvancedModelBox Body;
+    public AdvancedModelBox Tail1;
+    public AdvancedModelBox LeftArm;
+    public AdvancedModelBox RightArm;
+    public AdvancedModelBox Head;
+    public AdvancedModelBox Tail2;
+    public AdvancedModelBox LeftLeg;
+    public AdvancedModelBox RightLeg;
+    public AdvancedModelBox TailFin;
+    public AdvancedModelBox shape22;
+    public AdvancedModelBox shape23;
+    public AdvancedModelBox LeftFoot;
+    public AdvancedModelBox RightFoot;
+    public AdvancedModelBox Jaw;
+    public AdvancedModelBox Snout1;
+    public AdvancedModelBox shape31;
+    public AdvancedModelBox Snout2;
 
     public ModelCrassigyrinus() {
         this.textureWidth = 64;
         this.textureHeight = 32;
-        this.RightArm = new AdvancedModelRenderer(this, 20, 19);
+        this.RightArm = new AdvancedModelBox(this, 20, 19);
         this.RightArm.mirror = true;
         this.RightArm.setRotationPoint(-2.5F, 3.7F, 1.0F);
         this.RightArm.addBox(-0.2F, 0.0F, -1.0F, 1, 2, 1, 0.0F);
         this.setRotateAngle(RightArm, 0.7285004297824331F, 0.0F, 0.0F);
-        this.RightLeg = new AdvancedModelRenderer(this, 52, 17);
+        this.RightLeg = new AdvancedModelBox(this, 52, 17);
         this.RightLeg.mirror = true;
         this.RightLeg.setRotationPoint(-1.5F, 3.0F, 6.5F);
         this.RightLeg.addBox(-1.0F, 0.0F, 0.0F, 1, 1, 4, 0.0F);
         this.setRotateAngle(RightLeg, -0.22759093446006054F, -0.27314402793711257F, 0.0F);
-        this.LeftFoot = new AdvancedModelRenderer(this, 20, 17);
+        this.LeftFoot = new AdvancedModelBox(this, 20, 17);
         this.LeftFoot.setRotationPoint(0.0F, 1.0F, 4.0F);
         this.LeftFoot.addBox(-0.5F, -1.0F, 0.0F, 2, 2, 0, 0.0F);
         this.setRotateAngle(LeftFoot, 0.4553564018453205F, 0.0F, 0.0F);
-        this.Body = new AdvancedModelRenderer(this, 32, 15);
+        this.Body = new AdvancedModelBox(this, 32, 15);
         this.Body.setRotationPoint(0.0F, 20.0F, -3.0F);
         this.Body.addBox(-2.5F, 0.0F, 0.0F, 5, 5, 8, 0.0F);
         this.setRotateAngle(Body, -0.045553093477052F, 0.0F, 0.0F);
-        this.Head = new AdvancedModelRenderer(this, 0, 10);
+        this.Head = new AdvancedModelBox(this, 0, 10);
         this.Head.setRotationPoint(0.0F, 0.1F, 0.5F);
         this.Head.addBox(-2.0F, 0.0F, -3.8F, 4, 4, 4, 0.0F);
         this.setRotateAngle(Head, 0.091106186954104F, 0.0F, 0.0F);
-        this.Snout2 = new AdvancedModelRenderer(this, 12, 7);
+        this.Snout2 = new AdvancedModelBox(this, 12, 7);
         this.Snout2.setRotationPoint(0.0F, 0.0F, -3.5F);
         this.Snout2.addBox(-1.5F, 0.0F, 0.0F, 3, 2, 4, 0.0F);
         this.setRotateAngle(Snout2, -0.5113814708343385F, 0.0F, 0.0F);
-        this.LeftArm = new AdvancedModelRenderer(this, 20, 19);
+        this.LeftArm = new AdvancedModelBox(this, 20, 19);
         this.LeftArm.setRotationPoint(2.0F, 3.7F, 1.0F);
         this.LeftArm.addBox(-0.2F, 0.0F, -1.0F, 1, 2, 1, 0.0F);
         this.setRotateAngle(LeftArm, 0.7285004297824331F, 0.0F, 0.0F);
-        this.Snout1 = new AdvancedModelRenderer(this, 12, 0);
+        this.Snout1 = new AdvancedModelBox(this, 12, 0);
         this.Snout1.setRotationPoint(0.0F, 0.3F, -3.4F);
         this.Snout1.addBox(-1.5F, 0.0F, -3.5F, 3, 2, 4, 0.0F);
         this.setRotateAngle(Snout1, 0.5113814708343385F, 0.0F, 0.0F);
-        this.shape31 = new AdvancedModelRenderer(this, 22, 0);
+        this.shape31 = new AdvancedModelBox(this, 22, 0);
         this.shape31.setRotationPoint(0.0F, 0.0F, -1.0F);
         this.shape31.addBox(-4.5F, 0.0F, 0.0F, 9, 4, 0, 0.0F);
-        this.Tail2 = new AdvancedModelRenderer(this, 13, 17);
+        this.Tail2 = new AdvancedModelBox(this, 13, 17);
         this.Tail2.setRotationPoint(0.0F, 0.3F, 7.0F);
         this.Tail2.addBox(-1.5F, 0.0F, 0.0F, 3, 3, 12, 0.0F);
         this.setRotateAngle(Tail2, -0.045553093477052F, 0.0F, 0.0F);
-        this.shape23 = new AdvancedModelRenderer(this, 0, 12);
+        this.shape23 = new AdvancedModelBox(this, 0, 12);
         this.shape23.setRotationPoint(0.0F, 0.0F, 0.5F);
         this.shape23.addBox(0.0F, -1.5F, 0.0F, 0, 5, 12, 0.0F);
-        this.TailFin = new AdvancedModelRenderer(this, 0, 9);
+        this.TailFin = new AdvancedModelBox(this, 0, 9);
         this.TailFin.setRotationPoint(0.0F, 0.0F, 3.0F);
         this.TailFin.addBox(0.0F, -1.5F, 0.0F, 0, 6, 9, 0.0F);
-        this.Tail1 = new AdvancedModelRenderer(this, 33, 0);
+        this.Tail1 = new AdvancedModelBox(this, 33, 0);
         this.Tail1.setRotationPoint(0.0F, 0.0F, 6.5F);
         this.Tail1.addBox(-2.0F, 0.0F, 0.0F, 4, 5, 8, 0.0F);
         this.setRotateAngle(Tail1, 0.091106186954104F, 0.0F, 0.0F);
-        this.Jaw = new AdvancedModelRenderer(this, 0, 0);
+        this.Jaw = new AdvancedModelBox(this, 0, 0);
         this.Jaw.setRotationPoint(0.0F, 3.7F, -1.0F);
         this.Jaw.addBox(-1.0F, 0.0F, -5.0F, 2, 1, 6, 0.0F);
         this.setRotateAngle(Jaw, -0.091106186954104F, 0.0F, 0.0F);
-        this.LeftLeg = new AdvancedModelRenderer(this, 52, 17);
+        this.LeftLeg = new AdvancedModelBox(this, 52, 17);
         this.LeftLeg.setRotationPoint(1.5F, 3.0F, 6.5F);
         this.LeftLeg.addBox(0.0F, 0.0F, 0.0F, 1, 1, 4, 0.0F);
         this.setRotateAngle(LeftLeg, -0.22759093446006054F, 0.27314402793711257F, 0.0F);
-        this.shape22 = new AdvancedModelRenderer(this, 16, 4);
+        this.shape22 = new AdvancedModelBox(this, 16, 4);
         this.shape22.setRotationPoint(0.0F, 0.5F, 11.0F);
         this.shape22.addBox(-1.0F, 0.0F, 0.0F, 2, 2, 10, 0.0F);
         this.setRotateAngle(shape22, -0.045553093477052F, 0.0F, 0.0F);
-        this.RightFoot = new AdvancedModelRenderer(this, 20, 17);
+        this.RightFoot = new AdvancedModelBox(this, 20, 17);
         this.RightFoot.mirror = true;
         this.RightFoot.setRotationPoint(0.0F, 1.0F, 4.0F);
         this.RightFoot.addBox(-1.5F, -1.0F, 0.0F, 2, 2, 0, 0.0F);
@@ -120,25 +123,34 @@ public class ModelCrassigyrinus extends ModelPrehistoric {
     }
 
     @Override
-    public void render(Entity entity, float f, float f1, float f2, float f3, float f4, float f5) {
-        animate((IAnimatedEntity) entity, f, f1, f2, f3, f4, f5);
-        GlStateManager.pushMatrix();
-        GlStateManager.translate(0, 0, -0.3F);
+    public Iterable<BasicModelPart> parts() {
+        return List.of(Body);
+    }
 
-        GlStateManager.translate(this.Body.offsetX, this.Body.offsetY, this.Body.offsetZ);
-        GlStateManager.translate(this.Body.rotationPointX * f5, this.Body.rotationPointY * f5, this.Body.rotationPointZ * f5);
-        GlStateManager.scale(0.7D, 0.7D, 0.7D);
-        GlStateManager.translate(-this.Body.offsetX, -this.Body.offsetY, -this.Body.offsetZ);
-        GlStateManager.translate(-this.Body.rotationPointX * f5, -this.Body.rotationPointY * f5, -this.Body.rotationPointZ * f5);
-        this.Body.render(f5);
-        GlStateManager.popMatrix();
+    @Override
+    public Iterable<AdvancedModelBox> getAllParts() {
+        return List.of(Body);
+    }
+
+    @Override
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        var f5 = 1f;
+
+        poseStack.pushPose();
+        poseStack.translate(0, 0, -0.3F);
+
+        poseStack.translate(this.Body.offsetX, this.Body.offsetY, this.Body.offsetZ);
+        poseStack.translate(this.Body.rotationPointX * f5, this.Body.rotationPointY * f5, this.Body.rotationPointZ * f5);
+        poseStack.scale(0.7f, 0.7f, 0.7f);
+        poseStack.translate(-this.Body.offsetX, -this.Body.offsetY, -this.Body.offsetZ);
+        poseStack.translate(-this.Body.rotationPointX * f5, -this.Body.rotationPointY * f5, -this.Body.rotationPointZ * f5);
+        this.Body.render(poseStack, buffer, packedLight, packedOverlay, color);
+        poseStack.popPose();
     }
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         EntityCrassigyrinus prehistoric = (EntityCrassigyrinus) entity;
         animator.update(entity);
-        this.resetToDefaultPose();
-        setRotationAngles(f, f1, f2, f3, f4, f5, (Entity) entity);
         animator.setAnimation(prehistoric.ATTACK_ANIMATION);
         animator.startKeyframe(5);
         ModelUtils.rotate(animator, Jaw, 50, 0, 0);
@@ -156,17 +168,18 @@ public class ModelCrassigyrinus extends ModelPrehistoric {
     }
 
     @Override
-    public void setRotationAngles(float f, float f1, float f2, float f3, float f4, float f5, Entity entity) {
+    public void setupAnim(Entity entity, float f, float f1, float f2, float f3, float f4) {
         float speed_swim = 0.6F;
         float speed_idle = 0.1F;
         float degree_idle = 0.2F;
         float degree_swim = 0.35F;
-        AdvancedModelRenderer[] lowerBodyParts = {Head, Body, Tail1, Tail2, shape22};
-        AdvancedModelRenderer[] tailParts = {Tail2, shape22};
+        AdvancedModelBox[] lowerBodyParts = {Head, Body, Tail1, Tail2, shape22};
+        AdvancedModelBox[] tailParts = {Tail2, shape22};
         EntityCrassigyrinus prehistoric = (EntityCrassigyrinus) entity;
-        if (prehistoric.isSkeleton() || prehistoric.isAIDisabled()) {
+        if (prehistoric.isSkeleton() || prehistoric.isNoAi()) {
             return;
         }
+        this.resetToDefaultPose();
         this.faceTarget(f3, f4, 2, Head);
         this.chainSwing(lowerBodyParts, speed_swim, degree_swim, -3, f, f1);
         this.chainSwing(tailParts, speed_idle, degree_idle, -3, f2, 1);

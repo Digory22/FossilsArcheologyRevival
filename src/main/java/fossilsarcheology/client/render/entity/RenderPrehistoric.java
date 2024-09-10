@@ -1,51 +1,54 @@
 package fossilsarcheology.client.render.entity;
 
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.vertex.PoseStack;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoricSwimming;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.ModelBase;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.entity.RenderLiving;
-import net.minecraft.entity.monster.EntityShulker;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.resources.ResourceLocation;
+import org.joml.AxisAngle4f;
+import org.joml.Quaternionf;
 
 import java.util.Map;
 
-public class RenderPrehistoric extends RenderLiving<EntityPrehistoric> {
+public class RenderPrehistoric<T extends EntityPrehistoric> extends LivingEntityRenderer<T, EntityModel<T>> {
 
     private static final Map<String, ResourceLocation> LAYERED_LOCATION_CACHE = Maps.newHashMap();
 
-    public RenderPrehistoric(ModelBase model) {
-        super(Minecraft.getMinecraft().getRenderManager(), model, 0.3F);
+    public RenderPrehistoric(EntityRendererProvider.Context ctx, EntityModel<T> model) {
+        super(ctx, model, 0.3F);
     }
 
     @Override
-    protected ResourceLocation getEntityTexture(EntityPrehistoric entity) {
+    public ResourceLocation getTextureLocation(EntityPrehistoric entity) {
         String s = entity.getTexture();
         ResourceLocation resourcelocation = LAYERED_LOCATION_CACHE.get(s);
         if (resourcelocation == null) {
-            resourcelocation = new ResourceLocation(s);
+            resourcelocation = ResourceLocation.parse(s);
             LAYERED_LOCATION_CACHE.put(s, resourcelocation);
         }
         return resourcelocation;
     }
 
     @Override
-    protected void preRenderCallback(EntityPrehistoric entity, float f) {
+    protected void setupRotations(T entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale) {
         float xRot = 0;
         if(entity instanceof EntityPrehistoricSwimming){
             EntityPrehistoricSwimming aquatic = (EntityPrehistoricSwimming)entity;
-            xRot = aquatic.prevBreachPitch + (aquatic.getBreachPitch() - aquatic.prevBreachPitch) * f;
-            GlStateManager.rotate(xRot, 1.0F, 0F, 0F);
+            xRot = aquatic.prevBreachPitch + (aquatic.getBreachPitch() - aquatic.prevBreachPitch) * scale;
+            poseStack.mulPose(new Quaternionf(new AxisAngle4f(xRot, 1.0F, 0F, 0F)));
         }
-        float scale = entity.getGender() == 1 ? entity.getMaleSize() * entity.getAgeScale() : 1 * entity.getAgeScale();
-        GlStateManager.scale(scale, scale, scale);
-        this.shadowSize = entity.width * 0.45F;
+        float scale2 = entity.getGender() == 1 ? entity.getMaleSize() * entity.getAgeScale() : 1 * entity.getAgeScale();
+        poseStack.scale(scale2, scale2, scale2);
+        this.shadowRadius = entity.getActualWidth() * 0.45F;
     }
 
     @Override
-    protected float getDeathMaxRotation(EntityPrehistoric entity) {
+    protected float getFlipDegrees(EntityPrehistoric entity) {
         return entity.getDeathRotation();
     }
 

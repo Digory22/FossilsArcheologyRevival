@@ -1,44 +1,51 @@
 package fossilsarcheology.server.container;
 
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.inventory.Container;
-import net.minecraft.inventory.Slot;
-import net.minecraft.item.ItemStack;
-import net.minecraft.tileentity.TileEntity;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
-public class BlockEntityContainer extends Container {
-    private final TileEntity entity;
+public class BlockEntityContainer extends AbstractContainerMenu {
+    public final Container entity;
 
-    public BlockEntityContainer(TileEntity entity) {
+    public BlockEntityContainer(MenuType<? extends BlockEntityContainer> type, int id, Container entity) {
+        super(type, id);
         this.entity = entity;
     }
 
     @Override
-    public ItemStack transferStackInSlot(EntityPlayer player, int slotIndex) {
+    public ItemStack quickMoveStack(Player player, int slotIndex) {
         ItemStack transferred = ItemStack.EMPTY;
-        Slot slot = this.inventorySlots.get(slotIndex);
-        int otherSlots = this.inventorySlots.size() - 36;
-        if (slot != null && slot.getHasStack()) {
-            ItemStack current = slot.getStack();
+        Slot slot = this.slots.get(slotIndex);
+        int otherSlots = this.slots.size() - 36;
+        if (slot != null && slot.hasItem()) {
+            ItemStack current = slot.getItem();
             transferred = current.copy();
             if (slotIndex < otherSlots) {
-                if (!this.mergeItemStack(current, otherSlots, this.inventorySlots.size(), true)) {
+                if (!this.moveItemStackTo(current, otherSlots, this.slots.size(), true)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (!this.mergeItemStack(current, 0, otherSlots, false)) {
+            } else if (!this.moveItemStackTo(current, 0, otherSlots, false)) {
                 return ItemStack.EMPTY;
             }
             if (current.getCount() == 0) {
-                slot.putStack(ItemStack.EMPTY);
+                slot.set(ItemStack.EMPTY);
             } else {
-                slot.onSlotChanged();
+                slot.setChanged();
             }
         }
         return transferred;
     }
 
     @Override
-    public boolean canInteractWith(EntityPlayer player) {
-        return player.getDistanceSq(this.entity.getPos()) < 8.0 * 8.0;
+    public boolean stillValid(Player player) {
+        if (this.entity instanceof BlockEntity blockEntity) {
+            return player.distanceToSqr(blockEntity.getBlockPos().getCenter()) < 8.0 * 8.0;
+        } else {
+            return this.entity.stillValid(player);
+        }
     }
 }

@@ -1,14 +1,7 @@
 package fossilsarcheology.client.event;
 
-import com.mojang.authlib.minecraft.MinecraftProfileTexture;
-import net.minecraft.client.entity.AbstractClientPlayer;
-import net.minecraft.client.network.NetworkPlayerInfo;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.client.event.RenderPlayerEvent;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.relauncher.ReflectionHelper;
+import net.minecraft.resources.ResourceLocation;
 
-import java.util.Map;
 import java.util.UUID;
 
 public class FossilClientPlayerEvent {
@@ -38,17 +31,17 @@ public class FossilClientPlayerEvent {
             /*Alpha_Hyperion*/UUID.fromString("13d60612-a851-4945-bf88-4183dd281d7a"),
             /*Sargeant_789575*/UUID.fromString("d243cdf3-fb0f-4fbb-a4a7-6c894a440354"),
             /*Cactus_King9*/UUID.fromString("4cb62b58-3a82-4846-bf9d-5817eabfd22b")};
-    public ResourceLocation DEVELOPER_TEXTURE = new ResourceLocation("fossil", "textures/model/developer_cape.png");
-    public ResourceLocation CONTRIBUTOR_TEXTURE = new ResourceLocation("fossil", "textures/model/contributor_cape.png");
-    public ResourceLocation DEVELOPER_ELYTRA_TEXTURE = new ResourceLocation("fossil", "textures/model/developer_elytra.png");
-    public ResourceLocation CONTRIBUTOR_ELYTRA_TEXTURE = new ResourceLocation("fossil", "textures/model/contributor_elytra.png");
+    public ResourceLocation DEVELOPER_TEXTURE = ResourceLocation.fromNamespaceAndPath("fossil", "textures/model/developer_cape.png");
+    public ResourceLocation CONTRIBUTOR_TEXTURE = ResourceLocation.fromNamespaceAndPath("fossil", "textures/model/contributor_cape.png");
+    public ResourceLocation DEVELOPER_ELYTRA_TEXTURE = ResourceLocation.fromNamespaceAndPath("fossil", "textures/model/developer_elytra.png");
+    public ResourceLocation CONTRIBUTOR_ELYTRA_TEXTURE = ResourceLocation.fromNamespaceAndPath("fossil", "textures/model/contributor_elytra.png");
 
-    @SubscribeEvent
+    /*@SubscribeEvent
     public void playerRender(RenderPlayerEvent.Pre event) {
-        if (event.getEntityPlayer() instanceof AbstractClientPlayer) {
+        if (event.getPlayer() instanceof AbstractClientPlayer) {
             NetworkPlayerInfo info = null;
             try {
-                info = (NetworkPlayerInfo) ReflectionHelper.findField(AbstractClientPlayer.class, new String[]{"playerInfo", "field_175157_a"}).get(event.getEntityPlayer());
+                info = (NetworkPlayerInfo) ReflectionHelper.findField(AbstractClientPlayer.class, new String[]{"playerInfo", "field_175157_a"}).get(event.getPlayer());
             } catch (IllegalArgumentException e) {
                 e.printStackTrace();
             } catch (IllegalAccessException e) {
@@ -64,18 +57,18 @@ public class FossilClientPlayerEvent {
                     e.printStackTrace();
                 }
                 if (textureMap != null) {
-                    if (hasDevCape(event.getEntityPlayer().getUniqueID())) {
+                    if (hasDevCape(event.getPlayer().getUniqueID())) {
                         textureMap.put(MinecraftProfileTexture.Type.CAPE, DEVELOPER_TEXTURE);
                         textureMap.put(MinecraftProfileTexture.Type.ELYTRA, DEVELOPER_ELYTRA_TEXTURE);
                     }
-                    if (hasContributorCape(event.getEntityPlayer().getUniqueID())) {
+                    if (hasContributorCape(event.getPlayer().getUniqueID())) {
                         textureMap.put(MinecraftProfileTexture.Type.CAPE, CONTRIBUTOR_TEXTURE);
                         textureMap.put(MinecraftProfileTexture.Type.ELYTRA, CONTRIBUTOR_ELYTRA_TEXTURE);
                     }
                 }
             }
         }
-    }
+    }*/
 
     private boolean hasDevCape(UUID uniqueID) {
         for (UUID uuid1 : DEV_UUIDS) {

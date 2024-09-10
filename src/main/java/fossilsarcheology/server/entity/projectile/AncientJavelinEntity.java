@@ -1,56 +1,61 @@
 package fossilsarcheology.server.entity.projectile;
 
+import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.item.FAItemRegistry;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.effect.EntityLightningBolt;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.world.World;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tiers;
+import net.minecraft.world.level.Level;
 
 public class AncientJavelinEntity extends JavelinEntity {
     private boolean lightning = false;
 
-    public AncientJavelinEntity(World world) {
-        super(world);
+    public AncientJavelinEntity(Level world) {
+        super((EntityType<? extends JavelinEntity>) FAEntityRegistry.getTypeFromClass(AncientJavelinEntity.class).getFirst(), world);
     }
 
-    public AncientJavelinEntity(World world, int damage, double x, double y, double z) {
-        super(world, Item.ToolMaterial.WOOD, damage, x, y, z);
-        this.setDamage(10D);
+    public AncientJavelinEntity(Level world, int damage, double x, double y, double z) {
+        super(world, Tiers.WOOD, damage, x, y, z);
+        this.setBaseDamage(10D);
     }
 
-    public AncientJavelinEntity(World world, int damage, EntityLivingBase shooter) {
-        super(world, Item.ToolMaterial.WOOD, damage, shooter);
-        this.setDamage(10D);
-    }
-
-    @Override
-    public void writeEntityToNBT(NBTTagCompound compound) {
-        super.writeEntityToNBT(compound);
-        compound.setBoolean("LightningShot", this.lightning);
+    public AncientJavelinEntity(Level world, int damage, LivingEntity shooter) {
+        super(world, Tiers.WOOD, damage, shooter);
+        this.setBaseDamage(10D);
     }
 
     @Override
-    public void readEntityFromNBT(NBTTagCompound compound) {
-        super.readEntityFromNBT(compound);
+    public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        compound.putBoolean("LightningShot", this.lightning);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
         this.lightning = compound.getBoolean("LightningShot");
     }
 
     @Override
-    public void onUpdate() {
+    public void tick() {
         if (this.inGround && !this.lightning) {
-            if (this.rand.nextInt(100) < 30) {
-                this.world.addWeatherEffect(new EntityLightningBolt(this.world, this.posX, this.posY, this.posZ, false));
+            if (this.random.nextInt(100) < 30) {
+                var entity = EntityType.LIGHTNING_BOLT.create(this.level());
+                entity.absMoveTo(this.xo, this.yo, this.zo);
+                this.level().addFreshEntity(entity);
             }
             this.lightning = true;
         }
-        super.onUpdate();
+        super.tick();
     }
 
     @SuppressWarnings("deprecation")
     @Override
-    protected ItemStack getArrowStack() {
-        return new ItemStack(FAItemRegistry.ANCIENT_JAVELIN, 1, FAItemRegistry.ANCIENT_JAVELIN.getMaxDamage() - this.itemDamage);
+    protected ItemStack getPickupItem() {
+        var stack = new ItemStack(FAItemRegistry.ANCIENT_JAVELIN, 1);
+        stack.setDamageValue(stack.getMaxDamage() - this.itemDamage);
+        return stack;
     }
 }

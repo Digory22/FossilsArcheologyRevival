@@ -1,6 +1,7 @@
 package fossilsarcheology.server.world.village;
 
-import net.minecraft.util.EnumFacing;
+/*
+import net.minecraft.core.Direction;
 import net.minecraft.world.gen.structure.StructureComponent;
 import net.minecraft.world.gen.structure.StructureVillagePieces;
 import net.minecraftforge.fml.common.registry.VillagerRegistry;
@@ -21,8 +22,9 @@ public class VillagePaleontologistHouseCreator implements VillagerRegistry.IVill
     }
 
     @Override
-    public StructureVillagePieces.Village buildComponent(StructureVillagePieces.PieceWeight villagePiece, StructureVillagePieces.Start startPiece, List<StructureComponent> pieces, Random random, int p1, int p2, int p3, EnumFacing facing, int p5) {
+    public StructureVillagePieces.Village buildComponent(StructureVillagePieces.PieceWeight villagePiece, StructureVillagePieces.Start startPiece, List<StructureComponent> pieces, RandomSource random, int p1, int p2, int p3, Direction facing, int p5) {
         return VillageComponentPaleontologistHouse.buildComponent(startPiece, pieces, random, p1, p2, p3, facing, p5);
     }
 
 }
+*/

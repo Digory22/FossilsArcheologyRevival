@@ -3,58 +3,52 @@ package fossilsarcheology.server.item;
 
 import fossilsarcheology.client.sound.FASoundRegistry;
 import fossilsarcheology.server.api.DefaultRenderedItem;
+import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemCarrotOnAStick;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.EnumActionResult;
-import net.minecraft.util.EnumHand;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.FoodOnAStickItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
-public class WhipItem extends ItemCarrotOnAStick implements DefaultRenderedItem {
+public class WhipItem extends FoodOnAStickItem<EntityPrehistoric> implements DefaultRenderedItem {
     public WhipItem() {
-        super();
-        this.setMaxDamage(100);
-        this.setMaxStackSize(1);
-        this.setTranslationKey("whip");
-        this.setCreativeTab(FATabRegistry.ITEMS);
+        super(new Properties()
+                .component(DataComponents.MAX_DAMAGE, 100)
+                .component(DataComponents.MAX_STACK_SIZE, 1),
+            (EntityType<EntityPrehistoric>) FAEntityRegistry.getSingleTypeFromClass(EntityPrehistoric.class),
+            1
+        );
+        FAItemRegistry.setItemId(this, "whip");
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.ITEMS);
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
-    public boolean isFull3D() {
-        return true;
-    }
-
-    @Override
-    @SideOnly(Side.CLIENT)
-    public boolean shouldRotateAroundWhenRendering() {
-        return true;
-    }
-
-
-    @Override
-    public ActionResult<ItemStack> onItemRightClick(World worldIn, EntityPlayer player, EnumHand hand) {
-        if (player.isRiding() && player.getRidingEntity() instanceof EntityPrehistoric) {
-            EntityPrehistoric dinosaur = (EntityPrehistoric) player.getRidingEntity();
+    public InteractionResultHolder<ItemStack> use(Level worldIn, Player player, InteractionHand hand) {
+        if (player.isPassenger() && player.getVehicle() instanceof EntityPrehistoric dinosaur) {
             dinosaur.onWhipRightClick();
-            player.getHeldItem(hand).damageItem(1, player);
-            player.swingArm(hand);
-            player.getRidingEntity().playSound(FASoundRegistry.WHIP, 1.0F, 1.0F);
+            player.getItemInHand(hand).hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
+            player.swing(hand);
+            player.getVehicle().playSound(FASoundRegistry.WHIP, 1.0F, 1.0F);
         } else {
             /*
-             * if (!W.isRemote) { W.spawnEntityInWorld(new
+             * if (!W.isClientSide) { W.spawnEntityInWorld(new
              * EntityWhipAttachment(W, P)); }
              */
-            player.swingArm(hand);
+            player.swing(hand);
             player.playSound(FASoundRegistry.WHIP, 1.0F, 1.0F);
         }
 
-        return ActionResult.newResult(EnumActionResult.SUCCESS, player.getHeldItem(hand));
+        return InteractionResultHolder.success(player.getItemInHand(hand));
 
     }
 

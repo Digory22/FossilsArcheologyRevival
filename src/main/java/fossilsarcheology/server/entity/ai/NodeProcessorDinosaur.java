@@ -1,18 +1,19 @@
 package fossilsarcheology.server.entity.ai;
 
 import fossilsarcheology.Revival;
-import net.minecraft.entity.EntityLiving;
-import net.minecraft.pathfinding.WalkNodeProcessor;
-import net.minecraft.world.IBlockAccess;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.PathNavigationRegion;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 
-public class NodeProcessorDinosaur extends WalkNodeProcessor {
+public class NodeProcessorDinosaur extends WalkNodeEvaluator {
 
-    public void init(IBlockAccess sourceIn, EntityLiving mob) {
-        super.init(sourceIn, mob);
+    public void prepare(PathNavigationRegion sourceIn, Mob mob) {
+        super.prepare(sourceIn, mob);
         if (!Revival.CONFIG_OPTIONS.intensivePathfinding) {
-            this.entitySizeX = 1;
-            this.entitySizeY = 1;
-            this.entitySizeZ = 1;
+            this.entityWidth = 1;
+            this.entityHeight = 1;
+            this.entityDepth = 1;
         }
     }
 }

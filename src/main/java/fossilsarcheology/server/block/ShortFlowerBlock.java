@@ -1,114 +1,119 @@
 package fossilsarcheology.server.block;
 
+import com.mojang.serialization.MapCodec;
 import fossilsarcheology.server.api.DefaultRenderedItem;
+import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockBush;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Items;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.EnumParticleTypes;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
-import net.minecraftforge.common.EnumPlantType;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.Random;
 
-public class ShortFlowerBlock extends BlockBush implements DefaultRenderedItem {
+public class ShortFlowerBlock extends BushBlock implements DefaultRenderedItem {
 
     public ShortFlowerBlock(String name) {
-        super(Material.PLANTS);
-        this.setTickRandomly(true);
-        this.setTranslationKey(name);
-        this.setSoundType(SoundType.PLANT);
-        this.setCreativeTab(FATabRegistry.BLOCKS);
+        super(Properties.ofFullCopy(Blocks.CORNFLOWER) // <3
+            .randomTicks()
+            .sound(SoundType.GRASS)
+        );
+        FAItemRegistry.setItemId(this, name);
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
+
+        FlammableBlockRegistry.getDefaultInstance().add(this, 20, 20);
     }
 
     @Override
-    public boolean isFlammable(IBlockAccess world, BlockPos pos, EnumFacing face) {
-        return true;
-    }
-
-    @Override
-    @SideOnly(Side.CLIENT)
-    public Block.EnumOffsetType getOffsetType() {
-        return Block.EnumOffsetType.XZ;
-    }
-
-    @Override
-    public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level worldIn, BlockPos pos, Player playerIn, InteractionHand hand, BlockHitResult hitResult) {
         if (this == FABlockRegistry.BENNETTITALES_SMALL_FLOWER) {
-            this.grow(FABlockRegistry.BENNETTITALES_LARGE_FLOWER, playerIn.getHeldItem(hand), worldIn, pos, playerIn);
-            return true;
+            this.grow(FABlockRegistry.BENNETTITALES_LARGE_FLOWER, playerIn.getItemInHand(hand), worldIn, pos, playerIn);
+            return ItemInteractionResult.SUCCESS;
         } else if (this == FABlockRegistry.HORSETAIL_SMALL_FLOWER) {
-            this.grow(FABlockRegistry.HORSETAIL_LARGE_FLOWER, playerIn.getHeldItem(hand), worldIn, pos, playerIn);
-            return true;
+            this.grow(FABlockRegistry.HORSETAIL_LARGE_FLOWER, playerIn.getItemInHand(hand), worldIn, pos, playerIn);
+            return ItemInteractionResult.SUCCESS;
         } else {
-            this.spreadAsBonemeal(playerIn.getHeldItem(hand), worldIn, pos, playerIn);
+            this.spreadAsBonemeal(playerIn.getItemInHand(hand), worldIn, pos, playerIn);
         }
-        return false;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
-    private void spreadAsBonemeal(ItemStack itemstack, World world, BlockPos pos, EntityPlayer player) {
+    private void spreadAsBonemeal(ItemStack itemstack, Level world, BlockPos pos, Player player) {
         if (itemstack != null) {
             if (itemstack.getItem() != null) {
-                if (itemstack.getItem() == Items.DYE) {
-                    if (itemstack.getItemDamage() == 15) {
-                        Random rand = new Random();
-                        if (world.isRemote) {
-                            world.spawnParticle(EnumParticleTypes.VILLAGER_HAPPY, pos.getX() + (rand.nextDouble() - 0.5D), pos.getY() + rand.nextDouble(), pos.getZ() + (rand.nextDouble() - 0.5D), 0.0D, 0.0D, 0.0D);
-                            world.spawnParticle(EnumParticleTypes.VILLAGER_HAPPY, pos.getX() + (rand.nextDouble() - 0.5D), pos.getY() + rand.nextDouble(), pos.getZ() + (rand.nextDouble() - 0.5D), 0.0D, 0.0D, 0.0D);
-                            world.spawnParticle(EnumParticleTypes.VILLAGER_HAPPY, pos.getX() + (rand.nextDouble() - 0.5D), pos.getY() + rand.nextDouble(), pos.getZ() + (rand.nextDouble() - 0.5D), 0.0D, 0.0D, 0.0D);
+                if (itemstack.is(Tags.Items.DYES)) {
+                    if (itemstack.is(Tags.Items.DYES_BLACK)) {
+                        RandomSource rand = RandomSource.create();
+                        if (world.isClientSide) {
+                            world.addParticle(ParticleTypes.HAPPY_VILLAGER, pos.getX() + (rand.nextDouble() - 0.5D), pos.getY() + rand.nextDouble(), pos.getZ() + (rand.nextDouble() - 0.5D), 0.0D, 0.0D, 0.0D);
+                            world.addParticle(ParticleTypes.HAPPY_VILLAGER, pos.getX() + (rand.nextDouble() - 0.5D), pos.getY() + rand.nextDouble(), pos.getZ() + (rand.nextDouble() - 0.5D), 0.0D, 0.0D, 0.0D);
+                            world.addParticle(ParticleTypes.HAPPY_VILLAGER, pos.getX() + (rand.nextDouble() - 0.5D), pos.getY() + rand.nextDouble(), pos.getZ() + (rand.nextDouble() - 0.5D), 0.0D, 0.0D, 0.0D);
                         }
                         int maxTries = rand.nextInt(3);
                         int tries = 0;
                         int timeout = 0;
                         while (tries < maxTries && timeout < 101) {
                             timeout++;
-                            BlockPos tryPos = pos.add(rand.nextInt(10) - 4, rand.nextInt(8) - 4, rand.nextInt(10) - 4);
-                            if (world.isAirBlock(tryPos.up()) && canSustainBush(world.getBlockState(tryPos))) {
+                            BlockPos tryPos = pos.offset(rand.nextInt(10) - 4, rand.nextInt(8) - 4, rand.nextInt(10) - 4);
+                            if (world.isEmptyBlock(tryPos.above()) && canSurvive(world.getBlockState(tryPos), world, tryPos)) {
                                 tries++;
-                                if (!world.isRemote) {
-                                    world.setBlockState(tryPos.up(), this.getDefaultState(), 3);
+                                if (!world.isClientSide) {
+                                    world.setBlock(tryPos.above(), this.defaultBlockState(), 3);
                                 }
                             } else {
                                 continue;
                             }
                         }
 
-                        if (!player.capabilities.isCreativeMode) {
+                        if (!player.isCreative()) {
                             itemstack.shrink(1);
                         }
                     }
                 }
             }
         }
-        world.setBlockState(pos, this.getDefaultState(), 3);
+        world.setBlock(pos, this.defaultBlockState(), 3);
     }
 
-    public void grow(TallFlowerBlock plantBlock, ItemStack itemstack, World world, BlockPos pos, EntityPlayer player) {
-        if (itemstack != null && world.isAirBlock(pos.up())) {
+    public void grow(TallFlowerBlock plantBlock, ItemStack itemstack, Level world, BlockPos pos, Player player) {
+        if (itemstack != null && world.isEmptyBlock(pos.above())) {
             if (itemstack.getItem() != null) {
-                if (itemstack.getItem() == Items.DYE) {
-                    if (itemstack.getItemDamage() == 15) {
-                        Random rand = new Random();
-                        world.spawnParticle(EnumParticleTypes.VILLAGER_HAPPY, pos.getX() + (rand.nextDouble() - 0.5D), pos.getY() + rand.nextDouble(), pos.getZ() + (rand.nextDouble() - 0.5D), 0.0D, 0.0D, 0.0D);
-                        world.setBlockState(pos, plantBlock.getDefaultState().withProperty(TallFlowerBlock.HALF, TallFlowerBlock.EnumBlockHalf.LOWER));
-                        world.setBlockState(pos.up(), plantBlock.getDefaultState().withProperty(TallFlowerBlock.HALF, TallFlowerBlock.EnumBlockHalf.UPPER));
-                        if (!player.capabilities.isCreativeMode) {
+                if (itemstack.is(Tags.Items.DYES)) {
+                    if (itemstack.is(Tags.Items.DYES_BLACK)) {
+                        RandomSource rand = RandomSource.create();
+                        world.addParticle(ParticleTypes.HAPPY_VILLAGER, pos.getX() + (rand.nextDouble() - 0.5D), pos.getY() + rand.nextDouble(), pos.getZ() + (rand.nextDouble() - 0.5D), 0.0D, 0.0D, 0.0D);
+                        world.setBlockAndUpdate(pos, plantBlock.defaultBlockState().setValue(TallFlowerBlock.HALF, DoubleBlockHalf.LOWER));
+                        world.setBlockAndUpdate(pos.above(), plantBlock.defaultBlockState().setValue(TallFlowerBlock.HALF, DoubleBlockHalf.UPPER));
+                        if (!player.isCreative()) {
                             itemstack.shrink(1);
                         }
                     }
                 }
             }
         }
+    }
+
+    @Override
+    protected MapCodec<? extends BushBlock> codec() {
+        return null;
     }
 }

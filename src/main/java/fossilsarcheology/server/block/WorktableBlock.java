@@ -1,186 +1,173 @@
 package fossilsarcheology.server.block;
 
-import fossilsarcheology.Revival;
+import com.mojang.serialization.MapCodec;
 import fossilsarcheology.server.ServerProxy;
-import fossilsarcheology.server.api.BlockEntity;
+import fossilsarcheology.server.api.RevivalBlockEntity;
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.block.entity.TileEntityWorktable;
+import fossilsarcheology.server.container.WorktableContainer;
+import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.BlockContainer;
-import net.minecraft.block.BlockHorizontal;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.properties.PropertyDirection;
-import net.minecraft.block.state.BlockStateContainer;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.inventory.Container;
-import net.minecraft.inventory.IInventory;
-import net.minecraft.inventory.InventoryHelper;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.*;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.RayTraceResult;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.*;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.Random;
+import java.util.List;
 
-public class WorktableBlock extends BlockContainer implements DefaultRenderedItem, BlockEntity {
+public class WorktableBlock extends BaseEntityBlock implements DefaultRenderedItem, RevivalBlockEntity {
 
-    public static final PropertyDirection FACING = BlockHorizontal.FACING;
+    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     private static boolean keepInventory = false;
 
+    private boolean isActive;
+
     public WorktableBlock(boolean isActive) {
-        super(Material.WOOD);
-        this.setHarvestLevel("axe", 0);
-        this.setHardness(2.5F);
-        this.setSoundType(SoundType.WOOD);
-        if (isActive) {
-            setTranslationKey("worktable_active");
-        } else {
-            setTranslationKey("worktable");
-            setCreativeTab(FATabRegistry.BLOCKS);
-        }
-        this.setDefaultState(this.blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH));
+        super(Properties.ofFullCopy(Blocks.CRAFTING_TABLE)
+            .strength(2.5f)
+            .sound(SoundType.WOOD)
+        );
+        this.isActive = isActive;
+
+        if (!isActive)
+            FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
+        this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.NORTH));
+
+        FlammableBlockRegistry.getDefaultInstance().add(this, 40, 20);
     }
 
-    public static void setState(boolean isActive, World world, BlockPos pos) {
-        TileEntity tile = world.getTileEntity(pos);
+    public static void setState(boolean isActive, Level world, BlockPos pos) {
+        BlockEntity tile = world.getBlockEntity(pos);
         keepInventory = true;
-        EnumFacing facing = EnumFacing.NORTH;
+        Direction facing = Direction.NORTH;
         if (world.getBlockState(pos).getBlock() instanceof WorktableBlock) {
             facing = world.getBlockState(pos).getValue(WorktableBlock.FACING);
         }
         if (isActive) {
-            world.setBlockState(pos, FABlockRegistry.WORKTABLE_ACTIVE.getDefaultState().withProperty(WorktableBlock.FACING, facing));
+            world.setBlockAndUpdate(pos, FABlockRegistry.WORKTABLE_ACTIVE.defaultBlockState().setValue(WorktableBlock.FACING, facing));
         } else {
-            world.setBlockState(pos, FABlockRegistry.WORKTABLE_IDLE.getDefaultState().withProperty(WorktableBlock.FACING, facing));
+            world.setBlockAndUpdate(pos, FABlockRegistry.WORKTABLE_IDLE.defaultBlockState().setValue(WorktableBlock.FACING, facing));
         }
         keepInventory = false;
         if (tile != null) {
-            tile.validate();
-            world.setTileEntity(pos, tile);
+            tile.clearRemoved();
+            world.setBlockEntity(tile);
         }
     }
 
     @Override
-    public Item getItemDropped(IBlockState state, Random random, int fortune) {
-        return Item.getItemFromBlock(FABlockRegistry.WORKTABLE_IDLE);
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        return List.of(new ItemStack(FABlockRegistry.WORKTABLE_IDLE));
+    }
+
+    @Nullable
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    public boolean isFlammable(IBlockAccess world, BlockPos pos, EnumFacing face) {
-        return true;
-    }
-
-    @SuppressWarnings("deprecation")
-    public IBlockState getStateForPlacement(World worldIn, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
-        return this.getDefaultState().withProperty(FACING, placer.getHorizontalFacing().getOpposite());
-    }
-
-    @Override
-    public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
-        if (!world.isRemote) {
-            player.openGui(Revival.INSTANCE, ServerProxy.GUI_WORKTABLE, world, pos.getX(), pos.getY(), pos.getZ());
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (!level.isClientSide) {
+            player.openMenu(new SimpleMenuProvider((id, inventory, $) -> new WorktableContainer(id, inventory, (TileEntityWorktable) level.getBlockEntity(pos)), Component.empty()));
         }
-        return true;
+
+        return super.useWithoutItem(state, level, pos, player, hitResult);
     }
 
 
     @Override
-    public void onBlockPlacedBy(World world, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack) {
-        world.setBlockState(pos, state.withProperty(FACING, placer.getHorizontalFacing().getOpposite()), 2);
+    public void setPlacedBy(Level world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        world.setBlock(pos, state.setValue(FACING, placer.getDirection().getOpposite()), 2);
     }
 
     @Override
-    public void breakBlock(World world, BlockPos pos, IBlockState state) {
+    public void destroy(LevelAccessor world, BlockPos pos, BlockState state) {
         if (!keepInventory || !(world.getBlockState(pos).getBlock() instanceof WorktableBlock)) {
-            TileEntity entity = world.getTileEntity(pos);
+            BlockEntity entity = world.getBlockEntity(pos);
             if (entity == null) {
                 return;
             }
             if (entity instanceof TileEntityWorktable) {
                 TileEntityWorktable analyzer = (TileEntityWorktable) entity;
-                for (int i = 0; i < analyzer.getSizeInventory(); i++) {
-                    ItemStack stack = analyzer.getStackInSlot(i);
+                for (int i = 0; i < analyzer.getContainerSize(); i++) {
+                    ItemStack stack = analyzer.getItem(i);
                     if (!stack.isEmpty()) {
-                        InventoryHelper.spawnItemStack(world, pos.getX(), pos.getY(), pos.getZ(), stack);
+                        Containers.dropItemStack((Level) world, pos.getX(), pos.getY(), pos.getZ(), stack);
                     }
                 }
             }
         }
-        super.breakBlock(world, pos, state);
+        super.destroy(world, pos, state);
     }
 
     @Override
-    public TileEntity createNewTileEntity(World world, int metadata) {
-        return new TileEntityWorktable();
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new TileEntityWorktable(pos, state);
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public boolean hasComparatorInputOverride(IBlockState state) {
+    protected boolean hasAnalogOutputSignal(BlockState state) {
         return true;
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public int getComparatorInputOverride(IBlockState state, World world, BlockPos pos) {
-        return Container.calcRedstoneFromInventory((IInventory) world.getTileEntity(pos));
+    protected int getAnalogOutputSignal(BlockState state, Level world, BlockPos pos) {
+        return AbstractContainerMenu.getRedstoneSignalFromContainer((Container) world.getBlockState(pos));
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
-    public ItemStack getPickBlock(IBlockState state, RayTraceResult target, World world, BlockPos pos, EntityPlayer player) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return new ItemStack(FABlockRegistry.WORKTABLE_IDLE);
     }
 
     @SuppressWarnings("deprecation")
     @Override
-    public IBlockState getStateFromMeta(int meta) {
-        EnumFacing facing = EnumFacing.byIndex(meta);
-        if (facing.getAxis() == EnumFacing.Axis.Y) {
-            facing = EnumFacing.NORTH;
-        }
-        return this.getDefaultState().withProperty(FACING, facing);
-    }
-
-    @Override
-    public int getMetaFromState(IBlockState state) {
-        return state.getValue(FACING).getIndex();
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @SuppressWarnings("deprecation")
     @Override
-    public IBlockState withRotation(IBlockState state, Rotation rotation) {
-        return state.withProperty(FACING, rotation.rotate(state.getValue(FACING)));
+    public BlockState mirror(BlockState state, Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return null;
+    }
+
+    @Override
     @SuppressWarnings("deprecation")
-    @Override
-    public IBlockState withMirror(IBlockState state, Mirror mirror) {
-        return state.withRotation(mirror.toRotation(state.getValue(FACING)));
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
     }
 
     @Override
-    @SuppressWarnings("deprecation")
-    public EnumBlockRenderType getRenderType(IBlockState state) {
-        return EnumBlockRenderType.MODEL;
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
     }
 
     @Override
-    protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, FACING);
-    }
-
-    @Override
-    public Class<? extends TileEntity> getEntity() {
+    public Class<? extends BlockEntity> getEntity() {
         return TileEntityWorktable.class;
     }
 }

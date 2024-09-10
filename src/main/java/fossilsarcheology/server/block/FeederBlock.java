@@ -1,138 +1,147 @@
 package fossilsarcheology.server.block;
 
-import fossilsarcheology.Revival;
-import fossilsarcheology.server.ServerProxy;
+import com.mojang.serialization.MapCodec;
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.block.entity.TileEntityFeeder;
-import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.BlockContainer;
-import net.minecraft.block.BlockHorizontal;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.properties.PropertyBool;
-import net.minecraft.block.properties.PropertyDirection;
-import net.minecraft.block.state.BlockStateContainer;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemStack;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.*;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import fossilsarcheology.server.container.FeederContainer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.Nullable;
 
-public class FeederBlock extends BlockContainer implements DefaultRenderedItem, IDinoUnbreakable {
-    public static final PropertyDirection FACING = BlockHorizontal.FACING;
-    public static final PropertyBool HERB = PropertyBool.create("herb");
-    public static final PropertyBool CARN = PropertyBool.create("carn");
+public class FeederBlock extends BaseEntityBlock implements DefaultRenderedItem, IDinoUnbreakable {
+    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final BooleanProperty HERB = BooleanProperty.create("herb");
+    public static final BooleanProperty CARN = BooleanProperty.create("carn");
 
     protected FeederBlock() {
-        super(Material.IRON);
-        this.setDefaultState(this.blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH).withProperty(HERB, false).withProperty(CARN, false));
-        this.setSoundType(SoundType.METAL);
-        this.setTranslationKey("feeder");
-        this.setCreativeTab(FATabRegistry.BLOCKS);
-        this.setHardness(3);
+        //super(Material.IRON);
+        super(
+            BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)
+                .strength(3)
+        );
+        this.registerDefaultState(
+            this.defaultBlockState()
+                .setValue(FACING, Direction.NORTH)
+                .setValue(HERB, false)
+                .setValue(CARN, false)
+        );
     }
 
-    public static void updateFeederBlockState(boolean herb, boolean carn, World world, BlockPos pos) {
-        IBlockState state = world.getBlockState(pos);
+    public static void updateFeederBlockState(boolean herb, boolean carn, Level world, BlockPos pos) {
+        BlockState state = world.getBlockState(pos);
         if (state.getValue(HERB) != herb || state.getValue(CARN) != carn) {
-            TileEntity entity = world.getTileEntity(pos);
-            world.setBlockState(pos, state.withProperty(HERB, herb).withProperty(CARN, carn));
-            world.setTileEntity(pos, entity);
+            BlockEntity entity = world.getBlockEntity(pos);
+            world.setBlockAndUpdate(pos, state.setValue(HERB, herb).setValue(CARN, carn));
+            world.setBlockEntity(entity);
         }
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return null;
     }
 
     @SuppressWarnings("deprecation")
     @Override
-    public EnumBlockRenderType getRenderType(IBlockState state) {
-        return EnumBlockRenderType.MODEL;
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
     }
 
     @Override
-    public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
-        if (!world.isRemote) {
-            player.openGui(Revival.INSTANCE, ServerProxy.GUI_FEEDER, world, pos.getX(), pos.getY(), pos.getZ());
+    protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (!world.isClientSide) {
+            player.openMenu(new SimpleMenuProvider((id, inventory, $) -> new FeederContainer(id, inventory, (Container) world.getBlockEntity(pos)), Component.empty()));
         }
-        return true;
+        return InteractionResult.SUCCESS;
     }
 
-    @SuppressWarnings("deprecation")
-    public IBlockState getStateForPlacement(World worldIn, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer) {
-        return this.getDefaultState().withProperty(FACING, placer.getHorizontalFacing().getOpposite());
+    @Nullable
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
-    private void setDefaultFacing(World world, BlockPos pos, IBlockState state) {
-        if (!world.isRemote) {
-            IBlockState northState = world.getBlockState(pos.north());
-            IBlockState southState = world.getBlockState(pos.south());
-            IBlockState westState = world.getBlockState(pos.west());
-            IBlockState eastState = world.getBlockState(pos.east());
-            EnumFacing facing = state.getValue(FACING);
+    /*private void setDefaultFacing(Level world, BlockPos pos, BlockState state) {
+        if (!world.isClientSide) {
+            BlockState northState = world.getBlockState(pos.north());
+            BlockState southState = world.getBlockState(pos.south());
+            BlockState westState = world.getBlockState(pos.west());
+            BlockState eastState = world.getBlockState(pos.east());
+            Direction facing = state.getValue(FACING);
 
-            if (facing == EnumFacing.NORTH && northState.isFullBlock() && !southState.isFullBlock()) {
-                facing = EnumFacing.SOUTH;
-            } else if (facing == EnumFacing.SOUTH && southState.isFullBlock() && !northState.isFullBlock()) {
-                facing = EnumFacing.NORTH;
-            } else if (facing == EnumFacing.WEST && westState.isFullBlock() && !eastState.isFullBlock()) {
-                facing = EnumFacing.EAST;
-            } else if (facing == EnumFacing.EAST && eastState.isFullBlock() && !westState.isFullBlock()) {
-                facing = EnumFacing.WEST;
+            if (facing == Direction.NORTH && northState.isFullBlock() && !southState.isFullBlock()) {
+                facing = Direction.SOUTH;
+            } else if (facing == Direction.SOUTH && southState.isFullBlock() && !northState.isFullBlock()) {
+                facing = Direction.NORTH;
+            } else if (facing == Direction.WEST && westState.isFullBlock() && !eastState.isFullBlock()) {
+                facing = Direction.EAST;
+            } else if (facing == Direction.EAST && eastState.isFullBlock() && !westState.isFullBlock()) {
+                facing = Direction.WEST;
             }
 
-            world.setBlockState(pos, state.withProperty(FACING, facing), 2);
+            world.setBlockAndUpdate(pos, state.setValue(FACING, facing), 2);
         }
-    }
+    }*/
 
     @Override
-    public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer, EnumHand hand) {
-        return this.getDefaultState().withProperty(FACING, placer.getHorizontalFacing().getOpposite());
-    }
-
-    @Override
-    public void onBlockPlacedBy(World worldIn, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack) {
-        worldIn.setBlockState(pos, state.withProperty(FACING, placer.getHorizontalFacing().getOpposite()), 2);
+    public void setPlacedBy(Level worldIn, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        worldIn.setBlock(pos, state.setValue(FACING, placer.getDirection().getOpposite()), 2);
     }
 
     @SuppressWarnings("deprecation")
-    @Override
-    public IBlockState getStateFromMeta(int meta) {
-        EnumFacing facing = EnumFacing.byHorizontalIndex(meta & 3);
-        if (facing.getAxis() == EnumFacing.Axis.Y) {
-            facing = EnumFacing.NORTH;
+    /*@Override
+    public BlockState getStateFromMeta(int meta) {
+        Direction facing = Direction.byHorizontalIndex(meta & 3);
+        if (facing.getAxis() == Direction.Axis.Y) {
+            facing = Direction.NORTH;
         }
         boolean herb = (meta >> 2 & 1) != 0;
         boolean carn = (meta >> 3 & 1) != 0;
-        return this.getDefaultState().withProperty(FACING, facing).withProperty(HERB, herb).withProperty(CARN, carn);
+        return this.defaultBlockState().setValue(FACING, facing).setValue(HERB, herb).setValue(CARN, carn);
     }
 
     @Override
-    public int getMetaFromState(IBlockState state) {
+    public int getMetaFromState(BlockState state) {
         return state.getValue(FACING).getHorizontalIndex()
                 | (state.getValue(HERB) ? 1 : 0) << 2
                 | (state.getValue(CARN) ? 1 : 0) << 3;
+    }*/
+
+    @Override
+    public BlockState rotate(BlockState state, Rotation rot) {
+        return state.setValue(FACING, rot.rotate(state.getValue(FACING)));
     }
 
     @SuppressWarnings("deprecation")
     @Override
-    public IBlockState withRotation(IBlockState state, Rotation rot) {
-        return state.withProperty(FACING, rot.rotate(state.getValue(FACING)));
-    }
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public IBlockState withMirror(IBlockState state, Mirror mirrorIn) {
-        return state.withRotation(mirrorIn.toRotation(state.getValue(FACING)));
+    public BlockState mirror(BlockState state, Mirror mirrorIn) {
+        return state.rotate(mirrorIn.getRotation(state.getValue(FACING)));
     }
 
     @Override
-    protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, FACING, HERB, CARN);
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING, HERB, CARN);
     }
 
     @Override
-    public TileEntity createNewTileEntity(World world, int meta) {
-        return new TileEntityFeeder();
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new TileEntityFeeder(pos, state);
     }
 }

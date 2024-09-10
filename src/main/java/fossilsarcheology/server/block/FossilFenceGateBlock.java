@@ -1,28 +1,24 @@
 package fossilsarcheology.server.block;
 
 import fossilsarcheology.server.api.DefaultRenderedItem;
+import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.BlockFenceGate;
-import net.minecraft.block.BlockPlanks;
-import net.minecraft.block.SoundType;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.properties.WoodType;
 
-public class FossilFenceGateBlock extends BlockFenceGate implements DefaultRenderedItem {
+public class FossilFenceGateBlock extends FenceGateBlock implements DefaultRenderedItem {
 
     public FossilFenceGateBlock(String name) {
-        super(BlockPlanks.EnumType.OAK);
-        this.setCreativeTab(FATabRegistry.BLOCKS);
-        this.setTranslationKey(name);
-        this.setRegistryName(name);
-        this.setHardness(2.0F);
-        this.setResistance(5.0F);
-        this.setSoundType(SoundType.WOOD);
-    }
+        super(WoodType.OAK, Properties.of()
+            .strength(2f, 5f)
+            .sound(SoundType.WOOD)
+        );
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
+        FAItemRegistry.setItemId(this, name);
 
-    @Override
-    public boolean isFlammable(IBlockAccess world, BlockPos pos, EnumFacing face) {
-        return true;
+        FlammableBlockRegistry.getDefaultInstance().add(this, FlammableBlockRegistry.getDefaultInstance().get(Blocks.OAK_FENCE_GATE));
     }
 }

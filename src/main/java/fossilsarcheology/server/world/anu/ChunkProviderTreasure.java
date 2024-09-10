@@ -1,12 +1,13 @@
 package fossilsarcheology.server.world.anu;
 
-import net.minecraft.block.BlockFalling;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.EnumCreatureType;
+/*
+import net.minecraft.world.level.block.BlockFalling;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.EnumCreatureType;
 import net.minecraft.init.Blocks;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkPrimer;
@@ -20,9 +21,9 @@ import java.util.List;
 import java.util.Random;
 
 public class ChunkProviderTreasure implements IChunkGenerator {
-    protected static final IBlockState AIR = Blocks.AIR.getDefaultState();
-    protected final Random rand;
-    protected final World world;
+    protected static final BlockState AIR = Blocks.AIR.defaultBlockState();
+    protected final RandomSource rand;
+    protected final Level world;
     public NoiseGeneratorOctaves noiseGen5;
     public NoiseGeneratorOctaves noiseGen6;
     protected Biome[] biomesForGeneration;
@@ -37,7 +38,7 @@ public class ChunkProviderTreasure implements IChunkGenerator {
     private NoiseGeneratorSimplex islandNoise;
     private double[] buffer;
 
-    public ChunkProviderTreasure(World worldObjIn, long seed) {
+    public ChunkProviderTreasure(Level worldObjIn, long seed) {
         this.world = worldObjIn;
         this.rand = new Random(seed);
         this.lperlinNoise1 = new NoiseGeneratorOctaves(this.rand, 16);
@@ -69,7 +70,7 @@ public class ChunkProviderTreasure implements IChunkGenerator {
     public Chunk generateChunk(int x, int z) {
         this.chunkX = x;
         this.chunkZ = z;
-        this.rand.setSeed((long) x * 341873128712L + (long) z * 132897987541L);
+        this.random.setSeed((long) x * 341873128712L + (long) z * 132897987541L);
         ChunkPrimer chunkprimer = new ChunkPrimer();
         this.biomesForGeneration = this.world.getBiomeProvider().getBiomes(this.biomesForGeneration, x * 16, z * 16, 16, 16);
         this.setBlocksInChunk(x, z, chunkprimer);
@@ -130,7 +131,7 @@ public class ChunkProviderTreasure implements IChunkGenerator {
 
                     if (j1 > p_185963_6_ / 2 - k1) {
                         double d6 = (float) (j1 - (p_185963_6_ / 2 - k1)) / 64.0F;
-                        d6 = MathHelper.clamp(d6, 0.0D, 1.0D);
+                        d6 = Mth.clamp(d6, 0.0D, 1.0D);
                         d4 = d4 * (1.0D - d6) + -3000.0D * d6;
                     }
 
@@ -172,7 +173,7 @@ public class ChunkProviderTreasure implements IChunkGenerator {
 
     @Nullable
     @Override
-    public BlockPos getNearestStructurePos(World worldIn, String structureName, BlockPos position, boolean findUnexplored) {
+    public BlockPos getNearestStructurePos(Level worldIn, String structureName, BlockPos position, boolean findUnexplored) {
         return null;
     }
 
@@ -181,7 +182,8 @@ public class ChunkProviderTreasure implements IChunkGenerator {
     }
 
     @Override
-    public boolean isInsideStructure(World worldIn, String structureName, BlockPos pos) {
+    public boolean isInsideStructure(Level worldIn, String structureName, BlockPos pos) {
         return false;
     }
 }
+*/

@@ -1,51 +1,56 @@
 package fossilsarcheology.server.block;
 
 import fossilsarcheology.server.api.DefaultRenderedItem;
+import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.Block;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.init.Blocks;
-import net.minecraft.item.Item;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.EnumSkyBlock;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootParams;
 
-import java.util.Random;
+import java.util.List;
 
 public class IcedStoneBlock extends Block implements DefaultRenderedItem {
     public IcedStoneBlock() {
-        super(Material.ROCK);
-        this.setHarvestLevel("pickaxe", 1);
-        this.setHardness(1.5F);
-        this.setResistance(10.0F);
-        this.setSoundType(SoundType.GLASS);
-        this.setTranslationKey("iced_stone");
-        this.setRegistryName("iced_stone");
-        this.setCreativeTab(FATabRegistry.BLOCKS);
+        super(Properties.ofFullCopy(Blocks.STONE)
+            .sound(SoundType.GLASS)
+            .strength(1.5f, 10.0f)
+        );
+        FAItemRegistry.setItemId(this, "iced_stone");
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
     }
 
     @Override
-    public Item getItemDropped(IBlockState state, Random random, int fortune) {
-        return Item.getItemFromBlock(Blocks.COBBLESTONE);
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        return List.of(new ItemStack(Items.COBBLESTONE));
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public void updateTick(World worldIn, BlockPos pos, IBlockState state, Random rand) {
-        if (worldIn.getLightFor(EnumSkyBlock.BLOCK, pos) > 11 - this.getDefaultState().getLightOpacity()) {
+    protected void tick(BlockState state, ServerLevel worldIn, BlockPos pos, RandomSource random) {
+        if (worldIn.getBrightness(LightLayer.BLOCK, pos) > 11 - state.getLightBlock(worldIn, pos)) {
             this.turnIntoRock(worldIn, pos);
         }
     }
 
-    protected void turnIntoRock(World worldIn, BlockPos pos) {
-        if (worldIn.provider.doesWaterVaporize()) {
-            worldIn.setBlockToAir(pos);
+    protected void turnIntoRock(Level worldIn, BlockPos pos) {
+        if (worldIn.dimensionType().ultraWarm()) {
+            worldIn.removeBlock(pos, false);
         } else {
-            this.dropBlockAsItem(worldIn, pos, worldIn.getBlockState(pos), 0);
-            worldIn.setBlockState(pos, Blocks.STONE.getDefaultState());
-            worldIn.notifyNeighborsOfStateChange(pos, Blocks.STONE, true);
+            this.getDrops(worldIn.getBlockState(pos), new LootParams.Builder((ServerLevel) worldIn))
+                    .forEach(stack -> {
+                        worldIn.addFreshEntity(new ItemEntity(worldIn, pos.getX(), pos.getY(), pos.getZ(), stack));
+                    });
+            worldIn.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+            worldIn.updateNeighborsAt(pos, Blocks.STONE);
         }
     }
 }

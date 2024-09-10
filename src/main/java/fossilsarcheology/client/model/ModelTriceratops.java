@@ -1,156 +1,159 @@
 package fossilsarcheology.client.model;
 
+import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
-import net.ilexiconn.llibrary.client.model.ModelAnimator;
-import net.ilexiconn.llibrary.client.model.tools.AdvancedModelRenderer;
-import net.ilexiconn.llibrary.server.animation.IAnimatedEntity;
-import net.minecraft.client.model.ModelRenderer;
-import net.minecraft.entity.Entity;
+import com.github.alexthe666.citadel.client.model.ModelAnimator;
+import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
+import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.world.entity.Entity;
 
 public class ModelTriceratops extends ModelPrehistoric {
-    public final AdvancedModelRenderer upperBody;
-    public final AdvancedModelRenderer rightFrontThigh;
-    public final AdvancedModelRenderer leftFrontThigh;
-    public final AdvancedModelRenderer rightHindThigh;
-    public final AdvancedModelRenderer leftHindThigh;
-    public final AdvancedModelRenderer lowerBody;
-    public final AdvancedModelRenderer neck;
-    public final AdvancedModelRenderer tail1;
-    public final AdvancedModelRenderer tail2;
-    public final AdvancedModelRenderer quills;
-    public final AdvancedModelRenderer tail3;
-    public final AdvancedModelRenderer quills_1;
-    public final AdvancedModelRenderer quills_2;
-    public final AdvancedModelRenderer headPivot;
-    public final AdvancedModelRenderer head;
-    public final AdvancedModelRenderer beak;
-    public final AdvancedModelRenderer frill;
-    public final AdvancedModelRenderer leftHorn1;
-    public final AdvancedModelRenderer rightHorn1;
-    public final AdvancedModelRenderer beakbottom;
-    public final AdvancedModelRenderer noseHorn;
-    public final AdvancedModelRenderer frillProtrusions;
-    public final AdvancedModelRenderer leftHorn2;
-    public final AdvancedModelRenderer rightHorn2;
-    public final AdvancedModelRenderer rightFrontLeg;
-    public final AdvancedModelRenderer leftFrontLeg;
-    public final AdvancedModelRenderer rightHindLeg;
-    public final AdvancedModelRenderer leftHindLeg;
+    public final AdvancedModelBox upperBody;
+    public final AdvancedModelBox rightFrontThigh;
+    public final AdvancedModelBox leftFrontThigh;
+    public final AdvancedModelBox rightHindThigh;
+    public final AdvancedModelBox leftHindThigh;
+    public final AdvancedModelBox lowerBody;
+    public final AdvancedModelBox neck;
+    public final AdvancedModelBox tail1;
+    public final AdvancedModelBox tail2;
+    public final AdvancedModelBox quills;
+    public final AdvancedModelBox tail3;
+    public final AdvancedModelBox quills_1;
+    public final AdvancedModelBox quills_2;
+    public final AdvancedModelBox headPivot;
+    public final AdvancedModelBox head;
+    public final AdvancedModelBox beak;
+    public final AdvancedModelBox frill;
+    public final AdvancedModelBox leftHorn1;
+    public final AdvancedModelBox rightHorn1;
+    public final AdvancedModelBox beakbottom;
+    public final AdvancedModelBox noseHorn;
+    public final AdvancedModelBox frillProtrusions;
+    public final AdvancedModelBox leftHorn2;
+    public final AdvancedModelBox rightHorn2;
+    public final AdvancedModelBox rightFrontLeg;
+    public final AdvancedModelBox leftFrontLeg;
+    public final AdvancedModelBox rightHindLeg;
+    public final AdvancedModelBox leftHindLeg;
     private final ModelAnimator animator;
 
     public ModelTriceratops() {
         this.textureWidth = 128;
         this.textureHeight = 64;
-        this.upperBody = new AdvancedModelRenderer(this, 77, 0);
+        this.upperBody = new AdvancedModelBox(this, 77, 0);
         this.upperBody.setRotationPoint(0.0F, 14.6F, 1.0F);
         this.upperBody.addBox(-3.5F, 0.0F, -6.0F, 7, 6, 6, 0.0F);
         ModelUtils.setRotateAngle(upperBody, 0.12217304763960307F, -0.0F, 0.0F);
-        this.frillProtrusions = new AdvancedModelRenderer(this, 20, 8);
+        this.frillProtrusions = new AdvancedModelBox(this, 20, 8);
         this.frillProtrusions.setRotationPoint(1.0F, 0.1F, 0.0F);
         this.frillProtrusions.addBox(-6.0F, -7.6F, -0.1F, 10, 8, 1, 0.0F);
         ModelUtils.setRotateAngle(frillProtrusions, 0.0013962634015954637F, -0.0F, 0.0F);
-        this.neck = new AdvancedModelRenderer(this, 0, 0);
+        this.neck = new AdvancedModelBox(this, 0, 0);
         this.neck.setRotationPoint(0.5F, 0.8F, -5.0F);
         this.neck.addBox(-2.0F, 0.0F, -3.0F, 3, 4, 3, 0.0F);
         ModelUtils.setRotateAngle(neck, -0.06981317007977318F, -0.0F, 0.0F);
-        this.beakbottom = new AdvancedModelRenderer(this, 14, 43);
+        this.beakbottom = new AdvancedModelBox(this, 14, 43);
         this.beakbottom.setRotationPoint(0.0F, 2.0F, -3.5F);
         this.beakbottom.addBox(-1.0F, -1.0F, -2.7F, 2, 1, 3, 0.0F);
         ModelUtils.setRotateAngle(beakbottom, 0.2513223807039196F, -0.0F, 0.0F);
-        this.leftHindThigh = new AdvancedModelRenderer(this, 12, 24);
+        this.leftHindThigh = new AdvancedModelBox(this, 12, 24);
         this.leftHindThigh.setRotationPoint(2.4F, 18.0F, 4.0F);
         this.leftHindThigh.addBox(0.0F, -1.0F, -2.0F, 2, 4, 3, 0.0F);
-        this.rightHorn2 = new AdvancedModelRenderer(this, 33, 27);
+        this.rightHorn2 = new AdvancedModelBox(this, 33, 27);
         this.rightHorn2.setRotationPoint(0.1F, 0.29F, -3.2F);
         this.rightHorn2.addBox(-0.5F, -0.8F, -4.0F, 1, 1, 4, 0.0F);
         ModelUtils.setRotateAngle(rightHorn2, 0.1832595714594046F, 0.0F, 0.0F);
-        this.quills_2 = new AdvancedModelRenderer(this, 18, 52);
+        this.quills_2 = new AdvancedModelBox(this, 18, 52);
         this.quills_2.setRotationPoint(-0.5F, 0.7F, 3.5F);
         this.quills_2.addBox(0.0F, -5.0F, -2.0F, 1, 5, 2, 0.0F);
         ModelUtils.setRotateAngle(quills_2, 0.05235987755982988F, 0.0F, 0.0F);
-        this.leftFrontThigh = new AdvancedModelRenderer(this, 0, 16);
+        this.leftFrontThigh = new AdvancedModelBox(this, 0, 16);
         this.leftFrontThigh.setRotationPoint(2.8F, 19.4F, -3.0F);
         this.leftFrontThigh.addBox(0.0F, -1.0F, -1.0F, 2, 3, 2, 0.0F);
         ModelUtils.setRotateAngle(leftFrontThigh, 0.20943951023931953F, -0.0F, 0.0F);
-        this.tail2 = new AdvancedModelRenderer(this, 68, 17);
+        this.tail2 = new AdvancedModelBox(this, 68, 17);
         this.tail2.setRotationPoint(0.0F, 0.6F, 2.5F);
         this.tail2.addBox(-1.5F, 0.0F, 0.0F, 3, 3, 3, 0.0F);
         ModelUtils.setRotateAngle(tail2, -0.05044001538263612F, -0.0F, 0.0F);
-        this.quills_1 = new AdvancedModelRenderer(this, 10, 51);
+        this.quills_1 = new AdvancedModelBox(this, 10, 51);
         this.quills_1.setRotationPoint(-0.5F, 0.2F, 2.5F);
         this.quills_1.addBox(0.0F, -5.0F, -2.0F, 1, 5, 3, 0.0F);
         ModelUtils.setRotateAngle(quills_1, 0.05235987755982988F, 0.0F, 0.0F);
-        this.lowerBody = new AdvancedModelRenderer(this, 104, 1);
+        this.lowerBody = new AdvancedModelBox(this, 104, 1);
         this.lowerBody.setRotationPoint(0.0F, 1.98F, -1.5F);
         this.lowerBody.addBox(-3.0F, -2.0F, 0.0F, 6, 6, 6, 0.0F);
         ModelUtils.setRotateAngle(lowerBody, -0.17907078125461823F, 0.0F, 0.0F);
-        this.leftFrontLeg = new AdvancedModelRenderer(this, 16, 19);
+        this.leftFrontLeg = new AdvancedModelBox(this, 16, 19);
         this.leftFrontLeg.setRotationPoint(1.3F, 1.6F, 0.5F);
         this.leftFrontLeg.addBox(-1.5F, -1.0F, -3.1F, 2, 2, 3, 0.0F);
         ModelUtils.setRotateAngle(leftFrontLeg, 1.3613568165555772F, -0.0F, 0.0F);
-        this.rightHindThigh = new AdvancedModelRenderer(this, 12, 24);
+        this.rightHindThigh = new AdvancedModelBox(this, 12, 24);
         this.rightHindThigh.mirror = true;
         this.rightHindThigh.setRotationPoint(-2.4F, 18.0F, 4.0F);
         this.rightHindThigh.addBox(-2.0F, -1.0F, -2.0F, 2, 4, 3, 0.0F);
-        this.tail3 = new AdvancedModelRenderer(this, 54, 21);
+        this.tail3 = new AdvancedModelBox(this, 54, 21);
         this.tail3.setRotationPoint(0.0F, 0.5F, 2.5F);
         this.tail3.addBox(-1.0F, 0.0F, 0.0F, 2, 2, 3, 0.0F);
         ModelUtils.setRotateAngle(tail3, 0.2555162024919699F, -0.0F, 0.0F);
-        this.rightFrontLeg = new AdvancedModelRenderer(this, 16, 19);
+        this.rightFrontLeg = new AdvancedModelBox(this, 16, 19);
         this.rightFrontLeg.mirror = true;
         this.rightFrontLeg.setRotationPoint(-1.3F, 1.6F, 0.5F);
         this.rightFrontLeg.addBox(-0.5F, -1.0F, -3.1F, 2, 2, 3, 0.0F);
         ModelUtils.setRotateAngle(rightFrontLeg, 1.3613568165555772F, -0.0F, 0.0F);
-        this.leftHindLeg = new AdvancedModelRenderer(this, 32, 19);
+        this.leftHindLeg = new AdvancedModelBox(this, 32, 19);
         this.leftHindLeg.setRotationPoint(0.4F, 2.0F, 0.3F);
         this.leftHindLeg.addBox(-0.5F, -1.0F, -4.0F, 2, 2, 4, 0.0F);
         ModelUtils.setRotateAngle(leftHindLeg, 1.5707963267948966F, -0.0F, 0.0F);
-        this.rightHindLeg = new AdvancedModelRenderer(this, 32, 19);
+        this.rightHindLeg = new AdvancedModelBox(this, 32, 19);
         this.rightHindLeg.mirror = true;
         this.rightHindLeg.setRotationPoint(-0.4F, 2.0F, 0.3F);
         this.rightHindLeg.addBox(-1.5F, -1.0F, -4.0F, 2, 2, 4, 0.0F);
         ModelUtils.setRotateAngle(rightHindLeg, 1.5707963267948966F, -0.0F, 0.0F);
-        this.frill = new AdvancedModelRenderer(this, 20, 0);
+        this.frill = new AdvancedModelBox(this, 20, 0);
         this.frill.setRotationPoint(0.0F, -0.8F, -1.2F);
         this.frill.addBox(-4.0F, -7.0F, 0.0F, 8, 7, 1, 0.0F);
         ModelUtils.setRotateAngle(frill, -0.6618288523562498F, -0.0F, 0.0F);
-        this.tail1 = new AdvancedModelRenderer(this, 48, 10);
+        this.tail1 = new AdvancedModelBox(this, 48, 10);
         this.tail1.setRotationPoint(0.0F, -1.7F, 5.5F);
         this.tail1.addBox(-2.5F, -0.2F, 0.0F, 5, 4, 3, 0.0F);
         ModelUtils.setRotateAngle(tail1, -0.463210383479295F, -0.0F, 0.0F);
-        this.beak = new AdvancedModelRenderer(this, 0, 43);
+        this.beak = new AdvancedModelBox(this, 0, 43);
         this.beak.setRotationPoint(0.0F, -0.1F, -3.4F);
         this.beak.addBox(-1.0F, -1.0F, -3.5F, 2, 2, 4, 0.0F);
         ModelUtils.setRotateAngle(beak, 0.2808606942177475F, -0.0F, 0.0F);
-        this.rightHorn1 = new AdvancedModelRenderer(this, 32, 35);
+        this.rightHorn1 = new AdvancedModelBox(this, 32, 35);
         this.rightHorn1.setRotationPoint(-1.5F, -1.7F, -1.0F);
         this.rightHorn1.addBox(-0.4F, -0.5F, -4.0F, 1, 1, 4, 0.0F);
         ModelUtils.setRotateAngle(rightHorn1, -0.8051203839449842F, 0.06981317007977318F, -0.20943951023931953F);
-        this.headPivot = new AdvancedModelRenderer(this, 0, 34);
+        this.headPivot = new AdvancedModelBox(this, 0, 34);
         this.headPivot.setRotationPoint(-0.5F, 1.8F, -2.2F);
         ModelUtils.setRotateAngle(headPivot, 0.20943951023931953F, -0.0F, 0.0F);
-        this.head = new AdvancedModelRenderer(this, 0, 34);
+        this.head = new AdvancedModelBox(this, 0, 34);
         this.head.setRotationPoint(0, 0, 0);
         this.head.addBox(-2.0F, -2.0F, -4.0F, 4, 4, 4, 0.0F);
         ModelUtils.setRotateAngle(head, 0F, -0.0F, 0.0F);
-        this.rightFrontThigh = new AdvancedModelRenderer(this, 0, 16);
+        this.rightFrontThigh = new AdvancedModelBox(this, 0, 16);
         this.rightFrontThigh.mirror = true;
         this.rightFrontThigh.setRotationPoint(-2.8F, 19.4F, -3.0F);
         this.rightFrontThigh.addBox(-2.0F, -1.0F, -1.0F, 2, 3, 2, 0.0F);
         ModelUtils.setRotateAngle(rightFrontThigh, 0.20943951023931953F, -0.0F, 0.0F);
-        this.leftHorn1 = new AdvancedModelRenderer(this, 32, 35);
+        this.leftHorn1 = new AdvancedModelBox(this, 32, 35);
         this.leftHorn1.setRotationPoint(1.5F, -1.7F, -1.0F);
         this.leftHorn1.addBox(-0.6F, -0.5F, -4.0F, 1, 1, 4, 0.0F);
         ModelUtils.setRotateAngle(leftHorn1, -0.8051203839449842F, -0.06981317007977318F, 0.20943951023931953F);
-        this.leftHorn2 = new AdvancedModelRenderer(this, 33, 27);
+        this.leftHorn2 = new AdvancedModelBox(this, 33, 27);
         this.leftHorn2.setRotationPoint(-0.1F, 0.29F, -3.6F);
         this.leftHorn2.addBox(-0.5F, -0.8F, -4.0F, 1, 1, 4, 0.0F);
         ModelUtils.setRotateAngle(leftHorn2, 0.1832595714594046F, 0.0F, 0.0F);
-        this.quills = new AdvancedModelRenderer(this, 0, 50);
+        this.quills = new AdvancedModelBox(this, 0, 50);
         this.quills.setRotationPoint(-0.5F, 1.2F, 2.8F);
         this.quills.addBox(0.0F, -5.0F, -4.0F, 1, 5, 4, 0.0F);
         ModelUtils.setRotateAngle(quills, 0.05235987755982988F, 0.0F, 0.0F);
-        this.noseHorn = new AdvancedModelRenderer(this, 24, 37);
+        this.noseHorn = new AdvancedModelBox(this, 24, 37);
         this.noseHorn.setRotationPoint(0.0F, -0.2F, -2.0F);
         this.noseHorn.addBox(-0.5F, -0.5F, -2.2F, 1, 1, 2, 0.0F);
         ModelUtils.setRotateAngle(noseHorn, -1.1760028499937791F, -0.0F, 0.0F);
@@ -182,13 +185,22 @@ public class ModelTriceratops extends ModelPrehistoric {
     }
 
     @Override
-    public void render(Entity entity, float f, float f1, float f2, float f3, float f4, float f5) {
-        animate((IAnimatedEntity) entity, f, f1, f2, f3, f4, f5);
-        this.rightFrontThigh.render(f5);
-        this.leftFrontThigh.render(f5);
-        this.upperBody.render(f5);
-        this.rightHindThigh.render(f5);
-        this.leftHindThigh.render(f5);
+    public Iterable<BasicModelPart> parts() {
+        return null;
+    }
+
+    @Override
+    public Iterable<AdvancedModelBox> getAllParts() {
+        return null;
+    }
+
+    @Override
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        this.rightFrontThigh.render(poseStack, buffer, packedLight, packedOverlay, color);
+        this.leftFrontThigh.render(poseStack, buffer, packedLight, packedOverlay, color);
+        this.upperBody.render(poseStack, buffer, packedLight, packedOverlay, color);
+        this.rightHindThigh.render(poseStack, buffer, packedLight, packedOverlay, color);
+        this.leftHindThigh.render(poseStack, buffer, packedLight, packedOverlay, color);
 
     }
 
@@ -196,8 +208,7 @@ public class ModelTriceratops extends ModelPrehistoric {
         EntityPrehistoric prehistoric = (EntityPrehistoric) entity;
         animator.update(entity);
         blockMovement(f, f1, f2, f3, f4, f5, (Entity) entity);
-        this.resetToDefaultPose();
-        setRotationAngles(f, f1, f2, f3, f4, f5, (Entity) entity);
+
         animator.setAnimation(prehistoric.SPEAK_ANIMATION);
         animator.startKeyframe(10);
         ModelUtils.rotate(animator, beakbottom, 24, 0, 0);
@@ -231,12 +242,13 @@ public class ModelTriceratops extends ModelPrehistoric {
     }
 
     @Override
-    public void setRotationAngles(float f, float f1, float f2, float f3, float f4, float f5, Entity entity) {
-        AdvancedModelRenderer[] tailParts = {this.tail1, this.tail2, this.tail3};
-        AdvancedModelRenderer[] neckParts = {this.neck, this.head};
-        if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isAIDisabled()) {
+    public void setupAnim(Entity entity, float f, float f1, float f2, float f3, float f4) {
+        AdvancedModelBox[] tailParts = {this.tail1, this.tail2, this.tail3};
+        AdvancedModelBox[] neckParts = {this.neck, this.head};
+        if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isNoAi()) {
             return;
         }
+        this.resetToDefaultPose();
         ModelUtils.faceTargetMod(neck, f3, f4, 0.5F);
         ModelUtils.faceTargetMod(head, f3, f4, 0.5F);
 
@@ -305,6 +317,7 @@ public class ModelTriceratops extends ModelPrehistoric {
         this.chainSwing(tailParts, speed2, degree * 0.35F, -3, f2, 1);
         this.chainWave(neckParts, speed2, degree * 0.05F, -3, f2, 1);
         ((EntityPrehistoric) entity).chainBuffer.applyChainSwingBuffer(tailParts);
+        animate((IAnimatedEntity) entity, f, f1, f2, f3, f4, 1f);
     }
 
     // @Override

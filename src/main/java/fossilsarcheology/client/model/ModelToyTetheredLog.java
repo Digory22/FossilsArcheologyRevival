@@ -1,32 +1,35 @@
 package fossilsarcheology.client.model;
 
+import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.utility.EntityToyTetheredLog;
-import net.ilexiconn.llibrary.client.model.ModelAnimator;
-import net.ilexiconn.llibrary.client.model.tools.AdvancedModelBase;
-import net.ilexiconn.llibrary.client.model.tools.AdvancedModelRenderer;
-import net.ilexiconn.llibrary.server.animation.IAnimatedEntity;
-import net.minecraft.entity.Entity;
+import com.github.alexthe666.citadel.client.model.ModelAnimator;
+import com.github.alexthe666.citadel.client.model.AdvancedEntityModel;
+import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
+import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import net.minecraft.world.entity.Entity;
 
-public class ModelToyTetheredLog extends AdvancedModelBase {
-    public final AdvancedModelRenderer rope0;
-    public final AdvancedModelRenderer rope1;
-    public final AdvancedModelRenderer rope2;
-    public final AdvancedModelRenderer log;
+public class ModelToyTetheredLog extends AdvancedEntityModel<EntityToyTetheredLog> {
+    public final AdvancedModelBox rope0;
+    public final AdvancedModelBox rope1;
+    public final AdvancedModelBox rope2;
+    public final AdvancedModelBox log;
     private final ModelAnimator animator;
 
     public ModelToyTetheredLog() {
         this.textureWidth = 64;
         this.textureHeight = 32;
-        this.rope1 = new AdvancedModelRenderer(this, 0, 0);
+        this.rope1 = new AdvancedModelBox(this, 0, 0);
         this.rope1.setRotationPoint(0.0F, 5.0F, 0.0F);
         this.rope1.addBox(-1.0F, 0.0F, -1.0F, 2, 5, 2, 0.0F);
-        this.rope2 = new AdvancedModelRenderer(this, 0, 0);
+        this.rope2 = new AdvancedModelBox(this, 0, 0);
         this.rope2.setRotationPoint(0.0F, 5.0F, 0.0F);
         this.rope2.addBox(-1.0F, 0.0F, -1.0F, 2, 5, 2, 0.0F);
-        this.log = new AdvancedModelRenderer(this, 0, 0);
+        this.log = new AdvancedModelBox(this, 0, 0);
         this.log.setRotationPoint(0.0F, 5.0F, 0.0F);
         this.log.addBox(-4.0F, 0.0F, -4.0F, 8, 16, 8, 0.0F);
-        this.rope0 = new AdvancedModelRenderer(this, 0, 0);
+        this.rope0 = new AdvancedModelBox(this, 0, 0);
         this.rope0.setRotationPoint(0.0F, -7.0F, 0.0F);
         this.rope0.addBox(-1.0F, 0.0F, -1.0F, 2, 5, 2, 0.0F);
         this.rope0.addChild(this.rope1);
@@ -37,15 +40,29 @@ public class ModelToyTetheredLog extends AdvancedModelBase {
     }
 
     @Override
-    public void render(Entity entity, float f, float f1, float f2, float f3, float f4, float f5) {
-        animate((IAnimatedEntity) entity, f, f1, f2, f3, f4, f5);
-        this.rope0.render(f5);
+    public Iterable<BasicModelPart> parts() {
+        return null;
+    }
+
+    @Override
+    public void setupAnim(EntityToyTetheredLog entity, float f, float f1, float f2, float f3, float f4) {
+        this.resetToDefaultPose();
+        animate((IAnimatedEntity) entity, f, f1, f2, f3, f4, 1f);
+    }
+
+    @Override
+    public Iterable<AdvancedModelBox> getAllParts() {
+        return null;
+    }
+
+    @Override
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        this.rope0.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         animator.update(entity);
-        this.resetToDefaultPose();
-        setRotationAngles(f, f1, f2, f3, f4, f5, (Entity) entity);
+
         animator.setAnimation(EntityToyTetheredLog.KNOCKBACK_ANIMATION);
         animator.startKeyframe(5);
         ModelUtils.rotate(animator, rope0, -15, 0, 0);

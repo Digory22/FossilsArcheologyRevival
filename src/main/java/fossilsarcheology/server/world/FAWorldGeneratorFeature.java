@@ -1,0 +1,287 @@
+package fossilsarcheology.server.world;
+
+import fossilsarcheology.Revival;
+import fossilsarcheology.server.block.FABlockRegistry;
+import fossilsarcheology.server.entity.FAVillagerRegistry;
+import fossilsarcheology.server.entity.prehistoric.EntityAlligatorGar;
+import fossilsarcheology.server.entity.prehistoric.EntityCoelacanth;
+import fossilsarcheology.server.entity.prehistoric.EntityNautilus;
+import fossilsarcheology.server.entity.prehistoric.EntitySturgeon;
+import fossilsarcheology.server.structure.StructureUtils;
+import fossilsarcheology.server.util.LootTableList;
+import fossilsarcheology.server.world.gen.*;
+import io.github.fabricators_of_create.porting_lib.tags.Tags;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.VillagerData;
+import net.minecraft.world.entity.npc.VillagerType;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+
+public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
+    public FAWorldGeneratorFeature() {
+        super(NoneFeatureConfiguration.CODEC);
+    }
+
+    public static final ResourceLocation OVERWORLD = ResourceLocation.withDefaultNamespace("overworld");
+    public static final ResourceLocation THE_NETHER = ResourceLocation.withDefaultNamespace("the_nether");
+
+    private static final ResourceLocation TAR_SITE = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "tar_site");
+    private static final ResourceLocation FOSSIL_SITE = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "fossil_site");
+    private static final ResourceLocation FOSSIL_SITE_TENT = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "fossil_site_tent");
+    private static final ResourceLocation MOAI = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "moai");
+    private static final ResourceLocation MOAI_WITH_HAT = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "moai_with_hat");
+    private static final ResourceLocation AZTEC_TEMPLE = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "aztec_temple");
+    private static final ResourceLocation AZTEC_WEAPONS_SHOP = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "aztec_weapons_shop");
+    private static final ResourceLocation EGYPTIAN_ACADEMY = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "egyptian_academy");
+    private static final ResourceLocation TREASURE_ROOM = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "treasure_room");
+
+    private static final ResourceLocation AZTEC_WEAPONS_CHEST = LootTableList.register(ResourceLocation.fromNamespaceAndPath(Revival.MODID, "aztec_weapons_shop"));
+
+    private static final BlockPos TREASURE_ROOM_POS = new BlockPos(0, 56, 0);
+
+    public static ResourceLocation AZTEC_TEMPLE_CHEST = FAWorldGenerator.AZTEC_TEMPLE_CHEST;
+    public static ResourceLocation EGYPTIAN_ACADEMY_CHEST = FAWorldGenerator.EGYPTIAN_ACADEMY_CHEST;
+
+    @Override
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        boolean wasPlaced = false;
+
+        BlockPos origin = context.origin();
+        ChunkPos chunkPos = new ChunkPos(origin);
+        int chunkX = chunkPos.x;
+        int chunkZ = chunkPos.z;
+        RandomSource random = context.random();
+        ResourceKey<Level> dimension = context.level().getLevel().dimension();
+        ServerLevel world = context.level().getLevel();
+        DimensionType provider = context.level().dimensionType();
+
+        if (Revival.CONFIG_OPTIONS.generatePermafrost) {
+            Holder<Biome> biome = world.getBiome(new BlockPos(chunkX * 16 + 8, 0, chunkZ * 16 + 8));
+            for (int i = 0; i < (biome.is(ConventionalBiomeTags.IS_SNOWY) ? 9 : 4); i++) {
+                int Xcoord = chunkX * 16 + random.nextInt(16);
+                int Ycoord = random.nextInt(30);
+                int Zcoord = chunkZ * 16 + random.nextInt(16);
+                (new WorldGenPermafrost()).place(new FeaturePlaceContext<>(
+                    context.topFeature(), context.level(), context.chunkGenerator(),
+                    context.random(), new BlockPos(Xcoord, Ycoord, Zcoord),
+                    new WorldGenPermafrost.PermafrostFeatureConfiguration(FABlockRegistry.PERMAFROST.defaultBlockState(), 4 + random.nextInt(4), BlockTags.STONE_ORE_REPLACEABLES)
+                ));
+            }
+        }
+
+        if (dimension.location().equals(OVERWORLD)) {
+            int x = chunkX * 16 + random.nextInt(16);
+            int z = chunkZ * 16 + random.nextInt(16);
+
+            Holder<Biome> biome = world.getBiome(new BlockPos(x, world.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z), z));
+
+            if (biome.is(ConventionalBiomeTags.IS_SWAMP) && random.nextInt(500) == 0) {
+                if (Revival.CONFIG_OPTIONS.generateTarSites) {
+                    for (int k = 0; k < 10; k++) {
+                        int y = random.nextInt(128);
+                        (new WorldGenTarPit()).place(new FeaturePlaceContext<>(
+                            context.topFeature(), context.level(), context.chunkGenerator(),
+                            context.random(), new BlockPos(x, y, z), new WorldGenTarPit.TarPitFeatureConfiguration(FABlockRegistry.TAR)
+                        ));
+                    }
+                }
+                if (Revival.CONFIG_OPTIONS.generatePrehistoricTrees) {
+                    for (int count = 0; count < 2; count++) {
+                        BlockPos pos = world.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, new BlockPos(x, 0, z));
+                        new WorldGenPalm().place(new FeaturePlaceContext<>(
+                            context.topFeature(), context.level(), context.chunkGenerator(),
+                            context.random(), pos, context.config()
+                        ));
+                    }
+                }
+            }
+            if (Revival.CONFIG_OPTIONS.generateVolcanicRock) {
+                for (int i = 0; i < 10; i++) {
+                    int y = random.nextInt(16);
+                    (new WorldGenPermafrost()).place(new FeaturePlaceContext<>(
+                        context.topFeature(), context.level(), context.chunkGenerator(),
+                        context.random(), new BlockPos(x, y, z),
+                        new WorldGenPermafrost.PermafrostFeatureConfiguration(FABlockRegistry.VOLCANIC_ROCK.defaultBlockState(), 6 + random.nextInt(3), BlockTags.STONE_ORE_REPLACEABLES)
+                    ));
+                }
+            }
+        }
+
+
+        if (Revival.CONFIG_OPTIONS.generateHellShips && dimension.location().equals(THE_NETHER)) {
+            if (random.nextInt(Math.max(Revival.CONFIG_OPTIONS.generateHellShipRarity, 1)) == 0) {
+                int x = chunkX * 16 + random.nextInt(16);
+                int z = chunkZ * 16 + random.nextInt(16);
+                if (world.getBlockState(new BlockPos(x, 31, z)).getFluidState().is(FluidTags.LAVA)) {
+                    new HellBoatWorldGen().place(new FeaturePlaceContext<>(
+                        context.topFeature(),
+                        context.level(),
+                        context.chunkGenerator(),
+                        context.random(),
+                        new BlockPos(x, 32, z),
+                        context.config()
+                    ));
+
+                    wasPlaced = true;
+                }
+            }
+        }
+        int x = (chunkX * 16) + 8;
+        int z = (chunkZ * 16) + 8;
+        BlockPos height = StructureUtils.getGround(x, z, world);
+        Holder<Biome> biome = world.getBiome(height);
+
+        if (Revival.CONFIG_OPTIONS.generateTarSites && dimension.location().equals(OVERWORLD) && random.nextInt(Math.max(Revival.CONFIG_OPTIONS.generateTarSiteRarity, 1)) == 0 && provider.hasSkyLight() && !provider.ultraWarm() && biome.is(BiomeTags.IS_OVERWORLD) && !biome.is(Tags.Biomes.IS_SANDY) && StructureUtils.canGenOnBlock(world, height)) {
+            if (StructureUtils.generateStructureAtWithRandomRotation(TAR_SITE, world, height.below(3), random, true, false)) {
+                BlockPos tentPos = random.nextBoolean() ? height.offset(10 + random.nextInt(6), 10 + random.nextInt(6), 10 + random.nextInt(6)) : height.offset(-10 - random.nextInt(6), -10 - random.nextInt(6), -10 - random.nextInt(6));
+                StructureUtils.generateStructureAtWithRandomRotation(FOSSIL_SITE_TENT, world, StructureUtils.getGround(tentPos, world), random, false, false);
+                Villager villager = EntityType.VILLAGER.create(world);
+                villager.setVillagerData(new VillagerData(VillagerType.byBiome(biome), FAVillagerRegistry.PALAEONTOLOGIST_PROFESSION, 0));
+                villager.absMoveTo(tentPos.getX() - 0.5D, world.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, tentPos).getY() + 1.0D, tentPos.getZ() - 0.5D, 0, 0);
+                world.addFreshEntity(villager);
+
+                wasPlaced = true;
+            }
+        }
+
+        if (Revival.CONFIG_OPTIONS.generateFossilSites && dimension.location().equals(OVERWORLD) && random.nextInt(Math.max(Revival.CONFIG_OPTIONS.generateFossilSiteRarity, 1)) == 0 && provider.hasSkyLight() && !provider.ultraWarm() && biome.is(BiomeTags.IS_OVERWORLD) && !biome.is(Tags.Biomes.IS_SANDY) && StructureUtils.canGenOnBlock(world, height)) {
+            if (StructureUtils.generateStructureAtWithRandomRotation(FOSSIL_SITE, world, height.below(3), random, true, false)) {
+                BlockPos tentPos = random.nextBoolean() ? height.offset(10 + random.nextInt(6), 10 + random.nextInt(6), 10 + random.nextInt(6)) : height.offset(-10 - random.nextInt(6), -10 - random.nextInt(6), -10 - random.nextInt(6));
+                StructureUtils.generateStructureAtWithRandomRotation(FOSSIL_SITE_TENT, world, StructureUtils.getGround(tentPos, world), random, false, false);
+                Villager villager = EntityType.VILLAGER.create(world);
+                villager.setVillagerData(new VillagerData(VillagerType.byBiome(biome), FAVillagerRegistry.PALAEONTOLOGIST_PROFESSION, 0));
+                villager.absMoveTo(tentPos.getX() - 0.5D, world.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, tentPos).getY() + 1.0D, tentPos.getZ() - 0.5D, 0, 0);
+                world.addFreshEntity(villager);
+
+                wasPlaced = true;
+            }
+        }
+        if (Revival.CONFIG_OPTIONS.generateMoai && dimension.location().equals(OVERWORLD) && random.nextInt(Math.max(Revival.CONFIG_OPTIONS.generateMoaiRarity, 1)) == 0 && provider.hasSkyLight() && !provider.ultraWarm() && biome.is(BiomeTags.IS_BEACH) && !biome.is(ConventionalBiomeTags.IS_COLD) && !biome.is(ConventionalBiomeTags.IS_SNOWY) && world.getBlockState(height.below()).isSolid() && StructureUtils.canGenOnBlock(world, height)) {
+            StructureUtils.generateStructureAtWithRandomRotation(random.nextInt(3) == 0 ? MOAI_WITH_HAT : MOAI, world, height.below(random.nextInt(5)), random, false, true);
+
+            wasPlaced = true;
+        }
+        if (Revival.CONFIG_OPTIONS.generateAztecWeaponShops && dimension.location().equals(OVERWORLD) && random.nextInt(Math.max(Revival.CONFIG_OPTIONS.generateWeaponShopRarity, 1)) == 0 && provider.hasSkyLight() && !provider.ultraWarm() && biome.is(BiomeTags.IS_JUNGLE) && StructureUtils.canGenOnBlock(world, height)) {
+            StructureUtils.generateStructureAtWithRandomRotationWithLoot(AZTEC_WEAPONS_SHOP, AZTEC_WEAPONS_CHEST, world, height, random, true, false);
+
+            wasPlaced = true;
+        }
+        if (Revival.CONFIG_OPTIONS.generateTemple && dimension.location().equals(OVERWORLD) && random.nextInt(Math.max(Revival.CONFIG_OPTIONS.generateTempleRarity, 1)) == 0 && provider.hasSkyLight() && !provider.ultraWarm() && biome.is(BiomeTags.IS_JUNGLE) && StructureUtils.canGenOnBlock(world, height)) {
+            StructureUtils.generateStructureAtWithRandomRotationWithLoot(AZTEC_TEMPLE, AZTEC_TEMPLE_CHEST, world, height, random, true, false);
+
+            wasPlaced = true;
+        }
+        if (Revival.CONFIG_OPTIONS.generateAcademy && dimension.location().equals(OVERWORLD) && random.nextInt(Math.max(Revival.CONFIG_OPTIONS.generateAcademyRarity, 1)) == 0 && provider.hasSkyLight() && !provider.ultraWarm() && biome.is(Tags.Biomes.IS_SANDY) && biome.is(ConventionalBiomeTags.IS_DRY) && biome.is(ConventionalBiomeTags.IS_HOT_OVERWORLD) && StructureUtils.canGenOnBlock(world, height)) {
+            StructureUtils.generateStructureAtWithRandomRotationWithLoot(EGYPTIAN_ACADEMY, EGYPTIAN_ACADEMY_CHEST, world, height.below(), random, true, false);
+
+            wasPlaced = true;
+        }
+        if (world.getChunk(chunkX, chunkZ) == world.getChunk(WorldGenAnuCastle.ANU_CASTLE_POS) && dimension.equals(FADimension.DARKNESS_LAIR)) {
+            int counter = 0;
+            counter++;
+            if (counter == 1) {
+                StructureUtils.generateStructureAtWithRotationWithLoot(FAWorldGenerator.ANU_CASTLE, FAWorldGenerator.ANU_CASTLE_CHEST, world, new BlockPos(-140, 63, -140), random, Rotation.NONE, false, false);
+                int structurebase = 140;
+                int base = 14;
+                for (int y = 50; y < 63; y++) {
+                    base--;
+                    for (int baseX = -70 - base; baseX < structurebase - 70 + base; baseX++) {
+                        for (int baseZ = -70 - base; baseZ < structurebase - 70 + base; baseZ++) {
+                            world.setBlockAndUpdate(new BlockPos(baseX, y, baseZ), Blocks.NETHERRACK.defaultBlockState());
+                        }
+                    }
+                }
+                world.setBlockAndUpdate(new BlockPos(0, 73, 0), FABlockRegistry.SARCOPHAGUS.defaultBlockState());
+
+                wasPlaced = true;
+            }
+        }
+        if (world.getChunk(chunkX, chunkZ) == world.getChunk(TREASURE_ROOM_POS) && dimension.equals(FADimension.TREASURE)) {
+            int counter = 0;
+            counter++;
+            if (counter == 1) {
+                StructureUtils.generateStructureAt(TREASURE_ROOM, world, TREASURE_ROOM_POS, false);
+
+                wasPlaced = true;
+            }
+        }
+
+        if (Revival.CONFIG_OPTIONS.spawnNautilus && biome.is(BiomeTags.IS_OCEAN) && random.nextInt(Math.max(Revival.CONFIG_OPTIONS.nautilusSpawnRate, 1)) == 0) {
+            for (int i = 0; i < 1 + random.nextInt(3); i++) {
+                int ex = chunkX * 16 + random.nextInt(16);
+                int zee = chunkZ * 16 + random.nextInt(16);
+                int why = 30 + random.nextInt(Math.max(world.getSeaLevel() - 30, 1));
+                if (world.getBlockState(new BlockPos(ex, why, zee)).getFluidState().is(FluidTags.WATER)) {
+                    EntityNautilus fish = new EntityNautilus(world);
+                    fish.absMoveTo(ex + 0.5F, why + 0.5F, zee + 0.5F);
+                    world.addFreshEntity(fish);
+
+                    wasPlaced = true;
+                }
+            }
+        }
+        if (Revival.CONFIG_OPTIONS.spawnCoelacanth && biome.is(BiomeTags.IS_OCEAN) && random.nextInt(Math.max(Revival.CONFIG_OPTIONS.coelacanthSpawnRate, 1)) == 0) {
+            for (int i = 0; i < 1 + random.nextInt(3); i++) {
+                int ex = chunkX * 16 + random.nextInt(16);
+                int zee = chunkZ * 16 + random.nextInt(16);
+                int why = 10 + random.nextInt(25);
+                if (world.getBlockState(new BlockPos(ex, why, zee)).getFluidState().is(FluidTags.WATER)) {
+                    EntityCoelacanth fish = new EntityCoelacanth(world);
+                    fish.absMoveTo(ex + 0.5F, why + 0.5F, zee + 0.5F);
+                    world.addFreshEntity(fish);
+
+                    wasPlaced = true;
+                }
+            }
+        }
+        if (Revival.CONFIG_OPTIONS.spawnAlligatorGar && biome.is(ConventionalBiomeTags.IS_SWAMP) && random.nextInt(Math.max(Revival.CONFIG_OPTIONS.alligatorGarSpawnRate, 1)) == 0) {
+            for (int i = 0; i < 1 + random.nextInt(3); i++) {
+                int ex = chunkX * 16 + random.nextInt(16);
+                int zee = chunkZ * 16 + random.nextInt(16);
+                int why = 40 + random.nextInt(Math.max(world.getSeaLevel() - 40, 1));
+                if (world.getBlockState(new BlockPos(ex, why, zee)).getFluidState().is(FluidTags.WATER)) {
+                    EntityAlligatorGar fish = new EntityAlligatorGar(world);
+                    fish.absMoveTo(ex + 0.5F, why + 0.5F, zee + 0.5F);
+                    world.addFreshEntity(fish);
+
+                    wasPlaced = true;
+                }
+            }
+        }
+        if (Revival.CONFIG_OPTIONS.spawnSturgeon && biome.is(BiomeTags.IS_RIVER) && random.nextInt(Math.max(Revival.CONFIG_OPTIONS.sturgeonSpawnRate, 1)) == 0) {
+            for (int i = 0; i < 1 + random.nextInt(3); i++) {
+                int ex = chunkX * 16 + random.nextInt(16);
+                int zee = chunkZ * 16 + random.nextInt(16);
+                int why = 40 + random.nextInt(Math.max(world.getSeaLevel() - 40, 1));
+                if (world.getBlockState(new BlockPos(ex, why, zee)).getFluidState().is(FluidTags.WATER)) {
+                    EntitySturgeon fish = new EntitySturgeon(world);
+                    fish.absMoveTo(ex + 0.5F, why + 0.5F, zee + 0.5F);
+                    world.addFreshEntity(fish);
+
+                    wasPlaced = true;
+                }
+            }
+        }
+
+        return wasPlaced;
+    }
+}

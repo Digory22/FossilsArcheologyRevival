@@ -1,20 +1,30 @@
 package fossilsarcheology.server.block.entity;
 
 import fossilsarcheology.server.entity.monster.EntityAnu;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.NetworkManager;
-import net.minecraft.network.play.server.SPacketUpdateTileEntity;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ITickable;
-import net.minecraft.util.SoundCategory;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.state.BlockState;
 
-public class TileEntitySarcophagus extends TileEntity implements ITickable {
+public class TileEntitySarcophagus extends BlockEntity implements BlockEntityTicker<TileEntitySarcophagus> {
     public int chestState = 0;
     public int chestLidCounter;
 
+    public TileEntitySarcophagus(BlockPos pos, BlockState blockState) {
+        super(FABlockEntityRegistry.getBlockEntitiesByClass(TileEntitySarcophagus.class).get(0), pos, blockState);
+    }
+
     @Override
-    public void update() {
+    public void tick(Level world, BlockPos pos, BlockState state, TileEntitySarcophagus blockEntity) {
         if (this.chestState != 3) {
             if (chestLidCounter != 0 && chestLidCounter < 91) {
                 chestLidCounter++;
@@ -22,13 +32,13 @@ public class TileEntitySarcophagus extends TileEntity implements ITickable {
             if (chestLidCounter == 91) {
                 chestState = 3;
                 EntityAnu newMob = new EntityAnu(world);
-                if (!world.isRemote) {
-                    newMob.setLocationAndAngles(this.pos.getX() + 0.5, this.pos.getY(), this.pos.getZ() + 0.5, 0, 0);
+                if (!world.isClientSide) {
+                    newMob.absMoveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
 
-                    world.spawnEntity(newMob);
+                    world.addFreshEntity(newMob);
                 }
                 newMob.initializeMob();
-                world.playSound(null, this.pos.getX(), (double) this.pos.getY() + 0.5D, this.pos.getZ(), SoundEvents.BLOCK_CHEST_CLOSE, SoundCategory.BLOCKS, 0.5F, world.rand.nextFloat() * 0.1F + 0.9F);
+                world.playSound(null, pos.getX(), (double) pos.getY() + 0.5D, pos.getZ(), SoundEvents.CHEST_CLOSE, SoundSource.BLOCKS, 0.5F, world.random.nextFloat() * 0.1F + 0.9F);
             }
         } else {
             if (chestLidCounter != 0 && chestLidCounter > 0) {
@@ -41,20 +51,14 @@ public class TileEntitySarcophagus extends TileEntity implements ITickable {
     }
 
     @Override
-    public SPacketUpdateTileEntity getUpdatePacket() {
-        NBTTagCompound tag = new NBTTagCompound();
-        this.writeToNBT(tag);
-        return new SPacketUpdateTileEntity(pos, 0, tag);
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
-    public NBTTagCompound getUpdateTag() {
-        return this.writeToNBT(new NBTTagCompound());
-    }
-
-
-    @Override
-    public void onDataPacket(NetworkManager netManager, net.minecraft.network.play.server.SPacketUpdateTileEntity packet) {
-        readFromNBT(packet.getNbtCompound());
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        var tag = new CompoundTag();
+        this.saveAdditional(new CompoundTag(), registries);
+        return tag;
     }
 }

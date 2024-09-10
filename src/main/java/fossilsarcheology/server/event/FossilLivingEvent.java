@@ -1,261 +1,232 @@
 package fossilsarcheology.server.event;
 
 
-import com.google.common.base.Predicate;
+import dev.architectury.event.EventResult;
+import dev.architectury.event.events.common.EntityEvent;
+import dev.architectury.event.events.common.InteractionEvent;
 import fossilsarcheology.Revival;
-import fossilsarcheology.server.ServerProxy;
+import fossilsarcheology.mixin.MobAccessor;
 import fossilsarcheology.server.block.FABlockRegistry;
-import fossilsarcheology.server.block.FossilBlock;
 import fossilsarcheology.server.entity.ai.AnimalAIFearDinosaur;
-import fossilsarcheology.server.entity.prehistoric.*;
+import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
+import fossilsarcheology.server.entity.prehistoric.EntityQuagga;
+import fossilsarcheology.server.entity.prehistoric.IScaryDinosaur;
+import fossilsarcheology.server.entity.prehistoric.PrehistoricEntityType;
 import fossilsarcheology.server.entity.utility.FossilsMammalProperties;
 import fossilsarcheology.server.entity.utility.FossilsPlayerProperties;
+import fossilsarcheology.server.fabric.EntityProperties;
+import fossilsarcheology.server.fabric.event.LivingTickEvent;
 import fossilsarcheology.server.item.FAItemRegistry;
-import fossilsarcheology.server.item.enchantment.FAEnchantmentRegistry;
-import fossilsarcheology.server.world.FAVolcanoBiome;
-import fossilsarcheology.server.world.FAWorldRegistry;
-import net.ilexiconn.llibrary.server.entity.EntityPropertiesHandler;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityCreature;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.item.EntityItem;
-import net.minecraft.entity.monster.EntityPolarBear;
-import net.minecraft.entity.passive.*;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumParticleTypes;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextComponentTranslation;
-import net.minecraftforge.event.entity.EntityJoinWorldEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.event.terraingen.PopulateChunkEvent;
-import net.minecraftforge.event.world.BlockEvent;
-import net.minecraftforge.fml.common.FMLCommonHandler;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.horse.*;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
-import javax.annotation.Nullable;
-import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 public class FossilLivingEvent {
 
     public static final UUID ALEX_UUID = UUID.fromString("71363abe-fd03-49c9-940d-aae8b8209b7c");
-    private static final Predicate ANIMAL_FEAR_DINOSAUR = new Predicate<EntityLivingBase>() {
-        public boolean apply(@Nullable EntityLivingBase entity) {
-            return entity != null && entity instanceof IScaryDinosaur;
-        }
-    };
+    private static final Predicate<LivingEntity> ANIMAL_FEAR_DINOSAUR = entity -> entity != null && entity instanceof IScaryDinosaur;
 
-    @SubscribeEvent
-    public void onBreakBlock(BlockEvent.BreakEvent event) {
-        FossilsPlayerProperties properties = EntityPropertiesHandler.INSTANCE.getProperties(event.getPlayer(), FossilsPlayerProperties.class);
-        if (event.getWorld().provider.getDimension() == Revival.CONFIG_OPTIONS.dimensionIDDarknessLair && !isBreakableInAnuLair(event.getState()) && event.getState().getBlock() != Blocks.OBSIDIAN && event.getState().getBlock() != FABlockRegistry.FAKE_OBSIDIAN && (properties != null && !properties.killedAnu)) {
-            event.getPlayer().sendStatusMessage(new TextComponentTranslation("anu.breakblock"), true);
-            event.setCanceled(true);
-        }
-        if (properties != null && properties.killedBiofossilCooldown > 0) {
-            event.setCanceled(true);
-        }
-    }
-
-    @SubscribeEvent
-    public void onGatherBlockDrops(BlockEvent.HarvestDropsEvent event) {
-        if (event.getState().getBlock() == FABlockRegistry.FOSSIL && event.getHarvester() != null && event.getHarvester().getHeldItemMainhand() != null) {
-            ItemStack pickaxe = event.getHarvester().getHeldItemMainhand();
-            int arch_level = EnchantmentHelper.getEnchantmentLevel(FAEnchantmentRegistry.ENCHANTMENT_ARCHEOLOGY, pickaxe);
-            int paleo_level = EnchantmentHelper.getEnchantmentLevel(FAEnchantmentRegistry.ENCHANTMENT_PALEONTOLOGY, pickaxe);
-            if (arch_level != 0 || paleo_level != 0) {
-                event.getDrops().clear();
-                ItemStack newDrop = FossilBlock.getItemDroppedWithEnchants(event.getState(), new Random(), 1 + paleo_level, 1 + arch_level).copy();
-                event.getDrops().add(newDrop);
+    public FossilLivingEvent() {
+        PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) -> {
+            FossilsPlayerProperties properties = EntityProperties.getProperties(player, FossilsPlayerProperties.class);
+            if (world.dimension() == Revival.CONFIG_OPTIONS.dimensionIDDarknessLair && !isBreakableInAnuLair(state) && state.getBlock() != Blocks.OBSIDIAN && state.getBlock() != FABlockRegistry.FAKE_OBSIDIAN && (properties != null && !properties.killedAnu)) {
+                player.displayClientMessage(Component.translatable("anu.breakblock"), true);
+                return false;
             }
-        }
-    }
 
-    private boolean isBreakableInAnuLair(IBlockState state) {
-        return state.getBlock().getTranslationKey().toLowerCase().contains("grave");
-    }
-
-    @SubscribeEvent
-    public void onEntityJoinWorld(EntityJoinWorldEvent event) {
-        if (event.getEntity() != null && isLivestock(event.getEntity()) && event.getEntity() instanceof EntityCreature && Revival.CONFIG_OPTIONS.animalsFearDinosaurs) {
-            EntityCreature animal = (EntityCreature) event.getEntity();
-            animal.tasks.addTask(1, new AnimalAIFearDinosaur(animal, EntityLivingBase.class, ANIMAL_FEAR_DINOSAUR, 12.0F, 1.2D, 1.5D));
-        }
-    }
-
-    private boolean isLivestock(Entity entity) {
-        String className = "";
-        try {
-            className = entity.getClass().getSimpleName();
-        } catch (Exception e) {
-            System.out.println(e);
-        }
-        return !className.isEmpty() && (entity instanceof EntityCow || entity instanceof EntitySheep || entity instanceof EntityPig || entity instanceof EntityChicken
-                || entity instanceof EntityRabbit || entity instanceof AbstractHorse
-                || className.contains("Cow") || className.contains("Sheep") || className.contains("Pig") || className.contains("Chicken")
-                || className.contains("Rabbit") || className.contains("Peacock") || className.contains("Goat") || className.contains("Ferret")
-                || className.contains("Hedgehog") || className.contains("Peahen") || className.contains("Peafowl") || className.contains("Sow")
-                || className.contains("Hog") || className.contains("Hog"));
-    }
-
-    @SubscribeEvent
-    public void entityInteractEvent(PlayerInteractEvent.EntityInteractSpecific event) {
-        if (event.getItemStack().getItem() == FAItemRegistry.DINOPEDIA && event.getTarget() instanceof EntityAnimal) {
-            FossilsMammalProperties properties = EntityPropertiesHandler.INSTANCE.getProperties(event.getTarget(), FossilsMammalProperties.class);
-            if (properties != null && properties.isPregnant()) {
-                Revival.PEDIA_OBJECT = event.getTarget();
-                Revival.PROXY.openPedia();
+            if (properties != null && properties.killedBiofossilCooldown > 0) {
+                return false;
             }
-        }
+
+            return true;
+        });
+
+        ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+            if (entity instanceof Animal animal && Revival.CONFIG_OPTIONS.animalsFearDinosaurs) {
+                ((MobAccessor) animal).getGoalSelector().addGoal(1, new AnimalAIFearDinosaur(animal, LivingEntity.class, 12.0f, 1.2d, 1.5d, ANIMAL_FEAR_DINOSAUR));
+            }
+        });
+
+        InteractionEvent.INTERACT_ENTITY.register((player, entity, hand) -> {
+            var stack = player.getItemInHand(hand);
+
+            if (stack.is(FAItemRegistry.DINOPEDIA) && entity instanceof Animal animal) {
+                FossilsMammalProperties properties = EntityProperties.getProperties(animal, FossilsMammalProperties.class);
+                if (properties != null && properties.isPregnant()) {
+                    Revival.PEDIA_OBJECT = entity;
+                    Revival.PROXY.openPedia();
+                }
+            }
+
+            return EventResult.pass();
+        });
+
+        LivingTickEvent.EVENT.register(entity -> onMob(entity));
+
+        EntityEvent.LIVING_DEATH.register((entity, source) -> {
+            onEntityDie(entity);
+
+            return EventResult.pass();
+        });
     }
 
-    @SubscribeEvent
-    public void onEntityLiving(LivingEvent.LivingUpdateEvent event) {
-        if (event.getEntityLiving() instanceof EntityPlayer) {
+    private boolean isBreakableInAnuLair(BlockState state) {
+        return state.getBlock().getDescriptionId().toLowerCase().contains("grave");
+    }
+
+    public void onMob(LivingEntity entity) {
+        if (entity instanceof Player player) {
             try {
-                FossilsPlayerProperties properties = EntityPropertiesHandler.INSTANCE.getProperties(event.getEntityLiving(), FossilsPlayerProperties.class);
+                FossilsPlayerProperties properties = EntityProperties.getProperties(player, FossilsPlayerProperties.class);
                 if (properties != null && properties.killedBiofossilCooldown > 0) {
                     properties.killedBiofossilCooldown--;
                 }
             } catch (Exception e) {
-                Revival.LOGGER.warn("could not instantiate fossils player properties for " + event.getEntityLiving().getName());
+                Revival.LOGGER.warn("could not instantiate fossils player properties for " + entity.getName());
             }
         }
-        if (!event.getEntityLiving().isChild()) {
+        if (!entity.isBaby() && entity instanceof Animal animal) {
             try {
-                FossilsMammalProperties properties = EntityPropertiesHandler.INSTANCE.getProperties(event.getEntityLiving(), FossilsMammalProperties.class);
+                FossilsMammalProperties properties = EntityProperties.getProperties(animal, FossilsMammalProperties.class);
                 if (properties != null && properties.embryo != null) {
                     ++properties.embryoProgress;
                     if (properties.embryoProgress >= Revival.CONFIG_OPTIONS.pregnancyTime) {
-                        growEntity(properties.embryo, event);
+                        growEntity(properties.embryo, entity);
                         properties.embryoProgress = 0;
                         properties.embryo = null;
                     }
                 }
             } catch (Exception e) {
-                Revival.LOGGER.warn("could not instantiate fossils entity properties for " + event.getEntityLiving().getName());
+                Revival.LOGGER.warn("could not instantiate fossils entity properties for " + entity.getName());
             }
         }
     }
 
-    public void growEntity(PrehistoricEntityType embryo, LivingEvent.LivingUpdateEvent event) {
+    public void growEntity(PrehistoricEntityType embryo, LivingEntity entity) {
         float rnd = new Random().nextInt(100);
         Entity birthEntity;
-        EntityLivingBase entity = event.getEntityLiving();
-        birthEntity = embryo.invokeClass(entity.world);
+        birthEntity = embryo.invokeClass(entity.level());
         if (embryo == PrehistoricEntityType.DONKEY) {
-            if (entity instanceof EntityDonkey) {
+            if (entity instanceof Donkey) {
                 if (rnd < 5) {
-                    birthEntity = new EntityDonkey(entity.world);
-                    if (((AbstractHorse) entity).getOwnerUniqueId() != null) {
-                        ((EntityDonkey) birthEntity).setOwnerUniqueId(((AbstractHorse) entity).getOwnerUniqueId());
-                        ((EntityDonkey) birthEntity).setHorseTamed(true);
+                    birthEntity = EntityType.DONKEY.create(entity.level());
+                    if (((AbstractHorse) entity).getOwnerUUID() != null) {
+                        ((Donkey) birthEntity).setOwnerUUID(((AbstractHorse) entity).getOwnerUUID());
+                        ((Donkey) birthEntity).setTamed(true);
                     }
                 } else if (rnd < 10) {
-                    birthEntity = new EntityDonkey(entity.world);
-                    if (((AbstractHorse) entity).getOwnerUniqueId() != null) {
-                        ((EntityDonkey) birthEntity).setOwnerUniqueId(((AbstractHorse) entity).getOwnerUniqueId());
-                        ((EntityDonkey) birthEntity).setHorseTamed(true);
+                    birthEntity = EntityType.DONKEY.create(entity.level());
+                    if (((AbstractHorse) entity).getOwnerUUID() != null) {
+                        ((Donkey) birthEntity).setOwnerUUID(((AbstractHorse) entity).getOwnerUUID());
+                        ((Donkey) birthEntity).setTamed(true);
                     }
                 } else {
-                    birthEntity = ((EntityDonkey) entity).createChild(new EntityDonkey(entity.world));
+                    birthEntity = ((Donkey) entity).getBreedOffspring((ServerLevel) entity.level(), EntityType.DONKEY.create(entity.level()));
                 }
             } else {
-                EntityDonkey entityHorse = new EntityDonkey(entity.world);
-                birthEntity = entityHorse.createChild(new EntityDonkey(entity.world));
+                Donkey entityHorse = EntityType.DONKEY.create(entity.level());
+                birthEntity = entityHorse.getBreedOffspring((ServerLevel) entity.level(), EntityType.DONKEY.create(entity.level()));
             }
         }
         if (embryo == PrehistoricEntityType.HORSE) {
-            if (entity instanceof EntityHorse) {
+            if (entity instanceof Horse) {
                 if (rnd < 5) {
-                    birthEntity = new EntityHorse(entity.world);
-                    ((EntityHorse) birthEntity).setHorseVariant(3);
-                    if (((AbstractHorse) entity).getOwnerUniqueId() != null) {
-                        ((EntityHorse) birthEntity).setOwnerUniqueId(((AbstractHorse) entity).getOwnerUniqueId());
-                        ((EntityHorse) birthEntity).setHorseTamed(true);
+                    birthEntity = EntityType.HORSE.create(entity.level());
+                    ((Horse) birthEntity).setVariant(Variant.byId(3));
+                    if (((AbstractHorse) entity).getOwnerUUID() != null) {
+                        ((Horse) birthEntity).setOwnerUUID(((AbstractHorse) entity).getOwnerUUID());
+                        ((Horse) birthEntity).setTamed(true);
                     }
                 } else if (rnd < 10) {
-                    birthEntity = new EntityHorse(entity.world);
-                    ((EntityHorse) birthEntity).setHorseVariant(4);
-                    if (((AbstractHorse) entity).getOwnerUniqueId() != null) {
-                        ((EntityHorse) birthEntity).setOwnerUniqueId(((AbstractHorse) entity).getOwnerUniqueId());
-                        ((EntityHorse) birthEntity).setHorseTamed(true);
+                    birthEntity = EntityType.HORSE.create(entity.level());
+                    ((Horse) birthEntity).setVariant(Variant.byId(4));
+                    if (((AbstractHorse) entity).getOwnerUUID() != null) {
+                        ((Horse) birthEntity).setOwnerUUID(((AbstractHorse) entity).getOwnerUUID());
+                        ((Horse) birthEntity).setTamed(true);
                     }
                 } else {
-                    birthEntity = ((EntityHorse) entity).createChild(new EntityHorse(entity.world));
+                    birthEntity = ((Horse) entity).getBreedOffspring((ServerLevel) entity.level(), EntityType.HORSE.create(entity.level()));
                 }
             } else {
-                EntityHorse entityHorse = new EntityHorse(entity.world);
-                birthEntity = entityHorse.createChild(new EntityHorse(entity.world));
+                Horse entityHorse = EntityType.HORSE.create(entity.level());
+                birthEntity = entityHorse.getBreedOffspring((ServerLevel) entity.level(), EntityType.HORSE.create(entity.level()));
             }
         }
         if (embryo == PrehistoricEntityType.LLAMA) {
-            if (entity instanceof EntityLlama) {
+            if (entity instanceof Llama) {
                 if (rnd < 5) {
-                    birthEntity = new EntityLlama(entity.world);
-                    if (((AbstractHorse) entity).getOwnerUniqueId() != null) {
-                        ((EntityLlama) birthEntity).setOwnerUniqueId(((AbstractHorse) entity).getOwnerUniqueId());
-                        ((EntityLlama) birthEntity).setHorseTamed(true);
+                    birthEntity = EntityType.LLAMA.create(entity.level());
+                    if (((AbstractHorse) entity).getOwnerUUID() != null) {
+                        ((Llama) birthEntity).setOwnerUUID(((AbstractHorse) entity).getOwnerUUID());
+                        ((Llama) birthEntity).setTamed(true);
                     }
                 } else if (rnd < 10) {
-                    birthEntity = new EntityLlama(entity.world);
-                    if (((AbstractHorse) entity).getOwnerUniqueId() != null) {
-                        ((EntityLlama) birthEntity).setOwnerUniqueId(((AbstractHorse) entity).getOwnerUniqueId());
-                        ((EntityLlama) birthEntity).setHorseTamed(true);
+                    birthEntity = EntityType.LLAMA.create(entity.level());
+                    if (((AbstractHorse) entity).getOwnerUUID() != null) {
+                        ((Llama) birthEntity).setOwnerUUID(((AbstractHorse) entity).getOwnerUUID());
+                        ((Llama) birthEntity).setTamed(true);
                     }
                 } else {
-                    birthEntity = ((EntityLlama) entity).createChild(new EntityLlama(entity.world));
+                    birthEntity = ((Llama) entity).getBreedOffspring((ServerLevel) entity.level(), EntityType.LLAMA.create(entity.level()));
                 }
             } else {
-                EntityLlama entityHorse = new EntityLlama(entity.world);
-                entityHorse.setVariant(entityHorse.getRNG().nextInt(4));
+                Llama entityHorse = EntityType.LLAMA.create(entity.level());
+                entityHorse.setVariant(Llama.Variant.byId(entityHorse.getRandom().nextInt(4)));
                 birthEntity = entityHorse;
             }
         }
         if (birthEntity instanceof EntityPrehistoric) {
-            if (entity.world.getClosestPlayerToEntity(entity, 15) != null) {
-                ((EntityPrehistoric) birthEntity).setTamed(true);
-                ((EntityPrehistoric) birthEntity).setOwnerId(entity.world.getClosestPlayerToEntity(entity, 15).getUniqueID());
+            if (entity.level().getNearestPlayer(entity, 15) != null) {
+                ((EntityPrehistoric) birthEntity).setTame(true, true);
+                ((EntityPrehistoric) birthEntity).setOwnerUUID(entity.level().getNearestPlayer(entity, 15).getUUID());
             }
         }
         if (birthEntity instanceof EntityQuagga) {
-            int d0 = (int) (entity.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).getBaseValue() + ((EntityQuagga) birthEntity).getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).getBaseValue() + (int) ((EntityQuagga) birthEntity).getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getBaseValue());
-            ((EntityQuagga) birthEntity).getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(d0 / 3.0D);
-            double d2 = entity.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getBaseValue() + ((EntityQuagga) birthEntity).getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getBaseValue() + ((EntityQuagga) birthEntity).getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getBaseValue();
-            ((EntityQuagga) birthEntity).getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(d2 / 3.0D);
+            int d0 = (int) (entity.getAttribute(Attributes.MAX_HEALTH).getBaseValue() + ((EntityQuagga) birthEntity).getAttribute(Attributes.MAX_HEALTH).getBaseValue() + (int) ((EntityQuagga) birthEntity).getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue());
+            ((EntityQuagga) birthEntity).getAttribute(Attributes.MAX_HEALTH).setBaseValue(d0 / 3.0D);
+            double d2 = entity.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue() + ((EntityQuagga) birthEntity).getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue() + ((EntityQuagga) birthEntity).getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue();
+            ((EntityQuagga) birthEntity).getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(d2 / 3.0D);
         }
         if (birthEntity instanceof EntityPrehistoric) {
             ((EntityPrehistoric) birthEntity).setGender(new Random().nextInt(2));
             ((EntityPrehistoric) birthEntity).setAgeinTicks(0);
             ((EntityPrehistoric) birthEntity).setAgeInDays(0);
-        } else if (birthEntity instanceof EntityAnimal) {
-            ((EntityAnimal) birthEntity).setGrowingAge(-24000);
+        } else if (birthEntity instanceof Animal) {
+            ((Animal) birthEntity).setAge(-24000);
         }
-        birthEntity.setLocationAndAngles(entity.posX, entity.posY, entity.posZ, entity.rotationYaw, entity.rotationPitch);
+        birthEntity.absMoveTo(entity.xo, entity.yo, entity.zo, entity.getYRot(), entity.getXRot());
         for (int var3 = 0; var3 < 7; ++var3) {
-            double var4 = event.getEntityLiving().getRNG().nextGaussian() * 0.02D;
-            double var6 = event.getEntityLiving().getRNG().nextGaussian() * 0.02D;
-            double var8 = event.getEntityLiving().getRNG().nextGaussian() * 0.02D;
-            entity.world.spawnParticle(EnumParticleTypes.HEART, entity.posX + (double) (event.getEntityLiving().getRNG().nextFloat() * entity.width * 2.0F) - (double) entity.width, entity.posY + 0.5D + (double) (event.getEntityLiving().getRNG().nextFloat() * entity.height), entity.posZ + (double) (event.getEntityLiving().getRNG().nextFloat() * entity.width * 2.0F) - (double) entity.width, var4, var6, var8);
+            double var4 = entity.getRandom().nextGaussian() * 0.02D;
+            double var6 = entity.getRandom().nextGaussian() * 0.02D;
+            double var8 = entity.getRandom().nextGaussian() * 0.02D;
+            entity.level().addParticle(ParticleTypes.HEART, entity.xo + (double) (entity.getRandom().nextFloat() * entity.getBbWidth() * 2.0F) - (double) entity.getBbWidth(), entity.yo + 0.5D + (double) (entity.getRandom().nextFloat() * entity.getBbHeight()), entity.zo + (double) (entity.getRandom().nextFloat() * entity.getBbWidth() * 2.0F) - (double) entity.getBbWidth(), var4, var6, var8);
         }
-        if (!entity.world.isRemote) {
-            entity.world.spawnEntity(birthEntity);
+        if (!entity.level().isClientSide) {
+            entity.level().addFreshEntity(birthEntity);
         }
     }
 
-    @SubscribeEvent
-    public void onEntityDie(LivingDeathEvent event) {
-        if (event.getEntityLiving().getUniqueID().equals(ALEX_UUID)) {
-            event.getEntityLiving().entityDropItem(new ItemStack(FAItemRegistry.PINKERTON), 1);
+    public void onEntityDie(LivingEntity entity) {
+        if (entity.getUUID().equals(ALEX_UUID)) {
+            var itemEntity = new ItemEntity(entity.level(), entity.getX(), entity.getY(), entity.getZ(), new ItemStack(FAItemRegistry.PINKERTON));
+            entity.level().addFreshEntity(itemEntity);
         }
     }
 

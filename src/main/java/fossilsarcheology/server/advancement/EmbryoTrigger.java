@@ -5,25 +5,26 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
-import net.minecraft.advancements.ICriterionTrigger;
-import net.minecraft.advancements.PlayerAdvancements;
-import net.minecraft.advancements.critereon.AbstractCriterionInstance;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.util.ResourceLocation;
+import com.mojang.serialization.Codec;
+import fossilsarcheology.server.fabric.advancements.AbstractCriterionInstance;
+import net.minecraft.advancements.CriterionTrigger;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.PlayerAdvancements;
+import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public class EmbryoTrigger implements ICriterionTrigger<EmbryoTrigger.Instance> {
-    private static final ResourceLocation ID = new ResourceLocation("fossil:embryo");
+public class EmbryoTrigger implements CriterionTrigger<EmbryoTrigger.Instance> {
+    private static final ResourceLocation ID = ResourceLocation.parse("fossil:embryo");
     private final Map<PlayerAdvancements, EmbryoTrigger.Listeners> listeners = Maps.newHashMap();
 
     public ResourceLocation getId() {
         return ID;
     }
 
-    public void addListener(PlayerAdvancements playerAdvancementsIn, Listener<EmbryoTrigger.Instance> listener) {
+    public void addPlayerListener(PlayerAdvancements playerAdvancementsIn, Listener<EmbryoTrigger.Instance> listener) {
         EmbryoTrigger.Listeners dNATrigger$listeners = this.listeners.get(playerAdvancementsIn);
 
         if (dNATrigger$listeners == null) {
@@ -34,7 +35,7 @@ public class EmbryoTrigger implements ICriterionTrigger<EmbryoTrigger.Instance> 
         dNATrigger$listeners.add(listener);
     }
 
-    public void removeListener(PlayerAdvancements playerAdvancementsIn, Listener<EmbryoTrigger.Instance> listener) {
+    public void removePlayerListener(PlayerAdvancements playerAdvancementsIn, Listener<EmbryoTrigger.Instance> listener) {
         EmbryoTrigger.Listeners dNATrigger$listeners = this.listeners.get(playerAdvancementsIn);
 
         if (dNATrigger$listeners != null) {
@@ -46,7 +47,7 @@ public class EmbryoTrigger implements ICriterionTrigger<EmbryoTrigger.Instance> 
         }
     }
 
-    public void removeAllListeners(PlayerAdvancements playerAdvancementsIn) {
+    public void removePlayerListeners(PlayerAdvancements playerAdvancementsIn) {
         this.listeners.remove(playerAdvancementsIn);
     }
 
@@ -54,7 +55,12 @@ public class EmbryoTrigger implements ICriterionTrigger<EmbryoTrigger.Instance> 
         return new EmbryoTrigger.Instance();
     }
 
-    public void trigger(EntityPlayerMP player) {
+    @Override
+    public Codec<Instance> codec() {
+        return Codec.unit(Instance::new);
+    }
+
+    public void trigger(ServerPlayer player) {
         EmbryoTrigger.Listeners dNATrigger$listeners = this.listeners.get(player.getAdvancements());
         if (dNATrigger$listeners != null) {
             dNATrigger$listeners.trigger(player);
@@ -92,11 +98,11 @@ public class EmbryoTrigger implements ICriterionTrigger<EmbryoTrigger.Instance> 
             this.listeners.remove(listener);
         }
 
-        public void trigger(EntityPlayerMP player) {
+        public void trigger(ServerPlayer player) {
             List<Listener<EmbryoTrigger.Instance>> list = null;
 
             for (Listener<EmbryoTrigger.Instance> listener : this.listeners) {
-                if (listener.getCriterionInstance().test()) {
+                if (listener.trigger().test()) {
                     if (list == null) {
                         list = Lists.newArrayList();
                     }
@@ -107,7 +113,7 @@ public class EmbryoTrigger implements ICriterionTrigger<EmbryoTrigger.Instance> 
 
             if (list != null) {
                 for (Listener<EmbryoTrigger.Instance> listener1 : list) {
-                    listener1.grantCriterion(this.playerAdvancements);
+                    listener1.run(this.playerAdvancements);
                 }
             }
         }

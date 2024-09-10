@@ -1,15 +1,17 @@
 package fossilsarcheology.server.util;
 
 import com.google.common.collect.Maps;
+import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.entity.prehistoric.Diet;
-import net.minecraft.block.Block;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityList;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemBlock;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.oredict.OreDictionary;
+import fossilsarcheology.server.fabric.OreDictionary;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 
 import java.util.List;
 import java.util.Map;
@@ -31,17 +33,21 @@ public enum FoodMappings {
     private Map<Block, Integer> carnivoreEggBlockDiet;
     private Map<Block, Integer> insectivoreBlockDiet;
     private Map<Block, Integer> pisccarnivoreBlockDiet;
-    private Map<Class<? extends Entity>, Integer> carnivoreEntityDiet;
-    private Map<Class<? extends Entity>, Integer> herbivoreEntityDiet;
-    private Map<Class<? extends Entity>, Integer> omnivoreEntityDiet;
-    private Map<Class<? extends Entity>, Integer> piscivoreEntityDiet;
-    private Map<Class<? extends Entity>, Integer> carnivore_eggEntityDiet;
-    private Map<Class<? extends Entity>, Integer> insectivoreEntityDiet;
-    private Map<Class<? extends Entity>, Integer> pisccarnivoreEntityDiet;
+    private Map<EntityType<? extends Entity>, Integer> carnivoreEntityDiet;
+    private Map<EntityType<? extends Entity>, Integer> herbivoreEntityDiet;
+    private Map<EntityType<? extends Entity>, Integer> omnivoreEntityDiet;
+    private Map<EntityType<? extends Entity>, Integer> piscivoreEntityDiet;
+    private Map<EntityType<? extends Entity>, Integer> carnivore_eggEntityDiet;
+    private Map<EntityType<? extends Entity>, Integer> insectivoreEntityDiet;
+    private Map<EntityType<? extends Entity>, Integer> pisccarnivoreEntityDiet;
 
-    private static Class<? extends Entity> getClassFromName(String name) {
-        net.minecraftforge.fml.common.registry.EntityEntry entry = net.minecraftforge.fml.common.registry.ForgeRegistries.ENTITIES.getValue(new ResourceLocation(name));
-        return entry == null ? null : entry.getEntityClass();
+    private static EntityType<? extends Entity> getTypeFromName(String name) {
+        var id = ResourceLocation.parse(name);
+
+        if (!BuiltInRegistries.ENTITY_TYPE.containsKey(id))
+            return null;
+
+        return BuiltInRegistries.ENTITY_TYPE.get(id);
     }
 
     /**
@@ -123,8 +129,8 @@ public enum FoodMappings {
      * @param diet The specific diet to find the item from.
      */
     public int getItemFoodAmount(ItemStack item, Diet diet) {
-        if (item.getItem() instanceof ItemBlock) {
-            Block block = ((ItemBlock) item.getItem()).getBlock();
+        if (item.getItem() instanceof BlockItem) {
+            Block block = ((BlockItem) item.getItem()).getBlock();
             switch (diet) {
                 case CARNIVORE:
                     if (this.carnivoreBlockDiet != null) {
@@ -205,7 +211,7 @@ public enum FoodMappings {
                     if (this.carnivoreItemDiet != null) {
                         for (Map.Entry<ItemStack, Integer> entry : this.carnivoreItemDiet.entrySet()) {
                             ItemStack compareStack = entry.getKey();
-                            if (item.isItemEqual(compareStack)) {
+                            if (ItemStack.isSameItem(item, compareStack)) {
                                 return this.carnivoreItemDiet.get(compareStack);
                             }
                         }
@@ -215,7 +221,7 @@ public enum FoodMappings {
                     if (this.herbivoreItemDiet != null) {
                         for (Map.Entry<ItemStack, Integer> entry : this.herbivoreItemDiet.entrySet()) {
                             ItemStack compareStack = entry.getKey();
-                            if (item.isItemEqual(compareStack)) {
+                            if (ItemStack.isSameItem(item, compareStack)) {
                                 return this.herbivoreItemDiet.get(compareStack);
                             }
                         }
@@ -225,7 +231,7 @@ public enum FoodMappings {
                     if (this.omnivoreItemDiet != null) {
                         for (Map.Entry<ItemStack, Integer> entry : this.omnivoreItemDiet.entrySet()) {
                             ItemStack compareStack = entry.getKey();
-                            if (item.isItemEqual(compareStack)) {
+                            if (ItemStack.isSameItem(item, compareStack)) {
                                 return this.omnivoreItemDiet.get(compareStack);
                             }
                         }
@@ -235,7 +241,7 @@ public enum FoodMappings {
                     if (this.piscivoreItemDiet != null) {
                         for (Map.Entry<ItemStack, Integer> entry : this.piscivoreItemDiet.entrySet()) {
                             ItemStack compareStack = entry.getKey();
-                            if (item.isItemEqual(compareStack)) {
+                            if (ItemStack.isSameItem(item, compareStack)) {
                                 return this.piscivoreItemDiet.get(compareStack);
                             }
                         }
@@ -245,7 +251,7 @@ public enum FoodMappings {
                     if (this.carnivoreEggItemDiet != null) {
                         for (Map.Entry<ItemStack, Integer> entry : this.carnivoreEggItemDiet.entrySet()) {
                             ItemStack compareStack = entry.getKey();
-                            if (item.isItemEqual(compareStack)) {
+                            if (ItemStack.isSameItem(item, compareStack)) {
                                 return this.carnivoreEggItemDiet.get(compareStack);
                             }
                         }
@@ -255,7 +261,7 @@ public enum FoodMappings {
                     if (this.insectivoreItemDiet != null) {
                         for (Map.Entry<ItemStack, Integer> entry : this.insectivoreItemDiet.entrySet()) {
                             ItemStack compareStack = entry.getKey();
-                            if (item.isItemEqual(compareStack)) {
+                            if (ItemStack.isSameItem(item, compareStack)) {
                                 return this.insectivoreItemDiet.get(compareStack);
                             }
                         }
@@ -265,7 +271,7 @@ public enum FoodMappings {
                     if (this.pisccarnivoreItemDiet != null) {
                         for (Map.Entry<ItemStack, Integer> entry : this.pisccarnivoreItemDiet.entrySet()) {
                             ItemStack compareStack = entry.getKey();
-                            if (item.isItemEqual(compareStack)) {
+                            if (ItemStack.isSameItem(item, compareStack)) {
                                 return this.pisccarnivoreItemDiet.get(compareStack);
                             }
                         }
@@ -348,7 +354,7 @@ public enum FoodMappings {
                 break;
         }
         if (registerItem) {
-            this.addToItemMappings(new ItemStack(Item.getItemFromBlock(block)), food, diet);
+            this.addToItemMappings(new ItemStack(Item.byBlock(block)), food, diet);
         }
     }
 
@@ -402,13 +408,13 @@ public enum FoodMappings {
     }
 
     public void addToEntityMappings(String entityName, int food, Diet diet) {
-        Class<? extends Entity> entity = getClassFromName(entityName);
+        EntityType<? extends Entity> entity = getTypeFromName(entityName);
         if (entity != null) {
             addToEntityMappings(entity, food, diet);
         }
     }
 
-    public void addToEntityMappings(Class<? extends Entity> entity, int food, Diet diet) {
+    public void addToEntityMappings(EntityType<? extends Entity> entity, int food, Diet diet) {
         switch (diet) {
             case CARNIVORE:
                 if (this.carnivoreEntityDiet == null) {
@@ -579,14 +585,18 @@ public enum FoodMappings {
     /**
      * Adds a item, block, or entity class to all the carnivore mappings.
      *
-     * @param entity The entity class being registered.
+     * @param clazz The entity class being registered.
      * @param food   The amount of food points for the object.
      */
-    public void addMeat(Class<? extends Entity> entity, int food) {
-        this.addToEntityMappings(entity, food, Diet.CARNIVORE);
-        this.addToEntityMappings(entity, food, Diet.CARNIVORE_EGG);
-        this.addToEntityMappings(entity, food, Diet.OMNIVORE);
-        this.addToEntityMappings(entity, food, Diet.PISCCARNIVORE);
+    public void addMeat(Class<? extends Entity> clazz, int food) {
+        var entityTypes = FAEntityRegistry.getAllTypesFromClass(clazz);
+
+        for (EntityType<? extends Entity> entity : entityTypes) {
+            this.addToEntityMappings(entity, food, Diet.CARNIVORE);
+            this.addToEntityMappings(entity, food, Diet.CARNIVORE_EGG);
+            this.addToEntityMappings(entity, food, Diet.OMNIVORE);
+            this.addToEntityMappings(entity, food, Diet.PISCCARNIVORE);
+        }
     }
 
     /**
@@ -648,8 +658,12 @@ public enum FoodMappings {
      * @param food   The amount of food points for the object.
      */
     public void addPlant(Class<? extends Entity> entity, int food) {
-        this.addToEntityMappings(entity, food, Diet.HERBIVORE);
-        this.addToEntityMappings(entity, food, Diet.OMNIVORE);
+        var entityTypes = FAEntityRegistry.getAllTypesFromClass(entity);
+
+        for (EntityType<? extends Entity> type : entityTypes) {
+            this.addToEntityMappings(type, food, Diet.HERBIVORE);
+            this.addToEntityMappings(type, food, Diet.OMNIVORE);
+        }
     }
 
     /**
@@ -703,8 +717,12 @@ public enum FoodMappings {
      * @param food   The amount of food points for the object.
      */
     public void addFish(Class<? extends Entity> entity, int food) {
-        this.addToEntityMappings(entity, food, Diet.PISCCARNIVORE);
-        this.addToEntityMappings(entity, food, Diet.PISCIVORE);
+        var entityTypes = FAEntityRegistry.getAllTypesFromClass(entity);
+
+        for (EntityType<? extends Entity> type : entityTypes) {
+            this.addToEntityMappings(type, food, Diet.PISCCARNIVORE);
+            this.addToEntityMappings(type, food, Diet.PISCIVORE);
+        }
     }
 
     /**
@@ -758,8 +776,12 @@ public enum FoodMappings {
      * @param food   The amount of food points for the object.
      */
     public void addEgg(Class<? extends Entity> entity, int food) {
-        this.addToEntityMappings(entity, food, Diet.CARNIVORE_EGG);
-        this.addToEntityMappings(entity, food, Diet.OMNIVORE);
+        var entityTypes = FAEntityRegistry.getAllTypesFromClass(entity);
+
+        for (EntityType<? extends Entity> type : entityTypes) {
+            this.addToEntityMappings(type, food, Diet.CARNIVORE_EGG);
+            this.addToEntityMappings(type, food, Diet.OMNIVORE);
+        }
     }
 
     /**
@@ -813,7 +835,11 @@ public enum FoodMappings {
      * @param food   The amount of food points for the object.
      */
     public void addInsect(Class<? extends Entity> entity, int food) {
-        this.addToEntityMappings(entity, food, Diet.INSECTIVORE);
+        var entityTypes = FAEntityRegistry.getAllTypesFromClass(entity);
+
+        for (EntityType<? extends Entity> type : entityTypes) {
+            this.addToEntityMappings(type, food, Diet.INSECTIVORE);
+        }
     }
 
     /**
@@ -861,8 +887,8 @@ public enum FoodMappings {
         if (!stacks.isEmpty()) {
             for (ItemStack stack : stacks) {
                 if (!stack.isEmpty()) {
-                    if (stack.getItem() instanceof ItemBlock) {
-                        this.addToBlockMappings(((ItemBlock) stack.getItem()).getBlock(), food_value, diet, true);
+                    if (stack.getItem() instanceof BlockItem) {
+                        this.addToBlockMappings(((BlockItem) stack.getItem()).getBlock(), food_value, diet, true);
                     } else {
                         this.addToItemMappings(stack, food_value, diet);
                     }

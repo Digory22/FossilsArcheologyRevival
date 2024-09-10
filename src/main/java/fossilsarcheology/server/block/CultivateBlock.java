@@ -1,174 +1,209 @@
 package fossilsarcheology.server.block;
 
-import fossilsarcheology.Revival;
-import fossilsarcheology.server.ServerProxy;
-import fossilsarcheology.server.api.BlockEntity;
+import com.mojang.serialization.MapCodec;
 import fossilsarcheology.server.api.DefaultRenderedItem;
+import fossilsarcheology.server.api.RevivalBlockEntity;
 import fossilsarcheology.server.block.entity.TileEntityCultivate;
+import fossilsarcheology.server.container.CultivateContainer;
 import fossilsarcheology.server.entity.monster.EntityFailuresaurus;
+import fossilsarcheology.server.fabric.CustomRenderLayerBlock;
+import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.BlockContainer;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.EntityLiving;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.item.EntityItem;
-import net.minecraft.entity.monster.EntityCreeper;
-import net.minecraft.entity.monster.EntityPigZombie;
-import net.minecraft.entity.passive.EntityMooshroom;
-import net.minecraft.entity.passive.EntityZombieHorse;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
-import net.minecraft.init.Items;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.inventory.Container;
-import net.minecraft.inventory.IInventory;
-import net.minecraft.inventory.InventoryHelper;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.*;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RayTraceResult;
-import net.minecraft.util.text.TextComponentTranslation;
-import net.minecraft.world.DimensionType;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
-import net.minecraftforge.items.CapabilityItemHandler;
-import net.minecraftforge.items.IItemHandler;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Random;
 
-public class CultivateBlock extends BlockContainer implements DefaultRenderedItem, BlockEntity {
+public class CultivateBlock extends BaseEntityBlock implements DefaultRenderedItem, RevivalBlockEntity, CustomRenderLayerBlock {
 
     private static boolean keepInventory = false;
 
     public CultivateBlock(boolean isActive) {
-        super(Material.IRON);
-        this.setHardness(0.3F);
-        this.setSoundType(SoundType.GLASS);
+        super(Properties.ofFullCopy(Blocks.IRON_BLOCK)
+            .strength(0.3f)
+            .sound(SoundType.GLASS)
+            .lightLevel(state -> isActive ? 15 : 0)
+        );
         if (isActive) {
-            this.setLightLevel(0.9375F);
-            this.setTranslationKey("cultivate_active");
+            FAItemRegistry.setItemId(this, "cultivate_active");
         } else {
-            this.setTranslationKey("cultivate");
-            this.setCreativeTab(FATabRegistry.BLOCKS);
+            FAItemRegistry.setItemId(this, "cultivate");
+            FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
         }
     }
 
-    public static void setState(boolean isActive, World world, BlockPos pos) {
-        TileEntity tile = world.getTileEntity(pos);
+    public static void setState(boolean isActive, Level world, BlockPos pos) {
+        BlockEntity tile = world.getBlockEntity(pos);
         keepInventory = true;
         if (isActive) {
-            world.setBlockState(pos, FABlockRegistry.CULTIVATE_ACTIVEE.getDefaultState());
+            world.setBlockAndUpdate(pos, FABlockRegistry.CULTIVATE_ACTIVEE.defaultBlockState());
         } else {
-            world.setBlockState(pos, FABlockRegistry.CULTIVATE_IDLE.getDefaultState());
+            world.setBlockAndUpdate(pos, FABlockRegistry.CULTIVATE_IDLE.defaultBlockState());
         }
         keepInventory = false;
         if (tile != null) {
-            tile.validate();
-            world.setTileEntity(pos, tile);
+            tile.clearRemoved();
+            world.setBlockEntity(tile);
         }
     }
 
-    public void onBlockRemovalLost(World world, BlockPos pos, boolean isActive) {
+    public void onBlockRemovalLost(Level world, BlockPos pos, boolean isActive) {
         keepInventory = false;
 
-        List<EntityPlayer> nearby = world.getEntitiesWithinAABB(EntityPlayer.class, new AxisAlignedBB(pos.getX() - 50.0, pos.getY() - 50.0, pos.getZ() - 50.0, pos.getX() + 50.0, pos.getY() + 50.0, pos.getZ() + 50.0));
-        for (EntityPlayer player : nearby) {
-            player.sendStatusMessage(new TextComponentTranslation("cultivate.outBreak"), false);
+        List<Player> nearby = world.getEntitiesOfClass(Player.class, new AABB(pos.getX() - 50.0, pos.getY() - 50.0, pos.getZ() - 50.0, pos.getX() + 50.0, pos.getY() + 50.0, pos.getZ() + 50.0));
+        for (Player player : nearby) {
+            player.displayClientMessage(Component.translatable("cultivate.outBreak"), false);
         }
 
         this.returnIron(world, pos);
         this.dropInventory(world, pos);
 
-        if (!world.isRemote) {
+        if (!world.isClientSide) {
             if (isActive) {
-                TileEntityCultivate entity = (TileEntityCultivate) world.getTileEntity(pos);
+                TileEntityCultivate entity = (TileEntityCultivate) world.getBlockEntity(pos);
                 if (entity != null) {
                     world.destroyBlock(pos, false);
                     if (entity.isPlant) {
-                        world.playSound(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.BLOCKS, 1, 1, false);
-                        world.setBlockState(pos.up(), FABlockRegistry.MUTANT_FLOWER.getDefaultState().withProperty(TallFlowerBlock.HALF, TallFlowerBlock.EnumBlockHalf.LOWER));
-                        if (world.getBlockState(pos).getMaterial().isReplaceable()) {
-                            world.setBlockState(pos.up(2), FABlockRegistry.MUTANT_FLOWER.getDefaultState().withProperty(TallFlowerBlock.HALF, TallFlowerBlock.EnumBlockHalf.UPPER));
+                        world.playLocalSound(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1, 1, false);
+                        world.setBlockAndUpdate(pos.above(), FABlockRegistry.MUTANT_FLOWER.defaultBlockState().setValue(TallFlowerBlock.HALF, DoubleBlockHalf.LOWER));
+                        if (world.getBlockState(pos).canBeReplaced()) {
+                            world.setBlockAndUpdate(pos.above(2), FABlockRegistry.MUTANT_FLOWER.defaultBlockState().setValue(TallFlowerBlock.HALF, DoubleBlockHalf.UPPER));
                         }
                     } else {
-                        EntityLiving creature;
-                        world.playSound(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.BLOCKS, 1, 1, false);
-                        if(!world.provider.doesWaterVaporize()){
-                            world.setBlockState(pos, Blocks.WATER.getDefaultState());
-                            world.notifyBlockUpdate(pos, Blocks.WATER.getDefaultState(), Blocks.WATER.getDefaultState(), 3);
+                        Mob creature;
+                        world.playLocalSound(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1, 1, false);
+                        if(!world.dimensionType().ultraWarm()){
+                            world.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
+                            world.sendBlockUpdated(pos, Blocks.WATER.defaultBlockState(), Blocks.WATER.defaultBlockState(), 3);
                         }else{
-                            world.playSound(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.BLOCK_LAVA_EXTINGUISH, SoundCategory.BLOCKS, 1, 1, false);
+                            world.playLocalSound(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 1, 1, false);
                         }
-                        int rand = world.rand.nextInt(100);
+                        int rand = world.random.nextInt(100);
 
                         if (rand <= 5) {
-                            creature = new EntityCreeper(world);
+                            creature = EntityType.CREEPER.create(world);
                         } else if (rand < 10) {
-                            creature = new EntityPigZombie(world);
+                            creature = EntityType.ZOMBIFIED_PIGLIN.create(world);
                         } else if (rand > 10 && rand < 15) {
-                            creature = new EntityZombieHorse(world);
+                            creature = EntityType.ZOMBIE_HORSE.create(world);
                         } else if (rand > 15 && rand < 20) {
-                            creature = new EntityMooshroom(world);
+                            creature = EntityType.MOOSHROOM.create(world);
                         } else {
                             creature = new EntityFailuresaurus(world);
                             ((EntityFailuresaurus) creature).setSkin(new Random().nextInt(3));
                         }
 
-                        creature.setLocationAndAngles((double) pos.getX() + 0.5, (double) pos.getY() + 0.5, (double) pos.getZ() + 0.5, world.rand.nextFloat() * 360.0F, 0.0F);
-                        world.spawnEntity(creature);
+                        creature.absMoveTo((double) pos.getX() + 0.5, (double) pos.getY() + 0.5, (double) pos.getZ() + 0.5, world.random.nextFloat() * 360.0F, 0.0F);
+                        world.addFreshEntity(creature);
                     }
-                    world.removeTileEntity(pos);
+                    world.removeBlockEntity(pos);
                 }
             }
         }
     }
 
-    private void returnIron(World world, BlockPos pos) {
-        Random rand = new Random();
-        ItemStack stack = new ItemStack(Items.IRON_INGOT, 1 + world.rand.nextInt(2));
+    private void returnIron(Level world, BlockPos pos) {
+        RandomSource rand = RandomSource.create();
+        ItemStack stack = new ItemStack(Items.IRON_INGOT, 1 + world.random.nextInt(2));
         float offsetX = rand.nextFloat() * 0.8F + 0.1F;
         float offsetY = rand.nextFloat() * 0.8F + 0.1F;
         float offsetZ = rand.nextFloat() * 0.8F + 0.1F;
-        EntityItem item = new EntityItem(world, (float) pos.getX() + offsetX, (float) pos.getY() + offsetY, (float) pos.getZ() + offsetZ, stack);
+        ItemEntity item = new ItemEntity(world, (float) pos.getX() + offsetX, (float) pos.getY() + offsetY, (float) pos.getZ() + offsetZ, stack);
         float motionMutlipler = 0.05F;
-        item.motionX = (float) rand.nextGaussian() * motionMutlipler;
-        item.motionY = (float) rand.nextGaussian() * motionMutlipler + 0.2F;
-        item.motionZ = (float) rand.nextGaussian() * motionMutlipler;
-        world.spawnEntity(item);
+        item.setDeltaMovement((float) rand.nextGaussian() * motionMutlipler, (float) rand.nextGaussian() * motionMutlipler + 0.2F, (float) rand.nextGaussian() * motionMutlipler);
+        world.addFreshEntity(item);
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return null;
     }
 
     @SuppressWarnings("deprecation")
     @Override
-    public EnumBlockRenderType getRenderType(IBlockState state) {
-        return EnumBlockRenderType.MODEL;
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
+        return ($, pos, blockState, entity) -> {
+            if (entity instanceof TileEntityCultivate cultivate) {
+                cultivate.tick(level, pos, state, cultivate);
+            }
+        };
     }
 
     @Override
-    public Item getItemDropped(IBlockState state, Random random, int fortune) {
-        return Item.getItemFromBlock(FABlockRegistry.CULTIVATE_IDLE);
-    }
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (!level.isClientSide()) {
+            var blockEntity = level.getBlockEntity(pos);
 
-    @Override
-    public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
-        if (!world.isRemote) {
-            player.openGui(Revival.INSTANCE, ServerProxy.GUI_CULTIVATE, world, pos.getX(), pos.getY(), pos.getZ());
+            if (!(blockEntity instanceof TileEntityCultivate cultivate))
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+
+            player.openMenu(new SimpleMenuProvider((id, inventory, $) -> new CultivateContainer(id, inventory, cultivate), Component.empty()));
         }
-        return true;
+
+        return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }
 
     @Override
-    public void onBlockPlacedBy(World world, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack) {
-        if (stack.hasDisplayName()) {
-            TileEntity tile = world.getTileEntity(pos);
+    protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (!world.isClientSide) {
+            var blockEntity = world.getBlockEntity(pos);
+
+            if (!(blockEntity instanceof TileEntityCultivate cultivate))
+                return InteractionResult.PASS;
+
+            player.openMenu(new SimpleMenuProvider((id, inventory, $) -> new CultivateContainer(id, inventory, cultivate), Component.empty()));
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public void setPlacedBy(Level world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        if (stack.has(DataComponents.CUSTOM_NAME)) {
+            BlockEntity tile = world.getBlockEntity(pos);
             if (tile instanceof TileEntityCultivate) {
                 ((TileEntityCultivate) tile).setCustomName(stack.getDisplayName());
             }
@@ -176,52 +211,59 @@ public class CultivateBlock extends BlockContainer implements DefaultRenderedIte
     }
 
     @Override
-    public void breakBlock(World world, BlockPos pos, IBlockState state) {
-        this.dropInventory(world, pos);
-        super.breakBlock(world, pos, state);
+    public void destroy(LevelAccessor world, BlockPos pos, BlockState state) {
+        if (world instanceof Level level)
+            this.dropInventory(level, pos);
+
+        super.destroy(world, pos, state);
     }
 
-    private void dropInventory(World world, BlockPos pos) {
+    private void dropInventory(Level world, BlockPos pos) {
         if (!keepInventory) {
-            TileEntity entity = world.getTileEntity(pos);
+            BlockEntity entity = world.getBlockEntity(pos);
             if (entity == null) {
                 return;
             }
 
-            IItemHandler inventory = entity.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, null);
-            if (inventory == null) {
+            var storage = ItemStorage.SIDED.find(world, pos, null);
+            if (storage == null) {
                 return;
             }
 
-            for (int i = 0; i < inventory.getSlots(); i++) {
-                ItemStack stack = inventory.getStackInSlot(i);
+            if (!(storage instanceof SlottedStorage<ItemVariant> inventory)) {
+                return;
+            }
+
+            for (int i = 0; i < inventory.getSlotCount(); i++) {
+                var variant = inventory.getSlot(i);
+                ItemStack stack = variant.getResource().toStack((int) variant.getAmount());
                 if (!stack.isEmpty()) {
-                    InventoryHelper.spawnItemStack(world, pos.getX(), pos.getY(), pos.getZ(), stack);
+                    var itemEntity = new ItemEntity(world, pos.getX(), pos.getY(), pos.getZ(), stack);
+                    world.addFreshEntity(itemEntity);
                 }
             }
         }
     }
 
     @Override
-    public TileEntity createNewTileEntity(World world, int metadata) {
-        return new TileEntityCultivate();
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new TileEntityCultivate(pos, state);
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public boolean hasComparatorInputOverride(IBlockState state) {
+    protected boolean hasAnalogOutputSignal(BlockState state) {
         return true;
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public int getComparatorInputOverride(IBlockState state, World world, BlockPos pos) {
+    protected int getAnalogOutputSignal(BlockState state, Level world, BlockPos pos) {
         int i = 0;
         float f = 0.0F;
-        if (world.getTileEntity(pos) != null && world.getTileEntity(pos) instanceof TileEntityCultivate) {
-            TileEntityCultivate te = (TileEntityCultivate) world.getTileEntity(pos);
+        if (world.getBlockEntity(pos) != null && world.getBlockEntity(pos) instanceof TileEntityCultivate) {
+            TileEntityCultivate te = (TileEntityCultivate) world.getBlockEntity(pos);
             for (int j = 0; j < 3; ++j) {
-                ItemStack itemstack = te.globalInventory.getStackInSlot(j);
+                var variant = te.globalInventory.getSlot(j);
+                ItemStack itemstack = variant.getResource().toStack((int) variant.getAmount());
                 if (!itemstack.isEmpty()) {
                     f += (float) itemstack.getCount() / (float) Math.min(64, itemstack.getMaxStackSize());
                     ++i;
@@ -229,37 +271,34 @@ public class CultivateBlock extends BlockContainer implements DefaultRenderedIte
             }
 
             f = f / (float) 3;
-            return MathHelper.floor(f * 14.0F) + (i > 0 ? 1 : 0);
+            return Mth.floor(f * 14.0F) + (i > 0 ? 1 : 0);
         } else {
             return 0;
         }
     }
 
     @Override
-    @SideOnly(Side.CLIENT)
-    public ItemStack getPickBlock(IBlockState state, RayTraceResult target, World world, BlockPos pos, EntityPlayer player) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return new ItemStack(FABlockRegistry.CULTIVATE_IDLE);
     }
 
     @Override
-    public BlockRenderLayer getRenderLayer() {
-        return BlockRenderLayer.TRANSLUCENT;
+    public RenderType getRenderLayer() {
+        return RenderType.translucent();
     }
 
-    @SuppressWarnings("deprecation")
     @Override
-    public boolean isOpaqueCube(IBlockState state) {
+    protected boolean isOcclusionShapeFullBlock(BlockState state, BlockGetter level, BlockPos pos) {
         return false;
     }
 
     @Override
-    public Class<? extends TileEntity> getEntity() {
+    public Class<? extends BlockEntity> getEntity() {
         return TileEntityCultivate.class;
     }
 
-    @Deprecated
-    @SideOnly(Side.CLIENT)
-    public boolean shouldSideBeRendered(IBlockState blockState, IBlockAccess blockAccess, BlockPos pos, EnumFacing side) {
-        return true;
+    @Override
+    protected boolean skipRendering(BlockState state, BlockState adjacentState, Direction direction) {
+        return false;
     }
 }

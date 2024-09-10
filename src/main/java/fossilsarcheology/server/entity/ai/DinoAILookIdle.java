@@ -2,9 +2,11 @@ package fossilsarcheology.server.entity.ai;
 
 import fossilsarcheology.server.entity.prehistoric.EntityMegalania;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
-import net.minecraft.entity.ai.EntityAIBase;
+import net.minecraft.world.entity.ai.goal.Goal;
 
-public class DinoAILookIdle extends EntityAIBase {
+import java.util.EnumSet;
+
+public class DinoAILookIdle extends Goal {
     private final EntityPrehistoric prehistoric;
     private double lookX;
     private double lookZ;
@@ -12,33 +14,33 @@ public class DinoAILookIdle extends EntityAIBase {
 
     public DinoAILookIdle(EntityPrehistoric prehistoric) {
         this.prehistoric = prehistoric;
-        this.setMutexBits(3);
+        this.setFlags(EnumSet.of(Flag.LOOK, Flag.MOVE));
     }
 
     @Override
-    public boolean shouldExecute() {
+    public boolean canUse() {
         if (this.prehistoric.isSleeping() || this.prehistoric instanceof EntityMegalania && this.prehistoric.getAnimation() == EntityMegalania.ANIMATION_FIGHT) {
             return false;
         }
-        return this.prehistoric.getRNG().nextFloat() < 0.02F;
+        return this.prehistoric.getRandom().nextFloat() < 0.02F;
     }
 
     @Override
-    public boolean shouldContinueExecuting() {
+    public boolean canContinueToUse() {
         return this.idleTime >= 0;
     }
 
     @Override
-    public void startExecuting() {
-        double d0 = (Math.PI * 2D) * this.prehistoric.getRNG().nextDouble();
+    public void start() {
+        double d0 = (Math.PI * 2D) * this.prehistoric.getRandom().nextDouble();
         this.lookX = Math.cos(d0);
         this.lookZ = Math.sin(d0);
-        this.idleTime = 20 + this.prehistoric.getRNG().nextInt(20);
+        this.idleTime = 20 + this.prehistoric.getRandom().nextInt(20);
     }
 
     @Override
-    public void updateTask() {
+    public void tick() {
         --this.idleTime;
-        this.prehistoric.getLookHelper().setLookPosition(this.prehistoric.posX + this.lookX, this.prehistoric.posY + (double) this.prehistoric.getEyeHeight(), this.prehistoric.posZ + this.lookZ, 10.0F, (float) this.prehistoric.getVerticalFaceSpeed());
+        this.prehistoric.getLookControl().setLookAt(this.prehistoric.xo + this.lookX, this.prehistoric.yo + (double) this.prehistoric.getEyeHeight(), this.prehistoric.zo + this.lookZ, 10.0F, (float) this.prehistoric.getMaxHeadXRot());
     }
 }

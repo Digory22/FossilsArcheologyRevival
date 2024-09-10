@@ -2,192 +2,206 @@ package fossilsarcheology.server.entity.monster;
 
 import fossilsarcheology.Revival;
 import fossilsarcheology.server.block.FABlockRegistry;
+import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.item.FAItemRegistry;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.monster.EntitySlime;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.MobEffects;
-import net.minecraft.item.Item;
-import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.EnumParticleTypes;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
-import net.minecraft.world.storage.loot.LootTableList;
+import fossilsarcheology.server.util.LootTableList;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.monster.Slime;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootTable;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
-import javax.annotation.Nullable;
+public class EntityTarSlime extends Slime {
 
-public class EntityTarSlime extends EntitySlime {
-
-    public static final ResourceLocation LOOT = LootTableList.register(new ResourceLocation("fossil", "tar_slime"));
+    public static final ResourceLocation LOOT = LootTableList.register(ResourceLocation.fromNamespaceAndPath("fossil", "tar_slime"));
 
 
-    public EntityTarSlime(World world) {
-        super(world);
+    public EntityTarSlime(Level world) {
+        super(FAEntityRegistry.getSingleTypeFromClass(EntityTarSlime.class), world);
     }
 
     @Override
-    protected EnumParticleTypes getParticleType() {
-        return EnumParticleTypes.SUSPENDED_DEPTH;
+    protected ParticleOptions getParticleType() {
+        return new DustParticleOptions(new Vector3f(), 0.3f);
     }
 
     @Override
-    public boolean attackEntityFrom(DamageSource damageSource, float f) {
-        if (damageSource.getTrueSource() != null && this.getRidingEntity() != null && this.getRidingEntity().isEntityEqual(damageSource.getTrueSource())) {
-            if (rand.nextBoolean()) {
-                this.dismountRidingEntity();
+    public boolean hurt(DamageSource damageSource, float f) {
+        if (damageSource.getDirectEntity() != null && this.getControllingPassenger() != null && this.getControllingPassenger().is(damageSource.getDirectEntity())) {
+            if (random.nextBoolean()) {
+                this.ejectPassengers();
             }
         }
-        return super.attackEntityFrom(damageSource, f);
+        return super.hurt(damageSource, f);
     }
 
     @Override
-    protected EntitySlime createInstance() {
-        return new EntityTarSlime(this.world);
-    }
-
-    @Override
-    protected float getSoundPitch() {
+    public float getVoicePitch() {
         return 0.5F;
     }
 
     @Nullable
-    protected ResourceLocation getLootTable() {
-        return this.getSlimeSize() == 1 ? LOOT : LootTableList.EMPTY;
+    public ResourceKey<LootTable> getDefaultLootTable() {
+        return this.getSize() == 1 ? ResourceKey.create(Registries.LOOT_TABLE, LOOT) : BuiltInLootTables.EMPTY;
     }
 
     @Override
-    public void onUpdate() {
-        super.onUpdate();
-        int j = MathHelper.floor(this.posX);
-        int k = MathHelper.floor(this.posY);
-        int l = MathHelper.floor(this.posZ);
-        if (this.world.getBlockState(new BlockPos(j, k, l)).getBlock() == FABlockRegistry.TAR) {
-            this.motionY *= 1.3;
+    public void baseTick() {
+        super.baseTick();
+        int j = Mth.floor(this.xo);
+        int k = Mth.floor(this.yo);
+        int l = Mth.floor(this.zo);
+        if (this.level().getBlockState(new BlockPos(j, k, l)).getBlock() == FABlockRegistry.TAR) {
+            this.setDeltaMovement(this.getDeltaMovement().multiply(1.0, 1.3, 1.0));
         }
-        if (this.isBurning()) {
-            this.setFire(10);
+        if (this.isOnFire()) {
+            this.setRemainingFireTicks(10);
         }
-        boolean flag = onGround;
-        if (onGround && !flag || this.isJumping) {
-            this.playSound(this.getJumpSound(), this.getSoundVolume(), getSoundPitch() * ((this.rand.nextFloat() - this.rand.nextFloat()) * 0.2F + 1.0F) / 0.8F);
+        boolean flag = onGround();
+        if (onGround() && !flag || this.jumping) {
+            this.playSound(this.getJumpSound(), this.getSoundVolume(), getVoicePitch() * ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) / 0.8F);
         }
 
     }
 
     @Override
-    public void setDead() {
-        int i = this.getSlimeSize();
+    public void remove(Entity.RemovalReason reason) {
+        int i = this.getSize();
 
-        if (!this.world.isRemote && i > 1 && this.getHealth() <= 0.0F) {
-            int j = 2 + this.rand.nextInt(3);
+        if (!this.level().isClientSide() && i > 1 && this.getHealth() <= 0.0F) {
+            int j = 2 + this.random.nextInt(3);
 
             for (int k = 0; k < j; ++k) {
                 float f = ((float) (k % 2) - 0.5F) * (float) i / 4.0F;
                 float f1 = ((float) (k / 2) - 0.5F) * (float) i / 4.0F;
-                EntityTarSlime entityslime = new EntityTarSlime(this.world);
-                if (this.getFlag(0)) {
-                    entityslime.setFire(15);
+                EntityTarSlime entityslime = new EntityTarSlime(this.level());
+                if (this.getSharedFlag(0)) {
+                    entityslime.setRemainingFireTicks(15);
                 }
                 if (this.hasCustomName()) {
-                    entityslime.setCustomNameTag(this.getCustomNameTag());
+                    entityslime.setCustomName(this.getCustomName());
                 }
-                if (this.isNoDespawnRequired()) {
-                    entityslime.enablePersistence();
+                if (this.isPersistenceRequired()) {
+                    entityslime.setPersistenceRequired();
                 }
 
-                entityslime.setSlimeSize(i / 2, true);
-                entityslime.setLocationAndAngles(this.posX + (double) f, this.posY + 0.5D, this.posZ + (double) f1, this.rand.nextFloat() * 360.0F, 0.0F);
-                this.world.spawnEntity(entityslime);
+                entityslime.setSize(i / 2, true);
+                entityslime.absMoveTo(this.xo + (double) f, this.yo + 0.5D, this.zo + (double) f1, this.random.nextFloat() * 360.0F, 0.0F);
+                this.level().addFreshEntity(entityslime);
             }
         }
-        this.isDead = true;
+
+        if (reason == RemovalReason.KILLED || reason == RemovalReason.DISCARDED) {
+            this.triggerOnDeathMobEffects(reason);
+        }
+
+        super.remove(reason);
+        this.brain.clearMemories();
     }
 
     @Override
-    protected void alterSquishAmount() {
-        this.squishAmount *= 1F;
+    protected void decreaseSquish() {
+        this.squish *= 1F;
     }
 
     @Override
-    public void updateRidden() {
-        super.updateRidden();
-        Entity riding = this.getRidingEntity();
+    public void rideTick() {
+        super.rideTick();
+        Entity riding = this.getControllingPassenger();
         if (riding != null) {
-            if (riding instanceof EntityPlayer) {
-                this.rotationYaw = ((EntityPlayer) riding).rotationYawHead;
-                this.setPosition(posX, posY, posZ);
+            if (riding instanceof Player) {
+                this.setYRot(((Player) riding).getYHeadRot());
+                this.moveTo(xo, yo, zo);
             }
-            if (riding instanceof EntityLivingBase) {
-                ((EntityLivingBase) riding).addPotionEffect(new PotionEffect(MobEffects.BLINDNESS, 100, 1));
-                if (this.ticksExisted % 20 == 0) {
-                    riding.attackEntityFrom(DamageSource.causeMobDamage(this), this.getSlimeSize());
-                    this.playSound(this.getJumpSound(), this.getSoundVolume(), getSoundPitch() * ((this.rand.nextFloat() - this.rand.nextFloat()) * 0.2F + 1.0F) / 0.8F);
-                    squishFactor = 0.7F;
+            if (riding instanceof LivingEntity) {
+                ((LivingEntity) riding).addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100, 1));
+                if (this.tickCount % 20 == 0) {
+                    riding.hurt(damageSources().mobAttack(this), this.getSize());
+                    this.playSound(this.getJumpSound(), this.getSoundVolume(), getVoicePitch() * ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) / 0.8F);
+                    targetSquish = 0.7F;
                 } else {
-                    squishFactor = 0.0F;
+                    targetSquish = 0.0F;
                 }
             }
-            if (!riding.isEntityAlive()) {
-                this.dismountRidingEntity();
+            if (!riding.isAlive()) {
+                this.ejectPassengers();
             }
             // alterSquishAmount();
         }
     }
 
     @Override
-    protected Item getDropItem() {
-        return FAItemRegistry.TARDROP;
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, damageSource, recentlyHit);
+        this.spawnAtLocation(FAItemRegistry.TARDROP);
     }
 
     @Override
-    public void onCollideWithPlayer(EntityPlayer player) {
-        super.onCollideWithPlayer(player);
-        if (this.rand.nextInt(6) == 0 && player.getPassengers().isEmpty()) {
-            if (!player.capabilities.isCreativeMode) {
+    public void playerTouch(Player player) {
+        super.playerTouch(player);
+        if (this.random.nextInt(6) == 0 && player.getPassengers().isEmpty()) {
+            if (!player.isCreative()) {
                 this.startRiding(player);
             }
         }
     }
 
-    protected boolean spawnCustomParticles() {
-        int i = this.getSlimeSize();
+    public boolean spawnCustomParticles() {
+        int i = this.getSize();
         for (int j = 0; j < i * 4; ++j) {
-            float f = this.rand.nextFloat() * ((float) Math.PI * 2F);
-            float f1 = this.rand.nextFloat() * 0.5F + 0.5F;
-            float f2 = MathHelper.sin(f) * (float) i * 0.5F * f1;
-            float f3 = MathHelper.cos(f) * (float) i * 0.5F * f1;
-            double d0 = this.posX + (double) f2;
-            double d1 = this.posZ + (double) f3;
-            Revival.PROXY.spawnFAParticle("tar_bubble", (float) d0, (float) this.getEntityBoundingBox().minY, (float) d1, 0.0D, 0.0D, 0.0D);
+            float f = this.random.nextFloat() * ((float) Math.PI * 2F);
+            float f1 = this.random.nextFloat() * 0.5F + 0.5F;
+            float f2 = Mth.sin(f) * (float) i * 0.5F * f1;
+            float f3 = Mth.cos(f) * (float) i * 0.5F * f1;
+            double d0 = this.xo + (double) f2;
+            double d1 = this.zo + (double) f3;
+            Revival.PROXY.spawnFAParticle("tar_bubble", (float) d0, (float) this.getAttackBoundingBox().minY, (float) d1, 0.0D, 0.0D, 0.0D);
         }
 
         return true;
     }
 
     @Override
-    protected boolean makesSoundOnJump() {
+    protected boolean doPlayJumpSound() {
         return false;
     }
 
     @Override
-    public boolean isEntityInsideOpaqueBlock() {
+    protected boolean wouldNotSuffocateAtTargetPose(Pose pose) {
         for (int i = 0; i < 8; ++i) {
-            float f = ((float) ((i) % 2) - 0.5F) * this.width * 0.8F;
+            float f = ((float) ((i) % 2) - 0.5F) * this.getBbWidth() * 0.8F;
             float f1 = ((float) ((i >> 1) % 2) - 0.5F) * 0.1F;
-            float f2 = ((float) ((i >> 2) % 2) - 0.5F) * this.width * 0.8F;
-            int j = MathHelper.floor(this.posX + (double) f);
-            int k = MathHelper.floor(this.posY + (double) this.getEyeHeight() + (double) f1);
-            int l = MathHelper.floor(this.posZ + (double) f2);
+            float f2 = ((float) ((i >> 2) % 2) - 0.5F) * this.getBbWidth() * 0.8F;
+            int j = Mth.floor(this.xo + (double) f);
+            int k = Mth.floor(this.yo + (double) this.getEyeHeight() + (double) f1);
+            int l = Mth.floor(this.zo + (double) f2);
 
-            if (this.world.getBlockState(new BlockPos(j, k, l)).isNormalCube() && this.world.getBlockState(new BlockPos(j, k, l)).getBlock() != FABlockRegistry.TAR) {
-                return true;
+            var pos = new BlockPos(j, k, l);
+            if (Block.isShapeFullBlock(this.level().getBlockState(pos).getCollisionShape(this.level(), pos)) && this.level().getBlockState(new BlockPos(j, k, l)).getBlock() != FABlockRegistry.TAR) {
+                return false;
             }
         }
 
-        return false;
+        return true;
     }
 }

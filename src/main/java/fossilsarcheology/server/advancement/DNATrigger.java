@@ -5,33 +5,26 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
-import net.minecraft.advancements.ICriterionTrigger;
-import net.minecraft.advancements.PlayerAdvancements;
-import net.minecraft.advancements.critereon.AbstractCriterionInstance;
-import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.entity.player.InventoryPlayer;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.JsonUtils;
-import net.minecraft.util.ResourceLocation;
+import com.mojang.serialization.Codec;
+import fossilsarcheology.server.fabric.advancements.AbstractCriterionInstance;
+import net.minecraft.advancements.CriterionTrigger;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.PlayerAdvancements;
+import net.minecraft.server.level.ServerPlayer;
 
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public class DNATrigger implements ICriterionTrigger<DNATrigger.Instance> {
-    private static final ResourceLocation ID = new ResourceLocation("fossil:dna");
+public class DNATrigger implements CriterionTrigger<DNATrigger.Instance> {
+    private static final ResourceLocation ID = ResourceLocation.parse("fossil:dna");
     private final Map<PlayerAdvancements, DNATrigger.Listeners> listeners = Maps.newHashMap();
 
     public ResourceLocation getId() {
         return ID;
     }
 
-    public void addListener(PlayerAdvancements playerAdvancementsIn, ICriterionTrigger.Listener<DNATrigger.Instance> listener) {
+    public void addPlayerListener(PlayerAdvancements playerAdvancementsIn, CriterionTrigger.Listener<DNATrigger.Instance> listener) {
         DNATrigger.Listeners dNATrigger$listeners = this.listeners.get(playerAdvancementsIn);
 
         if (dNATrigger$listeners == null) {
@@ -42,7 +35,7 @@ public class DNATrigger implements ICriterionTrigger<DNATrigger.Instance> {
         dNATrigger$listeners.add(listener);
     }
 
-    public void removeListener(PlayerAdvancements playerAdvancementsIn, ICriterionTrigger.Listener<DNATrigger.Instance> listener) {
+    public void removePlayerListener(PlayerAdvancements playerAdvancementsIn, CriterionTrigger.Listener<DNATrigger.Instance> listener) {
         DNATrigger.Listeners dNATrigger$listeners = this.listeners.get(playerAdvancementsIn);
 
         if (dNATrigger$listeners != null) {
@@ -54,15 +47,20 @@ public class DNATrigger implements ICriterionTrigger<DNATrigger.Instance> {
         }
     }
 
-    public void removeAllListeners(PlayerAdvancements playerAdvancementsIn) {
+    public void removePlayerListeners(PlayerAdvancements playerAdvancementsIn) {
         this.listeners.remove(playerAdvancementsIn);
+    }
+
+    @Override
+    public Codec<Instance> codec() {
+        return Codec.unit(Instance::new);
     }
 
     public DNATrigger.Instance deserializeInstance(JsonObject json, JsonDeserializationContext context) {
         return new DNATrigger.Instance();
     }
 
-    public void trigger(EntityPlayerMP player) {
+    public void trigger(ServerPlayer player) {
         DNATrigger.Listeners dNATrigger$listeners = this.listeners.get(player.getAdvancements());
         if (dNATrigger$listeners != null) {
             dNATrigger$listeners.trigger(player);
@@ -92,19 +90,19 @@ public class DNATrigger implements ICriterionTrigger<DNATrigger.Instance> {
             return this.listeners.isEmpty();
         }
 
-        public void add(ICriterionTrigger.Listener<DNATrigger.Instance> listener) {
+        public void add(CriterionTrigger.Listener<DNATrigger.Instance> listener) {
             this.listeners.add(listener);
         }
 
-        public void remove(ICriterionTrigger.Listener<DNATrigger.Instance> listener) {
+        public void remove(CriterionTrigger.Listener<DNATrigger.Instance> listener) {
             this.listeners.remove(listener);
         }
 
-        public void trigger(EntityPlayerMP player) {
+        public void trigger(ServerPlayer player) {
             List<Listener<DNATrigger.Instance>> list = null;
 
-            for (ICriterionTrigger.Listener<DNATrigger.Instance> listener : this.listeners) {
-                if (listener.getCriterionInstance().test()) {
+            for (CriterionTrigger.Listener<DNATrigger.Instance> listener : this.listeners) {
+                if (listener.trigger().test()) {
                     if (list == null) {
                         list = Lists.newArrayList();
                     }
@@ -114,8 +112,8 @@ public class DNATrigger implements ICriterionTrigger<DNATrigger.Instance> {
             }
 
             if (list != null) {
-                for (ICriterionTrigger.Listener<DNATrigger.Instance> listener1 : list) {
-                    listener1.grantCriterion(this.playerAdvancements);
+                for (CriterionTrigger.Listener<DNATrigger.Instance> listener1 : list) {
+                    listener1.run(this.playerAdvancements);
                 }
             }
         }

@@ -1,158 +1,191 @@
 package fossilsarcheology.server.block;
 
-import fossilsarcheology.server.api.BlockEntity;
+import com.mojang.serialization.MapCodec;
 import fossilsarcheology.server.api.IgnoreRenderProperty;
+import fossilsarcheology.server.api.RevivalBlockEntity;
 import fossilsarcheology.server.block.entity.TileEntityFigurine;
+import fossilsarcheology.server.fabric.CustomRenderLayerBlock;
+import fossilsarcheology.server.item.FAItemRegistry;
+import fossilsarcheology.server.item.components.FAComponents;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockContainer;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.properties.IProperty;
-import net.minecraft.block.properties.PropertyEnum;
-import net.minecraft.block.state.BlockFaceShape;
-import net.minecraft.block.state.BlockStateContainer;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.creativetab.CreativeTabs;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemBlock;
-import net.minecraft.item.ItemStack;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.*;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.Util;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
-import java.util.Random;
-
-public class FigurineBlock extends BlockContainer implements IBlockItem, BlockEntity, IgnoreRenderProperty {
-    public static final PropertyEnum<FigurineBlock.EnumType> VARIANT = PropertyEnum.create("variant", FigurineBlock.EnumType.class);
-    public static final AxisAlignedBB AABB = new AxisAlignedBB(0.25f, 0f, 0.25f, 0.75f, 0.5f, 0.75f);
+public class FigurineBlock extends BaseEntityBlock implements IBlockItem, RevivalBlockEntity, IgnoreRenderProperty, CustomRenderLayerBlock {
+    public static final EnumProperty<FigurineBlock.EnumType> VARIANT = EnumProperty.create("variant", FigurineBlock.EnumType.class);
+    public static final AABB AABB = new AABB(0.25f, 0f, 0.25f, 0.75f, 0.5f, 0.75f);
 
     protected FigurineBlock() {
-        super(Material.CIRCUITS);
-        this.setCreativeTab(FATabRegistry.BLOCKS);
-        this.setTranslationKey("figurine");
-        this.setSoundType(SoundType.STONE);
-        this.setDefaultState(this.blockState.getBaseState().withProperty(VARIANT, EnumType.FIGURINE_STEVE_PRISTINE));
-    }
+        super(BlockBehaviour.Properties.ofFullCopy(Blocks.REPEATER)
+            .sound(SoundType.STONE)
+            .isRedstoneConductor((blockState, blockGetter, blockPos) -> true)
+        );
 
-    public IBlockState withRotation(IBlockState state, Rotation rot) {
-        return state;
-    }
+        FAItemRegistry.setItemId(this, "figurine");
+        this.registerDefaultState(this.defaultBlockState().setValue(VARIANT, EnumType.FIGURINE_STEVE_PRISTINE));
 
-    public IBlockState withMirror(IBlockState state, Mirror mirrorIn) {
-        return state;
-    }
-
-    @SuppressWarnings("deprecation")
-    public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face) {
-        return BlockFaceShape.UNDEFINED;
-    }
-
-    public Item getItemDropped(IBlockState state, Random rand, int fortune) {
-        return Item.getItemFromBlock(FABlockRegistry.FIGURINE);
-    }
-
-    @Override
-    public IProperty[] getIgnoredProperties() {
-        return new IProperty[]{VARIANT};
-    }
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
-        return AABB;
-    }
-
-    @SuppressWarnings("deprecation")
-    @Override
-    public boolean isFullCube(IBlockState state) {
-        return false;
-    }
-
-    @Override
-    public int damageDropped(IBlockState state) {
-        return state.getValue(VARIANT).getMetadata();
-    }
-
-    @Override
-    public void onBlockPlacedBy(World worldIn, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack) {
-        int l = MathHelper.floor((double) (placer.rotationYaw * 4.0F / 360.0F) + 1.5D) & 3;
-        worldIn.setBlockState(pos, state.withProperty(VARIANT, EnumType.byMetadata(stack.getMetadata())));
-        TileEntity tileentity = worldIn.getTileEntity(pos);
-        ((TileEntityFigurine) tileentity).setFigurineType(stack.getItemDamage());
-        ((TileEntityFigurine) tileentity).setFigurineRotation(l);
-        super.onBlockPlacedBy(worldIn, pos, state, placer, stack);
-    }
-
-    @Override
-    public void getSubBlocks(CreativeTabs tab, NonNullList<ItemStack> items) {
-        for (FigurineBlock.EnumType types : FigurineBlock.EnumType.values()) {
-            items.add(new ItemStack(this, 1, types.getMetadata()));
+        for (EnumType variant : EnumType.values()) {
+            FAItemRegistry.addItemToCreativeTab(
+                Util.make(new ItemStack(this), stack -> {
+                    stack.set(DataComponents.BLOCK_STATE,
+                        BlockItemStateProperties
+                            .EMPTY
+                            .with(VARIANT, variant)
+                    );
+                }),
+                FATabRegistry.BLOCKS
+            );
         }
     }
 
-    @Override
-    @SideOnly(Side.CLIENT)
-    public BlockRenderLayer getRenderLayer() {
-        return BlockRenderLayer.CUTOUT;
+    public ItemStack createStackFromMeta(int count, int meta) {
+        var stack = new ItemStack(this, count);
+        stack.set(FAComponents.FIGURINE_TYPE, EnumType.byMetadata(meta));
+        return stack;
     }
 
-    @SuppressWarnings("deprecation")
-    @Override
-    public EnumBlockRenderType getRenderType(IBlockState state) {
-        return EnumBlockRenderType.ENTITYBLOCK_ANIMATED;
+    public BlockState rotate(BlockState state, Rotation rot) {
+        return state;
     }
 
-    @SuppressWarnings("deprecation")
+    public BlockState mirror(BlockState state, Mirror mirrorIn) {
+        return state;
+    }
+
     @Override
-    public boolean isOpaqueCube(IBlockState state) {
+    protected VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return Shapes.empty();
+    }
+
+    public Item getItemDropped(BlockState state, RandomSource rand, int fortune) {
+        return Item.byBlock(FABlockRegistry.FIGURINE);
+    }
+
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return Shapes.create(AABB);
+    }
+
+    @Override
+    protected boolean isCollisionShapeFullBlock(BlockState state, BlockGetter level, BlockPos pos) {
         return false;
     }
 
+    @Override
+    public void setPlacedBy(Level worldIn, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        int l = Mth.floor((double) (placer.getYRot() * 4.0F / 360.0F) + 1.5D) & 3;
+
+        var storedState = stack.get(DataComponents.BLOCK_STATE);
+        EnumType variant = EnumType.FIGURINE_STEVE_PRISTINE;
+
+        if (storedState != null) {
+            variant = storedState.get(VARIANT);
+            worldIn.setBlockAndUpdate(pos, storedState.apply(state));
+        }
+
+        BlockEntity tileentity = worldIn.getBlockEntity(pos);
+        if (stack.has(DataComponents.BLOCK_STATE)) {
+            if (variant != null) {
+                ((TileEntityFigurine) tileentity).setFigurineType(variant.meta);
+            }
+        }
+        ((TileEntityFigurine) tileentity).setFigurineRotation(l);
+        super.setPlacedBy(worldIn, pos, state, placer, stack);
+    }
+
+    @Override
+    @Environment(EnvType.CLIENT)
+    public RenderType getRenderLayer() {
+        return RenderType.cutoutMipped();
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return null;
+    }
+
     @SuppressWarnings("deprecation")
     @Override
-    public IBlockState getStateFromMeta(int meta) {
-        return this.getDefaultState().withProperty(VARIANT, FigurineBlock.EnumType.byMetadata(meta));
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.ENTITYBLOCK_ANIMATED;
+    }
+
+    @Nullable
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        if (!context.getItemInHand().isEmpty() && context.getItemInHand().has(DataComponents.BLOCK_STATE)) {
+            return context.getItemInHand().get(DataComponents.BLOCK_STATE).apply(this.defaultBlockState());
+        }
+
+        return super.getStateForPlacement(context);
     }
 
     @Override
-    public int getMetaFromState(IBlockState state) {
-        return state.getValue(VARIANT).getMetadata();
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+        var stack = super.getCloneItemStack(level, pos, state);
+        stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY
+            .with(VARIANT, state)
+        );
+
+        return stack;
     }
 
     @Override
-    protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, VARIANT);
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(VARIANT);
     }
 
     @Override
-    public TileEntity createNewTileEntity(World worldIn, int meta) {
-        return new TileEntityFigurine();
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new TileEntityFigurine(pos, state);
     }
 
     @Override
-    public Class<? extends TileEntity> getEntity() {
-        return TileEntityFigurine.class;
-    }
-
-    public boolean canConnectRedstone(IBlockState state, IBlockAccess world, BlockPos pos, @Nullable EnumFacing side) {
-        return true;
-    }
-
-    @Override
-    public ItemBlock getItemBlock(Block block) {
+    public BlockItem getBlockItem(Block block) {
         return new FigurineBlockItem(block);
     }
 
-    public enum EnumType implements IStringSerializable {
+    @Override
+    public Property<?>[] getIgnoredProperties() {
+        return new Property[0];
+    }
+
+    @Override
+    public Class<? extends BlockEntity> getEntity() {
+        return TileEntityFigurine.class;
+    }
+
+    public enum EnumType implements StringRepresentable {
         FIGURINE_STEVE_PRISTINE(0, "figurine_steve_pristine"),
         FIGURINE_SKELETON_PRISTINE(1, "figurine_skeleton_pristine"),
         FIGURINE_ZOMBIE_PRISTINE(2, "figurine_zombie_pristine"),
@@ -212,7 +245,7 @@ public class FigurineBlock extends BlockContainer implements IBlockItem, BlockEn
         }
 
         @Override
-        public String getName() {
+        public String getSerializedName() {
             return this.name;
         }
 
@@ -221,24 +254,23 @@ public class FigurineBlock extends BlockContainer implements IBlockItem, BlockEn
         }
     }
 
-    class FigurineBlockItem extends ItemBlock {
+    class FigurineBlockItem extends BlockItem {
         public FigurineBlockItem(Block block) {
-            super(block);
-            this.setHasSubtypes(true);
+            super(block, new Properties());
         }
 
         @Override
-        public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> items) {
-            if (this.isInCreativeTab(tab)) {
-                for (int i = 0; i < 16; i++) {
-                    items.add(new ItemStack(this, 1, i));
+        public String getDescriptionId(ItemStack stack) {
+            if (stack.has(DataComponents.BLOCK_STATE)) {
+                var state = stack.get(DataComponents.BLOCK_STATE);
+                var variant = state.get(VARIANT);
+
+                if (variant != null) {
+                    return getDescriptionId() + "." + variant.getSerializedName();
                 }
             }
-        }
 
-        @Override
-        public String getTranslationKey(ItemStack itemstack) {
-            return getTranslationKey() + "." + EnumType.byMetadata(itemstack.getItemDamage()).getName();
+            return getDescriptionId();
         }
     }
 }

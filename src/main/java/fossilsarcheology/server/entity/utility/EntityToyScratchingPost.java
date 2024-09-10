@@ -1,20 +1,20 @@
 package fossilsarcheology.server.entity.utility;
 
 import fossilsarcheology.server.item.FAItemRegistry;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.item.EntityItem;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
 
 public class EntityToyScratchingPost extends EntityToyBase {
 
-    public EntityToyScratchingPost(World world) {
-        super(world, 20);
+    public EntityToyScratchingPost(Level world) {
+        super(EntityToyScratchingPost.class, world, 20);
     }
 
     @Override
@@ -24,48 +24,42 @@ public class EntityToyScratchingPost extends EntityToyBase {
 
     @Override
     protected SoundEvent getAttackNoise() {
-        return SoundEvents.BLOCK_CLOTH_BREAK;
+        return SoundEvents.WOOL_BREAK;
     }
 
     @Override
-    public void onUpdate() {
-        super.onUpdate();
-        this.motionX *= 0;
-        this.motionZ *= 0;
+    public void baseTick() {
+        super.baseTick();
+        this.setDeltaMovement(0, this.getDeltaMovement().y, 0);
         if (!isOnBlock()) {
-            if (!this.world.isRemote && !spawnedItem && !this.isDead) {
-                this.world.spawnEntity(new EntityItem(this.world, this.posX, this.posY, this.posZ, this.getItem()));
+            if (!this.level().isClientSide && !spawnedItem && !this.isDeadOrDying()) {
+                this.level().addFreshEntity(new ItemEntity(this.level(), this.xo, this.yo, this.zo, this.getItem()));
                 spawnedItem = true;
             }
-            this.setDead();
+            this.discard();
             this.playSound(getAttackNoise(), 1, 1);
         }
     }
 
     public boolean isOnBlock() {
-        int blockX = MathHelper.floor(this.posX);
-        int blockY = MathHelper.floor(this.posY) - 1;
-        int blockZ = MathHelper.floor(this.posZ);
-        return !this.world.isAirBlock(new BlockPos(blockX, blockY, blockZ));
+        int blockX = Mth.floor(this.xo);
+        int blockY = Mth.floor(this.yo) - 1;
+        int blockZ = Mth.floor(this.zo);
+        return !this.level().isEmptyBlock(new BlockPos(blockX, blockY, blockZ));
     }
 
     @Override
-    public AxisAlignedBB getCollisionBox(Entity entity) {
-        return this.getEntityBoundingBox();
-    }
-
-    @Override
-    public boolean canBePushed() {
+    public boolean isPushable() {
         return false;
     }
 
     @Override
     public boolean canBeCollidedWith() {
-        return !this.isDead;
+        return !this.isDeadOrDying();
     }
 
     @Override
-    protected float getSoundPitch() {
-        return super.getSoundPitch() * 0.2F;
+    public float getVoicePitch() {
+        return super.getVoicePitch() * 0.2F;
     }
 }

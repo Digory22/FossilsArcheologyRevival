@@ -1,24 +1,23 @@
 package fossilsarcheology.server.block;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockSlab;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.material.Material;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemBlock;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockAccess;
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SoundType;
 
 public abstract class FossilPlanksSlabBlock extends FossilSlabBlock {
     private String name;
 
     public FossilPlanksSlabBlock(Block parent, String name, float hardness, float resistance, SoundType soundType) {
-        super(name, hardness, resistance, soundType, Material.WOOD, parent);
+        super(name, hardness, resistance, soundType, Blocks.OAK_PLANKS, parent);
         this.name = name;
+        FlammableBlockRegistry.getDefaultInstance().add(this, FlammableBlockRegistry.getDefaultInstance().get(Blocks.OAK_SLAB));
     }
 
-    protected BlockSlab singleSlab() {
+    protected SlabBlock singleSlab() {
         if (name.contains("palm")) {
             return FABlockRegistry.PALM_PLANKS_SINGLESLAB;
         }
@@ -34,7 +33,7 @@ public abstract class FossilPlanksSlabBlock extends FossilSlabBlock {
         return FABlockRegistry.CALAMITES_PLANKS_SINGLESLAB;
     }
 
-    protected BlockSlab doubleSlab() {
+    protected SlabBlock doubleSlab() {
         if (name.contains("palm")) {
             return FABlockRegistry.PALM_PLANKS_DOUBLESLAB;
         }
@@ -52,13 +51,8 @@ public abstract class FossilPlanksSlabBlock extends FossilSlabBlock {
 
 
     @Override
-    public ItemBlock getItemBlock() {
+    public BlockItem getBlockItem() {
         return new FossilSlabBlockItem(this, singleSlab(), doubleSlab());
-    }
-
-    @Override
-    public boolean isFlammable(IBlockAccess world, BlockPos pos, EnumFacing face) {
-        return true;
     }
 
     public static class Double extends FossilPlanksSlabBlock {
@@ -67,18 +61,13 @@ public abstract class FossilPlanksSlabBlock extends FossilSlabBlock {
         }
 
         @Override
-        public boolean isDouble() {
-            return true;
-        }
-
-        @Override
-        public ItemBlock getItemBlock() {
+        public BlockItem getBlockItem() {
             return new FossilSlabBlockItem(this, singleSlab(), doubleSlab());
         }
 
         @Override
         public Item getSlabItem() {
-            return Item.getItemFromBlock(singleSlab());
+            return Item.byBlock(singleSlab());
         }
     }
 
@@ -88,18 +77,13 @@ public abstract class FossilPlanksSlabBlock extends FossilSlabBlock {
         }
 
         @Override
-        public boolean isDouble() {
-            return false;
-        }
-
-        @Override
-        public ItemBlock getItemBlock() {
+        public BlockItem getBlockItem() {
             return new FossilSlabBlockItem(this, singleSlab(), doubleSlab());
         }
 
         @Override
         public Item getSlabItem() {
-            return Item.getItemFromBlock(singleSlab());
+            return Item.byBlock(singleSlab());
         }
     }
 }

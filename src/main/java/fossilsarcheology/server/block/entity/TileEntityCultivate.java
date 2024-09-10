@@ -1,58 +1,79 @@
 package fossilsarcheology.server.block.entity;
 
-import cofh.redstoneflux.api.IEnergyReceiver;
 import com.google.common.base.Strings;
 import fossilsarcheology.Revival;
 import fossilsarcheology.server.block.CultivateBlock;
 import fossilsarcheology.server.block.FABlockRegistry;
-import fossilsarcheology.server.compat.jei.culture.CultivateRecipes;
 import fossilsarcheology.server.entity.prehistoric.PrehistoricEntityType;
+import fossilsarcheology.server.fabric.transfer.TransferSerializer;
 import fossilsarcheology.server.item.DNAItem;
 import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.recipe.FAMachineRecipeRegistry;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.network.NetworkManager;
-import net.minecraft.network.play.server.SPacketUpdateTileEntity;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.ITickable;
-import net.minecraft.world.IWorldNameable;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.energy.CapabilityEnergy;
-import net.minecraftforge.energy.IEnergyStorage;
-import net.minecraftforge.fml.common.Optional;
-import net.minecraftforge.items.CapabilityItemHandler;
-import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.wrapper.CombinedInvWrapper;
+import fossilsarcheology.server.util.TransferUtil;
+import io.github.fabricators_of_create.porting_lib.transfer.item.ItemStackHandler;
+import io.github.fabricators_of_create.porting_lib.transfer.item.SlottedStackStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
+import net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedSlottedStorage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.Container;
+import net.minecraft.world.Nameable;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.state.BlockState;
+import team.reborn.energy.api.EnergyStorage;
 
-import javax.annotation.Nullable;
+import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
-@Optional.Interface(iface = "cofh.redstoneflux.api.IEnergyReceiver", modid = "redstoneflux", striprefs = true)
-public class TileEntityCultivate extends TileEntity implements ITickable, IWorldNameable, IEnergyReceiver {
-    public final IItemHandlerModifiable inputInventory = new ItemStackHandler(1);
-    private final IItemHandlerModifiable fuelInventory = new ItemStackHandler(1);
-    private final IItemHandlerModifiable outputInventory = new ItemStackHandler(1);
-    public final IItemHandlerModifiable globalInventory = new CombinedInvWrapper(this.inputInventory, this.fuelInventory, this.outputInventory);
-    private final IItemHandlerModifiable wrappedOutputInventory = new DirectionalInvWrapper(this.outputInventory, DirectionalInvWrapper.Mode.OUTPUT);
+public class TileEntityCultivate extends BlockEntity implements BlockEntityTicker<TileEntityCultivate>, Nameable, EnergyStorage, Container {
+    public final SlottedStackStorage inputInventory = new ItemStackHandler(1);
+    private final SlottedStackStorage fuelInventory = new ItemStackHandler(1);
+    private final SlottedStackStorage outputInventory = new ItemStackHandler(1);
+    public final SlottedStorage<ItemVariant> globalInventory = new CombinedSlottedStorage<>(List.of(this.inputInventory, this.fuelInventory, this.outputInventory));
+    private final SlottedStackStorage wrappedOutputInventory = new DirectionalInvWrapper(this.outputInventory, DirectionalInvWrapper.Mode.OUTPUT);
     public int fuelTime = 0;
     public int totalFuelTime = 0;
     public int cultivationTime = 0;
     public boolean isActive;
     public boolean isPlant;
     public FAEnergyStorage energyStorage;
-    private String customName;
+    private Component customName;
 
-    public TileEntityCultivate() {
+    public TileEntityCultivate(BlockPos pos, BlockState state) {
+        super(FABlockEntityRegistry.getBlockEntityByClass(TileEntityCultivate.class), pos, state);
         energyStorage = new FAEnergyStorage(Revival.CONFIG_OPTIONS.machineMaxEnergy, Revival.CONFIG_OPTIONS.machineTransferRate, Revival.CONFIG_OPTIONS.machineTransferRate, 0);
+    }
+
+    public static int getFuelValue(ItemStack stack) {
+        for (Map.Entry<ItemStack, Integer> values : FAMachineRecipeRegistry.cultivateFuelValues.entrySet()) {
+            if (ItemStack.isSameItem(values.getKey(), stack)) {
+                return values.getValue();
+            }
+        }
+        return 0;
     }
 
     public static int getItemFuelTime(ItemStack stack) {
         if (!stack.isEmpty()) {
             ItemStack output = new ItemStack(stack.getItem(), 1);
-            return CultivateRecipes.getFuelValue(output);
+            return getFuelValue(output);
         }
         return 0;
     }
@@ -62,13 +83,15 @@ public class TileEntityCultivate extends TileEntity implements ITickable, IWorld
             return new ItemStack(FAItemRegistry.FERN_SEED, 1);
         }
         if (input.getItem() == FAItemRegistry.PALAE_SAPLING_FOSSIL) {
-            return new ItemStack(FABlockRegistry.PALM_SAPLING, 1);
+            return new ItemStack(Item.byBlock(FABlockRegistry.PALM_SAPLING), 1);
         }
         if (input.getItem() == FAItemRegistry.CALAMITES_SAPLING_FOSSIL) {
-            return new ItemStack(FABlockRegistry.CALAMITES_SAPLING, 1);
+            return new ItemStack(Item.byBlock(FABlockRegistry.CALAMITES_SAPLING), 1);
         }
         if (input.getItem() == FAItemRegistry.FOSSIL_SEED) {
-            return new ItemStack(FAItemRegistry.SEED, 1, input.getItemDamage());
+            var stack = new ItemStack(FAItemRegistry.SEED, 1);
+            stack.applyComponents(input.getComponents());
+            return stack;
         }
 
         if (PrehistoricEntityType.getEgg(input.getItem()) != null) {
@@ -94,35 +117,33 @@ public class TileEntityCultivate extends TileEntity implements ITickable, IWorld
     }
 
     @Override
-    public void readFromNBT(NBTTagCompound nbt) {
-        super.readFromNBT(nbt);
-
-        CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.readNBT(this.globalInventory, null, nbt.getTag("inventory"));
+    protected void loadAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
+        super.loadAdditional(nbt, registries);
+        TransferSerializer.readNBT(this.globalInventory, nbt.getCompound("inventory"));
 
         this.fuelTime = nbt.getShort("fuel_time");
         this.cultivationTime = nbt.getShort("cultivation_time");
         this.isPlant = nbt.getBoolean("is_plant");
         this.totalFuelTime = getItemFuelTime(this.fuelInventory.getStackInSlot(0));
-        this.energyStorage.deserializeNBT(nbt);
+        this.energyStorage.deserializeNBT(registries, nbt);
 
-        if (nbt.hasKey("CustomName")) {
-            this.customName = nbt.getString("CustomName");
+        if (nbt.contains("CustomName")) {
+            this.customName = Component.Serializer.fromJson(nbt.getString("CustomName"), registries);
         }
     }
 
     @Override
-    public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
-        super.writeToNBT(nbt);
-        nbt.setTag("inventory", CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.writeNBT(this.globalInventory, null));
-        nbt.setShort("fuel_time", (short) this.fuelTime);
-        nbt.setBoolean("is_plant", this.isPlant);
-        nbt.setShort("cultivation_time", (short) this.cultivationTime);
+    protected void saveAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
+        super.saveAdditional(nbt, registries);
+        nbt.put("inventory", TransferSerializer.writeNBT(this.globalInventory));
+        nbt.putShort("fuel_time", (short) this.fuelTime);
+        nbt.putBoolean("is_plant", this.isPlant);
+        nbt.putShort("cultivation_time", (short) this.cultivationTime);
         if (customName != null) {
-            nbt.setString("CustomName", this.customName);
+            nbt.putString("CustomName", Component.Serializer.toJson(customName, registries));
         }
-        NBTTagCompound secondTag = this.energyStorage.serializeNBT();
-        nbt.setInteger("EnergyStored", secondTag.getInteger("EnergyStored"));
-        return nbt;
+        CompoundTag secondTag = this.energyStorage.serializeNBT(registries);
+        nbt.putInt("EnergyStored", secondTag.getInt("EnergyStored"));
     }
 
     private boolean isSeed(ItemStack stack) {
@@ -130,14 +151,16 @@ public class TileEntityCultivate extends TileEntity implements ITickable, IWorld
     }
 
     @Override
-    public void update() {
+    public void tick(Level world, BlockPos pos, BlockState blockState, TileEntityCultivate blockEntity) {
         if (Revival.CONFIG_OPTIONS.machinesRequireEnergy) {
-            for (EnumFacing facing : EnumFacing.values()) {
-                if (world.getTileEntity(this.pos.offset(facing)) != null && world.getTileEntity(this.pos.offset(facing)).hasCapability(CapabilityEnergy.ENERGY, facing.getOpposite())) {
-                    IEnergyStorage storage = world.getTileEntity(this.pos.offset(facing)).getCapability(CapabilityEnergy.ENERGY, facing.getOpposite());
+            for (Direction facing : Direction.values()) {
+                if (world.getBlockEntity(pos.relative(facing)) != null && EnergyStorage.SIDED.find(world, pos.relative(facing), facing.getOpposite()) != null) {
+                    EnergyStorage storage = EnergyStorage.SIDED.find(world, pos.relative(facing), facing.getOpposite());
                     if (storage != null) {
-                        int energy = storage.extractEnergy(Revival.CONFIG_OPTIONS.machineTransferRate, false);
-                        this.energyStorage.receiveEnergy(energy, false);
+                        var transaction = Transaction.openOuter();
+                        long energy = storage.extract(Revival.CONFIG_OPTIONS.machineTransferRate, transaction);
+                        this.energyStorage.insert(energy, transaction);
+                        transaction.commit();
                     }
                 }
             }
@@ -154,7 +177,7 @@ public class TileEntityCultivate extends TileEntity implements ITickable, IWorld
             }
         }
 
-        if (!this.world.isRemote) {
+        if (!level.isClientSide) {
             if (this.fuelTime == 0 && this.canCultivate()) {
                 ItemStack fuelStack = this.fuelInventory.getStackInSlot(0);
                 this.totalFuelTime = this.fuelTime = getItemFuelTime(fuelStack);
@@ -163,7 +186,7 @@ public class TileEntityCultivate extends TileEntity implements ITickable, IWorld
                     dirty = true;
 
                     if (!fuelStack.isEmpty()) {
-                        ItemStack containerItem = fuelStack.getItem().getContainerItem(fuelStack);
+                        ItemStack containerItem = fuelStack.getItem().getRecipeRemainder(fuelStack);
                         if (!containerItem.isEmpty()) {
                             this.fuelInventory.setStackInSlot(0, containerItem);
                         } else {
@@ -175,12 +198,14 @@ public class TileEntityCultivate extends TileEntity implements ITickable, IWorld
 
             if (this.fuelTime > 0 && this.canCultivate()) {
                 this.cultivationTime++;
-                this.energyStorage.extractEnergy(Revival.CONFIG_OPTIONS.machineEnergyUsage, false);
+                var transaction = Transaction.openOuter();
+                this.energyStorage.extract(Revival.CONFIG_OPTIONS.machineEnergyUsage, transaction);
                 if (this.cultivationTime >= 6000) {
                     this.cultivationTime = 0;
                     this.cultivate();
                     dirty = true;
                 }
+                transaction.commit();
             } else if (this.cultivationTime != 0 && !this.canCultivate()) {
                 this.cultivationTime = 0;
             }
@@ -188,12 +213,12 @@ public class TileEntityCultivate extends TileEntity implements ITickable, IWorld
             if (wasActive != this.cultivationTime > 0) {
                 dirty = true;
                 isPlant = isSeed((this.inputInventory.getStackInSlot(0)));
-                CultivateBlock.setState(this.cultivationTime > 0, this.world, this.pos);
+                CultivateBlock.setState(this.cultivationTime > 0, world, pos);
             }
         }
 
         if (dirty) {
-            this.markDirty();
+            this.setChanged();
         }
 
         if (this.cultivationTime == 3001 && new Random().nextInt(100) < 20) {
@@ -212,25 +237,35 @@ public class TileEntityCultivate extends TileEntity implements ITickable, IWorld
             if (cultivatedStack.isEmpty()) {
                 return false;
             }
-            return hasPower && this.outputInventory.insertItem(0, cultivatedStack, true).isEmpty();
+
+            if (hasPower) {
+                var transaction = Transaction.openOuter();
+                var simulatedInsert = this.outputInventory.insertSlot(0, ItemVariant.of(cultivatedStack), cultivatedStack.getCount(), transaction);
+                transaction.abort();
+
+                return simulatedInsert > 0L;
+            }
         }
         return false;
     }
 
     public void cultivate() {
         if (this.canCultivate()) {
-            ItemStack inputStack = this.inputInventory.extractItem(0, 1, false);
+            var transaction = Transaction.openOuter();
+            ItemStack inputStack = this.inputInventory.getStackInSlot(0).copyWithCount(1);
+            this.inputInventory.extractSlot(0, ItemVariant.of(inputStack), 1, transaction);
             ItemStack cultivatedStack = FAMachineRecipeRegistry.getCultivateResult(inputStack).copy();
-            this.outputInventory.insertItem(0, cultivatedStack, false);
+            this.outputInventory.insertSlot(0, ItemVariant.of(cultivatedStack), cultivatedStack.getCount(), transaction);
+            transaction.commit();
 
-            ItemStack containerStack = inputStack.getItem().getContainerItem(inputStack);
+            ItemStack containerStack = inputStack.getItem().getRecipeRemainder(inputStack);
             if (!containerStack.isEmpty()) {
                 this.inputInventory.setStackInSlot(0, containerStack);
             }
         }
     }
 
-    public void setCustomName(String name) {
+    public void setCustomName(Component name) {
         this.customName = name;
     }
 
@@ -251,74 +286,128 @@ public class TileEntityCultivate extends TileEntity implements ITickable, IWorld
         return 0;
     }
 
-    @Override
-    public boolean hasCapability(Capability<?> capability, @Nullable EnumFacing facing) {
-        return capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY || super.hasCapability(capability, facing);
-    }
-
-    @Nullable
-    @Override
-    public <T> T getCapability(Capability<T> capability, @Nullable EnumFacing facing) {
-        if (capability == CapabilityEnergy.ENERGY && Revival.CONFIG_OPTIONS.machinesRequireEnergy) {
-            return (T) energyStorage;
-        }
-        if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) {
-            if (facing == null) {
-                return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(this.globalInventory);
-            } else if (facing == EnumFacing.UP) {
-                return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(this.inputInventory);
-            } else if (facing == EnumFacing.DOWN) {
-                return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(this.wrappedOutputInventory);
+    static {
+        EnergyStorage.SIDED.registerFallback((world, pos, state, blockEntity, context) -> {
+            if (Revival.CONFIG_OPTIONS.machinesRequireEnergy && blockEntity instanceof TileEntityCultivate cultivate) {
+                return cultivate.energyStorage;
             }
-            return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(this.fuelInventory);
-        }
-        return super.getCapability(capability, facing);
+
+            return null;
+        });
+
+        ItemStorage.SIDED.registerFallback((world, pos, state, blockEntity, context) -> {
+            if (blockEntity instanceof TileEntityCultivate cultivate) {
+                if (context == null) {
+                    return cultivate.globalInventory;
+                } else if (context == Direction.UP) {
+                    return cultivate.inputInventory;
+                } else if (context == Direction.DOWN) {
+                    return cultivate.wrappedOutputInventory;
+                } else {
+                    return cultivate.fuelInventory;
+                }
+            }
+
+            return null;
+        });
     }
 
     @Override
-    public SPacketUpdateTileEntity getUpdatePacket() {
-        NBTTagCompound tag = new NBTTagCompound();
-        this.writeToNBT(tag);
-        return new SPacketUpdateTileEntity(pos, 0, tag);
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
-    public void onDataPacket(NetworkManager netManager, SPacketUpdateTileEntity packet) {
-        readFromNBT(packet.getNbtCompound());
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        var tag = new CompoundTag();
+        this.saveAdditional(tag, registries);
+        return tag;
     }
 
     @Override
-    public NBTTagCompound getUpdateTag() {
-        return this.writeToNBT(new NBTTagCompound());
-    }
-
-    @Override
-    public String getName() {
-        return this.hasCustomName() ? this.customName : "tile.cultivate.name";
+    public Component getName() {
+        return this.hasCustomName() ? this.customName : Component.translatable("tile.cultivate.name");
     }
 
     @Override
     public boolean hasCustomName() {
-        return !Strings.isNullOrEmpty(this.customName);
+        return this.customName != null && !this.customName.getString().isEmpty();
     }
 
     @Override
-    public int receiveEnergy(EnumFacing from, int maxReceive, boolean simulate) {
-        return energyStorage.receiveEnergy(maxReceive, simulate);
+    public long insert(long maxAmount, TransactionContext transaction) {
+        return energyStorage.insert(maxAmount, transaction);
     }
 
     @Override
-    public int getEnergyStored(EnumFacing from) {
-        return energyStorage.getEnergyStored();
+    public long getAmount() {
+        return energyStorage.getAmount();
     }
 
     @Override
-    public int getMaxEnergyStored(EnumFacing from) {
-        return energyStorage.getMaxEnergyStored();
+    public long getCapacity() {
+        return energyStorage.getCapacity();
     }
 
     @Override
-    public boolean canConnectEnergy(EnumFacing from) {
+    public long extract(long maxAmount, TransactionContext transaction) {
+        return 0;
+    }
+
+    @Override
+    public boolean supportsExtraction() {
+        return false;
+    }
+
+    @Override
+    public boolean supportsInsertion() {
         return Revival.CONFIG_OPTIONS.machinesRequireEnergy;
+    }
+
+    @Override
+    public int getContainerSize() {
+        return 3;
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return TransferUtil.isEmpty(this.globalInventory);
+    }
+
+    @Override
+    public ItemStack getItem(int slot) {
+        var variant = this.globalInventory.getSlot(slot);
+        return variant.getResource().toStack((int) variant.getAmount());
+    }
+
+    @Override
+    public ItemStack removeItem(int slot, int amount) {
+        var variant = this.globalInventory.getSlot(slot);
+        var total = io.github.fabricators_of_create.porting_lib.transfer.TransferUtil.extract(this.globalInventory, variant.getResource(), amount);
+        return variant.getResource().toStack((int) total);
+    }
+
+    @Override
+    public ItemStack removeItemNoUpdate(int slot) {
+        var variant = this.globalInventory.getSlot(slot);
+        var total = io.github.fabricators_of_create.porting_lib.transfer.TransferUtil.simulateExtractView(variant, variant.getResource(), variant.getAmount());
+        return variant.getResource().toStack((int) total);
+    }
+
+    @Override
+    public void setItem(int slot, ItemStack stack) {
+        var variant = this.globalInventory.getSlot(slot);
+        var remove = io.github.fabricators_of_create.porting_lib.transfer.TransferUtil.insert(variant, ItemVariant.of(stack), stack.getCount());
+        stack.setCount(stack.getCount() - (int) remove);
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return player.distanceToSqr(this.getBlockPos().getCenter()) <= 8 * 8;
+    }
+
+    @Override
+    public void clearContent() {
+        TransferUtil.clear(this.globalInventory);
     }
 }

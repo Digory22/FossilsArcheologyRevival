@@ -1,14 +1,14 @@
 package fossilsarcheology.client.render;
 
+import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
 import fossilsarcheology.server.entity.prehistoric.EntityArthropleura;
-import net.ilexiconn.llibrary.LLibrary;
-import net.ilexiconn.llibrary.client.util.ClientUtils;
-import net.minecraft.client.model.ModelRenderer;
-import net.minecraft.util.math.MathHelper;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.util.Mth;
 
-@SideOnly(Side.CLIENT)
+@Environment(EnvType.CLIENT)
 public class ArthropleuraBuffer {
     private int yawTimer;
     private float yawVariation;
@@ -43,13 +43,13 @@ public class ArthropleuraBuffer {
      */
     public void calculateChainSwingBuffer(float maxAngle, int bufferTime, float angleDecrement, float divisor, EntityArthropleura entity) {
         this.prevYawVariation = this.yawVariation;
-        if (!compareDouble(entity.renderYawOffset, entity.prevRenderYawOffset) && MathHelper.abs(this.yawVariation) < maxAngle) {
-            this.yawVariation += (entity.prevRenderYawOffset - entity.renderYawOffset) / divisor;
+        if (!compareDouble(entity.yBodyRot, entity.yBodyRotO) && Mth.abs(this.yawVariation) < maxAngle) {
+            this.yawVariation += (entity.yBodyRotO - entity.yBodyRot) / divisor;
         }
         if (this.yawVariation > 0.7F * angleDecrement) {
             if (this.yawTimer > bufferTime) {
                 this.yawVariation -= angleDecrement;
-                if (MathHelper.abs(this.yawVariation) < angleDecrement) {
+                if (Mth.abs(this.yawVariation) < angleDecrement) {
                     this.yawVariation = 0.0F;
                     this.yawTimer = 0;
                 }
@@ -59,7 +59,7 @@ public class ArthropleuraBuffer {
         } else if (this.yawVariation < -0.7F * angleDecrement) {
             if (this.yawTimer > bufferTime) {
                 this.yawVariation += angleDecrement;
-                if (MathHelper.abs(this.yawVariation) < angleDecrement) {
+                if (Mth.abs(this.yawVariation) < angleDecrement) {
                     this.yawVariation = 0.0F;
                     this.yawTimer = 0;
                 }
@@ -80,13 +80,13 @@ public class ArthropleuraBuffer {
      */
     public void calculateChainWaveBuffer(float maxAngle, int bufferTime, float angleDecrement, float divisor, EntityArthropleura entity) {
         this.prevPitchVariation = this.pitchVariation;
-        if (entity.rotationPitch != entity.prevRotationPitch && MathHelper.abs(this.pitchVariation) < maxAngle) {
-            this.pitchVariation += (entity.prevRotationPitch - entity.rotationPitch) / divisor;
+        if (entity.getXRot() != entity.xRotO && Mth.abs(this.pitchVariation) < maxAngle) {
+            this.pitchVariation += (entity.xRotO - entity.getXRot()) / divisor;
         }
         if (this.pitchVariation > 0.7F * angleDecrement) {
             if (this.pitchTimer > bufferTime) {
                 this.pitchVariation -= angleDecrement;
-                if (MathHelper.abs(this.pitchVariation) < angleDecrement) {
+                if (Mth.abs(this.pitchVariation) < angleDecrement) {
                     this.pitchVariation = 0.0F;
                     this.pitchTimer = 0;
                 }
@@ -96,7 +96,7 @@ public class ArthropleuraBuffer {
         } else if (this.pitchVariation < -0.7F * angleDecrement) {
             if (this.pitchTimer > bufferTime) {
                 this.pitchVariation += angleDecrement;
-                if (MathHelper.abs(this.pitchVariation) < angleDecrement) {
+                if (Mth.abs(this.pitchVariation) < angleDecrement) {
                     this.pitchVariation = 0.0F;
                     this.pitchTimer = 0;
                 }
@@ -135,9 +135,21 @@ public class ArthropleuraBuffer {
      *
      * @param boxes the box array
      */
-    public void applyChainSwingBuffer(boolean reverse, ModelRenderer... boxes) {
-        float rotateAmount = 0.01745329251F * ClientUtils.interpolate(this.prevYawVariation, this.yawVariation, LLibrary.PROXY.getPartialTicks()) / boxes.length;
-        for (ModelRenderer box : boxes) {
+    public void applyChainSwingBuffer(boolean reverse, ModelPart... boxes) {
+        float rotateAmount = 0.01745329251F * Mth.lerp(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true), this.prevYawVariation, this.yawVariation) / boxes.length;
+        for (ModelPart box : boxes) {
+            box.yRot += reverse ? -rotateAmount : rotateAmount;
+        }
+    }
+
+    /**
+     * Applies this buffer on the Y axis to the given array of model boxes.
+     *
+     * @param boxes the box array
+     */
+    public void applyChainSwingBuffer(boolean reverse, AdvancedModelBox... boxes) {
+        float rotateAmount = 0.01745329251F * Mth.lerp(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true), this.prevYawVariation, this.yawVariation) / boxes.length;
+        for (AdvancedModelBox box : boxes) {
             box.rotateAngleY += reverse ? -rotateAmount : rotateAmount;
         }
     }
@@ -148,9 +160,9 @@ public class ArthropleuraBuffer {
      *
      * @param boxes the box array
      */
-    public void applyChainWaveBuffer(ModelRenderer... boxes) {
-        float rotateAmount = 0.01745329251F * ClientUtils.interpolate(this.prevPitchVariation, this.pitchVariation, LLibrary.PROXY.getPartialTicks()) / boxes.length;
-        for (ModelRenderer box : boxes) {
+    public void applyChainWaveBuffer(AdvancedModelBox... boxes) {
+        float rotateAmount = 0.01745329251F * Mth.lerp(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true), this.prevPitchVariation, this.pitchVariation) / boxes.length;
+        for (AdvancedModelBox box : boxes) {
             box.rotateAngleX += rotateAmount;
         }
     }

@@ -1,33 +1,35 @@
 package fossilsarcheology.server.entity.prehistoric;
 
+import com.github.alexthe666.citadel.animation.Animation;
 import com.google.common.base.Predicate;
 import fossilsarcheology.client.sound.FASoundRegistry;
+import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.entity.ai.*;
 import fossilsarcheology.server.item.FAItemRegistry;
-import net.ilexiconn.llibrary.server.animation.Animation;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.ai.EntityAISit;
-import net.minecraft.entity.ai.EntityAISwimming;
-import net.minecraft.entity.ai.attributes.IAttributeInstance;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.MobEffects;
-import net.minecraft.item.Item;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.world.World;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 public class EntityMegalania extends EntityPrehistoric implements IScaryDinosaur {
 
     public static final Animation ANIMATION_FIGHT = Animation.create(40);
     private int ticksSinceLastFight;
 
-    public EntityMegalania(World world) {
-        super(world, PrehistoricEntityType.MEGALANIA, 2, 10, 10, 50, 0.25, 0.5, 4, 8);
+    public EntityMegalania(Level world) {
+        super(FAEntityRegistry.getSingleTypeFromClass(EntityMegalania.class), world, PrehistoricEntityType.MEGALANIA, 2, 10, 10, 50, 0.25, 0.5, 4, 8);
         this.setActualSize(2.1F, 1.2F);
         this.pediaScale = 35F;
         this.nearByMobsAllowed = 5;
@@ -43,50 +45,50 @@ public class EntityMegalania extends EntityPrehistoric implements IScaryDinosaur
     }
 
     public void initEntityAI() {
-        this.tasks.addTask(1, new EntityAISwimming(this));
-        this.tasks.addTask(1, new DinoMeleeAttackAI(this, 1.0D, false));
-        this.tasks.addTask(2, this.aiSit = new EntityAISit(this));
-        this.tasks.addTask(3, new DinoAIWander(this, 1.0D));
-        this.tasks.addTask(3, new DinoAIEatFeedersAndBlocks(this));
-        this.targetTasks.addTask(0, new DinoAIEatItems(this));
-        this.tasks.addTask(4, new DinoAIRiding(this, 1.0F));
-        this.tasks.addTask(6, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
-        this.tasks.addTask(8, new DinoAIWatchClosest(this, EntityPlayer.class, 8.0F));
-        this.tasks.addTask(8, new DinoAILookIdle(this));
-        this.targetTasks.addTask(1, new DinoAIOwnerHurtByTarget(this));
-        this.targetTasks.addTask(2, new DinoAIOwnerHurtTarget(this));
-        this.targetTasks.addTask(3, new DinoAIHurtByTarget(this));
-        this.targetTasks.addTask(4, new DinoAIHunt(this, EntityLivingBase.class, true, (Predicate<Entity>) entity -> entity instanceof EntityLivingBase));
+        this.goalSelector.addGoal(1, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.0D, false));
+        this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
+        this.goalSelector.addGoal(3, new DinoAIWander(this, 1.0D));
+        this.goalSelector.addGoal(3, new DinoAIEatFeedersAndBlocks(this));
+        this.targetSelector.addGoal(0, new DinoAIEatItems(this));
+        this.goalSelector.addGoal(4, new DinoAIRiding(this, 1.0F));
+        this.goalSelector.addGoal(6, new DinoAIFollowOwner(this, 1.0D, 10.0F, 2.0F));
+        this.goalSelector.addGoal(8, new DinoAIWatchClosest(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(8, new DinoAILookIdle(this));
+        this.targetSelector.addGoal(1, new DinoAIOwnerHurtByTarget(this));
+        this.targetSelector.addGoal(2, new DinoAIOwnerHurtTarget(this));
+        this.targetSelector.addGoal(3, new DinoAIHurtByTarget(this));
+        this.targetSelector.addGoal(4, new DinoAIHunt(this, LivingEntity.class, true, (Predicate<Entity>) entity -> entity instanceof LivingEntity));
     }
 
     @Override
-    public void writeEntityToNBT(NBTTagCompound compound) {
-        super.writeEntityToNBT(compound);
-        compound.setInteger("FightTicks", ticksSinceLastFight);
+    public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        compound.putInt("FightTicks", ticksSinceLastFight);
     }
 
     @Override
-    public void readEntityFromNBT(NBTTagCompound compound) {
-        super.readEntityFromNBT(compound);
-        this.ticksSinceLastFight = compound.getInteger("FightTicks");
+    public void readAdditionalSaveData(CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
+        this.ticksSinceLastFight = compound.getInt("FightTicks");
     }
 
-    protected void collideWithEntity(Entity entityIn) {
+    protected void doPush(Entity entityIn) {
         if (this.canFight() && entityIn instanceof EntityMegalania && ((EntityMegalania) entityIn).canFight()) {
             this.setAnimation(ANIMATION_FIGHT);
             EntityMegalania megalania = ((EntityMegalania) entityIn);
             this.ticksSinceLastFight = 0;
             megalania.ticksSinceLastFight = 0;
             megalania.setAnimation(ANIMATION_FIGHT);
-            this.faceEntity(entityIn, 180, 180);
-            megalania.faceEntity(this, 180, 180);
-            this.rotationYawHead = rotationYaw;
+            this.lookAt(entityIn, 180, 180);
+            megalania.lookAt(this, 180, 180);
+            this.setYHeadRot(getYRot());
         }
-        super.collideWithEntity(entityIn);
+        super.doPush(entityIn);
     }
 
     public boolean canFight() {
-        return !this.isChild() && this.ticksSinceLastFight > 600 && !this.isMovementBlockedSoft();
+        return !this.isBaby() && this.ticksSinceLastFight > 600 && !this.isMovementBlockedSoft();
     }
 
     @Override
@@ -179,50 +181,53 @@ public class EntityMegalania extends EntityPrehistoric implements IScaryDinosaur
     }
 
     @Override
-    public boolean isMovementBlocked() {
-        return this.getAnimation() == ANIMATION_FIGHT || super.isMovementBlocked();
+    public boolean isImmobile() {
+        return this.getAnimation() == ANIMATION_FIGHT || super.isImmobile();
     }
 
     @Override
-    public void onLivingUpdate() {
-        super.onLivingUpdate();
+    public void tick() {
+        super.tick();
         if (this.getAnimation() == ANIMATION_FIGHT) {
-            this.motionX = 0;
-            this.motionZ = 0;
-            this.renderYawOffset = this.rotationYaw;
+            this.setDeltaMovement(0, this.getDeltaMovement().y, 0);
+            this.yBodyRot = this.getYRot();
         }
         ticksSinceLastFight++;
-        if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 12 && this.getAttackTarget() != null) {
+        if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() == 12 && this.getTarget() != null) {
             doAttack();
-            this.getAttackTarget().addPotionEffect(new PotionEffect(MobEffects.POISON, 200));
-            this.getAttackTarget().addPotionEffect(new PotionEffect(MobEffects.SLOWNESS, 600));
+            this.getTarget().addEffect(new MobEffectInstance(MobEffects.POISON, 200));
+            this.getTarget().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 600));
         }
     }
 
-    public AxisAlignedBB getAttackBounds() {
-        return this.getEntityBoundingBox().grow(4.0F, 4.0F, 4.0F);
+    public AABB getAttackBoundingBox() {
+        return this.getBoundingBox().inflate(4.0F, 4.0F, 4.0F);
     }
 
     @Override
-    public boolean attackEntityAsMob(Entity entity) {
+    public boolean doHurtTarget(Entity entity) {
         if (this.getAnimation() == NO_ANIMATION) {
             this.setAnimation(ATTACK_ANIMATION);
             return false;
         }
         if (this.getAnimation() == ATTACK_ANIMATION && this.getAnimationTick() > 10 && this.getAnimationTick() < 13) {
-            IAttributeInstance iattributeinstance = this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE);
-            boolean flag = entity.attackEntityFrom(DamageSource.causeMobDamage(this), (float) iattributeinstance.getAttributeValue());
-            if (entity.getRidingEntity() != null) {
-                if (entity.getRidingEntity() == this) {
-                    entity.dismountRidingEntity();
+            AttributeInstance iattributeinstance = this.getAttribute(Attributes.ATTACK_DAMAGE);
+            boolean flag = entity.hurt(this.damageSources().mobAttack(this), (float) iattributeinstance.getValue());
+            if (entity.getVehicle() != null) {
+                if (entity.getVehicle() == this) {
+                    entity.ejectPassengers();
                 }
             }
-            if (entity instanceof EntityLivingBase) {
-                ((EntityLivingBase) entity).addPotionEffect(new PotionEffect(MobEffects.POISON, 200));
-                ((EntityLivingBase) entity).addPotionEffect(new PotionEffect(MobEffects.SLOWNESS, 600));
+            if (entity instanceof LivingEntity) {
+                ((LivingEntity) entity).addEffect(new MobEffectInstance(MobEffects.POISON, 200));
+                ((LivingEntity) entity).addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 600));
             }
-            entity.motionY += 0.1000000059604645D;
-            entity.isAirBorne = false;
+            entity.addDeltaMovement(new Vec3(
+                0,
+                0.1000000059604645D,
+                0
+            ));
+            entity.hasImpulse = false;
             return flag;
         }
         return false;

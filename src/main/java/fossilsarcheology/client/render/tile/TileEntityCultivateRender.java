@@ -1,23 +1,25 @@
 package fossilsarcheology.client.render.tile;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import fossilsarcheology.Revival;
 import fossilsarcheology.client.model.ModelEmbryoGeneric;
 import fossilsarcheology.client.model.ModelEmbryoPlant;
 import fossilsarcheology.server.block.entity.TileEntityCultivate;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BlockRendererDispatcher;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
-import net.minecraft.init.Blocks;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.resources.ResourceLocation;
+import org.joml.AxisAngle4f;
+import org.joml.Quaternionf;
 import org.lwjgl.opengl.GL11;
 
-public class TileEntityCultivateRender extends TileEntitySpecialRenderer<TileEntityCultivate> {
-    private static final ResourceLocation TEXTURE_EMBRYO_BASIC = new ResourceLocation(Revival.MODID, "textures/blocks/cultivate/embryo_generic.png");
-    private static final ResourceLocation TEXTURE_EMBRYO_LIMBLESS = new ResourceLocation(Revival.MODID, "textures/blocks/cultivate/embryo_legless.png");
-    private static final ResourceLocation TEXTURE_EMBRYO_INSECT = new ResourceLocation(Revival.MODID, "textures/blocks/cultivate/embryo_insect.png");
-    private static final ResourceLocation TEXTURE_EMBRYO_PLANT = new ResourceLocation(Revival.MODID, "textures/blocks/cultivate/embryo_plant.png");
-    private static final ResourceLocation TEXTURE_EMBRYO_SPORE = new ResourceLocation(Revival.MODID, "textures/blocks/cultivate/embryo_spore.png");
+public class TileEntityCultivateRender implements BlockEntityRenderer<TileEntityCultivate> {
+    private static final ResourceLocation TEXTURE_EMBRYO_BASIC = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/blocks/cultivate/embryo_generic.png");
+    private static final ResourceLocation TEXTURE_EMBRYO_LIMBLESS = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/blocks/cultivate/embryo_legless.png");
+    private static final ResourceLocation TEXTURE_EMBRYO_INSECT = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/blocks/cultivate/embryo_insect.png");
+    private static final ResourceLocation TEXTURE_EMBRYO_PLANT = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/blocks/cultivate/embryo_plant.png");
+    private static final ResourceLocation TEXTURE_EMBRYO_SPORE = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/blocks/cultivate/embryo_spore.png");
 
     private final ModelEmbryoGeneric model;
     private final ModelEmbryoPlant modelPlant;
@@ -27,55 +29,42 @@ public class TileEntityCultivateRender extends TileEntitySpecialRenderer<TileEnt
         this.modelPlant = new ModelEmbryoPlant();
     }
 
-    public void renderCultureVatAt(TileEntityCultivate entity, double x, double y, double z, float partialTicks) {
-        float rot = Minecraft.getMinecraft().player.ticksExisted + partialTicks;
-        float bob = (float) (Math.sin((Minecraft.getMinecraft().player.ticksExisted + partialTicks) * 0.03F) * 1 * 0.05F - 1 * 0.05F);
-        GlStateManager.pushMatrix();
-        GlStateManager.translate(x + 0.5F, y + 1.5F, z + 0.5F);
-        GlStateManager.rotate(180, 0F, 0F, 1F);
-        GlStateManager.pushMatrix();
+    public void render(TileEntityCultivate entity, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        float rot = Minecraft.getInstance().player.tickCount + partialTicks;
+        float bob = (float) (Math.sin((Minecraft.getInstance().player.tickCount + partialTicks) * 0.03F) * 1 * 0.05F - 1 * 0.05F);
+        poseStack.pushPose();
         if (entity.isActive) {
             if (entity.getDNAType() == 1) {
-                GlStateManager.pushMatrix();
-                GlStateManager.translate(0, 0.5F + bob, 0);
-                GlStateManager.scale(0.5F, 0.5F, 0.5F);
-                GlStateManager.rotate(rot, 0, 9, 0);
-                Minecraft.getMinecraft().renderEngine.bindTexture(TEXTURE_EMBRYO_LIMBLESS);
-                this.model.render(0.0625F);
-                GlStateManager.popMatrix();
+                poseStack.pushPose();
+                poseStack.translate(0, 0.5F + bob, 0);
+                poseStack.scale(0.5F, 0.5F, 0.5F);
+                poseStack.mulPose(new Quaternionf(new AxisAngle4f(rot, 0, 9, 0)));
+                this.model.renderToBuffer(poseStack, bufferSource.getBuffer(RenderType.entityCutout(TEXTURE_EMBRYO_LIMBLESS)), packedLight, packedOverlay, 16777215);
+                poseStack.popPose();
             } else if (entity.getDNAType() == 2) {
-                GlStateManager.pushMatrix();
-                GlStateManager.translate(0, 0.5F + bob, 0);
-                GlStateManager.scale(0.5F, 0.5F, 0.5F);
-                GlStateManager.rotate(rot, 0, 9, 0);
-                Minecraft.getMinecraft().renderEngine.bindTexture(TEXTURE_EMBRYO_PLANT);
-                this.modelPlant.render(0.0625F);
-                GlStateManager.popMatrix();
+                poseStack.pushPose();
+                poseStack.translate(0, 0.5F + bob, 0);
+                poseStack.scale(0.5F, 0.5F, 0.5F);
+                poseStack.mulPose(new Quaternionf(new AxisAngle4f(rot, 0, 9, 0)));
+                this.modelPlant.renderToBuffer(poseStack, bufferSource.getBuffer(RenderType.entityCutout(TEXTURE_EMBRYO_PLANT)), packedLight, packedOverlay, 16777215);
+                poseStack.popPose();
             } else if (entity.getDNAType() == 3) {
-                GlStateManager.pushMatrix();
-                GlStateManager.translate(0, 0.5F + bob, 0);
-                GlStateManager.scale(0.5F, 0.5F, 0.5F);
-                GlStateManager.rotate(rot, 0, 9, 0);
-                Minecraft.getMinecraft().renderEngine.bindTexture(TEXTURE_EMBRYO_INSECT);
-                this.model.render(0.0625F);
-                GlStateManager.popMatrix();
+                poseStack.pushPose();
+                poseStack.translate(0, 0.5F + bob, 0);
+                poseStack.scale(0.5F, 0.5F, 0.5F);
+                poseStack.mulPose(new Quaternionf(new AxisAngle4f(rot, 0, 9, 0)));
+                this.model.renderToBuffer(poseStack, bufferSource.getBuffer(RenderType.entityCutout(TEXTURE_EMBRYO_INSECT)), packedLight, packedOverlay, 16777215);
+                poseStack.popPose();
             } else {
-                GlStateManager.pushMatrix();
-                GlStateManager.translate(0, 0.5F + bob, 0);
-                GlStateManager.scale(0.5F, 0.5F, 0.5F);
-                GlStateManager.rotate(rot, 0, 9, 0);
-                Minecraft.getMinecraft().renderEngine.bindTexture(TEXTURE_EMBRYO_BASIC);
-                this.model.render(0.0625F);
-                GlStateManager.popMatrix();
+                poseStack.pushPose();
+                poseStack.translate(0, 0.5F + bob, 0);
+                poseStack.scale(0.5F, 0.5F, 0.5F);
+                poseStack.mulPose(new Quaternionf(new AxisAngle4f(rot, 0, 9, 0)));
+                this.model.renderToBuffer(poseStack, bufferSource.getBuffer(RenderType.entityCutout(TEXTURE_EMBRYO_BASIC)), packedLight, packedOverlay, 16777215);
+                poseStack.popPose();
             }
         }
-        GlStateManager.popMatrix();
-        GlStateManager.popMatrix();
-    }
-
-    @Override
-    public void render(TileEntityCultivate entity, double x, double y, double z, float partialTicks, int destroyStage, float alpha) {
-        this.renderCultureVatAt(entity, x, y, z, partialTicks);
+        poseStack.popPose();
     }
 }
 

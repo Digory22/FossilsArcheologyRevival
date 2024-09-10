@@ -2,52 +2,63 @@ package fossilsarcheology.server.item;
 
 import fossilsarcheology.server.entity.utility.EntityToyBall;
 import fossilsarcheology.server.tab.FATabRegistry;
-import net.minecraft.creativetab.CreativeTabs;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.EnumDyeColor;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumActionResult;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.NonNullList;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
 
 public class ToyBallItem extends Item {
 
     //Fixme: Toy balls do not show up in creative except for the F&A creative tab
     public ToyBallItem() {
-        this.setHasSubtypes(true);
-        this.setMaxDamage(0);
-        this.setTranslationKey("toyball");
-        this.setCreativeTab(FATabRegistry.ITEMS);
+        super(new Properties().component(DataComponents.BASE_COLOR, DyeColor.BLACK));
+
+        FAItemRegistry.setItemId(this, "toyball");
+
+        for (DyeColor color : DyeColor.values()) {
+            var stack = new ItemStack(this);
+            stack.set(DataComponents.BASE_COLOR, color);
+
+            FAItemRegistry.addItemToCreativeTab(stack, FATabRegistry.ITEMS);
+        }
     }
 
     @Override
-    public String getTranslationKey(ItemStack stack) {
-        int i = stack.getMetadata();
-        return super.getTranslationKey() + "." + EnumDyeColor.byDyeDamage(i).getTranslationKey();
+    public String getDescriptionId(ItemStack stack) {
+        return super.getDescriptionId(stack) + "." + stack.getOrDefault(DataComponents.BASE_COLOR, DyeColor.BLACK).getSerializedName();
     }
 
     @Override
-    public EnumActionResult onItemUse(EntityPlayer playerIn, World worldIn, BlockPos pos, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
+    public InteractionResult useOn(UseOnContext context) {
+        Level worldIn = context.getLevel();
+        Player playerIn = context.getPlayer();
+        InteractionHand hand = context.getHand();
+        BlockPos pos = context.getClickedPos();
+
         EntityToyBall ball = new EntityToyBall(worldIn);
-        ItemStack stack = playerIn.getHeldItem(hand);
-        ball.setColor(stack.getItemDamage());
-        ball.setLocationAndAngles(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 0, 0);
-        if (!worldIn.isRemote)
-            worldIn.spawnEntity(ball);
+        ItemStack stack = playerIn.getItemInHand(hand);
+        ball.setColor(stack.getOrDefault(DataComponents.BASE_COLOR, DyeColor.BLACK).getId());
+        ball.absMoveTo(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 0, 0);
+        if (!worldIn.isClientSide)
+            worldIn.addFreshEntity(ball);
         stack.shrink(1);
-        return EnumActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
-    @Override
+    /*@Override
     public void getSubItems(CreativeTabs creativeTabs, NonNullList<ItemStack> list) {
         if (this.isInCreativeTab(creativeTabs)) {
             for (int i = 0; i < 16; ++i) {
                 list.add(new ItemStack(this, 1, i));
             }
         }
-    }
+    }*/
 }

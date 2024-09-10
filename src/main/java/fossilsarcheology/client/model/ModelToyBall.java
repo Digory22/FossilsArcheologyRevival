@@ -1,29 +1,41 @@
 package fossilsarcheology.client.model;
 
+import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.utility.EntityToyBall;
-import net.ilexiconn.llibrary.client.model.tools.AdvancedModelBase;
-import net.ilexiconn.llibrary.client.model.tools.AdvancedModelRenderer;
-import net.minecraft.entity.Entity;
+import com.github.alexthe666.citadel.client.model.AdvancedEntityModel;
+import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
+import net.minecraft.world.entity.Entity;
 
-public class ModelToyBall extends AdvancedModelBase {
-    public final AdvancedModelRenderer ball;
+public class ModelToyBall extends AdvancedEntityModel<EntityToyBall> {
+    public final AdvancedModelBox ball;
 
     public ModelToyBall() {
         this.textureWidth = 32;
         this.textureHeight = 16;
-        this.ball = new AdvancedModelRenderer(this, 0, 0);
+        this.ball = new AdvancedModelBox(this, 0, 0);
         this.ball.setRotationPoint(0.0F, 20.0F, 0.0F);
         this.ball.addBox(-4.0F, -4.0F, -4.0F, 8, 8, 8, 0.0F);
     }
 
     @Override
-    public void render(Entity entity, float f, float f1, float f2, float f3, float f4, float f5) {
-        setRotationAngles(f, f1, f2, f3, f4, f5, entity);
-        this.ball.render(f5);
+    public Iterable<BasicModelPart> parts() {
+        return null;
     }
 
     @Override
-    public void setRotationAngles(float f, float f1, float f2, float f3, float f4, float f5, Entity entity) {
+    public Iterable<AdvancedModelBox> getAllParts() {
+        return null;
+    }
+
+    @Override
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        this.ball.render(poseStack, buffer, packedLight, packedOverlay, color);
+    }
+
+    @Override
+    public void setupAnim(EntityToyBall entity, float f, float f1, float f2, float f3, float f4) {
         ball.rotateAngleX = (float) Math.toRadians(((EntityToyBall) entity).rollValue * 7);
     }
 }

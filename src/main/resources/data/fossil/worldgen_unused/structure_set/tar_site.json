@@ -1,0 +1,18 @@
+{
+    "structures": [
+        {
+            "structure": "fossil:tar_site",
+            "weight": 1
+        },
+        {
+            "structure": "fossil:fossil_tent",
+            "weight": 1
+        }
+    ],
+    "placement": {
+        "type": "random_spread",
+        "spacing": 50,
+        "separation": 4,
+        "salt": 782345672437
+    }
+}

@@ -3,20 +3,20 @@ package fossilsarcheology.server.entity;
 import fossilsarcheology.Revival;
 import fossilsarcheology.server.entity.prehistoric.Diet;
 import fossilsarcheology.server.util.FoodMappings;
-import net.minecraft.entity.EntityLiving;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.passive.EntityAnimal;
-import net.minecraft.entity.passive.EntityWaterMob;
-import net.minecraft.pathfinding.PathNavigateSwimmer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.WaterAnimal;
 
 public class FoodHelper {
 
-    public static int getMobFoodPoints(EntityLivingBase entity, Diet diet) {
+    public static int getMobFoodPoints(LivingEntity entity, Diet diet) {
         if(entity != null){
             int mappingPoints = FoodMappings.INSTANCE.getEntityFoodAmount(entity.getClass(), diet);
-            int widthPoints = Math.round(entity.width * entity.height * 10);
+            int widthPoints = Math.round(entity.getBbWidth() * entity.getBbHeight() * 10);
             if (mappingPoints == 0 && Revival.CONFIG_OPTIONS.dinoEatModdedMobs) {
-                if (entity instanceof EntityAnimal && !isAquaticMob(entity)) {
+                if (entity instanceof Animal && !isAquaticMob(entity)) {
                     if (diet == Diet.OMNIVORE || diet == Diet.CARNIVORE || diet == Diet.PISCCARNIVORE) {
                         return widthPoints;
                     }
@@ -30,7 +30,7 @@ public class FoodHelper {
        return 0;
     }
 
-    private static boolean isAquaticMob(EntityLivingBase entity) {
-        return entity.canBreatheUnderwater() || entity instanceof EntityWaterMob || entity instanceof EntityLiving && ((EntityLiving) entity).getNavigator() instanceof PathNavigateSwimmer;
+    private static boolean isAquaticMob(LivingEntity entity) {
+        return entity.canBreatheUnderwater() || entity instanceof WaterAnimal || entity instanceof Mob && ((Mob) entity).getNavigation() instanceof WaterBoundPathNavigation;
     }
 }
