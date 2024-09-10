@@ -30,7 +30,7 @@ public class FossilsPlayerProperties extends EntityProperties<Player> {
 
     @Override
     public String getID() {
-        return "Fossils - Player Tracker";
+        return "player_tracker";
     }
 
     @Override

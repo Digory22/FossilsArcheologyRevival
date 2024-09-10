@@ -3,6 +3,7 @@ package fossilsarcheology.server.item;
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.entity.projectile.AncientJavelinEntity;
 import fossilsarcheology.server.entity.projectile.JavelinEntity;
+import fossilsarcheology.server.tab.FATabRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -30,7 +31,8 @@ public class JavelinItem extends Item implements DefaultRenderedItem {
         );
         this.material = material;
         this.ancient = ancient;
-        //FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.ITEMS);
+        FAItemRegistry.setItemId(this, name);
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.ITEMS);
     }
 
     @Override

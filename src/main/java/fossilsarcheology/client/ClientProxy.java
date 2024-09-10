@@ -14,11 +14,9 @@ import fossilsarcheology.client.render.RenderingHandler;
 import fossilsarcheology.server.ServerProxy;
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.api.SubtypeRenderedItem;
-import fossilsarcheology.server.block.EnumFossilPlant;
 import fossilsarcheology.server.block.FABlockRegistry;
 import fossilsarcheology.server.block.FossilLeavesBlock;
 import fossilsarcheology.server.entity.EntityFishBase;
-import fossilsarcheology.server.item.FAItemRegistry;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -34,7 +32,6 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -95,13 +92,13 @@ public class ClientProxy extends ServerProxy implements ClientModInitializer {
         }*/
         for (Block block : FABlockRegistry.BLOCKS) {
             if (block instanceof DefaultRenderedItem) {
-                RENDER_HANDLER.registerBlockRenderer(block, ((DefaultRenderedItem) block).getResource(block.builtInRegistryHolder().key().location()), "inventory");
+                //RENDER_HANDLER.registerBlockRenderer(block, ((DefaultRenderedItem) block).getResource(block.builtInRegistryHolder().key().location()), "inventory");
             } else if (block instanceof SubtypeRenderedItem) {
-                SubtypeRenderedItem subtypeItem = (SubtypeRenderedItem) block;
+                /*SubtypeRenderedItem subtypeItem = (SubtypeRenderedItem) block;
                 int[] subtypes = subtypeItem.getUsedSubtypes();
                 for (int metadata : subtypes) {
                     RENDER_HANDLER.registerBlockRenderer(block, metadata, subtypeItem.getResource(block.builtInRegistryHolder().key().location(), metadata), "inventory");
-                }
+                }*/
             } else if (block instanceof FossilLeavesBlock) {
                 BlockRenderLayerMap.INSTANCE.putBlock(block, RenderType.cutoutMipped());
             }
@@ -115,6 +112,7 @@ public class ClientProxy extends ServerProxy implements ClientModInitializer {
                 return BLOCK_TAR_MODEL;
             }
         });*/
+        /*
         for (Item item : FAItemRegistry.ITEMS) {
             if (item instanceof DefaultRenderedItem) {
                 String resource = ((DefaultRenderedItem) item).getResource(item.builtInRegistryHolder().key().location());
@@ -147,7 +145,7 @@ public class ClientProxy extends ServerProxy implements ClientModInitializer {
             RENDER_HANDLER.registerItemRenderer(Item.byBlock(FABlockRegistry.AMPHORA_VASE), i, "vase_amphora_" + i, "inventory");
             RENDER_HANDLER.registerItemRenderer(Item.byBlock(FABlockRegistry.KYLIX_VASE), i, "vase_kylix_" + i, "inventory");
             RENDER_HANDLER.registerItemRenderer(Item.byBlock(FABlockRegistry.VOLUTE_VASE), i, "vase_volute_" + i, "inventory");
-        }
+        }*/
     }
 
     @Environment(EnvType.CLIENT)

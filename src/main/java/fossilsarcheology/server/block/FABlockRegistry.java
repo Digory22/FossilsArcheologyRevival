@@ -7,12 +7,11 @@ import net.fabricmc.fabric.api.event.registry.DynamicRegistrySetupCallback;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -321,7 +320,7 @@ public class FABlockRegistry {
     }
 
     public static void registerAll() {
-        for (Field field : FABlockRegistry.class.getDeclaredFields()) {
+        /*for (Field field : FABlockRegistry.class.getDeclaredFields()) {
             var annotation = field.getAnnotationsByType(GameRegistry.ObjectHolder.class);
             for (GameRegistry.ObjectHolder holder : annotation) {
                 var location = ResourceLocation.parse(holder.value());
@@ -332,7 +331,7 @@ public class FABlockRegistry {
                     throw new RuntimeException(e);
                 }
             }
-        }
+        }*/
     }
 
 

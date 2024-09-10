@@ -48,7 +48,7 @@ public class FossilsMammalProperties extends EntityProperties<Animal> {
 
     @Override
     public String getID() {
-        return "Fossils - Mammal Tracker";
+        return "mammal_tracker";
     }
 
     @Override

@@ -1,7 +1,6 @@
 package fossilsarcheology.server;
 
 import fossilsarcheology.Revival;
-import fossilsarcheology.client.gui.AnalyzerGUI;
 import fossilsarcheology.client.sound.FASoundRegistry;
 import fossilsarcheology.server.block.FABlockRegistry;
 import fossilsarcheology.server.block.FAFluidRegistry;
@@ -16,44 +15,35 @@ import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.entity.prehistoric.MobType;
 import fossilsarcheology.server.entity.prehistoric.PrehistoricEntityType;
 import fossilsarcheology.server.entity.projectile.EntityBirdEgg;
-import fossilsarcheology.server.entity.utility.FossilsMammalProperties;
-import fossilsarcheology.server.entity.utility.FossilsPlayerProperties;
 import fossilsarcheology.server.event.FossilBonemealEvent;
 import fossilsarcheology.server.event.FossilCraftingEvent;
-import fossilsarcheology.server.event.FossilLivingEvent;
 import fossilsarcheology.server.event.FossilPickupItemEvent;
 import fossilsarcheology.server.fabric.GameRegistry;
 import fossilsarcheology.server.item.FAItemRegistry;
-import fossilsarcheology.server.item.enchantment.FAEnchantmentRegistry;
 import fossilsarcheology.server.recipe.FAMachineRecipeRegistry;
 import fossilsarcheology.server.recipe.FAOreDictRegistry;
 import fossilsarcheology.server.recipe.RecipeTarDrops;
 import fossilsarcheology.server.util.FossilFoodMappings;
 import fossilsarcheology.server.world.FAWorldGenerator;
 import fossilsarcheology.server.world.FAWorldRegistry;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.MenuConstructor;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DispenserBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
 
+import java.lang.reflect.AccessFlag;
 import java.lang.reflect.Field;
 
 public class ServerProxy {
@@ -90,8 +80,12 @@ public class ServerProxy {
     public static void registerBlocks() {
         try {
             for (Field f : FABlockRegistry.class.getDeclaredFields()) {
-                Object obj = f.get(null);
                 var holder = f.getAnnotation(GameRegistry.ObjectHolder.class);
+
+                if (holder == null)
+                    continue;
+
+                Object obj = f.get(null);
                 var id = ResourceLocation.parse(holder.value());
 
                 if (obj instanceof Block) {
@@ -121,24 +115,6 @@ public class ServerProxy {
         FABlockEntityRegistry.registerTileEntity(TileEntityAmphora.class, "fossil:amphora");
         FABlockEntityRegistry.registerTileEntity(TileEntityTimeMachine.class, "fossil:time_machine");
         FABlockEntityRegistry.registerTileEntity(TileEntityVolute.class, "fossil:volute");
-    }
-
-    public static void registerItems() {
-        //FAItemRegistry.COOKED_CHICKEN_SOUP.setContainerItem(Items.BUCKET);
-        try {
-            for (Field f : FAItemRegistry.class.getDeclaredFields()) {
-                Object obj = f.get(null);
-                if (obj instanceof Item) {
-                    FAItemRegistry.registerItem((Item) obj);
-                } else if (obj instanceof Item[]) {
-                    for (Item item : (Item[]) obj) {
-                        FAItemRegistry.registerItem(item);
-                    }
-                }
-            }
-        } catch (IllegalAccessException e) {
-            throw new RuntimeException(e);
-        }
 
         try {
             for (Field f : FABlockRegistry.class.getDeclaredFields()) {
@@ -154,21 +130,63 @@ public class ServerProxy {
         } catch (IllegalAccessException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public static void registerItems() {
+        //FAItemRegistry.COOKED_CHICKEN_SOUP.setContainerItem(Items.BUCKET);
+        try {
+            for (Field f : FAItemRegistry.class.getDeclaredFields()) {
+                if (f.accessFlags().contains(AccessFlag.PRIVATE))
+                    continue;
+
+                var holder = f.getAnnotation(GameRegistry.ObjectHolder.class);
+                Object obj = f.get(null);
+
+                if (obj instanceof Item item) {
+                    if (holder != null)
+                        FAItemRegistry.setItemId(item, holder.value());
+                    FAItemRegistry.registerItem(item);
+                } else if (obj instanceof Item[]) {
+                    for (Item item : (Item[]) obj) {
+                        FAItemRegistry.registerItem(item);
+                    }
+                }
+            }
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
 
         PrehistoricEntityType.register();
-        FAMachineRecipeRegistry.init();
     }
 
     private static void registerBlockItems(Block block) {
+        var id = BuiltInRegistries.BLOCK.getKey(block);
+
+        if (BuiltInRegistries.ITEM.containsKey(id)) {
+            var item = BuiltInRegistries.ITEM.get(id);
+
+            if (item instanceof BlockItem blockItem) {
+                blockItem.registerBlocks(Item.BY_BLOCK, blockItem);
+                Revival.LOGGER.warn("Block item {} already exists!", id);
+            } else {
+                Revival.LOGGER.warn("Item {} already exists!", id);
+            }
+
+            return;
+        }
+
         if (block instanceof IBlockItem) {
             BlockItem BlockItem = ((IBlockItem) block).getBlockItem(block);
-            Registry.register(BuiltInRegistries.ITEM, BuiltInRegistries.BLOCK.getKey(block), BlockItem);
+            BlockItem.registerBlocks(Item.BY_BLOCK, BlockItem);
+            Registry.register(BuiltInRegistries.ITEM, id, BlockItem);
         } else if (block instanceof ISlabItem) {
             BlockItem BlockItem = ((ISlabItem) block).getBlockItem();
-            Registry.register(BuiltInRegistries.ITEM, BuiltInRegistries.BLOCK.getKey(block), BlockItem);
+            BlockItem.registerBlocks(Item.BY_BLOCK, BlockItem);
+            Registry.register(BuiltInRegistries.ITEM, id, BlockItem);
         } else {
             BlockItem BlockItem = new BlockItem(block, new Item.Properties());
-            Registry.register(BuiltInRegistries.ITEM, BuiltInRegistries.BLOCK.getKey(block), BlockItem);
+            BlockItem.registerBlocks(Item.BY_BLOCK, BlockItem);
+            Registry.register(BuiltInRegistries.ITEM, id, BlockItem);
         }
     }
 
@@ -203,8 +221,9 @@ public class ServerProxy {
         FAFluidRegistry.register();
         FAEntityRegistry.register();
         FAWorldRegistry.register();
-        registerBlocks();
         registerItems();
+        registerBlocks();
+        FAMachineRecipeRegistry.init();
         registerSoundEvents();
         registerVillagers();
     }

@@ -7,8 +7,10 @@ import fossilsarcheology.server.recipe.FAMachineRecipeRegistry;
 import io.github.fabricators_of_create.porting_lib.transfer.item.SlottedStackStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -21,16 +23,12 @@ import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.nbt.CompoundTag;
-
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Random;
 
@@ -66,11 +64,12 @@ public class TileEntitySifter extends BlockEntity implements Container, WorldlyC
 
     public static EnumSiftType getSiftTypeFromStack(ItemStack stack) {
         if (stack.getItem() instanceof BlockItem) {
-            BlockState block = ((BlockItem) stack.getItem()).getBlock().defaultBlockState();
-            if (block.is(BlockTags.SAND) && !(block.is(BlockTags.CONCRETE_POWDER))) {
+            Block block = ((BlockItem) stack.getItem()).getBlock();
+            BlockState state = block.defaultBlockState();
+            if (state.is(BlockTags.SAND) && !(state.is(BlockTags.CONCRETE_POWDER))) {
                 return EnumSiftType.SAND;
             }
-            if (block.is(BlockTags.DIRT)) {
+            if (state.is(BlockTags.DIRT)) {
                 return EnumSiftType.GROUND;
             }
         }

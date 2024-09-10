@@ -4,7 +4,6 @@ import fossilsarcheology.Revival;
 import fossilsarcheology.client.model.*;
 import fossilsarcheology.client.render.entity.*;
 import fossilsarcheology.client.render.tile.*;
-import fossilsarcheology.mixin.MinecraftAccessor;
 import fossilsarcheology.server.block.FABlockRegistry;
 import fossilsarcheology.server.block.VaseVariant;
 import fossilsarcheology.server.block.entity.*;
@@ -17,7 +16,11 @@ import fossilsarcheology.server.entity.projectile.AncientJavelinEntity;
 import fossilsarcheology.server.entity.projectile.EntityBirdEgg;
 import fossilsarcheology.server.entity.projectile.JavelinEntity;
 import fossilsarcheology.server.entity.utility.*;
+import io.github.fabricators_of_create.porting_lib.event.client.ColorHandlersCallback;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -29,14 +32,11 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.level.FoliageColor;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.client.Minecraft;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.BlockItem;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -136,12 +136,17 @@ public class RenderingHandler {
         this.bindTileEntitySpecialRenderer(TileEntityTimeMachine.class, new TileEntityTimeMachineRender());
         this.bindTileEntitySpecialRenderer(TileEntityCultivate.class, new TileEntityCultivateRender());
 
-        MINECRAFT.getBlockColors().register((state, worldIn, pos, tintIndex) -> worldIn != null && pos != null ? BiomeColors.getAverageFoliageColor(worldIn, pos) : FoliageColor.getDefaultColor(), FABlockRegistry.FERNS);
-        ((MinecraftAccessor) MINECRAFT).getItemColors().register((stack, tintIndex) -> {
-            BlockItemStateProperties properties = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
-            BlockState state = properties.apply(((BlockItem) stack.getItem()).getBlock().defaultBlockState());
-            return MINECRAFT.getBlockColors().getColor(state, null, null, tintIndex);
-        }, FABlockRegistry.FERNS);
+        ColorHandlersCallback.BLOCK.register(blockColors -> {
+            blockColors.register((state, worldIn, pos, tintIndex) -> worldIn != null && pos != null ? BiomeColors.getAverageFoliageColor(worldIn, pos) : FoliageColor.getDefaultColor(), FABlockRegistry.FERNS);
+        });
+
+        ColorHandlersCallback.ITEM.register((itemColors, blockColors) -> {
+            itemColors.register((stack, tintIndex) -> {
+                BlockItemStateProperties properties = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
+                BlockState state = properties.apply(((BlockItem) stack.getItem()).getBlock().defaultBlockState());
+                return MINECRAFT.getBlockColors().getColor(state, null, null, tintIndex);
+            }, FABlockRegistry.FERNS);
+        });
 
     }
 

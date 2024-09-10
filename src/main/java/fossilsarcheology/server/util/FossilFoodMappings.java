@@ -107,18 +107,20 @@ public class FossilFoodMappings {
             PrehistoricEntityType entityType = PrehistoricEntityType.values()[i];
             if (entityType.timePeriod != TimePeriod.CURRENT) {
                 if (entityType.mobType != MobType.FISH) {
-                    FoodMappings.INSTANCE.addMeat(new ItemStack(entityType.foodItem), 25);
-                    FoodMappings.INSTANCE.addMeat(new ItemStack(entityType.cookedFoodItem), 35);
+                    FoodMappings.INSTANCE.addMeat(entityType.foodItem, 25);
+                    FoodMappings.INSTANCE.addMeat(entityType.cookedFoodItem, 35);
                 } else {
-                    FoodMappings.INSTANCE.addFish(new ItemStack(entityType.eggItem), 35);
-                    FoodMappings.INSTANCE.addFish(new ItemStack(entityType.fishItem), 35);
-                    FoodMappings.INSTANCE.addFish(new ItemStack(entityType.cookedFoodItem), 75);
+                    FoodMappings.INSTANCE.addFish(entityType.eggItem, 35);
+                    FoodMappings.INSTANCE.addFish(entityType.fishItem, 35);
+
+                    if (entityType != PrehistoricEntityType.NAUTILUS)
+                        FoodMappings.INSTANCE.addFish(entityType.cookedFoodItem, 75);
                 }
             }
             if (entityType.mobType == MobType.BIRD || entityType.mobType == MobType.CHICKEN) {
-                FoodMappings.INSTANCE.addEgg(new ItemStack(entityType.bestBirdEggItem), 15);
+                FoodMappings.INSTANCE.addEgg(entityType.bestBirdEggItem, 15);
                 if (PrehistoricEntityType.values()[i].mobType != MobType.CHICKEN) {
-                    FoodMappings.INSTANCE.addEgg(new ItemStack(entityType.birdEggItem), 10);
+                    FoodMappings.INSTANCE.addEgg(entityType.birdEggItem, 10);
                 }
             }
         }
@@ -220,7 +222,7 @@ public class FossilFoodMappings {
         FoodMappings.INSTANCE.addMeatEntity("betteranimalsplus:lammergeier", 8);
         FoodMappings.INSTANCE.addMeatEntity("totemic:buffalo", 55);
         FoodMappings.INSTANCE.addMeatEntity("totemic:bald_eagle", 8);
-        FoodMappings.INSTANCE.addMeatEntity("covetedmobs:blindworm,", 4);
+        FoodMappings.INSTANCE.addMeatEntity("covetedmobs:blindworm", 4);
         FoodMappings.INSTANCE.addMeatEntity("covetedmobs:newt", 3);
         FoodMappings.INSTANCE.addMeatEntity("covetedmobs:oryx", 35);
         FoodMappings.INSTANCE.addMeatEntity("covetedmobs:elephant", 75);

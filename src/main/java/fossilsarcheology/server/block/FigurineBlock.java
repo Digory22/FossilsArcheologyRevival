@@ -53,7 +53,7 @@ public class FigurineBlock extends BaseEntityBlock implements IBlockItem, Reviva
         this.registerDefaultState(this.defaultBlockState().setValue(VARIANT, EnumType.FIGURINE_STEVE_PRISTINE));
 
         for (EnumType variant : EnumType.values()) {
-            FAItemRegistry.addItemToCreativeTab(
+            FAItemRegistry.addItemToCreativeTab(() ->
                 Util.make(new ItemStack(this), stack -> {
                     stack.set(DataComponents.BLOCK_STATE,
                         BlockItemStateProperties

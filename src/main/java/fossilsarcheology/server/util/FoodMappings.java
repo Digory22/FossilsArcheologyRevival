@@ -1,6 +1,7 @@
 package fossilsarcheology.server.util;
 
 import com.google.common.collect.Maps;
+import fossilsarcheology.Revival;
 import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.entity.prehistoric.Diet;
 import fossilsarcheology.server.fabric.OreDictionary;
@@ -639,6 +640,22 @@ public enum FoodMappings {
     }
 
     /**
+     * Adds a item, block, or entity class to all the carnivore mappings.
+     *
+     * @param item The item being registered.
+     * @param food The amount of food points for the object.
+     */
+    public void addMeat(Item item, int food) {
+        if (item == null) {
+            Revival.LOGGER.warn("Failed to register meat!");
+            (new Exception()).printStackTrace();
+            return;
+        }
+
+        this.addMeat(new ItemStack(item), food);
+    }
+
+    /**
      * Adds all ore dictionary registries to all the carnivore mappings.
      *
      * @param ore_dictionary_name The ore dictionary registry name being registered.
@@ -759,6 +776,22 @@ public enum FoodMappings {
     }
 
     /**
+     * Adds a item, block, or entity class to all the piscivore mappings.
+     *
+     * @param item The item being registered.
+     * @param food The amount of food points for the object.
+     */
+    public void addFish(Item item, int food) {
+        if (item == null) {
+            Revival.LOGGER.warn("Item registered was null!");
+            (new Exception()).printStackTrace();
+            return;
+        }
+
+        this.addFish(new ItemStack(item), food);
+    }
+
+    /**
      * Adds all ore dictionary registries to all the piscivore mappings.
      *
      * @param ore_dictionary_name The ore dictionary registry name being registered.
@@ -804,6 +837,16 @@ public enum FoodMappings {
     public void addEgg(ItemStack item, int food) {
         this.addToItemMappings(item, food, Diet.CARNIVORE_EGG);
         this.addToItemMappings(item, food, Diet.OMNIVORE);
+    }
+
+    public void addEgg(Item item, int food) {
+        if (item == null) {
+            Revival.LOGGER.warn("Failed to register egg!");
+            (new Exception()).printStackTrace();
+            return;
+        }
+
+        this.addEgg(new ItemStack(item), food);
     }
 
     /**

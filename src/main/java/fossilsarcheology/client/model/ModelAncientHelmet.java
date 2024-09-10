@@ -19,7 +19,7 @@ public class ModelAncientHelmet<T extends LivingEntity> extends HumanoidModel<T>
         //super(f, 0, 64, 64);
         super(root);
 
-        this.Snout = root.getChild("snout");
+        this.Snout = head.getChild("snout");
         this.Ear1 = Snout.getChild("ear1");
         this.Ear2 = Snout.getChild("ear2");
         this.Tooth1 = Snout.getChild("tooth1");

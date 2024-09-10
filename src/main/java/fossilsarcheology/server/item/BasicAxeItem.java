@@ -4,6 +4,7 @@ import fossilsarcheology.Revival;
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.block.RevivalBlockTags;
 import fossilsarcheology.server.fabric.ShieldBlockItem;
+import fossilsarcheology.server.tab.FATabRegistry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -35,7 +36,8 @@ public class BasicAxeItem extends AxeItem implements DefaultRenderedItem, Shield
                     List.of(Tool.Rule.minesAndDrops(RevivalBlockTags.BASIC_AXE_BREAKABLE, toolmaterial.getSpeed())), toolmaterial.getSpeed(), 1
                 ))
         );
-        //FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.ITEMS);
+        FAItemRegistry.setItemId(this, name);
+        FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.ITEMS);
     }
 
     @Override

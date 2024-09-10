@@ -23,7 +23,7 @@ public class DrumBlock extends Block implements DefaultRenderedItem {
     public static final IntegerProperty DRUMS = IntegerProperty.create("drums", 0, DRUM_COUNT);
 
     public DrumBlock() {
-        super(Properties.ofFullCopy(Blocks.OAK_LOG)
+        super(Properties.ofFullCopy(Blocks.OAK_PLANKS)
             .randomTicks()
             .sound(SoundType.WOOD)
         );

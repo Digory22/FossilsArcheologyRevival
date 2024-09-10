@@ -2,12 +2,11 @@ package fossilsarcheology.server.item;
 
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
-import com.google.common.collect.Multimaps;
 import fossilsarcheology.Revival;
 import fossilsarcheology.client.sound.FASoundRegistry;
 import fossilsarcheology.server.block.FABlockRegistry;
 import fossilsarcheology.server.block.FAFluidRegistry;
-import fossilsarcheology.server.tab.FATabRegistry;
+import fossilsarcheology.server.fabric.GameRegistry;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,13 +16,20 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 public class FAItemRegistry {
+    private static final Map<Item, String> ITEM_ID_MAP = new HashMap<>();
+    private static final Multimap<CreativeModeTab, ItemLike> TAB_MAP = ArrayListMultimap.create();
+    private static final Multimap<CreativeModeTab, ItemStack> TAB_STACK_MAP = ArrayListMultimap.create();
+    private static final Multimap<CreativeModeTab, Supplier<ItemStack>> TAB_SUPPLIER_MAP = ArrayListMultimap.create();
+
     public static final List<Item> ITEMS = new ArrayList<>();
 
     public static final Tier TOOTH_DAGGER_MATERIAL = new CustomTier(3, 250, 70.0F, 1.5F, 25);
@@ -111,6 +117,7 @@ public class FAItemRegistry {
     public static final BasicItem CORDAITES_SAPLING_FOSSIL = new BasicItem("fossil_sapling_cordaites");
     public static final FossilSeedsItem SEED = new FossilSeedsItem(false);
     public static final FernSeedItem FERN_SEED = new FernSeedItem();
+    @GameRegistry.ObjectHolder("tar_bucket")
     public static final Item TAR_BUCKET = new BucketItem(FAFluidRegistry.TAR_FLUID, new Item.Properties());
     public static final BasicItem TARDROP = new BasicItem("tardrop");
     public static final FossilRecordItem FOSSIL_RECORD_BONES = new FossilRecordItem("record_bones_desc", FASoundRegistry.BONES_JUKEBOX, "record_bones");
@@ -130,19 +137,23 @@ public class FAItemRegistry {
     public static final ItemFossilDoor CORDAITES_DOOR_ITEM = new ItemFossilDoor(FABlockRegistry.CORDAITES_DOOR, "cordaites_door_item");
     public static final HiddenItem PINKERTON = new HiddenItem();
 
-    private static final Map<Item, String> ITEM_ID_MAP = new HashMap<>();
-    private static final Multimap<CreativeModeTab, ItemStack> TAB_MAP = ArrayListMultimap.create();
-
     public static void setItemId(ItemLike item, String path) {
+        if (item instanceof Block)
+            return;
+
         ITEM_ID_MAP.put(item.asItem(), path);
     }
 
     public static void addItemToCreativeTab(ItemStack item, CreativeModeTab tab) {
-        TAB_MAP.put(tab, item);
+        TAB_STACK_MAP.put(tab, item);
+    }
+
+    public static void addItemToCreativeTab(Supplier<ItemStack> item, CreativeModeTab tab) {
+        TAB_SUPPLIER_MAP.put(tab, item);
     }
 
     public static void addItemToCreativeTab(ItemLike item, CreativeModeTab tab) {
-        TAB_MAP.put(tab, new ItemStack(item));
+        TAB_MAP.put(tab, item);
     }
 
     public static Item registerItem(Item item) {
@@ -169,11 +180,23 @@ public class FAItemRegistry {
     static {
         ItemGroupEvents.MODIFY_ENTRIES_ALL.register((group, entries) -> {
             if (TAB_MAP.containsKey(group)) {
-                for (ItemStack item : TAB_MAP.get(group)) {
+                for (ItemLike item : TAB_MAP.get(group)) {
                     entries.accept(item);
                 }
 
                 entries.accept(TAR_BUCKET);
+            }
+
+            if (TAB_STACK_MAP.containsKey(group)) {
+                for (ItemStack item : TAB_STACK_MAP.get(group)) {
+                    entries.accept(item);
+                }
+            }
+
+            if (TAB_SUPPLIER_MAP.containsKey(group)) {
+                for (Supplier<ItemStack> supplier : TAB_SUPPLIER_MAP.get(group)) {
+                    entries.accept(supplier.get());
+                }
             }
         });
     }
