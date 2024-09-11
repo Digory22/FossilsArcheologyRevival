@@ -122,12 +122,12 @@ public class FABlockRegistry {
     public static final FossilLeavesBlock PALM_LEAVES = new FossilLeavesBlock("palm_leaves", PALM_SAPLING);
     @GameRegistry.ObjectHolder(Revival.MODID + ":palm_planks")
     public static final FossilPlanksBlock PALM_PLANKS = new FossilPlanksBlock("palm_planks");
-    @GameRegistry.ObjectHolder(Revival.MODID + ":palm_planks_double_slab")
-    public static final FossilSlabBlock PALM_PLANKS_DOUBLESLAB = new FossilPlanksSlabBlock.Double(PALM_PLANKS, "palm_planks_slab", 1.4F, 7.5F, SoundType.WOOD);
+//    @GameRegistry.ObjectHolder(Revival.MODID + ":palm_planks_double_slab")
+    //public static final FossilSlabBlock PALM_PLANKS_DOUBLESLAB = new FossilPlanksSlabBlock.Double(PALM_PLANKS, "palm_planks_double_slab", 1.4F, 7.5F, SoundType.WOOD);
     @GameRegistry.ObjectHolder(Revival.MODID + ":palm_planks_slab")
     public static final FossilSlabBlock PALM_PLANKS_SINGLESLAB = new FossilPlanksSlabBlock.Half(PALM_PLANKS, "palm_planks_slab", 1.4F, 7.5F, SoundType.WOOD);
     @GameRegistry.ObjectHolder(Revival.MODID + ":palm_planks_stairs")
-    public static final FossilStairsBlock PALM_PLANKS_STAIRS = new FossilStairsBlock(PALM_PLANKS.defaultBlockState(), "palm_stairs");
+    public static final FossilStairsBlock PALM_PLANKS_STAIRS = new FossilStairsBlock(PALM_PLANKS.defaultBlockState(), "palm_planks_stairs");
     @GameRegistry.ObjectHolder(Revival.MODID + ":palm_fence")
     public static final FossilFenceBlock PALM_FENCE = new FossilFenceBlock(PALM_PLANKS.defaultBlockState(), "palm_fence");
     @GameRegistry.ObjectHolder(Revival.MODID + ":palm_fence_gate")
@@ -145,12 +145,12 @@ public class FABlockRegistry {
     public static final FossilLeavesBlock CALAMITES_LEAVES = new FossilLeavesBlock("calamites_leaves", CALAMITES_SAPLING);
     @GameRegistry.ObjectHolder(Revival.MODID + ":calamites_planks")
     public static final FossilPlanksBlock CALAMITES_PLANKS = new FossilPlanksBlock("calamites_planks");
-    @GameRegistry.ObjectHolder(Revival.MODID + ":calamites_planks_double_slab")
-    public static final FossilSlabBlock CALAMITES_PLANKS_DOUBLESLAB = new FossilPlanksSlabBlock.Double(CALAMITES_PLANKS, "calamites_planks_slab", 1.4F, 7.5F, SoundType.WOOD);
+    //@GameRegistry.ObjectHolder(Revival.MODID + ":calamites_planks_double_slab")
+    //public static final FossilSlabBlock CALAMITES_PLANKS_DOUBLESLAB = new FossilPlanksSlabBlock.Double(CALAMITES_PLANKS, "calamites_planks_double_slab", 1.4F, 7.5F, SoundType.WOOD);
     @GameRegistry.ObjectHolder(Revival.MODID + ":calamites_planks_slab")
     public static final FossilSlabBlock CALAMITES_PLANKS_SINGLESLAB = new FossilPlanksSlabBlock.Half(CALAMITES_PLANKS, "calamites_planks_slab", 1.4F, 7.5F, SoundType.WOOD);
     @GameRegistry.ObjectHolder(Revival.MODID + ":calamites_planks_stairs")
-    public static final FossilStairsBlock CALAMITES_PLANKS_STAIRS = new FossilStairsBlock(CALAMITES_PLANKS.defaultBlockState(), "calamites_stairs");
+    public static final FossilStairsBlock CALAMITES_PLANKS_STAIRS = new FossilStairsBlock(CALAMITES_PLANKS.defaultBlockState(), "calamites_planks_stairs");
     @GameRegistry.ObjectHolder(Revival.MODID + ":calamites_fence")
     public static final FossilFenceBlock CALAMITES_FENCE = new FossilFenceBlock(CALAMITES_PLANKS.defaultBlockState(), "calamites_fence");
     @GameRegistry.ObjectHolder(Revival.MODID + ":calamites_fence_gate")
@@ -168,11 +168,11 @@ public class FABlockRegistry {
     public static final FossilLeavesBlock SIGILLARIA_LEAVES = new FossilLeavesBlock("sigillaria_leaves", SIGILLARIA_SAPLING);
     @GameRegistry.ObjectHolder(Revival.MODID + ":sigillaria_planks")
     public static final FossilPlanksBlock SIGILLARIA_PLANKS = new FossilPlanksBlock("sigillaria_planks");
-    @GameRegistry.ObjectHolder(Revival.MODID + ":sigillaria_planks_double_slab")
-    public static final FossilSlabBlock SIGILLARIA_PLANKS_DOUBLESLAB = new FossilPlanksSlabBlock.Double(SIGILLARIA_PLANKS, "sigillaria_planks_slab", 1.4F, 7.5F, SoundType.WOOD);
+    //@GameRegistry.ObjectHolder(Revival.MODID + ":sigillaria_planks_double_slab")
+    //public static final FossilSlabBlock SIGILLARIA_PLANKS_DOUBLESLAB = new FossilPlanksSlabBlock.Double(SIGILLARIA_PLANKS, "sigillaria_planks_double_slab", 1.4F, 7.5F, SoundType.WOOD);
     @GameRegistry.ObjectHolder(Revival.MODID + ":sigillaria_planks_slab")
     public static final FossilSlabBlock SIGILLARIA_PLANKS_SINGLESLAB = new FossilPlanksSlabBlock.Half(SIGILLARIA_PLANKS, "sigillaria_planks_slab", 1.4F, 7.5F, SoundType.WOOD);
-    @GameRegistry.ObjectHolder(Revival.MODID + ":sigillaria_planks_stairs")
+    @GameRegistry.ObjectHolder(Revival.MODID + ":sigillaria_stairs")
     public static final FossilStairsBlock SIGILLARIA_PLANKS_STAIRS = new FossilStairsBlock(SIGILLARIA_PLANKS.defaultBlockState(), "sigillaria_stairs");
     @GameRegistry.ObjectHolder(Revival.MODID + ":sigillaria_fence")
     public static final FossilFenceBlock SIGILLARIA_FENCE = new FossilFenceBlock(SIGILLARIA_PLANKS.defaultBlockState(), "sigillaria_fence");
@@ -191,12 +191,12 @@ public class FABlockRegistry {
     public static final FossilLeavesBlock CORDAITES_LEAVES = new FossilLeavesBlock("cordaites_leaves", CORDAITES_SAPLING);
     @GameRegistry.ObjectHolder(Revival.MODID + ":cordaites_planks")
     public static final FossilPlanksBlock CORDAITES_PLANKS = new FossilPlanksBlock("cordaites_planks");
-    @GameRegistry.ObjectHolder(Revival.MODID + ":cordaites_planks_double_slab")
-    public static final FossilSlabBlock CORDAITES_PLANKS_DOUBLESLAB = new FossilPlanksSlabBlock.Double(CORDAITES_PLANKS, "cordaites_planks_slab", 1.4F, 7.5F, SoundType.WOOD);
+    //@GameRegistry.ObjectHolder(Revival.MODID + ":cordaites_planks_double_slab")
+    //public static final FossilSlabBlock CORDAITES_PLANKS_DOUBLESLAB = new FossilPlanksSlabBlock.Double(CORDAITES_PLANKS, "cordaites_planks_slab", 1.4F, 7.5F, SoundType.WOOD);
     @GameRegistry.ObjectHolder(Revival.MODID + ":cordaites_planks_slab")
     public static final FossilSlabBlock CORDAITES_PLANKS_SINGLESLAB = new FossilPlanksSlabBlock.Half(CORDAITES_PLANKS, "cordaites_planks_slab", 1.4F, 7.5F, SoundType.WOOD);
     @GameRegistry.ObjectHolder(Revival.MODID + ":cordaites_planks_stairs")
-    public static final FossilStairsBlock CORDAITES_PLANKS_STAIRS = new FossilStairsBlock(CORDAITES_PLANKS.defaultBlockState(), "cordaites_stairs");
+    public static final FossilStairsBlock CORDAITES_PLANKS_STAIRS = new FossilStairsBlock(CORDAITES_PLANKS.defaultBlockState(), "cordaites_planks_stairs");
     @GameRegistry.ObjectHolder(Revival.MODID + ":cordaites_fence")
     public static final FossilFenceBlock CORDAITES_FENCE = new FossilFenceBlock(CORDAITES_PLANKS.defaultBlockState(), "cordaites_fence");
     @GameRegistry.ObjectHolder(Revival.MODID + ":cordaites_fence_gate")
@@ -281,7 +281,7 @@ public class FABlockRegistry {
         FlammableBlockRegistry.getDefaultInstance().add(TAR, 300, 5);
         FlammableBlockRegistry.getDefaultInstance().add(PALM_PLANKS, 5, 20);
         FlammableBlockRegistry.getDefaultInstance().add(PALM_PLANKS_SINGLESLAB, 5, 20);
-        FlammableBlockRegistry.getDefaultInstance().add(PALM_PLANKS_DOUBLESLAB, 5, 20);
+        //FlammableBlockRegistry.getDefaultInstance().add(PALM_PLANKS_DOUBLESLAB, 5, 20);
         FlammableBlockRegistry.getDefaultInstance().add(PALM_PLANKS_STAIRS, 5, 20);
         FlammableBlockRegistry.getDefaultInstance().add(PALM_FENCE, 5, 20);
         FlammableBlockRegistry.getDefaultInstance().add(PALM_FENCE_GATE, 5, 20);
@@ -290,7 +290,7 @@ public class FABlockRegistry {
         FlammableBlockRegistry.getDefaultInstance().add(CALAMITES_LEAVES, 30, 60);
         FlammableBlockRegistry.getDefaultInstance().add(CALAMITES_PLANKS, 5, 20);
         FlammableBlockRegistry.getDefaultInstance().add(CALAMITES_PLANKS_SINGLESLAB, 5, 20);
-        FlammableBlockRegistry.getDefaultInstance().add(CALAMITES_PLANKS_DOUBLESLAB, 5, 20);
+        //FlammableBlockRegistry.getDefaultInstance().add(CALAMITES_PLANKS_DOUBLESLAB, 5, 20);
         FlammableBlockRegistry.getDefaultInstance().add(CALAMITES_PLANKS_STAIRS, 5, 20);
         FlammableBlockRegistry.getDefaultInstance().add(CALAMITES_FENCE, 5, 20);
         FlammableBlockRegistry.getDefaultInstance().add(CALAMITES_FENCE_GATE, 5, 20);
@@ -299,7 +299,7 @@ public class FABlockRegistry {
         FlammableBlockRegistry.getDefaultInstance().add(SIGILLARIA_LEAVES, 30, 60);
         FlammableBlockRegistry.getDefaultInstance().add(SIGILLARIA_PLANKS, 5, 20);
         FlammableBlockRegistry.getDefaultInstance().add(SIGILLARIA_PLANKS_SINGLESLAB, 5, 20);
-        FlammableBlockRegistry.getDefaultInstance().add(SIGILLARIA_PLANKS_DOUBLESLAB, 5, 20);
+        //FlammableBlockRegistry.getDefaultInstance().add(SIGILLARIA_PLANKS_DOUBLESLAB, 5, 20);
         FlammableBlockRegistry.getDefaultInstance().add(SIGILLARIA_PLANKS_STAIRS, 5, 20);
         FlammableBlockRegistry.getDefaultInstance().add(SIGILLARIA_FENCE, 5, 20);
         FlammableBlockRegistry.getDefaultInstance().add(SIGILLARIA_FENCE_GATE, 5, 20);
@@ -308,7 +308,7 @@ public class FABlockRegistry {
         FlammableBlockRegistry.getDefaultInstance().add(CORDAITES_LEAVES, 30, 60);
         FlammableBlockRegistry.getDefaultInstance().add(CORDAITES_PLANKS, 5, 20);
         FlammableBlockRegistry.getDefaultInstance().add(CORDAITES_PLANKS_SINGLESLAB, 5, 20);
-        FlammableBlockRegistry.getDefaultInstance().add(CORDAITES_PLANKS_DOUBLESLAB, 5, 20);
+        //FlammableBlockRegistry.getDefaultInstance().add(CORDAITES_PLANKS_DOUBLESLAB, 5, 20);
         FlammableBlockRegistry.getDefaultInstance().add(CORDAITES_PLANKS_STAIRS, 5, 20);
         FlammableBlockRegistry.getDefaultInstance().add(CORDAITES_FENCE, 5, 20);
         FlammableBlockRegistry.getDefaultInstance().add(CORDAITES_FENCE_GATE, 5, 20);

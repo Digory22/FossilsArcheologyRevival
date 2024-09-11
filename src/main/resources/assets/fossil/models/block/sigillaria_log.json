@@ -1,1 +1,1 @@
-{  "parent": "block/cube_column",  "textures": {    "end": "fossil:blocks/sigillaria_log_top",    "side": "fossil:blocks/sigillaria_log"  }}
+{  "parent": "block/cube_column",  "textures": {    "end": "fossil:block/sigillaria_log_top",    "side": "fossil:block/sigillaria_log"  }}

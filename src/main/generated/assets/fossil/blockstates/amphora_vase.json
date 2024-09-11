@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "variant=black_figure": {
+      "model": "fossil:block/amphora_vase_black_figure"
+    },
+    "variant=damaged": {
+      "model": "fossil:block/amphora_vase_damaged"
+    },
+    "variant=porcelain": {
+      "model": "fossil:block/amphora_vase_porcelain"
+    },
+    "variant=red_figure": {
+      "model": "fossil:block/amphora_vase_red_figure"
+    },
+    "variant=restored": {
+      "model": "fossil:block/amphora_vase_restored"
+    }
+  }
+}

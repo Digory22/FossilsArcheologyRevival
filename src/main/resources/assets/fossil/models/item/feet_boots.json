@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/feet_boots"
+    "layer0": "fossil:item/feet_boots"
   }
 }

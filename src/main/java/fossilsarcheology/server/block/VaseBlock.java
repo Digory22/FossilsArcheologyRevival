@@ -1,31 +1,27 @@
 package fossilsarcheology.server.block;
 
 import com.mojang.serialization.MapCodec;
-import fossilsarcheology.server.api.RevivalBlockEntity;
 import fossilsarcheology.server.api.IgnoreRenderProperty;
+import fossilsarcheology.server.api.RevivalBlockEntity;
 import fossilsarcheology.server.api.SubtypeRenderedItem;
 import fossilsarcheology.server.block.entity.TileEntityVase;
 import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.item.components.FAComponents;
 import fossilsarcheology.server.tab.FATabRegistry;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -52,6 +48,10 @@ public abstract class VaseBlock extends BaseEntityBlock implements RevivalBlockE
         var stack = new ItemStack(this, count);
         stack.set(FAComponents.VASE_VARIANT, VaseVariant.get(meta));
         return stack;
+    }
+
+    public String getType() {
+        return type;
     }
 
     @Override

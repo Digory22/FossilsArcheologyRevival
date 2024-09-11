@@ -34,7 +34,7 @@ public abstract class FossilPlanksSlabBlock extends FossilSlabBlock {
     }
 
     protected SlabBlock doubleSlab() {
-        if (name.contains("palm")) {
+        /*if (name.contains("palm")) {
             return FABlockRegistry.PALM_PLANKS_DOUBLESLAB;
         }
         if (name.contains("calamites")) {
@@ -45,7 +45,7 @@ public abstract class FossilPlanksSlabBlock extends FossilSlabBlock {
         }
         if (name.contains("cordaites")) {
             return FABlockRegistry.CORDAITES_PLANKS_DOUBLESLAB;
-        }
+        }*/
         return FABlockRegistry.CALAMITES_PLANKS_SINGLESLAB;
     }
 

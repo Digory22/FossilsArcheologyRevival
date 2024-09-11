@@ -1,1 +1,1 @@
-{  "parent": "item/generated",  "textures": {    "layer0": "fossil:items/sigillaria_door"  }}
+{  "parent": "item/generated",  "textures": {    "layer0": "fossil:item/sigillaria_door"  }}

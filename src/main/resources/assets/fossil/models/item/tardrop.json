@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/tardrop"
+    "layer0": "fossil:item/tardrop"
   }
 }

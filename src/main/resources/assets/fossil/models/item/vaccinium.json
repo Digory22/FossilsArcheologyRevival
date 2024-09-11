@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:blocks/plants/plant_vaccinium"
+    "layer0": "fossil:block/plants/plant_vaccinium"
   }
 }

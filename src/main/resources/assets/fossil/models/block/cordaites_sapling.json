@@ -1,1 +1,1 @@
-{  "parent": "block/cross",  "textures": {    "cross": "fossil:blocks/cordaites_sapling"  }}
+{  "parent": "block/cross",  "textures": {    "cross": "fossil:block/cordaites_sapling"  }}

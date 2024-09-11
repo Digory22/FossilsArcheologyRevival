@@ -1,6 +1,6 @@
 {
   "parent": "block/cross",
   "textures": {
-    "cross": "fossil:blocks/plants/plant_tempskya_4"
+    "cross": "fossil:block/plants/plant_tempskya_4"
   }
 }

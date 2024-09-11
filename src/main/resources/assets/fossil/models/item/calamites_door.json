@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:blocks/calamites_door_bottom"
+    "layer0": "fossil:block/calamites_door_bottom"
   }
 }

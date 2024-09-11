@@ -1,13 +1,13 @@
 {
   "parent": "block/cube",
   "textures": {
-    "particle": "fossil:blocks/strong_glass/reinforced_glass_all",
-    "down": "fossil:blocks/strong_glass/reinforced_glass_blank",
-    "up": "fossil:blocks/strong_glass/reinforced_glass_blank",
-    "north": "fossil:blocks/strong_glass/reinforced_glass_down",
-    "east": "fossil:blocks/strong_glass/reinforced_glass_down",
-    "south": "fossil:blocks/strong_glass/reinforced_glass_down",
-    "west": "fossil:blocks/strong_glass/reinforced_glass_down"
+    "particle": "fossil:block/strong_glass/reinforced_glass_all",
+    "down": "fossil:block/strong_glass/reinforced_glass_blank",
+    "up": "fossil:block/strong_glass/reinforced_glass_blank",
+    "north": "fossil:block/strong_glass/reinforced_glass_down",
+    "east": "fossil:block/strong_glass/reinforced_glass_down",
+    "south": "fossil:block/strong_glass/reinforced_glass_down",
+    "west": "fossil:block/strong_glass/reinforced_glass_down"
   }
 }
 

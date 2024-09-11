@@ -5,16 +5,13 @@ import fossilsarcheology.server.recipe.FARecipeRegistry;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
 import net.minecraft.advancements.Advancement;
-import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.world.item.crafting.*;
 
 import java.util.Arrays;
@@ -28,7 +25,7 @@ public class FARecipeProvider extends FabricRecipeProvider {
     @Override
     public void buildRecipes(RecipeOutput exporter) {
         for (FARecipeRegistry.SmeltingRecipe recipe : FARecipeRegistry.SMELTING_RECIPES) {
-            var id = Revival.id("smelt_" + BuiltInRegistries.ITEM.getKey(recipe.output().getItem()) + "_from_" + BuiltInRegistries.ITEM.getKey(recipe.input().asItem()));
+            var id = Revival.id("smelt_" + BuiltInRegistries.ITEM.getKey(recipe.output().getItem()).getPath() + "_from_" + BuiltInRegistries.ITEM.getKey(recipe.input().asItem()).getPath());
             Advancement.Builder builder = exporter.advancement()
                 .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
                 .rewards(AdvancementRewards.Builder.recipe(id))

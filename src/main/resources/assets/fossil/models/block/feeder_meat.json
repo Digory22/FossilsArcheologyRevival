@@ -1,10 +1,10 @@
 {
   "parent": "fossil:block/orientable2",
   "textures": {
-    "top": "fossil:blocks/feeder_top3",
-    "front": "fossil:blocks/feeder_front3",
-    "side": "fossil:blocks/feeder_sides",
-    "back": "fossil:blocks/feeder_sides",
-    "bottom": "fossil:blocks/feeder_bottom"
+    "top": "fossil:block/feeder_top3",
+    "front": "fossil:block/feeder_front3",
+    "side": "fossil:block/feeder_sides",
+    "back": "fossil:block/feeder_sides",
+    "bottom": "fossil:block/feeder_bottom"
   }
 }

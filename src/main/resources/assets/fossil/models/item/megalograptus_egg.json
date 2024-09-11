@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/egg/megalograptus_egg"
+    "layer0": "fossil:item/egg/megalograptus_egg"
   }
 }

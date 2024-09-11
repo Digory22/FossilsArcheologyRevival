@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/embryo/polarbear_syringe"
+    "layer0": "fossil:item/embryo/polarbear_syringe"
   }
 }

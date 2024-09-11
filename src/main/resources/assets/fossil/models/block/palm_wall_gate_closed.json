@@ -1,6 +1,6 @@
 {
   "parent": "block/wall_gate_closed",
   "textures": {
-    "texture": "fossil:blocks/palm_trapdoor"
+    "texture": "fossil:block/palm_trapdoor"
   }
 }

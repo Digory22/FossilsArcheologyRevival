@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/food/liopleurodon_meat"
+    "layer0": "fossil:item/food/liopleurodon_meat"
   }
 }

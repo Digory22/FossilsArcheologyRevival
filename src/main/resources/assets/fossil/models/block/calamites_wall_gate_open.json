@@ -1,6 +1,6 @@
 {
   "parent": "block/wall_gate_open",
   "textures": {
-    "texture": "fossil:blocks/calamites_trapdoor"
+    "texture": "fossil:block/calamites_trapdoor"
   }
 }

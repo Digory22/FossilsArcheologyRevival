@@ -1,6 +1,6 @@
 {
   "parent": "block/cross",
   "textures": {
-    "cross": "fossil:blocks/plants/plant_sagenopteris"
+    "cross": "fossil:block/plants/plant_sagenopteris"
   }
 }

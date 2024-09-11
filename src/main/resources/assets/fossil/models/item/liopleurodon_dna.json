@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/dna/liopleurodon_dna"
+    "layer0": "fossil:item/dna/liopleurodon_dna"
   }
 }

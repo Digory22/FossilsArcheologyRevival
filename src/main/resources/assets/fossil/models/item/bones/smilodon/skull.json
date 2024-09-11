@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/bone/smilodon/skull"
+    "layer0": "fossil:item/bone/smilodon/skull"
   }
 }

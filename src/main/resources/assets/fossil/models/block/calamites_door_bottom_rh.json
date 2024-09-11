@@ -1,7 +1,7 @@
 {
   "parent": "block/door_bottom_rh",
   "textures": {
-    "bottom": "fossil:blocks/calamites_door_bottom",
-    "top": "fossil:blocks/calamites_door_top"
+    "bottom": "fossil:block/calamites_door_bottom",
+    "top": "fossil:block/calamites_door_top"
   }
 }

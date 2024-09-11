@@ -1,10 +1,10 @@
 {
   "parent": "block/block",
   "textures": {
-    "particle": "fossil:blocks/time_machine_side",
-    "bottom": "fossil:blocks/time_machine_bottom",
-    "top": "fossil:blocks/time_machine_top",
-    "side": "fossil:blocks/time_machine_side"
+    "particle": "fossil:block/time_machine_side",
+    "bottom": "fossil:block/time_machine_bottom",
+    "top": "fossil:block/time_machine_top",
+    "side": "fossil:block/time_machine_side"
   },
   "elements": [
     {

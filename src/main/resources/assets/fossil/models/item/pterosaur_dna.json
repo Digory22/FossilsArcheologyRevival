@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/dna/pterosaur_dna"
+    "layer0": "fossil:item/dna/pterosaur_dna"
   }
 }

@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/bone/tiktaalik/unique_item"
+    "layer0": "fossil:item/bone/tiktaalik/unique_item"
   }
 }

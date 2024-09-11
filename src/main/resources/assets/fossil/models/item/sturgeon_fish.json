@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/fish/sturgeon"
+    "layer0": "fossil:item/fish/sturgeon"
   }
 }

@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/food/tiktaalik_meat"
+    "layer0": "fossil:item/food/tiktaalik_meat"
   }
 }

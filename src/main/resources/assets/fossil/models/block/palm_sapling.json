@@ -1,6 +1,6 @@
 {
   "parent": "block/cross",
   "textures": {
-    "cross": "fossil:blocks/palm_sapling"
+    "cross": "fossil:block/palm_sapling"
   }
 }

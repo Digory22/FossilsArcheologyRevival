@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/food/velociraptor_meat"
+    "layer0": "fossil:item/food/velociraptor_meat"
   }
 }

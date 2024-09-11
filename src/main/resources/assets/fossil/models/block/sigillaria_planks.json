@@ -1,1 +1,1 @@
-{  "parent": "block/cube_all",  "textures": {    "all": "fossil:blocks/sigillaria_planks"  }}
+{  "parent": "block/cube_all",  "textures": {    "all": "fossil:block/sigillaria_planks"  }}

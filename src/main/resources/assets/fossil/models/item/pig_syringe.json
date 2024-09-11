@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/embryo/pig_syringe"
+    "layer0": "fossil:item/embryo/pig_syringe"
   }
 }

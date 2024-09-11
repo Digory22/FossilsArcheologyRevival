@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/food/kelenken_meat"
+    "layer0": "fossil:item/food/kelenken_meat"
   }
 }

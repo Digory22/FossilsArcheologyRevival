@@ -1,1 +1,1 @@
-{  "parent": "item/generated",  "textures": {    "layer0": "fossil:blocks/sigillaria_sapling"  }}
+{  "parent": "item/generated",  "textures": {    "layer0": "fossil:block/sigillaria_sapling"  }}

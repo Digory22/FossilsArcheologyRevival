@@ -1,12 +1,12 @@
 {
   "parent": "block/cube",
   "textures": {
-    "north": "fossil:blocks/analyzer_front",
-    "south": "fossil:blocks/analyzer_side",
-    "east": "fossil:blocks/analyzer_side",
-    "west": "fossil:blocks/analyzer_side",
-    "up": "fossil:blocks/analyzer_top",
-    "down": "fossil:blocks/analyzer_top",
-    "particle": "fossil:blocks/analyzer_side"
+    "north": "fossil:block/analyzer_front",
+    "south": "fossil:block/analyzer_side",
+    "east": "fossil:block/analyzer_side",
+    "west": "fossil:block/analyzer_side",
+    "up": "fossil:block/analyzer_top",
+    "down": "fossil:block/analyzer_top",
+    "particle": "fossil:block/analyzer_side"
   }
 }

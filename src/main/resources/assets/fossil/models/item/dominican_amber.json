@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/dominican_amber"
+    "layer0": "fossil:item/dominican_amber"
   }
 }

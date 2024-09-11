@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/food/ceratosaurus_meat"
+    "layer0": "fossil:item/food/ceratosaurus_meat"
   }
 }

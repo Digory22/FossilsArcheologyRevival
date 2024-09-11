@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/dna/dna_cow"
+    "layer0": "fossil:item/dna/dna_cow"
   }
 }

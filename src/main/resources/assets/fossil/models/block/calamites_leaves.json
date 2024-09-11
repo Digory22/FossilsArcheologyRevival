@@ -1,6 +1,6 @@
 {
   "parent": "block/cube_all",
   "textures": {
-    "all": "fossil:blocks/calamites_leaves"
+    "all": "fossil:block/calamites_leaves"
   }
 }

@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/dna/phorusrhacos_dna"
+    "layer0": "fossil:item/dna/phorusrhacos_dna"
   }
 }

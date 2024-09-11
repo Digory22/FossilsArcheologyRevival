@@ -1,8 +1,8 @@
 {
   "parent": "block/thin_block",
   "textures": {
-    "particle": "fossil:blocks/ancient_wood_plate",
-    "texture": "fossil:blocks/ancient_wood_plate"
+    "particle": "fossil:block/ancient_wood_plate",
+    "texture": "fossil:block/ancient_wood_plate"
   },
   "elements": [
     {

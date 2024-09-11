@@ -1,1 +1,1 @@
-{  "parent": "block/fence_inventory",  "textures": {    "texture": "fossil:blocks/sigillaria_planks"  }}
+{  "parent": "block/fence_inventory",  "textures": {    "texture": "fossil:block/sigillaria_planks"  }}

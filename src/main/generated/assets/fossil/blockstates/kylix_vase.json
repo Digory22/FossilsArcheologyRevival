@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "variant=black_figure": {
+      "model": "fossil:block/kylix_vase_black_figure"
+    },
+    "variant=damaged": {
+      "model": "fossil:block/kylix_vase_damaged"
+    },
+    "variant=porcelain": {
+      "model": "fossil:block/kylix_vase_porcelain"
+    },
+    "variant=red_figure": {
+      "model": "fossil:block/kylix_vase_red_figure"
+    },
+    "variant=restored": {
+      "model": "fossil:block/kylix_vase_restored"
+    }
+  }
+}

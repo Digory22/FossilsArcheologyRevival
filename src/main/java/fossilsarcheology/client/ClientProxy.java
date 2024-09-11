@@ -1,6 +1,7 @@
 package fossilsarcheology.client;
 
 import com.google.common.collect.Maps;
+import dev.architectury.registry.item.ItemPropertiesRegistry;
 import fossilsarcheology.Revival;
 import fossilsarcheology.client.event.FossilHelmetOverlayEvent;
 import fossilsarcheology.client.event.FossilMainMenuEvent;
@@ -16,7 +17,10 @@ import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.api.SubtypeRenderedItem;
 import fossilsarcheology.server.block.FABlockRegistry;
 import fossilsarcheology.server.block.FossilLeavesBlock;
+import fossilsarcheology.server.block.VaseBlock;
+import fossilsarcheology.server.block.VaseVariant;
 import fossilsarcheology.server.entity.EntityFishBase;
+import fossilsarcheology.server.item.components.FAComponents;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -104,6 +108,17 @@ public class ClientProxy extends ServerProxy implements ClientModInitializer {
             }
         }
         Item tar = Item.byBlock(FABlockRegistry.TAR);
+
+        for (VaseBlock vaseBlock : new VaseBlock[] { FABlockRegistry.AMPHORA_VASE, FABlockRegistry.VOLUTE_VASE, FABlockRegistry.KYLIX_VASE }) {
+            ItemPropertiesRegistry.register(vaseBlock, Revival.id("variant"), ((itemStack, clientLevel, livingEntity, i) -> {
+                if (itemStack.has(FAComponents.VASE_VARIANT)) {
+                    return (float) itemStack.get(FAComponents.VASE_VARIANT).ordinal() / VaseVariant.values().length;
+                }
+
+                return 0;
+            }));
+        }
+
         /*ModelBakery.registerItemVariants(tar);
         ModelLoader.setCustomMeshDefinition(tar, stack -> BLOCK_TAR_MODEL);
         ModelLoader.setCustomStateMapper(FABlockRegistry.TAR, new StateMapperBase() {

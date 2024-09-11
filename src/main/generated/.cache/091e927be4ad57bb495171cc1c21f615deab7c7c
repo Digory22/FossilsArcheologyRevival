@@ -1,0 +1,6 @@
+// 1.21.1	2024-09-11T09:43:45.1451202	Fossils & Archaeology: Revival (Unofficial Port)/Block Loot Tables
+f8ee874bed9a7305ee42788f685ca34ed355a406 data\fossil\loot_table\blocks\amber_ore.json
+26916c9e0a705daabb6ea59165627014347bb49e data\fossil\loot_table\blocks\analyzer_idle.json
+26916c9e0a705daabb6ea59165627014347bb49e data\fossil\loot_table\blocks\analyzer_active.json
+6d0c9438a0c272252ccc7ff739d871d5e16a90c0 data\fossil\loot_table\blocks\culture_vat_idle.json
+6d0c9438a0c272252ccc7ff739d871d5e16a90c0 data\fossil\loot_table\blocks\culture_vat_active.json

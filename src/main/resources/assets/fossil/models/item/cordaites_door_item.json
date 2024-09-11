@@ -1,1 +1,1 @@
-{  "parent": "item/generated",  "textures": {    "layer0": "fossil:items/cordaites_door"  }}
+{  "parent": "item/generated",  "textures": {    "layer0": "fossil:item/cordaites_door"  }}

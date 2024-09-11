@@ -11,5 +11,7 @@ public class RevivalDatagen implements DataGeneratorEntrypoint {
         pack.addProvider(FABlockTagProvider::new);
         pack.addProvider(FAEntityTypeTagProvider::new);
         pack.addProvider(FARecipeProvider::new);
+
+        pack.addProvider(FAModelProvider::new);
     }
 }

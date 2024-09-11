@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/bone/ornitholestes/skull"
+    "layer0": "fossil:item/bone/ornitholestes/skull"
   }
 }

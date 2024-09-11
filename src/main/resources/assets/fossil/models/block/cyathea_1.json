@@ -1,6 +1,6 @@
 {
   "parent": "block/cross",
   "textures": {
-    "cross": "fossil:blocks/plants/plant_cyathea_1"
+    "cross": "fossil:block/plants/plant_cyathea_1"
   }
 }

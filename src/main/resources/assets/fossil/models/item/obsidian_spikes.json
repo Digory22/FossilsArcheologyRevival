@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:blocks/obsidian_spikes"
+    "layer0": "fossil:block/obsidian_spikes"
   }
 }

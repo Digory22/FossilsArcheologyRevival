@@ -1,1 +1,1 @@
-{  "parent": "block/trapdoor_top",  "textures": {    "texture": "fossil:blocks/sigillaria_trapdoor"  }}
+{  "parent": "block/trapdoor_top",  "textures": {    "texture": "fossil:block/sigillaria_trapdoor"  }}

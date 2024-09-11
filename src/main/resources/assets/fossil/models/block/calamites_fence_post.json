@@ -1,6 +1,6 @@
 {
   "parent": "block/fence_post",
   "textures": {
-    "texture": "fossil:blocks/calamites_planks"
+    "texture": "fossil:block/calamites_planks"
   }
 }

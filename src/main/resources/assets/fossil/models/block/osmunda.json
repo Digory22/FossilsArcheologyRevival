@@ -1,6 +1,6 @@
 {
   "parent": "block/cross",
   "textures": {
-    "cross": "fossil:blocks/plants/plant_osmunda"
+    "cross": "fossil:block/plants/plant_osmunda"
   }
 }

@@ -1,6 +1,6 @@
 {
   "parent": "block/trapdoor_open",
   "textures": {
-    "texture": "fossil:blocks/palm_trapdoor"
+    "texture": "fossil:block/palm_trapdoor"
   }
 }

@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "fossil:item/volute_vase_damaged",
+      "predicate": {
+        "fossil:variant": 0.0
+      }
+    },
+    {
+      "model": "fossil:item/volute_vase_restored",
+      "predicate": {
+        "fossil:variant": 0.2
+      }
+    },
+    {
+      "model": "fossil:item/volute_vase_red_figure",
+      "predicate": {
+        "fossil:variant": 0.4
+      }
+    },
+    {
+      "model": "fossil:item/volute_vase_black_figure",
+      "predicate": {
+        "fossil:variant": 0.6
+      }
+    },
+    {
+      "model": "fossil:item/volute_vase_porcelain",
+      "predicate": {
+        "fossil:variant": 0.8
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "fossil:item/vases/vase_icon_volute_0"
+  }
+}

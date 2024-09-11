@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:blocks/fern_1s1"
+    "layer0": "fossil:block/fern_1s1"
   }
 }

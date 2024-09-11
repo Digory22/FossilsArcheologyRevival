@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/dna/megalodon_dna"
+    "layer0": "fossil:item/dna/megalodon_dna"
   }
 }

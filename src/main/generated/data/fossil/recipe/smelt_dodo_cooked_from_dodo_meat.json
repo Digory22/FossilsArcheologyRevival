@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 1.5,
+  "group": "fossil",
+  "ingredient": {
+    "item": "fossil:dodo_meat"
+  },
+  "result": {
+    "id": "fossil:dodo_cooked"
+  }
+}

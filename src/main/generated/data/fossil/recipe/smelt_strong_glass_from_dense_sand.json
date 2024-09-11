@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 3.0,
+  "group": "fossil",
+  "ingredient": {
+    "item": "fossil:dense_sand"
+  },
+  "result": {
+    "id": "fossil:strong_glass"
+  }
+}

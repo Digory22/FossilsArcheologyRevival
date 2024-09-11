@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 1.0,
+  "group": "fossil",
+  "ingredient": {
+    "item": "fossil:raw_chicken_soup"
+  },
+  "result": {
+    "id": "fossil:cooked_chicken_soup"
+  }
+}

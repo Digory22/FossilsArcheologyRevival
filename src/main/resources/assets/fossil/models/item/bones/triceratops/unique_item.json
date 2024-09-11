@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/bone/triceratops/unique_item"
+    "layer0": "fossil:item/bone/triceratops/unique_item"
   }
 }

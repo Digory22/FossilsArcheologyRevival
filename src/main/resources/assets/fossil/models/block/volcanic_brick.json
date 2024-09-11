@@ -1,6 +1,6 @@
 {
   "parent": "block/cube_all",
   "textures": {
-    "all": "fossil:blocks/volcanic_brick"
+    "all": "fossil:block/volcanic_brick"
   }
 }

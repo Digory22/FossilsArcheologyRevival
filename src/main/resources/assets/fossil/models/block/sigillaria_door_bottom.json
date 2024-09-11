@@ -1,1 +1,1 @@
-{  "parent": "block/door_bottom",  "textures": {    "bottom": "fossil:blocks/sigillaria_door_bottom",    "top": "fossil:blocks/sigillaria_door_top"  }}
+{  "parent": "block/door_bottom",  "textures": {    "bottom": "fossil:block/sigillaria_door_bottom",    "top": "fossil:block/sigillaria_door_top"  }}

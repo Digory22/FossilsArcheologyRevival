@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/bone/edaphosaurus/skull"
+    "layer0": "fossil:item/bone/edaphosaurus/skull"
   }
 }

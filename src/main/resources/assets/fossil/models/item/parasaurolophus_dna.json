@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "fossil:items/dna/parasaurolophus_dna"
+    "layer0": "fossil:item/dna/parasaurolophus_dna"
   }
 }
