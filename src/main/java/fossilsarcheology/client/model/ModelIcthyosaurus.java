@@ -11,6 +11,8 @@ import fossilsarcheology.server.entity.prehistoric.EntityIcthyosaurus;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import net.minecraft.world.entity.Entity;
 
+import java.util.List;
+
 public class ModelIcthyosaurus extends ModelPrehistoric {
     public final AdvancedModelBox leftHindFlipper;
     public final AdvancedModelBox rightHindFlipper;
@@ -108,12 +110,12 @@ public class ModelIcthyosaurus extends ModelPrehistoric {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(lowerBody);
     }
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return null;
+        return List.of(lowerBody);
     }
 
     @Override

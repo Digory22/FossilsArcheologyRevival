@@ -11,6 +11,8 @@ import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
+import java.util.List;
+
 public class ModelDeinonychus extends ModelPrehistoric {
     public AdvancedModelBox lowerBody;
     public AdvancedModelBox leftThigh;
@@ -226,7 +228,7 @@ public class ModelDeinonychus extends ModelPrehistoric {
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return null;
+        return List.of(lowerBody);
     }
 
     @Override
@@ -240,7 +242,7 @@ public class ModelDeinonychus extends ModelPrehistoric {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(lowerBody);
     }
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {

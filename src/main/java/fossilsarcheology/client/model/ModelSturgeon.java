@@ -6,8 +6,9 @@ import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntitySturgeon;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+
+import java.util.List;
 
 public class ModelSturgeon extends AdvancedEntityModel<EntitySturgeon> {
     public final AdvancedModelBox Body;
@@ -117,7 +118,7 @@ public class ModelSturgeon extends AdvancedEntityModel<EntitySturgeon> {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(Body);
     }
 
     @Override
@@ -146,6 +147,6 @@ public class ModelSturgeon extends AdvancedEntityModel<EntitySturgeon> {
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return null;
+        return List.of(Body);
     }
 }

@@ -8,6 +8,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.monster.EntityFailuresaurus;
 import net.minecraft.util.Mth;
 
+import java.util.List;
+
 public class ModelFailuresaurus extends AdvancedEntityModel<EntityFailuresaurus> {
     public final AdvancedModelBox neck;
     public final AdvancedModelBox floorbody;
@@ -35,12 +37,12 @@ public class ModelFailuresaurus extends AdvancedEntityModel<EntityFailuresaurus>
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(mainbody);
     }
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return null;
+        return List.of(mainbody);
     }
 
     @Override

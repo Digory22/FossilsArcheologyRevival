@@ -6,6 +6,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.utility.EntityAnuStatue;
 
+import java.util.List;
+
 public class ModelAnuTotem extends BasicEntityModel<EntityAnuStatue> {
     public final BasicModelPart field_78112_f;
     public final BasicModelPart field_78124_i;
@@ -93,7 +95,7 @@ public class ModelAnuTotem extends BasicEntityModel<EntityAnuStatue> {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(field_78112_f, field_78124_i, field_78113_g, field_78123_h, field_78115_e);
     }
 
     @Override

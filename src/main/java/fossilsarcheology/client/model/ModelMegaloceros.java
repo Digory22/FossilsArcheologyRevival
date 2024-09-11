@@ -10,6 +10,8 @@ import fossilsarcheology.server.entity.prehistoric.EntityMegaloceros;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import net.minecraft.world.entity.Entity;
 
+import java.util.List;
+
 public class ModelMegaloceros extends ModelPrehistoric {
     private final ModelAnimator animator;
     public AdvancedModelBox Body;
@@ -423,12 +425,12 @@ public class ModelMegaloceros extends ModelPrehistoric {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(LowerBody);
     }
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return null;
+        return List.of(LowerBody);
     }
 
     @Override

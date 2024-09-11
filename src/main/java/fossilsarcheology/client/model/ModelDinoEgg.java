@@ -7,6 +7,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.EntityDinosaurEgg;
 
+import java.util.List;
+
 public class ModelDinoEgg extends AdvancedEntityModel<EntityDinosaurEgg> {
     public final AdvancedModelBox Egg1;
     public final AdvancedModelBox Egg2;
@@ -36,12 +38,12 @@ public class ModelDinoEgg extends AdvancedEntityModel<EntityDinosaurEgg> {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(Egg1);
     }
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return null;
+        return List.of(Egg1);
     }
 
     @Override

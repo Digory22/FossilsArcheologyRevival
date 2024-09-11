@@ -11,6 +11,8 @@ import fossilsarcheology.server.entity.prehistoric.EntityDryosaurus;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import net.minecraft.world.entity.Entity;
 
+import java.util.List;
+
 public class ModelDryosaurus extends ModelPrehistoric {
     public final AdvancedModelBox lowerBody;
     public final AdvancedModelBox leftThigh;
@@ -139,12 +141,12 @@ public class ModelDryosaurus extends ModelPrehistoric {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(lowerBody);
     }
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return null;
+        return List.of(lowerBody);
     }
 
     @Override

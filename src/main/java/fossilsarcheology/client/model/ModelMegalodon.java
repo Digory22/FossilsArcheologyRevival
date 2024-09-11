@@ -10,6 +10,8 @@ import fossilsarcheology.server.entity.prehistoric.EntityMegalodon;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import net.minecraft.world.entity.Entity;
 
+import java.util.List;
+
 public class ModelMegalodon extends ModelPrehistoric {
 
     private final ModelAnimator animator;
@@ -137,12 +139,12 @@ public class ModelMegalodon extends ModelPrehistoric {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(body);
     }
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return null;
+        return List.of(body);
     }
 
     @Override

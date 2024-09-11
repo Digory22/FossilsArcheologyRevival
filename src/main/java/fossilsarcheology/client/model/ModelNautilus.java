@@ -1,13 +1,14 @@
 package fossilsarcheology.client.model;
 
+import com.github.alexthe666.citadel.client.model.AdvancedEntityModel;
+import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
 import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityNautilus;
-import com.github.alexthe666.citadel.client.model.AdvancedEntityModel;
-import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+
+import java.util.List;
 
 public class ModelNautilus extends AdvancedEntityModel<EntityNautilus> {
     public final AdvancedModelBox shell;
@@ -72,7 +73,7 @@ public class ModelNautilus extends AdvancedEntityModel<EntityNautilus> {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(shell);
     }
 
     @Override
@@ -142,6 +143,6 @@ public class ModelNautilus extends AdvancedEntityModel<EntityNautilus> {
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return null;
+        return List.of(shell);
     }
 }

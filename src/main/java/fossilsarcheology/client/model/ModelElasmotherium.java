@@ -9,6 +9,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import net.minecraft.world.entity.Entity;
 
+import java.util.List;
+
 public class ModelElasmotherium extends ModelPrehistoric {
     public final AdvancedModelBox middleBody;
     public final AdvancedModelBox rightFrontThigh;
@@ -132,12 +134,12 @@ public class ModelElasmotherium extends ModelPrehistoric {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(lowerBody);
     }
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return null;
+        return List.of(lowerBody);
     }
 
     @Override

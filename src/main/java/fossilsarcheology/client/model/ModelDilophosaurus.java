@@ -9,6 +9,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import net.minecraft.world.entity.Entity;
 
+import java.util.List;
+
 public class ModelDilophosaurus extends ModelPrehistoric {
     public final AdvancedModelBox lowerBody;
     public final AdvancedModelBox rightThigh;
@@ -147,12 +149,12 @@ public class ModelDilophosaurus extends ModelPrehistoric {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(lowerBody);
     }
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return null;
+        return List.of(lowerBody);
     }
 
     @Override

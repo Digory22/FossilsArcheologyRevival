@@ -6,6 +6,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.world.entity.Entity;
 
+import java.util.List;
+
 public class ModelEmbryoPlant extends BasicEntityModel<Entity> {
     // fields
     final BasicModelPart Shape1;
@@ -52,7 +54,7 @@ public class ModelEmbryoPlant extends BasicEntityModel<Entity> {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(Shape1);
     }
 
     @Override

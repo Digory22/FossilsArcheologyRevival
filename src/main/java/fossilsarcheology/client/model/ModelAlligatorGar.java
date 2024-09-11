@@ -100,6 +100,16 @@ public class ModelAlligatorGar extends AdvancedEntityModel<EntityAlligatorGar> {
     }
 
     @Override
+    public Iterable<BasicModelPart> parts() {
+        return List.of(Body);
+    }
+
+    @Override
+    public Iterable<AdvancedModelBox> getAllParts() {
+        return List.of(Body, Head, Tail, RightFrontFlipper, LeftFrontFlipper, UpperJaw, LowerJaw, Tail2, DorsalFin, RightBackFlipper, LeftBackFlipper, MiddleTailFin, LowerTailFin, UpperTailFin);
+    }
+
+    @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         this.Body.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
@@ -128,13 +138,4 @@ public class ModelAlligatorGar extends AdvancedEntityModel<EntityAlligatorGar> {
         modelRenderer.rotateAngleZ = z;
     }
 
-    @Override
-    public Iterable<BasicModelPart> parts() {
-        return List.of(Body);
-    }
-
-    @Override
-    public Iterable<AdvancedModelBox> getAllParts() {
-        return List.of(Body);
-    }
 }

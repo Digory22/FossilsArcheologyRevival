@@ -7,6 +7,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.entity.Entity;
 
+import java.util.List;
+
 public abstract class ModelBlockBase extends BasicEntityModel<Entity> {
     public ModelBlockBase() {
         super(RenderType::entityTranslucent);
@@ -17,7 +19,7 @@ public abstract class ModelBlockBase extends BasicEntityModel<Entity> {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of();
     }
 
     @Override

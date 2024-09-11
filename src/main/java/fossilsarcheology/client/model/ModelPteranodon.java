@@ -1,15 +1,17 @@
 package fossilsarcheology.client.model;
 
+import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
+import com.github.alexthe666.citadel.client.model.ModelAnimator;
 import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoricFlying;
 import fossilsarcheology.server.entity.prehistoric.EntityPteranodon;
-import com.github.alexthe666.citadel.client.model.ModelAnimator;
-import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
-import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import net.minecraft.world.entity.Entity;
+
+import java.util.List;
 
 public class ModelPteranodon extends ModelPrehistoric {
     public final AdvancedModelBox LegLeft;
@@ -150,12 +152,12 @@ public class ModelPteranodon extends ModelPrehistoric {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(Body);
     }
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return null;
+        return List.of(Body);
     }
 
     @Override

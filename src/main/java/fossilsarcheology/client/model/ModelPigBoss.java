@@ -6,11 +6,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.monster.EntityAnu;
 import net.minecraft.client.model.ArmedModel;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
+
+import java.util.List;
 
 public class ModelPigBoss extends BasicEntityModel<EntityAnu> implements ArmedModel {
     public final BasicModelPart LeftWing1;
@@ -130,7 +129,7 @@ public class ModelPigBoss extends BasicEntityModel<EntityAnu> implements ArmedMo
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(bipedBody);
     }
 
     public void renderBlock(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {

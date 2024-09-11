@@ -6,7 +6,8 @@ import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.utility.EntityToyScratchingPost;
-import net.minecraft.world.entity.Entity;
+
+import java.util.List;
 
 public class ModelToyScratchingPost extends AdvancedEntityModel<EntityToyScratchingPost> {
     public final AdvancedModelBox Wool;
@@ -30,7 +31,7 @@ public class ModelToyScratchingPost extends AdvancedEntityModel<EntityToyScratch
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(Base);
     }
 
     @Override
@@ -40,7 +41,7 @@ public class ModelToyScratchingPost extends AdvancedEntityModel<EntityToyScratch
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return null;
+        return List.of(Base);
     }
 
     @Override

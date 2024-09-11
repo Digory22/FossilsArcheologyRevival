@@ -19,9 +19,13 @@ import fossilsarcheology.server.entity.utility.*;
 import io.github.fabricators_of_create.porting_lib.event.client.ColorHandlersCallback;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.ZombieModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -61,6 +65,8 @@ public class RenderingHandler {
         registerEntityRenderingHandler(EntityToyScratchingPost.class, RenderToyScratchingPost::new);
         registerEntityRenderingHandler(EntityToyTetheredLog.class, RenderToyTetheredLog::new);
         registerEntityRenderingHandler(EntityWorseDebugTest.class, RenderWorseDebugTest::new);
+
+        EntityModelLayerRegistry.registerModelLayer(RenderSentryPigman.LAYER, () -> LayerDefinition.create(ZombieModel.createMesh(new CubeDeformation(0f), 0.5f), 64, 64));
     }
 
     @SuppressWarnings("deprecation")

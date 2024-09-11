@@ -6,6 +6,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.world.entity.Entity;
 
+import java.util.List;
+
 public class ModelFigurine extends BasicEntityModel<Entity> {
 
     final BasicModelPart Body;
@@ -52,7 +54,7 @@ public class ModelFigurine extends BasicEntityModel<Entity> {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(Body);
     }
 
     @Override

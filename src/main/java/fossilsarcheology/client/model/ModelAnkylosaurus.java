@@ -178,7 +178,7 @@ public class ModelAnkylosaurus extends ModelPrehistoric {
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return List.of(Body);
+        return List.of(Body, BodyUpper, BodySpikes, Tail1, BackThighR, BackThighL, Neck, BodyUpperSpikes, FrontThighR, FrontThighL, Head, HornL1, HeadBlock, Mouth, HornL2, HornR1, HornR2, Mouth_1, FrontLegR, FrontLegL, Tail2, TailSpikes, Tail3, TailClub, BackLegR, BackLegL);
     }
 
     @Override

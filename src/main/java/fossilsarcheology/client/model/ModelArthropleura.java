@@ -427,7 +427,7 @@ public class ModelArthropleura extends ModelPrehistoric {
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return List.of(this.bodySegmentBA);
+        return List.of(bodySegmentBA);
     }
 
     @Override

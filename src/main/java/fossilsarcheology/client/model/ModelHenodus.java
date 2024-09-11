@@ -10,6 +10,8 @@ import fossilsarcheology.server.entity.prehistoric.EntityHenodus;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import net.minecraft.world.entity.Entity;
 
+import java.util.List;
+
 public class ModelHenodus extends ModelPrehistoric {
     public final AdvancedModelBox Body;
     public final AdvancedModelBox neck;
@@ -126,12 +128,12 @@ public class ModelHenodus extends ModelPrehistoric {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(Body);
     }
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return null;
+        return List.of(Body);
     }
 
     @Override

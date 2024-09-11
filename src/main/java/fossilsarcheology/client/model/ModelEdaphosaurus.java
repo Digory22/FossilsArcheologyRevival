@@ -10,6 +10,8 @@ import fossilsarcheology.server.entity.prehistoric.EntityEdaphosaurus;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import net.minecraft.world.entity.Entity;
 
+import java.util.List;
+
 public class ModelEdaphosaurus extends ModelPrehistoric {
     private final ModelAnimator animator;
     public AdvancedModelBox BodyFront;
@@ -270,12 +272,12 @@ public class ModelEdaphosaurus extends ModelPrehistoric {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(BodyBack);
     }
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return null;
+        return List.of(BodyBack);
     }
 
     @Override

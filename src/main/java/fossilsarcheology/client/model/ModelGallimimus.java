@@ -10,6 +10,8 @@ import fossilsarcheology.server.entity.prehistoric.EntityGallimimus;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import net.minecraft.world.entity.Entity;
 
+import java.util.List;
+
 public class ModelGallimimus extends ModelPrehistoric {
     public final AdvancedModelBox lowerBody;
     public final AdvancedModelBox rightThigh;
@@ -178,12 +180,12 @@ public class ModelGallimimus extends ModelPrehistoric {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(lowerBody);
     }
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return null;
+        return List.of(lowerBody);
     }
 
     @Override

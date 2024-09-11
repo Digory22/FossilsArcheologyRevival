@@ -1,14 +1,15 @@
 package fossilsarcheology.client.model;
 
+import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
+import com.github.alexthe666.citadel.client.model.ModelAnimator;
 import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
-import com.github.alexthe666.citadel.client.model.ModelAnimator;
-import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
-import com.github.alexthe666.citadel.animation.IAnimatedEntity;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.Entity;
+
+import java.util.List;
 
 public class ModelStegosaurus extends ModelPrehistoric {
     public final AdvancedModelBox lowerBody;
@@ -174,12 +175,12 @@ public class ModelStegosaurus extends ModelPrehistoric {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(lowerBody, rightFrontThigh, leftFrontThigh, rightHindThigh, leftHindThigh, upperBody, tail1, bodyPlates, neck1, neck1Plates, neck2, neck2Plates, head, head_1, head_2, tail2, tail1Plates, tail3, tail2Plates, leftThagomizer, rightThagomizer, rightFrontLeg, leftFrontLeg, rightHindLeg, leftHindLeg);
     }
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return null;
+        return List.of(lowerBody, rightFrontThigh, leftFrontThigh, rightHindThigh, leftHindThigh, upperBody, tail1, bodyPlates, neck1, neck1Plates, neck2, neck2Plates, head, head_1, head_2, tail2, tail1Plates, tail3, tail2Plates, leftThagomizer, rightThagomizer, rightFrontLeg, leftFrontLeg, rightHindLeg, leftHindLeg);
     }
 
     @Override

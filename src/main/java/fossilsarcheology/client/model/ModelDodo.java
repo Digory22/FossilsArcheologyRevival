@@ -11,6 +11,8 @@ import fossilsarcheology.server.entity.prehistoric.EntityDodo;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import net.minecraft.world.entity.Entity;
 
+import java.util.List;
+
 public class ModelDodo extends ModelPrehistoric {
     public final AdvancedModelBox body;
     public final AdvancedModelBox rightLeg;
@@ -91,12 +93,12 @@ public class ModelDodo extends ModelPrehistoric {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(body);
     }
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return null;
+        return List.of(body);
     }
 
     @Override

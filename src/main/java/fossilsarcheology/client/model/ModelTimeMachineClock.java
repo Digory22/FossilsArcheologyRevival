@@ -4,12 +4,12 @@ import com.github.alexthe666.citadel.client.model.basic.BasicEntityModel;
 import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.model.Model;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import org.joml.AxisAngle4f;
 import org.joml.Quaternionf;
+
+import java.util.List;
 
 public class ModelTimeMachineClock extends BasicEntityModel<Entity> {
     final BasicModelPart H = (new BasicModelPart(this, 0, 5)).setTextureSize(64, 32);
@@ -65,7 +65,7 @@ public class ModelTimeMachineClock extends BasicEntityModel<Entity> {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(C);
     }
 
     @Override

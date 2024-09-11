@@ -10,6 +10,8 @@ import fossilsarcheology.server.entity.prehistoric.EntityDiplodocus;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import net.minecraft.world.entity.Entity;
 
+import java.util.List;
+
 public class ModelDiplodocus extends ModelPrehistoric {
     private final ModelAnimator animator;
     public AdvancedModelBox upperBody;
@@ -304,12 +306,12 @@ public class ModelDiplodocus extends ModelPrehistoric {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(lowerBody);
     }
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return null;
+        return List.of(lowerBody);
     }
 
     @Override

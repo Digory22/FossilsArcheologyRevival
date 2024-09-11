@@ -10,6 +10,8 @@ import fossilsarcheology.server.entity.prehistoric.EntityLiopleurodon;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import net.minecraft.world.entity.Entity;
 
+import java.util.List;
+
 public class ModelLiopleurodon extends ModelPrehistoric {
     public final AdvancedModelBox LowerBody;
     public final AdvancedModelBox BackFlipper_Right;
@@ -119,12 +121,12 @@ public class ModelLiopleurodon extends ModelPrehistoric {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(LowerBody);
     }
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return null;
+        return List.of(LowerBody);
     }
 
     @Override

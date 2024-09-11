@@ -5,13 +5,12 @@ import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityQuagga;
-import net.minecraft.client.model.Model;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
+
+import java.util.List;
 
 public class ModelQuagga extends BasicEntityModel<EntityQuagga> {
     private final BasicModelPart head;
@@ -220,7 +219,7 @@ public class ModelQuagga extends BasicEntityModel<EntityQuagga> {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(body);
     }
     
     private EntityQuagga entity;

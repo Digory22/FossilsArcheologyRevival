@@ -10,6 +10,8 @@ import fossilsarcheology.server.entity.prehistoric.EntityAllosaurus;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import net.minecraft.world.entity.Entity;
 
+import java.util.List;
+
 public class ModelAllosaurus extends ModelPrehistoric {
     public final AdvancedModelBox rightUpperLeg;
     public final AdvancedModelBox leftUpperLeg;
@@ -164,7 +166,7 @@ public class ModelAllosaurus extends ModelPrehistoric {
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return null;
+        return List.of(lowerBody);
     }
 
     @Override
@@ -176,7 +178,7 @@ public class ModelAllosaurus extends ModelPrehistoric {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(rightUpperLeg, leftUpperLeg, lowerBody, rightLowerLeg, rightFoot, leftLowerLeg, leftFoot, tail1, upperBody, tail2, tail3, neck, leftUpperArm, rightUpperArm, head, headPivot, rightCrest, leftCrest, lowerJaw, upperJaw, rightLowerArm, leftLowerArm);
     }
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {

@@ -4,9 +4,9 @@ import com.github.alexthe666.citadel.client.model.basic.BasicEntityModel;
 import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.model.Model;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.Entity;
+
+import java.util.List;
 
 public class ModelSarcophagus extends BasicEntityModel<Entity> {
     public final BasicModelPart BottomBack;
@@ -265,7 +265,7 @@ public class ModelSarcophagus extends BasicEntityModel<Entity> {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return null;
+        return List.of(doorMain);
     }
 
     @Override
