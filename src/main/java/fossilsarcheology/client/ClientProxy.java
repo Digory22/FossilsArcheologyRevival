@@ -17,6 +17,7 @@ import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.api.SubtypeRenderedItem;
 import fossilsarcheology.server.block.*;
 import fossilsarcheology.server.entity.EntityFishBase;
+import fossilsarcheology.server.fabric.CustomRenderLayerBlock;
 import fossilsarcheology.server.item.DinosaurBoneItem;
 import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.item.components.FAComponents;
@@ -62,7 +63,17 @@ public class ClientProxy extends ServerProxy implements ClientModInitializer {
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutoutMipped(),
             FABlockRegistry.AMPHORA_VASE, FABlockRegistry.KYLIX_VASE, FABlockRegistry.VOLUTE_VASE,
             FABlockRegistry.ANCIENT_WOOD_PLATE,
-            FABlockRegistry.ANUBITE_STATUE
+            FABlockRegistry.ANUBITE_STATUE,
+
+            FABlockRegistry.CALAMITES_DOOR, FABlockRegistry.CORDAITES_DOOR, FABlockRegistry.PALM_DOOR,
+            FABlockRegistry.SIGILLARIA_DOOR, FABlockRegistry.SIGILLARIA_TRAPDOOR, FABlockRegistry.CALAMITES_TRAPDOOR,
+            FABlockRegistry.CORDAITES_TRAPDOOR, FABlockRegistry.PALM_TRAPDOOR,
+
+            FABlockRegistry.SLIME_TRAIL,
+
+            FABlockRegistry.CALAMITES_SAPLING, FABlockRegistry.SIGILLARIA_SAPLING, FABlockRegistry.CORDAITES_SAPLING, FABlockRegistry.PALM_SAPLING,
+
+            FABlockRegistry.CALAMITES_FENCE_GATE, FABlockRegistry.CORDAITES_FENCE_GATE, FABlockRegistry.PALM_FENCE_GATE, FABlockRegistry.SIGILLARIA_FENCE_GATE
         );
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.translucent(), FABlockRegistry.ANCIENT_GLASS);
     }
@@ -105,7 +116,13 @@ public class ClientProxy extends ServerProxy implements ClientModInitializer {
                 for (int metadata : subtypes) {
                     RENDER_HANDLER.registerBlockRenderer(block, metadata, subtypeItem.getResource(block.builtInRegistryHolder().key().location(), metadata), "inventory");
                 }*/
-            } else if (block instanceof FossilLeavesBlock) {
+            }
+
+            if (block instanceof FossilLeavesBlock) {
+                BlockRenderLayerMap.INSTANCE.putBlock(block, RenderType.cutoutMipped());
+            } else if (block instanceof CustomRenderLayerBlock layerBlock) {
+                BlockRenderLayerMap.INSTANCE.putBlock(block, layerBlock.getRenderLayer());
+            } else if (block instanceof FourTallFlowerBlock || block instanceof ShortFlowerBlock || block instanceof TallFlowerBlock) {
                 BlockRenderLayerMap.INSTANCE.putBlock(block, RenderType.cutoutMipped());
             }
         }
