@@ -7,6 +7,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 
 public class CustomTier implements Tier {
+    private TagKey<Block> incorrectTag;
     private int maxUses;
     private int harvestLevel;
     private float efficiency;
@@ -14,11 +15,12 @@ public class CustomTier implements Tier {
     private int enchantability;
     private Item repairItem;
 
-    public CustomTier(int harvestLevel, int maxUses, float efficiency, float damageVsEntity, int enchantability) {
-        this(harvestLevel, maxUses, efficiency, damageVsEntity, enchantability, null);
+    public CustomTier(TagKey<Block> incorrectTag, int harvestLevel, int maxUses, float efficiency, float damageVsEntity, int enchantability) {
+        this(incorrectTag, harvestLevel, maxUses, efficiency, damageVsEntity, enchantability, null);
     }
 
-    public CustomTier(int harvestLevel, int maxUses, float efficiency, float damageVsEntity, int enchantability, Item repairItem) {
+    public CustomTier(TagKey<Block> incorrectTag, int harvestLevel, int maxUses, float efficiency, float damageVsEntity, int enchantability, Item repairItem) {
+        this.incorrectTag = incorrectTag;
         this.maxUses = maxUses;
         this.harvestLevel = harvestLevel;
         this.efficiency = efficiency;
@@ -44,7 +46,7 @@ public class CustomTier implements Tier {
 
     @Override
     public TagKey<Block> getIncorrectBlocksForDrops() {
-        return null;
+        return this.incorrectTag;
     }
 
     @Override

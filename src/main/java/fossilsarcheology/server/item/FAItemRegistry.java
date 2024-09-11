@@ -12,6 +12,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -32,8 +33,8 @@ public class FAItemRegistry {
 
     public static final List<Item> ITEMS = new ArrayList<>();
 
-    public static final Tier TOOTH_DAGGER_MATERIAL = new CustomTier(3, 250, 70.0F, 1.5F, 25);
-    public static final Tier ICED_MEAT_MATERIAL = new CustomTier(1, 2, 1.0F, 3.5F, 10);
+    public static final Tier TOOTH_DAGGER_MATERIAL = new CustomTier(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 3, 250, 70.0F, 1.5F, 25);
+    public static final Tier ICED_MEAT_MATERIAL = new CustomTier(BlockTags.INCORRECT_FOR_STONE_TOOL, 1, 2, 1.0F, 3.5F, 10);
 
     public static final BioFossilItem BIOFOSSIL = new BioFossilItem(false);
     public static final BioFossilItem TAR_FOSSIL = new BioFossilItem(true);
@@ -46,7 +47,7 @@ public class FAItemRegistry {
     public static final BasicItem STUNTED_ESSENCE = new BasicItem("stunted_essence");
     public static final BasicItem SCARAB_GEM = new BasicItem("scarab_gem");
     public static final BasicItem AQUATIC_SCARAB_GEM = new BasicItem("aquatic_scarab_gem");
-    public static final Tier SCARAB_MATERIAL = new CustomTier(3, 1861, 8.0F, 4.0F, 25, SCARAB_GEM);
+    public static final Tier SCARAB_MATERIAL = new CustomTier(BlockTags.INCORRECT_FOR_DIAMOND_TOOL,3, 1861, 8.0F, 4.0F, 25, SCARAB_GEM);
     public static final BasicAxeItem SCARAB_AXE = new BasicAxeItem(SCARAB_MATERIAL, "scarab_axe");
     public static final BasicPickaxeItem SCARAB_PICKAXE = new BasicPickaxeItem(SCARAB_MATERIAL, "scarab_pickaxe");
     public static final BasicSwordItem SCARAB_SWORD = new BasicSwordItem(SCARAB_MATERIAL, "scarab_sword");
