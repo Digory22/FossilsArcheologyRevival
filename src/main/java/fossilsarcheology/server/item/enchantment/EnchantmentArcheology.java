@@ -7,7 +7,7 @@ package fossilsarcheology.server.item.enchantment;
     protected EnchantmentArcheology(boolean archeology) {
         super(Rarity.VERY_RARE, EnumEnchantmentType.DIGGER, new EntityEquipmentSlot[]{EntityEquipmentSlot.MAINHAND});
         this.archeology = archeology;
-        setName(archeology ? "fossil.archeology" : "fossil.paleontology");
+        setName(archeology ? "archeology" : "paleontology");
         setRegistryName(archeology ? "fossil:archeology" : "fossil:paleontology");
     }
 

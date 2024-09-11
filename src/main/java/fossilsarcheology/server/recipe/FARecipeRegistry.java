@@ -2,7 +2,6 @@ package fossilsarcheology.server.recipe;
 
 import fossilsarcheology.Revival;
 import fossilsarcheology.server.block.FABlockRegistry;
-import fossilsarcheology.server.block.FAFluidRegistry;
 import fossilsarcheology.server.entity.prehistoric.MobType;
 import fossilsarcheology.server.entity.prehistoric.PrehistoricEntityType;
 import fossilsarcheology.server.item.FAItemRegistry;
@@ -10,11 +9,10 @@ import fossilsarcheology.server.item.variant.DinosaurBoneType;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import org.jetbrains.annotations.NotNull;
@@ -99,14 +97,14 @@ public class FARecipeRegistry {
     }
 
     public static void banners(RegistryAccess registries) {
-        addBanner(registries, "amphora", FABlockRegistry.AMPHORA_VASE.createStackFromMeta(1, 1));
+        /*addBanner(registries, "amphora", FABlockRegistry.AMPHORA_VASE.createStackFromMeta(1, 1));
         addBanner(registries, "kylix", FABlockRegistry.KYLIX_VASE.createStackFromMeta(1, 1));
         addBanner(registries, "volute", FABlockRegistry.VOLUTE_VASE.createStackFromMeta(1, 1));
         addBanner(registries, "ancient_clock", new ItemStack(FAItemRegistry.ANCIENT_CLOCK));
         addBanner(registries, "ancient_sword", new ItemStack(FAItemRegistry.ANCIENT_SWORD));
         addBanner(registries, "dna", new ItemStack(FABlockRegistry.CULTIVATE_IDLE));
         addBanner(registries, "nautilus", new ItemStack(FAItemRegistry.SHELL));
-        addBanner(registries, "biofossil", new ItemStack(FAItemRegistry.BIOFOSSIL));
+        addBanner(registries, "biofossil", new ItemStack(FAItemRegistry.BIOFOSSIL));*/
     }
 
     public static BannerPattern addBanner(RegistryAccess registries, String name, ItemStack craftingStack) {

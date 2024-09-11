@@ -3,19 +3,18 @@ package fossilsarcheology.server.entity.prehistoric;
 import com.github.alexthe666.citadel.animation.Animation;
 import fossilsarcheology.Revival;
 import fossilsarcheology.server.entity.FAEntityRegistry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,7 +28,7 @@ public abstract class EntityPrehistoricFlying extends EntityPrehistoric implemen
     public Animation TAKEOFF_ANIMATION;
 
     public EntityPrehistoricFlying(Level world, PrehistoricEntityType type, double baseDamage, double maxDamage, double baseHealth, double maxHealth, double baseSpeed, double maxSpeed, double baseArmor, double maxArmor) {
-        super(FAEntityRegistry.getType("fossil." + type.resourceName), world, type, baseDamage, maxDamage, baseHealth, maxHealth, baseSpeed, maxSpeed, baseArmor, maxArmor);
+        super(FAEntityRegistry.getType("" + type.resourceName), world, type, baseDamage, maxDamage, baseHealth, maxHealth, baseSpeed, maxSpeed, baseArmor, maxArmor);
     }
 
     @Override

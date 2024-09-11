@@ -57,7 +57,7 @@ public class ServerProxy {
     public static final RecipeType<RecipeTarDrops> TAR_DROPS = Registry.register(BuiltInRegistries.RECIPE_TYPE, Revival.id("tar_drop_from_bucket"), new RecipeType<RecipeTarDrops>() {
         @Override
         public String toString() {
-            return "revival:tar_drop_from_bucket";
+            return "fossil:tar_drop_from_bucket";
         }
     });
     //public static final int GUI_DINOPEDIA = 6;

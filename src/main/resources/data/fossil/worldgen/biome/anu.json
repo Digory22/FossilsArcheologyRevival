@@ -21,7 +21,7 @@
                 "maxCount": 8
             },
             {
-                "type": "revival:sentry_pigman",
+                "type": "fossil:sentry_pigman",
                 "weight": 600,
                 "minCount": 2,
                 "maxCount": 8

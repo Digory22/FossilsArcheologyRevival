@@ -48,7 +48,7 @@ public class JavelinEntity extends Arrow /*implements IEntityAdditionalSpawnData
         this.getEntityData().set(MATERIAL_ORDINAL, (byte) material.ordinal());
     }
 
-    private static final String id = "fossil.javelin";
+    private static final String id = "javelin";
 
     public JavelinEntity(Level world, Tiers material, int itemDamage, double x, double y, double z) {
         this(FAEntityRegistry.getType(id), world, material, itemDamage, x, y, z);

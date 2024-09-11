@@ -10,8 +10,11 @@ import fossilsarcheology.server.entity.utility.*;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.entity.*;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.Level;
@@ -99,37 +102,37 @@ public class FAEntityRegistry {
         for (int id = 0; id < PrehistoricEntityType.values().length; id++) {
             PrehistoricEntityType type = PrehistoricEntityType.values()[id];
             if (type.mobType != MobType.CHICKEN && type.mobType != MobType.VANILLA) {
-                registerSpawnable(type.getEntity(), "fossil." + type.resourceName, id + 200, type.primaryEggColor, type.secondaryEggColor, type.maxRenderDistance);
+                registerSpawnable(type.getEntity(), "" + type.resourceName, id + 200, type.primaryEggColor, type.secondaryEggColor, type.maxRenderDistance);
             }
         }
-        registerEntity(JavelinEntity.class, "fossil.javelin", 0);
-        registerEntity(AncientJavelinEntity.class, "fossil.ancient_javelin", 1);
-        registerEntity(StoneTabletEntity.class, "fossil.stone_tablet", 2);
-        registerSpawnable(EntityFailuresaurus.class, "fossil.failuresaurus", 5, 0x61ffbd, 0xf4eee6, builder -> builder.sized(0.8F, 0.8F));
-        registerEntity(EntityDinosaurEgg.class, "fossil.dinoegg", 8, builder -> builder.sized(0.5f, 0.6f));
-        registerEntity(EntityBirdEgg.class, "fossil.birdegg", 9);
+        registerEntity(JavelinEntity.class, "javelin", 0);
+        registerEntity(AncientJavelinEntity.class, "ancient_javelin", 1);
+        registerEntity(StoneTabletEntity.class, "stone_tablet", 2);
+        registerSpawnable(EntityFailuresaurus.class, "failuresaurus", 5, 0x61ffbd, 0xf4eee6, builder -> builder.sized(0.8F, 0.8F));
+        registerEntity(EntityDinosaurEgg.class, "dino_egg", 8, builder -> builder.sized(0.5f, 0.6f));
+        registerEntity(EntityBirdEgg.class, "bird_egg", 9);
 
-        registerEntity(EntityFriendlyPigZombie.class, "fossil.friendlypigzombie", 12, builder -> builder.sized(0.5F, 1.9F)
+        registerEntity(EntityFriendlyPigZombie.class, "friendly_pig_zombie", 12, builder -> builder.sized(0.5F, 1.9F)
             .fireImmune());
-        registerEntity(EntityAnuStatue.class, "fossil.anueffect", 13, builder -> builder.sized(0.9F, 1.8F));
-        registerEntity(EntityAnuDead.class, "fossil.anudead", 15, builder -> builder.sized(1.8F, 0.8F)
+        registerEntity(EntityAnuStatue.class, "anu_effect", 13, builder -> builder.sized(0.9F, 1.8F));
+        registerEntity(EntityAnuDead.class, "anu_dead", 15, builder -> builder.sized(1.8F, 0.8F)
             .fireImmune()
             .clientTrackingRange(128));
-        registerSpawnable(EntityTarSlime.class, "fossil.tarslime", 16, 0X222222, 0x0B0B0B);
-        registerSpawnable(EntitySentryPigman.class, "fossil.sentrypigman", 18, 15373203, 0XD0A750, builder -> builder.fireImmune());
+        registerSpawnable(EntityTarSlime.class, "tar_slime", 16, 0X222222, 0x0B0B0B);
+        registerSpawnable(EntitySentryPigman.class, "sentry_pigman", 18, 15373203, 0XD0A750, builder -> builder.fireImmune());
 
-        registerSpawnable(EntityAnubite.class, "fossil.anubite", 39, 0X2E1E14, 0X601200, builder -> builder.sized(0.8F, 2.3F).fireImmune());
-        registerSpawnable(EntityAnu.class, "fossil.anu", 17, 0X0F0F0F, 0XF72D00, builder -> builder.sized(1f, 1.8f).fireImmune());
-        registerEntity(EntityDebugTest.class, "fossil.debugtest", 40, builder ->
+        registerSpawnable(EntityAnubite.class, "anubite", 39, 0X2E1E14, 0X601200, builder -> builder.sized(0.8F, 2.3F).fireImmune());
+        registerSpawnable(EntityAnu.class, "anu", 17, 0X0F0F0F, 0XF72D00, builder -> builder.sized(1f, 1.8f).fireImmune());
+        registerEntity(EntityDebugTest.class, "debug_test", 40, builder ->
             builder.sized(0.8F, 2.1F)
                 .fireImmune());
-        registerEntity(EntityWorseDebugTest.class, "fossil.debugtest_2", 41, builder ->
+        registerEntity(EntityWorseDebugTest.class, "debugtest_2", 41, builder ->
             builder.sized(1.8f, 3.1f)
                 .fireImmune());
 
-        registerEntity(EntityToyBall.class, "fossil.toyball", 103, builder -> builder.sized(0.5F, 0.5F));
-        registerEntity(EntityToyTetheredLog.class, "fossil.toytetheredlog", 104, builder -> builder.sized(0.6F, 1.9375F));
-        registerEntity(EntityToyScratchingPost.class, "fossil.toyscratchingpost", 105);
+        registerEntity(EntityToyBall.class, "toy_ball", 103, builder -> builder.sized(0.5F, 0.5F));
+        registerEntity(EntityToyTetheredLog.class, "toy_tethered_log", 104, builder -> builder.sized(0.6F, 1.9375F));
+        registerEntity(EntityToyScratchingPost.class, "toy_scratching_post", 105);
 
         for (EntityType<? extends Entity> type : getAllTypesFromClass(EntityPrehistoricSwimming.class)) {
             FabricDefaultAttributeRegistry.register((EntityType<? extends EntityPrehistoricSwimming>) type, EntityPrehistoricSwimming.createPrehistoricSwimmingAttribute());
@@ -209,7 +212,7 @@ public class FAEntityRegistry {
 
         consumer.accept(builder);
 
-        var entityType = Registry.register(BuiltInRegistries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Revival.MODID, name.replace("fossil.", "")), builder
+        var entityType = Registry.register(BuiltInRegistries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Revival.MODID, name.replace("", "")), builder
             .build(name)
         );
 
@@ -240,7 +243,7 @@ public class FAEntityRegistry {
 
         consumer.accept(builder);
 
-        var entityType = Registry.register(BuiltInRegistries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Revival.MODID, name.replace("fossil.", "")), builder.build(name)
+        var entityType = Registry.register(BuiltInRegistries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Revival.MODID, name.replace("", "")), builder.build(name)
         );
 
         FA_ENTITIES.put(name, entityType);
@@ -248,7 +251,7 @@ public class FAEntityRegistry {
 
         Registry.register(
             BuiltInRegistries.ITEM,
-            ResourceLocation.fromNamespaceAndPath(Revival.MODID, name.replace("fossil.", "") + "_egg"),
+            ResourceLocation.fromNamespaceAndPath(Revival.MODID, name.replace("", "") + "_egg"),
             new SpawnEggItem(
                 entityType,
                 mainColor, subColor,
@@ -279,7 +282,7 @@ public class FAEntityRegistry {
             builder.sized(size.x, size.y);
         }
 
-        var entityType = Registry.register(BuiltInRegistries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Revival.MODID, name.replace("fossil.", "")), builder
+        var entityType = Registry.register(BuiltInRegistries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Revival.MODID, name.replace("", "")), builder
                 .build(name)
         );
 
@@ -288,7 +291,7 @@ public class FAEntityRegistry {
 
         Registry.register(
             BuiltInRegistries.ITEM,
-            ResourceLocation.fromNamespaceAndPath(Revival.MODID, name.replace("fossil.", "") + "_egg"),
+            ResourceLocation.fromNamespaceAndPath(Revival.MODID, name.replace("", "") + "_egg"),
             new SpawnEggItem(
                 entityType,
                 mainColor, subColor,

@@ -48,7 +48,7 @@ public class EntityDinosaurEgg extends Mob implements IEntityWithComplexSpawn {
     private boolean hasMessagedPlayer = false;
 
     public EntityDinosaurEgg(Level world, PrehistoricEntityType prehistoric) {
-        super(FAEntityRegistry.getType("fossil.dinoegg"), world);
+        super(FAEntityRegistry.getType("dinoegg"), world);
         this.parentOwner = "";
         this.totalHatchTime = this.hatchTime;
         this.blocksBuilding = true;

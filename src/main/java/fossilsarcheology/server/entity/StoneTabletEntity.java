@@ -2,44 +2,30 @@ package fossilsarcheology.server.entity;
 
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
-import fossilsarcheology.Revival;
 import fossilsarcheology.server.item.FAItemRegistry;
 import io.github.fabricators_of_create.porting_lib.entity.IEntityWithComplexSpawn;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializer;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.ExtraCodecs;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.RelativeMovement;
-import net.minecraft.world.entity.decoration.HangingEntity;
-import net.minecraft.world.entity.decoration.Painting;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.core.Direction;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.GameRules;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.level.Level;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializer;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.HangingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
-import org.jetbrains.annotations.UnknownNullability;
 
 import java.util.List;
-import java.util.Set;
 
 public class StoneTabletEntity extends HangingEntity implements IEntityWithComplexSpawn {
     public static final EntityDataSerializer<Variant> VARIANT_SERIALIZER = EntityDataSerializer.forValueType(ByteBufCodecs.fromCodec(
@@ -50,11 +36,11 @@ public class StoneTabletEntity extends HangingEntity implements IEntityWithCompl
     public StoneTabletEntity.Variant variant;
 
     public StoneTabletEntity(Level world) {
-        super(FAEntityRegistry.getType("fossil.stone_tablet"), world);
+        super(FAEntityRegistry.getType("stone_tablet"), world);
     }
 
     public StoneTabletEntity(Level world, BlockPos pos, Direction facing) {
-        super(FAEntityRegistry.getType("fossil.stone_tablet"), world, pos);
+        super(FAEntityRegistry.getType("stone_tablet"), world, pos);
         List<StoneTabletEntity.Variant> validVariants = Lists.newArrayList();
         for (StoneTabletEntity.Variant variant : StoneTabletEntity.Variant.values()) {
             this.variant = variant;
