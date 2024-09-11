@@ -100,21 +100,21 @@ public class ServerProxy {
             throw new RuntimeException(e);
         }
 
-        FABlockEntityRegistry.registerTileEntity(TileEntityCultivate.class, "fossil:cultivate");
-        FABlockEntityRegistry.registerTileEntity(TileEntityFeeder.class, "fossil:feeder");
-        FABlockEntityRegistry.registerTileEntity(TileEntityBubbleBlower.class, "fossil:bubble_blower");
-        FABlockEntityRegistry.registerTileEntity(TileEntityWorktable.class, "fossil:archeology_workbench");
-        FABlockEntityRegistry.registerTileEntity(TileEntityAnalyzer.class, "fossil:analyzer");
-        FABlockEntityRegistry.registerTileEntity(TileEntityAncientChest.class, "fossil:ancient_chest");
-        FABlockEntityRegistry.registerTileEntity(TileEntityAnubiteStatue.class, "fossil:anubite");
-        FABlockEntityRegistry.registerTileEntity(TileEntityAnuStatue.class, "fossil:anu_statue");
-        FABlockEntityRegistry.registerTileEntity(TileEntityFigurine.class, "fossil:figurine");
-        FABlockEntityRegistry.registerTileEntity(TileEntityKylix.class, "fossil:kylix");
-        FABlockEntityRegistry.registerTileEntity(TileEntitySarcophagus.class, "fossil:sarcophagus");
-        FABlockEntityRegistry.registerTileEntity(TileEntitySifter.class, "fossil:sifter");
-        FABlockEntityRegistry.registerTileEntity(TileEntityAmphora.class, "fossil:amphora");
-        FABlockEntityRegistry.registerTileEntity(TileEntityTimeMachine.class, "fossil:time_machine");
-        FABlockEntityRegistry.registerTileEntity(TileEntityVolute.class, "fossil:volute");
+        FABlockEntityRegistry.registerTileEntity(TileEntityCultivate.class, "fossil:cultivate", FABlockRegistry.CULTIVATE_IDLE, FABlockRegistry.CULTIVATE_ACTIVEE);
+        FABlockEntityRegistry.registerTileEntity(TileEntityFeeder.class, "fossil:feeder", FABlockRegistry.FEEDER);
+        FABlockEntityRegistry.registerTileEntity(TileEntityBubbleBlower.class, "fossil:bubble_blower", FABlockRegistry.BUBBLE_MACHINE);
+        FABlockEntityRegistry.registerTileEntity(TileEntityWorktable.class, "fossil:archeology_workbench", FABlockRegistry.WORKTABLE_IDLE, FABlockRegistry.WORKTABLE_ACTIVE);
+        FABlockEntityRegistry.registerTileEntity(TileEntityAnalyzer.class, "fossil:analyzer", FABlockRegistry.ANALYZER, FABlockRegistry.ANALYZER_ACTIVE);
+        FABlockEntityRegistry.registerTileEntity(TileEntityAncientChest.class, "fossil:ancient_chest", FABlockRegistry.ANCIENT_CHEST);
+        FABlockEntityRegistry.registerTileEntity(TileEntityAnubiteStatue.class, "fossil:anubite", FABlockRegistry.ANUBITE_STATUE);
+        FABlockEntityRegistry.registerTileEntity(TileEntityAnuStatue.class, "fossil:anu_statue", FABlockRegistry.ANU_STATUE);
+        FABlockEntityRegistry.registerTileEntity(TileEntityFigurine.class, "fossil:figurine", FABlockRegistry.FIGURINE);
+        FABlockEntityRegistry.registerTileEntity(TileEntityKylix.class, "fossil:kylix", FABlockRegistry.KYLIX_VASE);
+        FABlockEntityRegistry.registerTileEntity(TileEntitySarcophagus.class, "fossil:sarcophagus", FABlockRegistry.SARCOPHAGUS);
+        FABlockEntityRegistry.registerTileEntity(TileEntitySifter.class, "fossil:sifter", FABlockRegistry.SIFTER_IDLE, FABlockRegistry.SIFTER_ACTIVE);
+        FABlockEntityRegistry.registerTileEntity(TileEntityAmphora.class, "fossil:amphora", FABlockRegistry.AMPHORA_VASE);
+        FABlockEntityRegistry.registerTileEntity(TileEntityTimeMachine.class, "fossil:time_machine", FABlockRegistry.TIME_MACHINE);
+        FABlockEntityRegistry.registerTileEntity(TileEntityVolute.class, "fossil:volute", FABlockRegistry.VOLUTE_VASE);
 
         try {
             for (Field f : FABlockRegistry.class.getDeclaredFields()) {

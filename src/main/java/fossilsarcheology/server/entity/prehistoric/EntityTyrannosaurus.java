@@ -15,8 +15,8 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 
 public class EntityTyrannosaurus extends EntityPrehistoric implements IScaryDinosaur {
 
@@ -188,7 +188,7 @@ public class EntityTyrannosaurus extends EntityPrehistoric implements IScaryDino
 
     public AABB getAttackBoundingBox() {
         float size = (float) this.getAttributeValue(Attributes.SCALE) * 0.25F;
-        return this.getAttackBoundingBox().inflate(4.0F + size, 2.0F + size, 4.0F + size);
+        return super.getAttackBoundingBox().inflate(4.0F + size, 2.0F + size, 4.0F + size);
     }
 
 

@@ -57,14 +57,17 @@ import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -256,6 +259,7 @@ public abstract class EntityPrehistoric extends TamableAnimal implements IPrehis
 
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
         compound.putInt("AgeTick", this.getAgeInTicks());
         compound.putInt("Hunger", this.getHunger());
         compound.putBoolean("isModelized", this.isSkeleton());
@@ -953,9 +957,9 @@ public abstract class EntityPrehistoric extends TamableAnimal implements IPrehis
     public void breakBlock(float hardness) {
         if (Revival.CONFIG_OPTIONS.dinoBlockBreaking) {
             if (!isSkeleton() && this.isAdult() && this.isHungry() && this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
-                for (int a = (int) Math.round(this.getAttackBoundingBox().minX) - 1; a <= (int) Math.round(this.getAttackBoundingBox().maxX) + 1; a++) {
-                    for (int b = (int) Math.round(this.getAttackBoundingBox().minY) + 1; (b <= (int) Math.round(this.getAttackBoundingBox().maxY) + 2) && (b <= 127); b++) {
-                        for (int c = (int) Math.round(this.getAttackBoundingBox().minZ) - 1; c <= (int) Math.round(this.getAttackBoundingBox().maxZ) + 1; c++) {
+                for (int a = (int) Math.round(this.getBoundingBox().minX) - 1; a <= (int) Math.round(this.getBoundingBox().maxX) + 1; a++) {
+                    for (int b = (int) Math.round(this.getBoundingBox().minY) + 1; (b <= (int) Math.round(this.getBoundingBox().maxY) + 2) && (b <= 127); b++) {
+                        for (int c = (int) Math.round(this.getBoundingBox().minZ) - 1; c <= (int) Math.round(this.getBoundingBox().maxZ) + 1; c++) {
                             BlockPos pos = new BlockPos(a, b, c);
                             if (!level().isEmptyBlock(pos)) {
                                 BlockState state = level().getBlockState(pos);
