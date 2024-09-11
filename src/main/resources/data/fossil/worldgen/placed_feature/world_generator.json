@@ -1,5 +1,12 @@
 {
     "feature": "fossil:world_generator",
-    "placement": []
+    "placement": [
+        {
+            "type": "block_predicate_filter",
+            "predicate": {
+                "type": "true"
+            }
+        }
+    ]
 }
   

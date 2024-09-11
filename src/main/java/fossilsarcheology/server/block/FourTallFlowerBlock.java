@@ -38,6 +38,7 @@ public class FourTallFlowerBlock extends BushBlock implements DefaultRenderedIte
             .randomTicks()
             .sound(SoundType.GRASS)
             .strength(0.5f)
+            .dynamicShape()
         );
         this.registerDefaultState(this.defaultBlockState().setValue(LAYER, 0));
         FAItemRegistry.setItemId(this, name);

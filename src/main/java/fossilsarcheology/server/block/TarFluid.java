@@ -51,6 +51,12 @@ public abstract class TarFluid extends BaseFlowingFluid {
     }
 
     @Override
+    protected void createFluidStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
+        super.createFluidStateDefinition(builder);
+        builder.add(LEVEL);
+    }
+
+    @Override
     protected BlockState createLegacyBlock(FluidState state) {
         return FABlockRegistry.TAR.defaultBlockState().setValue(TarBlock.LEVEL, state.getValue(LEVEL));
     }
@@ -64,12 +70,6 @@ public abstract class TarFluid extends BaseFlowingFluid {
         @Override
         public int getAmount(FluidState state) {
             return state.getValue(LEVEL);
-        }
-
-        @Override
-        protected void createFluidStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
-            super.createFluidStateDefinition(builder);
-            builder.add(LEVEL);
         }
     }
 

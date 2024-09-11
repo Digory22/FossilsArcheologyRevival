@@ -8,6 +8,7 @@ import fossilsarcheology.server.entity.projectile.EntityBirdEgg;
 import fossilsarcheology.server.entity.projectile.JavelinEntity;
 import fossilsarcheology.server.entity.utility.*;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.fabricmc.fabric.mixin.object.builder.DefaultAttributeRegistryAccessor;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -153,6 +154,13 @@ public class FAEntityRegistry {
         FabricDefaultAttributeRegistry.register(FAEntityRegistry.getSingleTypeFromClass(EntityQuagga.class), EntityQuagga.createQuaggaAttributes());
         FabricDefaultAttributeRegistry.register(FAEntityRegistry.getSingleTypeFromClass(EntityFailuresaurus.class), EntityFailuresaurus.createFailuresaurusAttributes());
         FabricDefaultAttributeRegistry.register(FAEntityRegistry.getSingleTypeFromClass(EntityAnubite.class), EntityAnubite.createAnubiteAttributes());
+
+        for (EntityType<? extends EntityPrehistoric> type : FAEntityRegistry.getAllTypesFromClass(EntityPrehistoric.class)) {
+            if (DefaultAttributeRegistryAccessor.getRegistry().containsKey(type))
+                continue;
+
+            FabricDefaultAttributeRegistry.register(type, EntityPrehistoric.createPrehistoricEntityAttributes());
+        }
     }
 
     public static <T extends Entity> EntityType<T> getType(String id) {
@@ -201,7 +209,14 @@ public class FAEntityRegistry {
                             .newInstance(type, level);
                     } catch (NoSuchMethodException | InstantiationException | IllegalAccessException |
                              InvocationTargetException e) {
-                        throw new RuntimeException(e);
+                        try {
+                            return entityClass.getDeclaredConstructor(Level.class)
+                                .newInstance(level);
+                        } catch (NoSuchMethodException | InstantiationException | IllegalAccessException |
+                                 InvocationTargetException e2) {
+                            e.printStackTrace();
+                            throw new RuntimeException(e2);
+                        }
                     }
                 },
                 MobCategory.CREATURE
@@ -232,7 +247,14 @@ public class FAEntityRegistry {
                             .newInstance(type, level);
                     } catch (NoSuchMethodException | InstantiationException | IllegalAccessException |
                              InvocationTargetException e) {
-                        throw new RuntimeException(e);
+                        try {
+                            return entityClass.getDeclaredConstructor(Level.class)
+                                .newInstance(level);
+                        } catch (NoSuchMethodException | InstantiationException | IllegalAccessException |
+                                 InvocationTargetException e2) {
+                            e.printStackTrace();
+                            throw new RuntimeException(e2);
+                        }
                     }
                 },
                 MobCategory.CREATURE
@@ -268,7 +290,14 @@ public class FAEntityRegistry {
                             .newInstance(type, level);
                     } catch (NoSuchMethodException | InstantiationException | IllegalAccessException |
                              InvocationTargetException e) {
-                        throw new RuntimeException(e);
+                        try {
+                            return entityClass.getDeclaredConstructor(Level.class)
+                                .newInstance(level);
+                        } catch (NoSuchMethodException | InstantiationException | IllegalAccessException |
+                                 InvocationTargetException e2) {
+                            e.printStackTrace();
+                            throw new RuntimeException(e2);
+                        }
                     }
                 },
                 MobCategory.CREATURE
