@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "fossil:florissantia"
+      "model": "fossil:block/florissantia"
     }
   }
 }

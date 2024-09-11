@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "fossil:ancient_wood_plate"
+      "model": "fossil:block/ancient_wood_plate"
     }
   }
 }

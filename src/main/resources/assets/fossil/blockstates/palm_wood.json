@@ -1,0 +1,16 @@
+{
+    "variants": {
+        "axis=y": {
+            "model": "fossil:block/palm_bark"
+        },
+        "axis=z": {
+            "model": "fossil:block/palm_bark",
+            "x": 90
+        },
+        "axis=x": {
+            "model": "fossil:block/palm_bark",
+            "x": 90,
+            "y": 90
+        }
+    }
+}

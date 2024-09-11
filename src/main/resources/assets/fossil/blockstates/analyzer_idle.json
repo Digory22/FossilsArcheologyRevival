@@ -1,18 +1,18 @@
 {
   "variants": {
     "facing=south": {
-      "model": "fossil:analyzer",
+      "model": "fossil:block/analyzer",
       "y": 180
     },
     "facing=north": {
-      "model": "fossil:analyzer"
+      "model": "fossil:block/analyzer"
     },
     "facing=east": {
-      "model": "fossil:analyzer",
+      "model": "fossil:block/analyzer",
       "y": 90
     },
     "facing=west": {
-      "model": "fossil:analyzer",
+      "model": "fossil:block/analyzer",
       "y": 270
     }
   }

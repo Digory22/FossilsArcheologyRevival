@@ -5,13 +5,10 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.block.Block;
 
-import java.lang.reflect.Array;
 import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 
@@ -55,7 +52,9 @@ public class FABlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 FABlockRegistry.WORKTABLE_IDLE,
                 FABlockRegistry.WORKTABLE_ACTIVE,
                 FABlockRegistry.SIFTER_IDLE,
-                FABlockRegistry.SIFTER_ACTIVE
+                FABlockRegistry.SIFTER_ACTIVE,
+
+                FABlockRegistry.PALM_WOOD
             ));
 
         this.tag(BlockTags.MINEABLE_WITH_SHOVEL)
@@ -89,7 +88,9 @@ public class FABlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 FABlockRegistry.CALAMITES_LOG,
                 FABlockRegistry.CORDAITES_LOG,
                 FABlockRegistry.PALM_LOG,
-                FABlockRegistry.SIGILLARIA_LOG
+                FABlockRegistry.SIGILLARIA_LOG,
+
+                FABlockRegistry.PALM_WOOD
             ));
 
         this.tag(BlockTags.LEAVES)

@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "fossil:sifter"
+      "model": "fossil:block/cultivate"
     }
   }
 }

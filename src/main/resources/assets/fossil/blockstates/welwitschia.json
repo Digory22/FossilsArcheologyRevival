@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "fossil:welwitschia"
+      "model": "fossil:block/welwitschia"
     }
   }
 }

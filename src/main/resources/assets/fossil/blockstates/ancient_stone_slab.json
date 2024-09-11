@@ -1,13 +1,13 @@
 {
   "variants": {
-    "inventory": {
-      "model": "fossil:ancient_stone_slab"
+    "type=double": {
+      "model": "fossil:block/ancient_stone"
     },
-    "half=bottom": {
-      "model": "fossil:ancient_stone_slab"
+    "type=bottom": {
+      "model": "fossil:block/ancient_stone_slab"
     },
-    "half=top": {
-      "model": "fossil:ancient_stone_upper_slab"
+    "type=top": {
+      "model": "fossil:block/ancient_stone_upper_slab"
     }
   }
 }

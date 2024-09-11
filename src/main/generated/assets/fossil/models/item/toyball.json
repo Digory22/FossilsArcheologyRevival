@@ -1,0 +1,104 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "fossil:item/toyball_white",
+      "predicate": {
+        "fossil:color": 0.0
+      }
+    },
+    {
+      "model": "fossil:item/toyball_orange",
+      "predicate": {
+        "fossil:color": 0.0625
+      }
+    },
+    {
+      "model": "fossil:item/toyball_magenta",
+      "predicate": {
+        "fossil:color": 0.125
+      }
+    },
+    {
+      "model": "fossil:item/toyball_light_blue",
+      "predicate": {
+        "fossil:color": 0.1875
+      }
+    },
+    {
+      "model": "fossil:item/toyball_yellow",
+      "predicate": {
+        "fossil:color": 0.25
+      }
+    },
+    {
+      "model": "fossil:item/toyball_lime",
+      "predicate": {
+        "fossil:color": 0.3125
+      }
+    },
+    {
+      "model": "fossil:item/toyball_pink",
+      "predicate": {
+        "fossil:color": 0.375
+      }
+    },
+    {
+      "model": "fossil:item/toyball_gray",
+      "predicate": {
+        "fossil:color": 0.4375
+      }
+    },
+    {
+      "model": "fossil:item/toyball_light_gray",
+      "predicate": {
+        "fossil:color": 0.5
+      }
+    },
+    {
+      "model": "fossil:item/toyball_cyan",
+      "predicate": {
+        "fossil:color": 0.5625
+      }
+    },
+    {
+      "model": "fossil:item/toyball_purple",
+      "predicate": {
+        "fossil:color": 0.625
+      }
+    },
+    {
+      "model": "fossil:item/toyball_blue",
+      "predicate": {
+        "fossil:color": 0.6875
+      }
+    },
+    {
+      "model": "fossil:item/toyball_brown",
+      "predicate": {
+        "fossil:color": 0.75
+      }
+    },
+    {
+      "model": "fossil:item/toyball_green",
+      "predicate": {
+        "fossil:color": 0.8125
+      }
+    },
+    {
+      "model": "fossil:item/toyball_red",
+      "predicate": {
+        "fossil:color": 0.875
+      }
+    },
+    {
+      "model": "fossil:item/toyball_black",
+      "predicate": {
+        "fossil:color": 0.9375
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "fossil:item/toyball_red"
+  }
+}

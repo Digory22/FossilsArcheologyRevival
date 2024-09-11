@@ -15,12 +15,12 @@ import fossilsarcheology.client.render.RenderingHandler;
 import fossilsarcheology.server.ServerProxy;
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.api.SubtypeRenderedItem;
-import fossilsarcheology.server.block.FABlockRegistry;
-import fossilsarcheology.server.block.FossilLeavesBlock;
-import fossilsarcheology.server.block.VaseBlock;
-import fossilsarcheology.server.block.VaseVariant;
+import fossilsarcheology.server.block.*;
 import fossilsarcheology.server.entity.EntityFishBase;
+import fossilsarcheology.server.item.DinosaurBoneItem;
+import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.item.components.FAComponents;
+import fossilsarcheology.server.item.variant.DinosaurBoneType;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -34,8 +34,10 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -118,6 +120,48 @@ public class ClientProxy extends ServerProxy implements ClientModInitializer {
                 return 0;
             }));
         }
+
+        ItemPropertiesRegistry.register(FAItemRegistry.TOY_BALL, Revival.id("color"), ((itemStack, clientLevel, livingEntity, i) -> {
+            if (itemStack.has(DataComponents.BASE_COLOR)) {
+                return (float) itemStack.get(DataComponents.BASE_COLOR).ordinal() / DyeColor.values().length;
+            }
+
+            return 0;
+        }));
+
+        ItemPropertiesRegistry.register(FAItemRegistry.FOSSIL_SEED, Revival.id("plant_type"), ((itemStack, clientLevel, livingEntity, i) -> {
+            if (itemStack.has(FAComponents.FOSSIL_PLANT)) {
+                return (float) itemStack.get(FAComponents.FOSSIL_PLANT).ordinal() / EnumFossilPlant.values().length;
+            }
+
+            return 0;
+        }));
+
+        ItemPropertiesRegistry.register(FAItemRegistry.SEED, Revival.id("plant_type"), ((itemStack, clientLevel, livingEntity, i) -> {
+            if (itemStack.has(FAComponents.FOSSIL_PLANT)) {
+                return (float) itemStack.get(FAComponents.FOSSIL_PLANT).ordinal() / EnumFossilPlant.values().length;
+            }
+
+            return 0;
+        }));
+
+        for (DinosaurBoneItem item : new DinosaurBoneItem[] { FAItemRegistry.UNIQUE_ITEM, FAItemRegistry.ARM_BONE, FAItemRegistry.FOOT, FAItemRegistry.LEG_BONE, FAItemRegistry.RIBCAGE, FAItemRegistry.SKULL, FAItemRegistry.VERTEBRAE }) {
+            ItemPropertiesRegistry.register(item, Revival.id("bone_type"), ((itemStack, clientLevel, livingEntity, i) -> {
+                if (itemStack.has(FAComponents.BONE_TYPE)) {
+                    return (float) itemStack.get(FAComponents.BONE_TYPE).ordinal() / DinosaurBoneType.values().length;
+                }
+
+                return 0;
+            }));
+        }
+
+        ItemPropertiesRegistry.register(FABlockRegistry.FIGURINE, Revival.id("figurine_type"), ((itemStack, clientLevel, livingEntity, i) -> {
+            if (itemStack.has(FAComponents.FIGURINE_TYPE)) {
+                return (float) itemStack.get(FAComponents.FIGURINE_TYPE).ordinal() / FigurineBlock.EnumType.values().length;
+            }
+
+            return 0;
+        }));
 
         /*ModelBakery.registerItemVariants(tar);
         ModelLoader.setCustomMeshDefinition(tar, stack -> BLOCK_TAR_MODEL);

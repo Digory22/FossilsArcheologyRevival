@@ -118,6 +118,8 @@ public class FABlockRegistry {
     public static final FossilSaplingBlock PALM_SAPLING = new FossilSaplingBlock("palm_sapling");
     @GameRegistry.ObjectHolder(Revival.MODID + ":palm_log")
     public static final FossilLogBlock PALM_LOG = new FossilLogBlock("palm_log");
+    @GameRegistry.ObjectHolder(Revival.MODID + ":palm_wood")
+    public static final FossilLogBlock PALM_WOOD = new FossilLogBlock("palm_wood");
     @GameRegistry.ObjectHolder(Revival.MODID + ":palm_leaves")
     public static final FossilLeavesBlock PALM_LEAVES = new FossilLeavesBlock("palm_leaves", PALM_SAPLING);
     @GameRegistry.ObjectHolder(Revival.MODID + ":palm_planks")

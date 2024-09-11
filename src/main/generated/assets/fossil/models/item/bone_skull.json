@@ -1,0 +1,272 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "fossil:item/bones/triceratops/skull",
+      "predicate": {
+        "fossil:bone_type": 0.0
+      }
+    },
+    {
+      "model": "fossil:item/bones/velociraptor/skull",
+      "predicate": {
+        "fossil:bone_type": 0.022727273
+      }
+    },
+    {
+      "model": "fossil:item/bones/tyrannosaurus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.045454547
+      }
+    },
+    {
+      "model": "fossil:item/bones/pterosaur/skull",
+      "predicate": {
+        "fossil:bone_type": 0.06818182
+      }
+    },
+    {
+      "model": "fossil:item/bones/plesiosaur/skull",
+      "predicate": {
+        "fossil:bone_type": 0.09090909
+      }
+    },
+    {
+      "model": "fossil:item/bones/mosasaurus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.11363637
+      }
+    },
+    {
+      "model": "fossil:item/bones/stegosaurus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.13636364
+      }
+    },
+    {
+      "model": "fossil:item/bones/dilophosaurus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.1590909
+      }
+    },
+    {
+      "model": "fossil:item/bones/brachiosaurus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.18181819
+      }
+    },
+    {
+      "model": "fossil:item/bones/spinosaurus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.20454545
+      }
+    },
+    {
+      "model": "fossil:item/bones/compsognathus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.22727273
+      }
+    },
+    {
+      "model": "fossil:item/bones/ankylosaurus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.25
+      }
+    },
+    {
+      "model": "fossil:item/bones/pachycephalosaurus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.27272728
+      }
+    },
+    {
+      "model": "fossil:item/bones/deinonychus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.29545453
+      }
+    },
+    {
+      "model": "fossil:item/bones/gallimimus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.3181818
+      }
+    },
+    {
+      "model": "fossil:item/bones/liopleurodon/skull",
+      "predicate": {
+        "fossil:bone_type": 0.3409091
+      }
+    },
+    {
+      "model": "fossil:item/bones/allosaurus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.36363637
+      }
+    },
+    {
+      "model": "fossil:item/bones/sarcosuchus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.38636363
+      }
+    },
+    {
+      "model": "fossil:item/bones/ceratosaurus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.4090909
+      }
+    },
+    {
+      "model": "fossil:item/bones/dryosaurus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.4318182
+      }
+    },
+    {
+      "model": "fossil:item/bones/therizinosaurus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.45454547
+      }
+    },
+    {
+      "model": "fossil:item/bones/parasaurolophus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.47727272
+      }
+    },
+    {
+      "model": "fossil:item/bones/confuciusornis/skull",
+      "predicate": {
+        "fossil:bone_type": 0.5
+      }
+    },
+    {
+      "model": "fossil:item/bones/icthyosaurus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.52272725
+      }
+    },
+    {
+      "model": "fossil:item/bones/henodus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.54545456
+      }
+    },
+    {
+      "model": "fossil:item/bones/dodo/skull",
+      "predicate": {
+        "fossil:bone_type": 0.5681818
+      }
+    },
+    {
+      "model": "fossil:item/bones/gastornis/skull",
+      "predicate": {
+        "fossil:bone_type": 0.59090906
+      }
+    },
+    {
+      "model": "fossil:item/bones/kelenken/skull",
+      "predicate": {
+        "fossil:bone_type": 0.6136364
+      }
+    },
+    {
+      "model": "fossil:item/bones/phorusrhacos/skull",
+      "predicate": {
+        "fossil:bone_type": 0.6363636
+      }
+    },
+    {
+      "model": "fossil:item/bones/titanis/skull",
+      "predicate": {
+        "fossil:bone_type": 0.65909094
+      }
+    },
+    {
+      "model": "fossil:item/bones/mammoth/skull",
+      "predicate": {
+        "fossil:bone_type": 0.6818182
+      }
+    },
+    {
+      "model": "fossil:item/bones/smilodon/skull",
+      "predicate": {
+        "fossil:bone_type": 0.70454544
+      }
+    },
+    {
+      "model": "fossil:item/bones/quagga/skull",
+      "predicate": {
+        "fossil:bone_type": 0.72727275
+      }
+    },
+    {
+      "model": "fossil:item/bones/elasmotherium/skull",
+      "predicate": {
+        "fossil:bone_type": 0.75
+      }
+    },
+    {
+      "model": "fossil:item/bones/megaloceros/skull",
+      "predicate": {
+        "fossil:bone_type": 0.77272725
+      }
+    },
+    {
+      "model": "fossil:item/bones/megalania/skull",
+      "predicate": {
+        "fossil:bone_type": 0.79545456
+      }
+    },
+    {
+      "model": "fossil:item/bones/platybelodon/skull",
+      "predicate": {
+        "fossil:bone_type": 0.8181818
+      }
+    },
+    {
+      "model": "fossil:item/bones/tiktaalik/skull",
+      "predicate": {
+        "fossil:bone_type": 0.84090906
+      }
+    },
+    {
+      "model": "fossil:item/bones/crassigyrinus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.8636364
+      }
+    },
+    {
+      "model": "fossil:item/bones/diplocaulus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.8863636
+      }
+    },
+    {
+      "model": "fossil:item/bones/edaphosaurus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.90909094
+      }
+    },
+    {
+      "model": "fossil:item/bones/citipati/skull",
+      "predicate": {
+        "fossil:bone_type": 0.9318182
+      }
+    },
+    {
+      "model": "fossil:item/bones/diplodocus/skull",
+      "predicate": {
+        "fossil:bone_type": 0.95454544
+      }
+    },
+    {
+      "model": "fossil:item/bones/ornitholestes/skull",
+      "predicate": {
+        "fossil:bone_type": 0.97727275
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "fossil:item/bones/allosaurus/bone_skull"
+  }
+}

@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "fossil:calamites_leaves"
+      "model": "fossil:block/calamites_leaves"
     }
   }
 }

@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "fossil:cephalotaxus"
+      "model": "fossil:block/cephalotaxus"
     }
   }
 }

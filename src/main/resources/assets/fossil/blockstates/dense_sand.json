@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "fossil:dense_sand"
+      "model": "fossil:block/dense_sand"
     }
   }
 }

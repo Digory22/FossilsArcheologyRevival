@@ -1,5 +1,5 @@
 {
-  "parent": "block/wall_gate_open",
+  "parent": "block/template_custom_fence_gate_wall_open",
   "textures": {
     "texture": "fossil:block/palm_trapdoor"
   }

@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "fossil:home_portal"
+      "model": "fossil:block/home_portal"
     }
   }
 }

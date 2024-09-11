@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "fossil:horsetail_small"
+      "model": "fossil:block/horsetail_small"
     }
   }
 }

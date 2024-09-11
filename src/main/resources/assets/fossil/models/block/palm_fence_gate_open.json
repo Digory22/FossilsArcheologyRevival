@@ -1,5 +1,5 @@
 {
-  "parent": "block/fence_gate_open",
+  "parent": "block/template_custom_fence_gate_open",
   "textures": {
     "texture": "fossil:block/palm_planks"
   }

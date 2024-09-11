@@ -1,18 +1,18 @@
 {
   "variants": {
     "facing=north": {
-      "model": "fossil:skull"
+      "model": "fossil:block/skull"
     },
     "facing=south": {
-      "model": "fossil:skull",
+      "model": "fossil:block/skull",
       "y": 180
     },
     "facing=west": {
-      "model": "fossil:skull",
+      "model": "fossil:block/skull",
       "y": 270
     },
     "facing=east": {
-      "model": "fossil:skull",
+      "model": "fossil:block/skull",
       "y": 90
     }
   }

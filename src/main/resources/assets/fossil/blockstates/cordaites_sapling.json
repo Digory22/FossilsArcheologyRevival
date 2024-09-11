@@ -1,1 +1,1 @@
-{  "variants": {    "stage=0": {      "model": "fossil:cordaites_sapling"    },    "stage=1": {      "model": "fossil:cordaites_sapling"    }  }}
+{  "variants": {    "stage=0": {      "model": "fossil:block/cordaites_sapling"    },    "stage=1": {      "model": "fossil:block/cordaites_sapling"    }  }}

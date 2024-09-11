@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "fossil:anu_portal"
+      "model": "fossil:block/anu_portal"
     }
   }
 }

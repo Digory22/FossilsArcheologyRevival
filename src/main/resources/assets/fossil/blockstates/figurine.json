@@ -1,11 +1,11 @@
 {
   "variants": {
     "": {
-      "model": "fossil:figurine",
+      "model": "fossil:block/figurine",
       "y": -90
     },
-    "inventory": {
-      "model": "fossil:figurine_0"
+    "": {
+      "model": "fossil:block/figurine_0"
     }
   }
 }

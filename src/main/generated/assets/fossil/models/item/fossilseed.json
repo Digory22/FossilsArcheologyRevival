@@ -1,0 +1,128 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "fossil:item/fossil_seed_dillhoffia",
+      "predicate": {
+        "fossil:plant_type": 0.0
+      }
+    },
+    {
+      "model": "fossil:item/fossil_seed_sarracina",
+      "predicate": {
+        "fossil:plant_type": 0.05
+      }
+    },
+    {
+      "model": "fossil:item/fossil_seed_cephalotaxus",
+      "predicate": {
+        "fossil:plant_type": 0.1
+      }
+    },
+    {
+      "model": "fossil:item/fossil_seed_licopodiophyta",
+      "predicate": {
+        "fossil:plant_type": 0.15
+      }
+    },
+    {
+      "model": "fossil:item/fossil_seed_foozia",
+      "predicate": {
+        "fossil:plant_type": 0.2
+      }
+    },
+    {
+      "model": "fossil:item/fossil_seed_zamites",
+      "predicate": {
+        "fossil:plant_type": 0.25
+      }
+    },
+    {
+      "model": "fossil:item/fossil_seed_bennettitales",
+      "predicate": {
+        "fossil:plant_type": 0.3
+      }
+    },
+    {
+      "model": "fossil:item/fossil_seed_welwitschia",
+      "predicate": {
+        "fossil:plant_type": 0.35
+      }
+    },
+    {
+      "model": "fossil:item/fossil_seed_horsetail",
+      "predicate": {
+        "fossil:plant_type": 0.4
+      }
+    },
+    {
+      "model": "fossil:item/fossil_seed_tempskya",
+      "predicate": {
+        "fossil:plant_type": 0.45
+      }
+    },
+    {
+      "model": "fossil:item/fossil_seed_vaccinium",
+      "predicate": {
+        "fossil:plant_type": 0.5
+      }
+    },
+    {
+      "model": "fossil:item/fossil_seed_osmunda",
+      "predicate": {
+        "fossil:plant_type": 0.55
+      }
+    },
+    {
+      "model": "fossil:item/fossil_seed_crataegus",
+      "predicate": {
+        "fossil:plant_type": 0.6
+      }
+    },
+    {
+      "model": "fossil:item/fossil_seed_florissantia",
+      "predicate": {
+        "fossil:plant_type": 0.65
+      }
+    },
+    {
+      "model": "fossil:item/fossil_seed_ephedra",
+      "predicate": {
+        "fossil:plant_type": 0.7
+      }
+    },
+    {
+      "model": "fossil:item/fossil_seed_duisbergia",
+      "predicate": {
+        "fossil:plant_type": 0.75
+      }
+    },
+    {
+      "model": "fossil:item/fossil_seed_dipteris",
+      "predicate": {
+        "fossil:plant_type": 0.8
+      }
+    },
+    {
+      "model": "fossil:item/fossil_seed_dictyophyllum",
+      "predicate": {
+        "fossil:plant_type": 0.85
+      }
+    },
+    {
+      "model": "fossil:item/fossil_seed_sagenopteris",
+      "predicate": {
+        "fossil:plant_type": 0.9
+      }
+    },
+    {
+      "model": "fossil:item/fossil_seed_cyathea",
+      "predicate": {
+        "fossil:plant_type": 0.95
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "fossil:item/fossilseed_bennettitales"
+  }
+}

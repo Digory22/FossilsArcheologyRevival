@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "fossil:amber_ore"
+      "model": "fossil:block/amber_ore"
     }
   }
 }

@@ -1,1 +1,1 @@
-{  "parent": "block/fence_gate_closed",  "textures": {    "texture": "fossil:block/sigillaria_planks"  }}
+{  "parent": "block/template_custom_fence_gate",  "textures": {    "texture": "fossil:block/sigillaria_planks"  }}

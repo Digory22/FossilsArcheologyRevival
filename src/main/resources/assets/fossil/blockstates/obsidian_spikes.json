@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "fossil:obsidian_spikes"
+      "model": "fossil:block/obsidian_spikes"
     }
   }
 }

@@ -1,13 +1,13 @@
 {
   "variants": {
-    "inventory": {
-      "model": "fossil:palm_planks_slab"
+    "type=double": {
+      "model": "fossil:block/palm_planks"
     },
-    "half=bottom": {
-      "model": "fossil:palm_planks_slab"
+    "type=bottom": {
+      "model": "fossil:block/palm_planks_slab"
     },
-    "half=top": {
-      "model": "fossil:palm_planks_upper_slab"
+    "type=top": {
+      "model": "fossil:block/palm_planks_upper_slab"
     }
   }
 }

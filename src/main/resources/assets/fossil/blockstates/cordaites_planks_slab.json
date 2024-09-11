@@ -1,1 +1,13 @@
-{  "variants": {    "inventory": {      "model": "fossil:cordaites_planks_slab"    },    "half=bottom": {      "model": "fossil:cordaites_planks_slab"    },    "half=top": {      "model": "fossil:cordaites_planks_upper_slab"    }  }}
+{
+    "variants": {
+        "type=bottom": {
+            "model": "fossil:block/cordaites_planks_slab"
+        },
+        "type=double": {
+            "model": "fossil:block/cordaites_planks"
+        },
+        "type=top": {
+            "model": "fossil:block/cordaites_planks_upper_slab"
+        }
+    }
+}

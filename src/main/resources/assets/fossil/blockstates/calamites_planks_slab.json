@@ -1,13 +1,13 @@
 {
   "variants": {
-    "inventory": {
-      "model": "fossil:calamites_planks_slab"
+    "type=double": {
+      "model": "fossil:block/calamites_planks_slab"
     },
-    "half=bottom": {
-      "model": "fossil:calamites_planks_slab"
+    "type=bottom": {
+      "model": "fossil:block/calamites_planks_slab"
     },
-    "half=top": {
-      "model": "fossil:calamites_planks_upper_slab"
+    "type=top": {
+      "model": "fossil:block/calamites_planks_upper_slab"
     }
   }
 }

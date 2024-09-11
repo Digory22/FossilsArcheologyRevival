@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "fossil:licopodiophyta"
+      "model": "fossil:block/licopodiophyta"
     }
   }
 }

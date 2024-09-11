@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "fossil:volcanic_brick"
+      "model": "fossil:block/volcanic_brick"
     }
   }
 }

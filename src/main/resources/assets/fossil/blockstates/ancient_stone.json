@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "fossil:ancient_stone"
+      "model": "fossil:block/ancient_stone"
     }
   }
 }

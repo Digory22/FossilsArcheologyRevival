@@ -1,18 +1,18 @@
 {
   "variants": {
     "facing=north": {
-      "model": "fossil:worktable_active"
+      "model": "fossil:block/worktable_active"
     },
     "facing=south": {
-      "model": "fossil:worktable_active",
+      "model": "fossil:block/worktable_active",
       "y": 180
     },
     "facing=west": {
-      "model": "fossil:worktable_active",
+      "model": "fossil:block/worktable_active",
       "y": 270
     },
     "facing=east": {
-      "model": "fossil:worktable_active",
+      "model": "fossil:block/worktable_active",
       "y": 90
     }
   }

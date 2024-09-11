@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "fossil:palm_leaves"
+      "model": "fossil:block/palm_leaves"
     }
   }
 }

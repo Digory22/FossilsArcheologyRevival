@@ -1,0 +1,104 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "fossil:item/figurine_0",
+      "predicate": {
+        "fossil:figurine_type": 0.0
+      }
+    },
+    {
+      "model": "fossil:item/figurine_1",
+      "predicate": {
+        "fossil:figurine_type": 0.0625
+      }
+    },
+    {
+      "model": "fossil:item/figurine_2",
+      "predicate": {
+        "fossil:figurine_type": 0.125
+      }
+    },
+    {
+      "model": "fossil:item/figurine_3",
+      "predicate": {
+        "fossil:figurine_type": 0.1875
+      }
+    },
+    {
+      "model": "fossil:item/figurine_4",
+      "predicate": {
+        "fossil:figurine_type": 0.25
+      }
+    },
+    {
+      "model": "fossil:item/figurine_5",
+      "predicate": {
+        "fossil:figurine_type": 0.3125
+      }
+    },
+    {
+      "model": "fossil:item/figurine_6",
+      "predicate": {
+        "fossil:figurine_type": 0.375
+      }
+    },
+    {
+      "model": "fossil:item/figurine_7",
+      "predicate": {
+        "fossil:figurine_type": 0.4375
+      }
+    },
+    {
+      "model": "fossil:item/figurine_8",
+      "predicate": {
+        "fossil:figurine_type": 0.5
+      }
+    },
+    {
+      "model": "fossil:item/figurine_9",
+      "predicate": {
+        "fossil:figurine_type": 0.5625
+      }
+    },
+    {
+      "model": "fossil:item/figurine_10",
+      "predicate": {
+        "fossil:figurine_type": 0.625
+      }
+    },
+    {
+      "model": "fossil:item/figurine_11",
+      "predicate": {
+        "fossil:figurine_type": 0.6875
+      }
+    },
+    {
+      "model": "fossil:item/figurine_12",
+      "predicate": {
+        "fossil:figurine_type": 0.75
+      }
+    },
+    {
+      "model": "fossil:item/figurine_13",
+      "predicate": {
+        "fossil:figurine_type": 0.8125
+      }
+    },
+    {
+      "model": "fossil:item/figurine_14",
+      "predicate": {
+        "fossil:figurine_type": 0.875
+      }
+    },
+    {
+      "model": "fossil:item/figurine_15",
+      "predicate": {
+        "fossil:figurine_type": 0.9375
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "fossil:item/figurine_15"
+  }
+}

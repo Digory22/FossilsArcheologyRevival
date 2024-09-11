@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "fossil:iced_stone"
+      "model": "fossil:block/iced_stone"
     }
   }
 }

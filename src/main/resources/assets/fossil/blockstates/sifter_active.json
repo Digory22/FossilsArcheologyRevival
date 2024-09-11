@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "fossil:sifter_active"
+      "model": "fossil:block/sifter_active"
     }
   }
 }
