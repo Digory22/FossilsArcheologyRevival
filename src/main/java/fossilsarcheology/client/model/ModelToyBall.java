@@ -21,11 +21,6 @@ public class ModelToyBall extends AdvancedEntityModel<EntityToyBall> {
     }
 
     @Override
-    public Iterable<BasicModelPart> parts() {
-        return List.of(ball);
-    }
-
-    @Override
     public Iterable<AdvancedModelBox> getAllParts() {
         return List.of(ball);
     }
@@ -33,6 +28,11 @@ public class ModelToyBall extends AdvancedEntityModel<EntityToyBall> {
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         this.ball.render(poseStack, buffer, packedLight, packedOverlay, color);
+    }
+
+    @Override
+    public Iterable<BasicModelPart> parts() {
+        return List.of(ball);
     }
 
     @Override

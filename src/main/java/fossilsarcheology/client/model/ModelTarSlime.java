@@ -8,6 +8,7 @@ import fossilsarcheology.server.entity.monster.EntityTarSlime;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Environment(EnvType.CLIENT)
@@ -47,9 +48,21 @@ public class ModelTarSlime extends BasicEntityModel<EntityTarSlime> {
         }
     }
 
+    private List<BasicModelPart> cachedParts;
+
     @Override
     public Iterable<BasicModelPart> parts() {
-        return List.of(slimeBodies);
+        if (cachedParts == null) {
+            cachedParts = new ArrayList<>();
+            if (slimeRightEye != null)
+                for (BasicModelPart root : List.of(slimeBodies, slimeRightEye, slimeLeftEye, slimeMouth)) {
+                    cachedParts.addAll(ModelUtils.getAllBasicChildren(root));
+                }
+            else
+                cachedParts.addAll(ModelUtils.getAllBasicChildren(slimeBodies));
+        }
+
+        return cachedParts;
     }
 
     @Override

@@ -3,7 +3,6 @@ package fossilsarcheology.client.model;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
 import com.github.alexthe666.citadel.client.model.ModelAnimator;
-import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
@@ -186,23 +185,18 @@ public class ModelTriceratops extends ModelPrehistoric {
     }
 
     @Override
-    public Iterable<BasicModelPart> parts() {
-        return List.of(lowerBody);
-    }
-
-    @Override
-    public Iterable<AdvancedModelBox> getAllParts() {
-        return List.of(lowerBody);
-    }
-
-    @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         this.rightFrontThigh.render(poseStack, buffer, packedLight, packedOverlay, color);
         this.leftFrontThigh.render(poseStack, buffer, packedLight, packedOverlay, color);
         this.upperBody.render(poseStack, buffer, packedLight, packedOverlay, color);
         this.rightHindThigh.render(poseStack, buffer, packedLight, packedOverlay, color);
         this.leftHindThigh.render(poseStack, buffer, packedLight, packedOverlay, color);
+        this.resetToDefaultPose();
+    }
 
+    @Override
+    protected List<AdvancedModelBox> getAdvancedRootParts() {
+        return List.of(rightFrontThigh, leftFrontThigh, upperBody, rightHindThigh, leftHindThigh);
     }
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {

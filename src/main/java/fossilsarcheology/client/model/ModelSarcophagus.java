@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.world.entity.Entity;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ModelSarcophagus extends BasicEntityModel<Entity> {
@@ -264,11 +265,6 @@ public class ModelSarcophagus extends BasicEntityModel<Entity> {
     }
 
     @Override
-    public Iterable<BasicModelPart> parts() {
-        return List.of(doorMain);
-    }
-
-    @Override
     public void setupAnim(Entity p_102618_, float p_102619_, float p_102620_, float p_102621_, float p_102622_, float p_102623_) {
 
     }
@@ -276,6 +272,22 @@ public class ModelSarcophagus extends BasicEntityModel<Entity> {
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         renderBlock(poseStack, buffer, packedLight, packedOverlay, color);
+    }
+
+
+    private List<BasicModelPart> cachedParts;
+
+    @Override
+    public Iterable<BasicModelPart> parts() {
+        if (cachedParts == null) {
+            cachedParts = new ArrayList<>();
+
+            for (BasicModelPart root : List.of(Shape3, Shape8, hinge, Shape3_1, Shape9, Shape10, Shape11, Shape7_1, BottomBack, Shape2, Shape2_1, Shape6, Shape8_1, Shape14, Shape12, Shape7, Shape6_1, Shape13, doorMain)) {
+                cachedParts.addAll(ModelUtils.getAllBasicChildren(root));
+            }
+        }
+
+        return cachedParts;
     }
 
     public void renderBlock(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {

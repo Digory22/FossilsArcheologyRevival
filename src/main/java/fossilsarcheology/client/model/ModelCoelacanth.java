@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityCoelacanth;
 import net.minecraft.world.entity.Mob;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ModelCoelacanth extends AdvancedEntityModel<EntityCoelacanth> {
@@ -114,7 +115,7 @@ public class ModelCoelacanth extends AdvancedEntityModel<EntityCoelacanth> {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return List.of(Body);
+        return (Iterable<BasicModelPart>) (Object) this.getAllParts();
     }
 
     @Override
@@ -143,8 +144,15 @@ public class ModelCoelacanth extends AdvancedEntityModel<EntityCoelacanth> {
         modelRenderer.rotateAngleZ = z;
     }
 
+    private List<AdvancedModelBox> cachedParts;
+
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return List.of(Body);
+        if (cachedParts == null) {
+            cachedParts = new ArrayList<>();
+            cachedParts.addAll(ModelUtils.getAllAdvancedChildren(Body));
+        }
+
+        return cachedParts;
     }
 }

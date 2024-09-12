@@ -3,7 +3,6 @@ package fossilsarcheology.client.model;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
 import com.github.alexthe666.citadel.client.model.ModelAnimator;
-import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
@@ -174,13 +173,8 @@ public class ModelStegosaurus extends ModelPrehistoric {
     }
 
     @Override
-    public Iterable<BasicModelPart> parts() {
-        return List.of(lowerBody, rightFrontThigh, leftFrontThigh, rightHindThigh, leftHindThigh, upperBody, tail1, bodyPlates, neck1, neck1Plates, neck2, neck2Plates, head, head_1, head_2, tail2, tail1Plates, tail3, tail2Plates, leftThagomizer, rightThagomizer, rightFrontLeg, leftFrontLeg, rightHindLeg, leftHindLeg);
-    }
-
-    @Override
-    public Iterable<AdvancedModelBox> getAllParts() {
-        return List.of(lowerBody, rightFrontThigh, leftFrontThigh, rightHindThigh, leftHindThigh, upperBody, tail1, bodyPlates, neck1, neck1Plates, neck2, neck2Plates, head, head_1, head_2, tail2, tail1Plates, tail3, tail2Plates, leftThagomizer, rightThagomizer, rightFrontLeg, leftFrontLeg, rightHindLeg, leftHindLeg);
+    protected List<AdvancedModelBox> getAdvancedRootParts() {
+        return List.of(lowerBody);
     }
 
     @Override

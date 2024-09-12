@@ -87,6 +87,21 @@ public class AnuStatueBlock extends BaseEntityBlock implements DefaultRenderedIt
     }
 
     @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return false;
+    }
+
+    @Override
+    protected boolean skipRendering(BlockState state, BlockState adjacentState, Direction direction) {
+        return false;
+    }
+
+    @Override
+    protected VoxelShape getVisualShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return Shapes.empty();
+    }
+
+    @Override
     @Environment(EnvType.CLIENT)
     public RenderType getRenderLayer() {
         return RenderType.cutoutMipped();

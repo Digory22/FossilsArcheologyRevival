@@ -1,8 +1,13 @@
 package fossilsarcheology.client.model;
 
+import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
 import com.github.alexthe666.citadel.client.model.ModelAnimator;
 import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
-import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
+import fossilsarcheology.mixin.BasicModelPartAccessor;
+import net.minecraft.util.Mth;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ModelUtils {
 
@@ -11,7 +16,7 @@ public class ModelUtils {
     }
 
     public static void rotateToInit(ModelAnimator animator, AdvancedModelBox box) {
-        animator.rotate(box, getDefaultRotationX(box), getDefaultRotationY(box), getDefaultRotationZ(box));
+        animator.rotate(box, getDefaultRotationX(box) * Mth.DEG_TO_RAD, getDefaultRotationY(box) * Mth.DEG_TO_RAD, getDefaultRotationZ(box) * Mth.DEG_TO_RAD);
     }
 
     public static void faceTargetMod(AdvancedModelBox part, float f3, float f4, float multi) {
@@ -57,5 +62,29 @@ public class ModelUtils {
 
     public static float getDefaultPositionZ(AdvancedModelBox box) {
         return box.defaultPositionZ;
+    }
+
+    public static List<BasicModelPart> getAllBasicChildren(BasicModelPart parent) {
+        var list = new ArrayList<BasicModelPart>();
+
+        for (BasicModelPart child : ((BasicModelPartAccessor) parent).getChildModels()) {
+            list.addAll(getAllBasicChildren(child));
+            list.add(child);
+        }
+
+        return list;
+    }
+
+    public static List<AdvancedModelBox> getAllAdvancedChildren(AdvancedModelBox parent) {
+        var list = new ArrayList<AdvancedModelBox>();
+
+        for (BasicModelPart child : parent.childModels) {
+            if (child instanceof AdvancedModelBox advanced) {
+                list.addAll(getAllAdvancedChildren(advanced));
+                list.add(advanced);
+            }
+        }
+
+        return list;
     }
 }

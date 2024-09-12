@@ -3,7 +3,6 @@ package fossilsarcheology.client.model;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
 import com.github.alexthe666.citadel.client.model.ModelAnimator;
-import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
@@ -153,11 +152,6 @@ public class ModelBrachiosaurus extends ModelPrehistoric {
     }
 
     @Override
-    public Iterable<AdvancedModelBox> getAllParts() {
-        return List.of(BackThighRight, BackThighLeft, LowerBody, FrontThighLeft, FrontThighRight);
-    }
-
-    @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         this.BackThighRight.render(poseStack, buffer, packedLight, packedOverlay, color);
         this.BackThighLeft.render(poseStack, buffer, packedLight, packedOverlay, color);
@@ -167,7 +161,7 @@ public class ModelBrachiosaurus extends ModelPrehistoric {
     }
 
     @Override
-    public Iterable<BasicModelPart> parts() {
+    protected List<AdvancedModelBox> getAdvancedRootParts() {
         return List.of(BackThighRight, BackThighLeft, LowerBody, FrontThighLeft, FrontThighRight);
     }
 

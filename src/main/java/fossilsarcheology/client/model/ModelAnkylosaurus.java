@@ -3,7 +3,6 @@ package fossilsarcheology.client.model;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
 import com.github.alexthe666.citadel.client.model.ModelAnimator;
-import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
@@ -175,19 +174,14 @@ public class ModelAnkylosaurus extends ModelPrehistoric {
         this.updateDefaultPose();
         animator = ModelAnimator.create();
     }
-
-    @Override
-    public Iterable<AdvancedModelBox> getAllParts() {
-        return List.of(Body, BodyUpper, BodySpikes, Tail1, BackThighR, BackThighL, Neck, BodyUpperSpikes, FrontThighR, FrontThighL, Head, HornL1, HeadBlock, Mouth, HornL2, HornR1, HornR2, Mouth_1, FrontLegR, FrontLegL, Tail2, TailSpikes, Tail3, TailClub, BackLegR, BackLegL);
-    }
-
+    
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         this.Body.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 
     @Override
-    public Iterable<BasicModelPart> parts() {
+    protected List<AdvancedModelBox> getAdvancedRootParts() {
         return List.of(Body);
     }
 

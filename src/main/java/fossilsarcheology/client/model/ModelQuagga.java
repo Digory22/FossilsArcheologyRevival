@@ -10,6 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ModelQuagga extends BasicEntityModel<EntityQuagga> {
@@ -216,11 +217,6 @@ public class ModelQuagga extends BasicEntityModel<EntityQuagga> {
         this.horseFaceRopes.setRotationPoint(0.0F, 4.0F, -10.0F);
         this.horseFaceRopes.rotateAngleX = 0.5235988F;
     }
-
-    @Override
-    public Iterable<BasicModelPart> parts() {
-        return List.of(body);
-    }
     
     private EntityQuagga entity;
 
@@ -322,6 +318,25 @@ public class ModelQuagga extends BasicEntityModel<EntityQuagga> {
         }
         
         entity = null;
+    }
+
+    private List<BasicModelPart> cachedParts;
+
+    @Override
+    public Iterable<BasicModelPart> parts() {
+        if (cachedParts == null) {
+            cachedParts = new ArrayList<>();
+            for (BasicModelPart root : List.of(horseFaceRopes, this.horseSaddleBottom, this.horseSaddleFront,
+            this.horseSaddleBack, this.horseLeftSaddleRope, this.horseLeftSaddleMetal, this.horseRightSaddleRope, this.horseRightSaddleMetal, this.horseLeftFaceMetal, this.horseRightFaceMetal,
+            this.horseLeftRein, this.horseRightRein, this.backLeftLeg, this.backLeftShin, this.backLeftHoof, this.backRightLeg, this.backRightShin, this.backRightHoof,
+            this.frontLeftLeg, this.frontLeftShin, this.frontLeftHoof, this.frontRightLeg, this.frontRightShin, this.frontRightHoof, this.body, this.tailBase,
+            this.tailMiddle, this.tailTip, this.neck, this.mane, this.horseLeftEar, this.horseRightEar, this.head, this.muleLeftChest, this.muleRightChest
+            )) {
+                cachedParts.addAll(ModelUtils.getAllBasicChildren(root));
+            }
+        }
+
+        return cachedParts;
     }
 
     /**

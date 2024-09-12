@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.EntityDinosaurEgg;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ModelDinoEgg extends AdvancedEntityModel<EntityDinosaurEgg> {
@@ -36,19 +37,26 @@ public class ModelDinoEgg extends AdvancedEntityModel<EntityDinosaurEgg> {
         this.updateDefaultPose();
     }
 
-    @Override
-    public Iterable<BasicModelPart> parts() {
-        return List.of(Egg1);
-    }
+    private List<AdvancedModelBox> cachedParts;
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return List.of(Egg1);
+        if (cachedParts == null) {
+            cachedParts = new ArrayList<>();
+            cachedParts.addAll(ModelUtils.getAllAdvancedChildren(Egg1));
+        }
+
+        return cachedParts;
     }
 
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         this.Egg1.render(poseStack, buffer, packedLight, packedOverlay, color);
+    }
+
+    @Override
+    public Iterable<BasicModelPart> parts() {
+        return (Iterable<BasicModelPart>) (Object) this.getAllParts();
     }
 
     @Override

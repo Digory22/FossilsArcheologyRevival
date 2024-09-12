@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityAlligatorGar;
 import net.minecraft.world.entity.Mob;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ModelAlligatorGar extends AdvancedEntityModel<EntityAlligatorGar> {
@@ -100,18 +101,25 @@ public class ModelAlligatorGar extends AdvancedEntityModel<EntityAlligatorGar> {
     }
 
     @Override
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        this.Body.render(poseStack, buffer, packedLight, packedOverlay, color);
+    }
+
+    private List<AdvancedModelBox> cachedParts;
+
+    @Override
     public Iterable<BasicModelPart> parts() {
-        return List.of(Body);
+        return (Iterable<BasicModelPart>) (Object) getAllParts();
     }
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return List.of(Body, Head, Tail, RightFrontFlipper, LeftFrontFlipper, UpperJaw, LowerJaw, Tail2, DorsalFin, RightBackFlipper, LeftBackFlipper, MiddleTailFin, LowerTailFin, UpperTailFin);
-    }
+        if (cachedParts == null) {
+            cachedParts = new ArrayList<>();
+            cachedParts.addAll(ModelUtils.getAllAdvancedChildren(Body));
+        }
 
-    @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
-        this.Body.render(poseStack, buffer, packedLight, packedOverlay, color);
+        return cachedParts;
     }
 
     @Override

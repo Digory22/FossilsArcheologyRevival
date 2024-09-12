@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.utility.EntityToyTetheredLog;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ModelToyTetheredLog extends AdvancedEntityModel<EntityToyTetheredLog> {
@@ -40,9 +41,16 @@ public class ModelToyTetheredLog extends AdvancedEntityModel<EntityToyTetheredLo
         this.animator = ModelAnimator.create();
     }
 
+    private List<AdvancedModelBox> cachedParts;
+
     @Override
-    public Iterable<BasicModelPart> parts() {
-        return List.of(rope0);
+    public Iterable<AdvancedModelBox> getAllParts() {
+        if (cachedParts == null) {
+            cachedParts = new ArrayList<>();
+            cachedParts.addAll(ModelUtils.getAllAdvancedChildren(rope0));
+        }
+
+        return cachedParts;
     }
 
     @Override
@@ -52,13 +60,13 @@ public class ModelToyTetheredLog extends AdvancedEntityModel<EntityToyTetheredLo
     }
 
     @Override
-    public Iterable<AdvancedModelBox> getAllParts() {
-        return List.of(rope0);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        this.rope0.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
-        this.rope0.render(poseStack, buffer, packedLight, packedOverlay, color);
+    public Iterable<BasicModelPart> parts() {
+        return (Iterable<BasicModelPart>) (Object) this.getAllParts();
     }
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {

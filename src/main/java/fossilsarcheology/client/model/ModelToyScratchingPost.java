@@ -30,8 +30,8 @@ public class ModelToyScratchingPost extends AdvancedEntityModel<EntityToyScratch
     }
 
     @Override
-    public Iterable<BasicModelPart> parts() {
-        return List.of(Base);
+    public Iterable<AdvancedModelBox> getAllParts() {
+        return List.of(Base, Post, Wool);
     }
 
     @Override
@@ -40,14 +40,14 @@ public class ModelToyScratchingPost extends AdvancedEntityModel<EntityToyScratch
     }
 
     @Override
-    public Iterable<AdvancedModelBox> getAllParts() {
-        return List.of(Base);
-    }
-
-    @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         this.Base.render(poseStack, buffer, packedLight, packedOverlay, color);
         this.Post.render(poseStack, buffer, packedLight, packedOverlay, color);
         this.Wool.render(poseStack, buffer, packedLight, packedOverlay, color);
+    }
+
+    @Override
+    public Iterable<BasicModelPart> parts() {
+        return (Iterable<BasicModelPart>) (Object) this.getAllParts();
     }
 }

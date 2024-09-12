@@ -4,13 +4,11 @@ import com.google.common.collect.Maps;
 import com.mojang.blaze3d.vertex.PoseStack;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoricSwimming;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.resources.ResourceLocation;
-import org.joml.AxisAngle4f;
+import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 
 import java.util.Map;
@@ -40,9 +38,11 @@ public class RenderPrehistoric<T extends EntityPrehistoric> extends LivingEntity
         if(entity instanceof EntityPrehistoricSwimming){
             EntityPrehistoricSwimming aquatic = (EntityPrehistoricSwimming)entity;
             xRot = aquatic.prevBreachPitch + (aquatic.getBreachPitch() - aquatic.prevBreachPitch) * scale;
-            poseStack.mulPose(new Quaternionf(new AxisAngle4f(xRot, 1.0F, 0F, 0F)));
+            poseStack.mulPose(new Quaternionf().rotateXYZ(xRot * Mth.DEG_TO_RAD, 0f, 0f));
         }
         float scale2 = entity.getGender() == 1 ? entity.getMaleSize() * entity.getAgeScale() : 1 * entity.getAgeScale();
+        poseStack.mulPose(new Quaternionf().rotateXYZ(0f, 0f, 180 * Mth.DEG_TO_RAD));
+        poseStack.translate(0f, -2, 0f);
         poseStack.scale(scale2, scale2, scale2);
         this.shadowRadius = entity.getActualWidth() * 0.45F;
     }

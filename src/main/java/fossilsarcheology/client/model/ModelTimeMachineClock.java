@@ -9,6 +9,7 @@ import net.minecraft.world.entity.Entity;
 import org.joml.AxisAngle4f;
 import org.joml.Quaternionf;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ModelTimeMachineClock extends BasicEntityModel<Entity> {
@@ -64,11 +65,6 @@ public class ModelTimeMachineClock extends BasicEntityModel<Entity> {
     }
 
     @Override
-    public Iterable<BasicModelPart> parts() {
-        return List.of(C);
-    }
-
-    @Override
     public void setupAnim(Entity p_102618_, float p_102619_, float p_102620_, float p_102621_, float p_102622_, float p_102623_) {
 
     }
@@ -107,6 +103,20 @@ public class ModelTimeMachineClock extends BasicEntityModel<Entity> {
         this.C3.render(poseStack, buffer, packedLight, packedOverlay, color);
         this.C21.render(poseStack, buffer, packedLight, packedOverlay, color);
         this.C31.render(poseStack, buffer, packedLight, packedOverlay, color);
+    }
+
+    private List<BasicModelPart> cachedParts;
+
+    @Override
+    public Iterable<BasicModelPart> parts() {
+        if (cachedParts == null) {
+            cachedParts = new ArrayList<>();
+            for (BasicModelPart root : List.of(H, M, axie, C, C2, C3, C21, C31)) {
+                cachedParts.addAll(ModelUtils.getAllBasicChildren(root));
+            }
+        }
+
+        return cachedParts;
     }
 
     public void EdgeRotate(float var1, float var2, float var3, float var4, float var5, float var6) {

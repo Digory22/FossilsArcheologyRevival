@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityNautilus;
 import net.minecraft.world.entity.Mob;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ModelNautilus extends AdvancedEntityModel<EntityNautilus> {
@@ -72,13 +73,13 @@ public class ModelNautilus extends AdvancedEntityModel<EntityNautilus> {
     }
 
     @Override
-    public Iterable<BasicModelPart> parts() {
-        return List.of(shell);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        this.shell.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
-        this.shell.render(poseStack, buffer, packedLight, packedOverlay, color);
+    public Iterable<BasicModelPart> parts() {
+        return (Iterable<BasicModelPart>) (Object) this.getAllParts();
     }
 
     @Override
@@ -141,8 +142,15 @@ public class ModelNautilus extends AdvancedEntityModel<EntityNautilus> {
         modelRenderer.rotateAngleZ = z;
     }
 
+    private List<AdvancedModelBox> cachedParts;
+
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return List.of(shell);
+        if (cachedParts == null) {
+            cachedParts = new ArrayList<>();
+            cachedParts.addAll(ModelUtils.getAllAdvancedChildren(shell));
+        }
+
+        return cachedParts;
     }
 }

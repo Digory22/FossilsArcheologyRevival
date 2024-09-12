@@ -4,7 +4,6 @@ package fossilsarcheology.client.model;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
 import com.github.alexthe666.citadel.client.model.ModelAnimator;
-import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityCeratosaurus;
@@ -164,7 +163,7 @@ public class ModelCeratosaurus extends ModelPrehistoric {
     }
 
     @Override
-    public Iterable<AdvancedModelBox> getAllParts() {
+    protected List<AdvancedModelBox> getAdvancedRootParts() {
         return List.of(rightThigh, lowerBody, leftThigh);
     }
 
@@ -174,11 +173,6 @@ public class ModelCeratosaurus extends ModelPrehistoric {
         this.lowerBody.render(poseStack, buffer, packedLight, packedOverlay, color);
         this.leftThigh.render(poseStack, buffer, packedLight, packedOverlay, color);
         this.resetToDefaultPose();
-    }
-
-    @Override
-    public Iterable<BasicModelPart> parts() {
-        return List.of(rightThigh, lowerBody, leftThigh);
     }
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {

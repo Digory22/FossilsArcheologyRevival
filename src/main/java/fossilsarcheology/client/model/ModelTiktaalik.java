@@ -3,7 +3,6 @@ package fossilsarcheology.client.model;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
 import com.github.alexthe666.citadel.client.model.ModelAnimator;
-import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityTiktaalik;
@@ -109,15 +108,9 @@ public class ModelTiktaalik extends ModelPrehistoric {
     }
 
     @Override
-    public Iterable<BasicModelPart> parts() {
-        return List.of(BodyFront, BodyBack, Neck, LeftWrist, RightWrist, Tail, LeftPelvicFin, RightPelvicFin, TailFin, Head, LowerJaw, UpperJaw, Eyes, LeftFrontFin, RightFrontFin);
+    protected List<AdvancedModelBox> getAdvancedRootParts() {
+        return List.of(BodyFront);
     }
-
-    @Override
-    public Iterable<AdvancedModelBox> getAllParts() {
-        return List.of(BodyFront, BodyBack, Neck, LeftWrist, RightWrist, Tail, LeftPelvicFin, RightPelvicFin, TailFin, Head, LowerJaw, UpperJaw, Eyes, LeftFrontFin, RightFrontFin);
-    }
-
 
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {

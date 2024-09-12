@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntitySturgeon;
 import net.minecraft.world.entity.Mob;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ModelSturgeon extends AdvancedEntityModel<EntitySturgeon> {
@@ -118,7 +119,7 @@ public class ModelSturgeon extends AdvancedEntityModel<EntitySturgeon> {
 
     @Override
     public Iterable<BasicModelPart> parts() {
-        return List.of(Body);
+        return (Iterable<BasicModelPart>) (Object) this.getAllParts();
     }
 
     @Override
@@ -145,8 +146,15 @@ public class ModelSturgeon extends AdvancedEntityModel<EntitySturgeon> {
         modelRenderer.rotateAngleZ = z;
     }
 
+    private List<AdvancedModelBox> cachedParts;
+
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return List.of(Body);
+        if (cachedParts == null) {
+            cachedParts = new ArrayList<>();
+            cachedParts.addAll(ModelUtils.getAllAdvancedChildren(Body));
+        }
+
+        return cachedParts;
     }
 }

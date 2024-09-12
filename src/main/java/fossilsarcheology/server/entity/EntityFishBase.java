@@ -183,7 +183,7 @@ public abstract class EntityFishBase extends TamableAnimal {
 
     @Override
     public boolean isInWater() {
-        return super.isInWater() || this.isUnderWater();
+        return super.isInWater();
     }
 
     protected boolean isTargetInWater() {

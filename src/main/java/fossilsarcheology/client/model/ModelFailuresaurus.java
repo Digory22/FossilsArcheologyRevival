@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.monster.EntityFailuresaurus;
 import net.minecraft.util.Mth;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ModelFailuresaurus extends AdvancedEntityModel<EntityFailuresaurus> {
@@ -35,14 +36,18 @@ public class ModelFailuresaurus extends AdvancedEntityModel<EntityFailuresaurus>
         this.updateDefaultPose();
     }
 
-    @Override
-    public Iterable<BasicModelPart> parts() {
-        return List.of(mainbody);
-    }
+    private List<AdvancedModelBox> cachedParts;
 
     @Override
     public Iterable<AdvancedModelBox> getAllParts() {
-        return List.of(mainbody);
+        if (cachedParts == null) {
+            cachedParts = new ArrayList<>();
+            cachedParts.addAll(ModelUtils.getAllAdvancedChildren(mainbody));
+            cachedParts.addAll(ModelUtils.getAllAdvancedChildren(neck));
+            cachedParts.addAll(ModelUtils.getAllAdvancedChildren(floorbody));
+        }
+
+        return cachedParts;
     }
 
     @Override
@@ -50,6 +55,11 @@ public class ModelFailuresaurus extends AdvancedEntityModel<EntityFailuresaurus>
         this.mainbody.render(poseStack, buffer, packedLight, packedOverlay, color);
         this.neck.render(poseStack, buffer, packedLight, packedOverlay, color);
         this.floorbody.render(poseStack, buffer, packedLight, packedOverlay, color);
+    }
+
+    @Override
+    public Iterable<BasicModelPart> parts() {
+        return (Iterable<BasicModelPart>) (Object) this.getAllParts();
     }
 
     @Override

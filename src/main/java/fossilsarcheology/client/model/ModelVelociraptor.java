@@ -3,7 +3,6 @@ package fossilsarcheology.client.model;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
 import com.github.alexthe666.citadel.client.model.ModelAnimator;
-import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
@@ -229,13 +228,8 @@ public class ModelVelociraptor extends ModelPrehistoric {
     }
 
     @Override
-    public Iterable<BasicModelPart> parts() {
-        return List.of(lowerBody);
-    }
-
-    @Override
-    public Iterable<AdvancedModelBox> getAllParts() {
-        return List.of(lowerBody);
+    protected List<AdvancedModelBox> getAdvancedRootParts() {
+        return List.of(leftThigh, lowerBody, rightThigh, lowerJaw);
     }
 
     @Override

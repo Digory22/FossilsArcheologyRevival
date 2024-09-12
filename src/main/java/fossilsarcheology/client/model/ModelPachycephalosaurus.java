@@ -4,7 +4,6 @@ package fossilsarcheology.client.model;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
 import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
 import com.github.alexthe666.citadel.client.model.ModelAnimator;
-import com.github.alexthe666.citadel.client.model.basic.BasicModelPart;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityPachycephalosaurus;
@@ -167,13 +166,8 @@ public class ModelPachycephalosaurus extends ModelPrehistoric {
     }
 
     @Override
-    public Iterable<BasicModelPart> parts() {
-        return List.of(leftThigh, rightThigh, tail1, upperBody, tail2, tail3, leftUpperArm, rightUpperArm, neck, leftLowerArm, rightLowerArm, head, dome1, hornBumps, beaklower, beak, dome2_l, dome2_r, leftLeg, leftFoot, rightLeg, rightFoot, lowerBody, headPivot);
-    }
-
-    @Override
-    public Iterable<AdvancedModelBox> getAllParts() {
-        return List.of(leftThigh, rightThigh, tail1, upperBody, tail2, tail3, leftUpperArm, rightUpperArm, neck, leftLowerArm, rightLowerArm, head, dome1, hornBumps, beaklower, beak, dome2_l, dome2_r, leftLeg, leftFoot, rightLeg, rightFoot, lowerBody, headPivot);
+    protected List<AdvancedModelBox> getAdvancedRootParts() {
+        return List.of(leftThigh, rightThigh, lowerBody);
     }
 
     @Override

@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.world.entity.Entity;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ModelEmbryoGeneric extends BasicEntityModel<Entity> {
@@ -108,9 +109,18 @@ public class ModelEmbryoGeneric extends BasicEntityModel<Entity> {
         rightarm.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 
+    private List<BasicModelPart> cachedParts;
+
     @Override
     public Iterable<BasicModelPart> parts() {
-        return List.of(body);
+        if (cachedParts == null) {
+            cachedParts = new ArrayList<>();
+            for (BasicModelPart root : List.of(head, body, neck2, neck1, tail1, tail2, tail3, leftarm, left_foot, rightfoot, rightarm)) {
+                cachedParts.addAll(ModelUtils.getAllBasicChildren(root));
+            }
+        }
+
+        return cachedParts;
     }
 
     @Override

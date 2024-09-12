@@ -10,6 +10,7 @@ import fossilsarcheology.server.entity.utility.EntityAnuDead;
 import org.joml.AxisAngle4f;
 import org.joml.Quaternionf;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ModelDeadAnu extends BasicEntityModel<EntityAnuDead> {
@@ -108,9 +109,18 @@ public class ModelDeadAnu extends BasicEntityModel<EntityAnuDead> {
         poseStack.popPose();
     }
 
+    private List<BasicModelPart> cachedParts;
+
     @Override
     public Iterable<BasicModelPart> parts() {
-        return List.of();
+        if (cachedParts == null) {
+            cachedParts = new ArrayList<>();
+            for (BasicModelPart root : List.of(field_78112_f, field_78124_i, field_78113_g, field_78123_h, field_78115_e, Head)) {
+                cachedParts.addAll(ModelUtils.getAllBasicChildren(root));
+            }
+        }
+
+        return cachedParts;
     }
 
     public void setRotateAngle(BasicModelPart modelRenderer, float x, float y, float z) {

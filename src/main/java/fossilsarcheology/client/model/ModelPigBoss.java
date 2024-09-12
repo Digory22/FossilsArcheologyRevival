@@ -9,6 +9,7 @@ import net.minecraft.client.model.ArmedModel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ModelPigBoss extends BasicEntityModel<EntityAnu> implements ArmedModel {
@@ -127,9 +128,19 @@ public class ModelPigBoss extends BasicEntityModel<EntityAnu> implements ArmedMo
         this.entity = null;
     }
 
+    private List<BasicModelPart> cachedParts;
+
     @Override
     public Iterable<BasicModelPart> parts() {
-        return List.of(bipedBody);
+        if (cachedParts == null) {
+            cachedParts = new ArrayList<>();
+
+            for (BasicModelPart root : List.of(bipedLeftLeg, bipedLeftArm, bipedRightLeg, bipedBody, bipedHead, bipedRightArm, LeftWing1, RightWing1)) {
+                cachedParts.addAll(ModelUtils.getAllBasicChildren(root));
+            }
+        }
+
+        return cachedParts;
     }
 
     public void renderBlock(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
