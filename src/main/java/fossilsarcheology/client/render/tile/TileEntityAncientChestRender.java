@@ -1,23 +1,19 @@
 package fossilsarcheology.client.render.tile;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import fossilsarcheology.Revival;
 import fossilsarcheology.mixin.ChestRendererAccessor;
 import fossilsarcheology.server.block.AncientChestBlock;
 import fossilsarcheology.server.block.entity.TileEntityAncientChest;
 import fossilsarcheology.server.item.FAItemRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.ChestRenderer;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
-import org.joml.AxisAngle4f;
 import org.joml.Quaternionf;
 
 public class TileEntityAncientChestRender extends ChestRenderer<TileEntityAncientChest> {
@@ -33,7 +29,6 @@ public class TileEntityAncientChestRender extends ChestRenderer<TileEntityAncien
         }
 
         poseStack.pushPose();
-        poseStack.translate(-0.5F, -0.5F, -0.5F);
         float f1 = 0;
         if (entity != null && entity.hasLevel()) {
             if (entity.chestLidCounter > 90) {
@@ -56,7 +51,7 @@ public class TileEntityAncientChestRender extends ChestRenderer<TileEntityAncien
             poseStack.pushPose();
             float scale = 1F;
             poseStack.translate((float) 0.5F, (float) 0.6F, (float) -0.1F);
-            poseStack.mulPose(new Quaternionf(new AxisAngle4f(-45, 0F, 0F, -1F)));
+            poseStack.mulPose(new Quaternionf().rotateXYZ(0f, 0f, -45 * Mth.DEG_TO_RAD));
             poseStack.scale(scale, scale, scale);
             Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(FAItemRegistry.ANCIENT_KEY), ItemDisplayContext.FIXED, light, overlay, poseStack, bufferSource, level, 0);
             poseStack.popPose();
@@ -65,7 +60,7 @@ public class TileEntityAncientChestRender extends ChestRenderer<TileEntityAncien
             poseStack.pushPose();
             float scale = 1F;
             poseStack.translate((float) 1.1F, (float) 0.6F, (float) 0.5F);
-            poseStack.mulPose(new Quaternionf(new AxisAngle4f(45, 0F, 0F, 1F)));
+            poseStack.mulPose(new Quaternionf().rotateXYZ(0f, 0f, 45 * Mth.DEG_TO_RAD));
             poseStack.scale(scale, scale, scale);
             Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(FAItemRegistry.ANCIENT_KEY), ItemDisplayContext.FIXED, light, overlay, poseStack, bufferSource, level, 0);
             poseStack.popPose();
@@ -74,7 +69,7 @@ public class TileEntityAncientChestRender extends ChestRenderer<TileEntityAncien
             poseStack.pushPose();
             float scale = 1F;
             poseStack.translate((float) 0.5F, (float) 0.6F, (float) 1.1F);
-            poseStack.mulPose(new Quaternionf(new AxisAngle4f(-45, 0F, 0F, -1F)));
+            poseStack.mulPose(new Quaternionf().rotateXYZ(0f, 0f, -45 * Mth.DEG_TO_RAD));
             poseStack.scale(scale, scale, scale);
             Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(FAItemRegistry.ANCIENT_KEY), ItemDisplayContext.FIXED, light, overlay, poseStack, bufferSource, level, 0);
             poseStack.popPose();
@@ -83,7 +78,7 @@ public class TileEntityAncientChestRender extends ChestRenderer<TileEntityAncien
             poseStack.pushPose();
             float scale = 1F;
             poseStack.translate((float) -0.1F, (float) 0.6F, (float) 0.5F);
-            poseStack.mulPose(new Quaternionf(new AxisAngle4f(45, 0F, 0F, 1F)));
+            poseStack.mulPose(new Quaternionf().rotateXYZ(0f, 0f, 45 * Mth.DEG_TO_RAD));
             poseStack.scale(scale, scale, scale);
             Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(FAItemRegistry.ANCIENT_KEY), ItemDisplayContext.FIXED, light, overlay, poseStack, bufferSource, level, 0);
             poseStack.popPose();

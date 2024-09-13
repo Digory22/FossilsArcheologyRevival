@@ -2,13 +2,12 @@ package fossilsarcheology.client.model;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.entity.Mob;
 
 public class ModelAnubite extends HumanoidModel<Mob> {
@@ -143,19 +142,19 @@ public class ModelAnubite extends HumanoidModel<Mob> {
         this.leftleg.xRot = this.leftLeg.xRot;
     }
 
-    public void renderBlock(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        WolfHead.render(poseStack, bufferSource.getBuffer(RenderType.translucent()), packedLight, packedOverlay);
-        Nose.render(poseStack, bufferSource.getBuffer(RenderType.translucent()), packedLight, packedOverlay);
-        Ear1.render(poseStack, bufferSource.getBuffer(RenderType.translucent()), packedLight, packedOverlay);
-        Ear2.render(poseStack, bufferSource.getBuffer(RenderType.translucent()), packedLight, packedOverlay);
-        body.render(poseStack, bufferSource.getBuffer(RenderType.translucent()), packedLight, packedOverlay);
-        rightleg.render(poseStack, bufferSource.getBuffer(RenderType.translucent()), packedLight, packedOverlay);
-        leftleg.render(poseStack, bufferSource.getBuffer(RenderType.translucent()), packedLight, packedOverlay);
+    public void renderBlock(PoseStack poseStack, VertexConsumer consumer, int packedLight, int packedOverlay) {
+        WolfHead.render(poseStack, consumer, packedLight, packedOverlay);
+        Nose.render(poseStack, consumer, packedLight, packedOverlay);
+        Ear1.render(poseStack, consumer, packedLight, packedOverlay);
+        Ear2.render(poseStack, consumer, packedLight, packedOverlay);
+        body.render(poseStack, consumer, packedLight, packedOverlay);
+        rightleg.render(poseStack, consumer, packedLight, packedOverlay);
+        leftleg.render(poseStack, consumer, packedLight, packedOverlay);
         poseStack.pushPose();
         RenderSystem.disableCull();
-        rightarm.render(poseStack, bufferSource.getBuffer(RenderType.translucent()), packedLight, packedOverlay);
+        rightarm.render(poseStack, consumer, packedLight, packedOverlay);
         RenderSystem.enableCull();
         poseStack.popPose();
-        leftarm.render(poseStack, bufferSource.getBuffer(RenderType.translucent()), packedLight, packedOverlay);
+        leftarm.render(poseStack, consumer, packedLight, packedOverlay);
     }
 }

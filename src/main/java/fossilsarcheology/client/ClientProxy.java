@@ -75,7 +75,7 @@ public class ClientProxy extends ServerProxy implements ClientModInitializer {
 
             FABlockRegistry.CALAMITES_FENCE_GATE, FABlockRegistry.CORDAITES_FENCE_GATE, FABlockRegistry.PALM_FENCE_GATE, FABlockRegistry.SIGILLARIA_FENCE_GATE
         );
-        BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.translucent(), FABlockRegistry.ANCIENT_GLASS);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.translucent(), FABlockRegistry.ANCIENT_GLASS, FABlockRegistry.ANU_PORTAL, FABlockRegistry.HOME_PORTAL);
     }
 
     @Environment(EnvType.CLIENT)

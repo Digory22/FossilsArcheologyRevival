@@ -1,15 +1,13 @@
 package fossilsarcheology.server.block.entity;
 
+import fossilsarcheology.server.block.FigurineBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class TileEntityFigurine extends BlockEntity {
@@ -19,10 +17,14 @@ public class TileEntityFigurine extends BlockEntity {
 
     public TileEntityFigurine(BlockPos pos, BlockState blockState) {
         super(FABlockEntityRegistry.getBlockEntityByClass(TileEntityFigurine.class), pos, blockState);
+        if (blockState.hasProperty(FigurineBlock.VARIANT)) {
+            this.figurineType = blockState.getValue(FigurineBlock.VARIANT).ordinal();
+        }
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putInt("FigurineType", figurineType);
         tag.putInt("Rot", figurineRotation);
     }

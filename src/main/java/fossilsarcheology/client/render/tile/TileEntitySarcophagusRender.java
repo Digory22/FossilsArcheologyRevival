@@ -11,10 +11,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import org.joml.Quaternionf;
 
 public class TileEntitySarcophagusRender implements BlockEntityRenderer<TileEntitySarcophagus> {
 
@@ -35,6 +37,11 @@ public class TileEntitySarcophagusRender implements BlockEntityRenderer<TileEnti
         if (chest != null && chest.hasLevel()) {
             f1 = chest.chestLidCounter;
         }
+
+        poseStack.pushPose();
+        poseStack.translate(0.5f, 1.5f, 0.5f);
+        poseStack.mulPose(new Quaternionf().rotateXYZ(0f, facing.toYRot() * Mth.DEG_TO_RAD, 180f * Mth.DEG_TO_RAD));
+
         MODEL.hinge.rotateAngleY = -(float) Math.toRadians(f1);
         MODEL.renderBlock(poseStack, sarcBuffer, packedLight, packedOverlay, 16777215);
 
@@ -50,13 +57,15 @@ public class TileEntitySarcophagusRender implements BlockEntityRenderer<TileEnti
             MODEL_ANU.renderBlock(poseStack, anuBuffer, packedLight, packedOverlay, 16777215);
             poseStack.popPose();
         }
+
+        poseStack.popPose();
     }
 
     public void renderItem(Direction facing, PoseStack poseStack, MultiBufferSource bufferSource, int light, int overlay) {
         if (facing == Direction.NORTH) {
             poseStack.pushPose();
             float scale = 1F;
-            //poseStack.translate((float) x + 0.5F, (float) y + 1.2F, (float) z);
+            poseStack.translate(0.5F, 1.2F, 0F);
             poseStack.scale(scale, scale, scale * 2F);
             Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(FAItemRegistry.SCARAB_GEM), ItemDisplayContext.FIXED, light, overlay, poseStack, bufferSource, null, 0);
             poseStack.popPose();
@@ -64,7 +73,7 @@ public class TileEntitySarcophagusRender implements BlockEntityRenderer<TileEnti
         if (facing == Direction.WEST) {
             poseStack.pushPose();
             float scale = 1F;
-            //poseStack.translate((float) x, (float) y + 1.2F, (float) z + 0.5F);
+            poseStack.translate(0.0F, 1.2F, 0.5F);
 
             poseStack.scale(scale, scale, scale * 2F);
             Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(FAItemRegistry.SCARAB_GEM), ItemDisplayContext.FIXED, light, overlay, poseStack, bufferSource, null, 0);
@@ -73,7 +82,7 @@ public class TileEntitySarcophagusRender implements BlockEntityRenderer<TileEnti
         if (facing == Direction.SOUTH) {
             poseStack.pushPose();
             float scale = 1F;
-            //poseStack.translate((float) x + 0.5F, (float) y + 1.2F, (float) z + 1);
+            poseStack.translate(0.5F, 1.2F, 1F);
             poseStack.scale(scale, scale, scale * 2F);
             Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(FAItemRegistry.SCARAB_GEM), ItemDisplayContext.FIXED, light, overlay, poseStack, bufferSource, null, 0);
             poseStack.popPose();
@@ -81,7 +90,7 @@ public class TileEntitySarcophagusRender implements BlockEntityRenderer<TileEnti
         if (facing == Direction.EAST) {
             poseStack.pushPose();
             float scale = 1F;
-            //poseStack.translate((float) x + 1F, (float) y + 1.2F, (float) z + 0.5F);
+            poseStack.translate(1F, 1.2F, 0.5F);
             poseStack.scale(scale, scale, scale * 2F);
             Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(FAItemRegistry.SCARAB_GEM), ItemDisplayContext.FIXED, light, overlay, poseStack, bufferSource, null, 0);
             poseStack.popPose();

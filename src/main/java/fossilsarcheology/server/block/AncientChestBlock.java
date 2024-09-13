@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import fossilsarcheology.server.advancement.UseAncientKeyTrigger;
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.api.RevivalBlockEntity;
+import fossilsarcheology.server.block.entity.FABlockEntityRegistry;
 import fossilsarcheology.server.block.entity.TileEntityAncientChest;
 import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -34,7 +36,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-public class AncientChestBlock extends BaseEntityBlock implements DefaultRenderedItem, RevivalBlockEntity {
+public class AncientChestBlock extends AbstractChestBlock<TileEntityAncientChest> implements DefaultRenderedItem, RevivalBlockEntity {
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final UseAncientKeyTrigger ANCIENT_KEY_TRIGGER = CriteriaTriggers.register("fossil:ancient_key", new UseAncientKeyTrigger());
@@ -46,7 +48,7 @@ public class AncientChestBlock extends BaseEntityBlock implements DefaultRendere
 
     protected AncientChestBlock() {
         super(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WOOD)
-            .strength(-1)
+            .strength(-1), () -> FABlockEntityRegistry.getBlockEntityByClass(TileEntityAncientChest.class)
         );
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.NORTH));
         FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.BLOCKS);
@@ -60,11 +62,6 @@ public class AncientChestBlock extends BaseEntityBlock implements DefaultRendere
     @Override
     protected boolean isCollisionShapeFullBlock(BlockState state, BlockGetter level, BlockPos pos) {
         return false;
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return null;
     }
 
     @Override
@@ -145,5 +142,15 @@ public class AncientChestBlock extends BaseEntityBlock implements DefaultRendere
     @Override
     public Class<? extends BlockEntity> getEntity() {
         return TileEntityAncientChest.class;
+    }
+
+    @Override
+    protected MapCodec<? extends AbstractChestBlock<TileEntityAncientChest>> codec() {
+        return null;
+    }
+
+    @Override
+    public DoubleBlockCombiner.NeighborCombineResult<? extends ChestBlockEntity> combine(BlockState state, Level level, BlockPos pos, boolean override) {
+        return new DoubleBlockCombiner.NeighborCombineResult.Single<>((TileEntityAncientChest) level.getBlockEntity(pos));
     }
 }

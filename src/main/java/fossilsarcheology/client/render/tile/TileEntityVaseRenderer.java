@@ -10,8 +10,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
-import org.joml.AxisAngle4f;
 import org.joml.Quaternionf;
 
 import java.util.function.Function;
@@ -38,7 +38,8 @@ public class TileEntityVaseRenderer implements BlockEntityRenderer<TileEntityVas
         VaseVariant variant = state.getValue(VaseBlock.VARIANT);
 
         poseStack.pushPose();
-        poseStack.mulPose(dir.getRotation());
+        poseStack.translate(0.5, 1.5, 0.5);
+        poseStack.mulPose(new Quaternionf().rotateXYZ(0f, dir.toYRot() * Mth.DEG_TO_RAD, 180f * Mth.DEG_TO_RAD));
 
         this.vaseModel.renderToBuffer(poseStack, bufferSource.getBuffer(RenderType.entityCutout(this.texture.apply(variant))), packedLight, packedOverlay);
 

@@ -18,9 +18,9 @@ public enum VaseVariant implements StringRepresentable {
 
     VaseVariant(String name) {
         this.name = name;
-        this.voluteTexture = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/blocks/vases/vase_" + name + "_volute.png");
-        this.amphoraTexture = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/blocks/vases/vase_" + name + "_amphora.png");
-        this.kylixTexture = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/blocks/vases/vase_" + name + "_kylix.png");
+        this.voluteTexture = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/block/vases/vase_" + name + "_volute.png");
+        this.amphoraTexture = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/block/vases/vase_" + name + "_amphora.png");
+        this.kylixTexture = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/block/vases/vase_" + name + "_kylix.png");
     }
 
     public static VaseVariant get(int meta) {

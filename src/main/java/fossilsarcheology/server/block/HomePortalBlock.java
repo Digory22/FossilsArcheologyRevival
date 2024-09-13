@@ -62,10 +62,10 @@ public class HomePortalBlock extends Block implements DefaultRenderedItem, Custo
         Block block = iblockstate.getBlock();
 
         if (blockState != iblockstate) {
-            return true;
+            return false;
         }
         if (block == this) {
-            return false;
+            return true;
         }
         return super.skipRendering(blockState, iblockstate, direction);
     }
