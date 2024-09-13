@@ -131,7 +131,10 @@ public class EntityToyBall extends EntityToyBase {
                 this.ejectPassengers();
             }
         }
-        return !dmg.is(DamageTypes.FELL_OUT_OF_WORLD);
+        if (dmg.is(DamageTypes.GENERIC_KILL) || dmg.is(DamageTypes.FELL_OUT_OF_WORLD)) {
+            this.discard();
+        }
+        return dmg.is(DamageTypes.FELL_OUT_OF_WORLD) || dmg.is(DamageTypes.GENERIC_KILL);
     }
 
     @Override

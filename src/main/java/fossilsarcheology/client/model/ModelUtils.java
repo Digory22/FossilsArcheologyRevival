@@ -69,8 +69,9 @@ public class ModelUtils {
 
         for (BasicModelPart child : ((BasicModelPartAccessor) parent).getChildModels()) {
             list.addAll(getAllBasicChildren(child));
-            list.add(child);
         }
+
+        list.add(parent);
 
         return list;
     }
