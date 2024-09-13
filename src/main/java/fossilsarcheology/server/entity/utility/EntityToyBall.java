@@ -6,11 +6,13 @@ import fossilsarcheology.server.entity.projectile.JavelinEntity;
 import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.message.MessageRollBall;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
@@ -20,8 +22,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -99,7 +99,7 @@ public class EntityToyBall extends EntityToyBase {
     @Override
     protected ItemStack getItem() {
         var stack = new ItemStack(FAItemRegistry.TOY_BALL, 1);
-        stack.set(DataComponents.BASE_COLOR, DyeColor.byId(this.getColor()));
+        stack.set(DataComponents.BASE_COLOR, DyeColor.byId(15 - this.getColor()));
         return stack;
     }
 

@@ -2,16 +2,14 @@ package fossilsarcheology.server.item;
 
 import fossilsarcheology.server.entity.utility.EntityToyBall;
 import fossilsarcheology.server.tab.FATabRegistry;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.core.Direction;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
@@ -45,7 +43,7 @@ public class ToyBallItem extends Item {
 
         EntityToyBall ball = new EntityToyBall(worldIn);
         ItemStack stack = playerIn.getItemInHand(hand);
-        ball.setColor(stack.getOrDefault(DataComponents.BASE_COLOR, DyeColor.BLACK).getId());
+        ball.setColor(15 - stack.getOrDefault(DataComponents.BASE_COLOR, DyeColor.BLACK).getId());
         ball.absMoveTo(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 0, 0);
         if (!worldIn.isClientSide)
             worldIn.addFreshEntity(ball);

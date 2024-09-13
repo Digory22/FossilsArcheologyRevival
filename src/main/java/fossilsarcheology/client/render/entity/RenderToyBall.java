@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import fossilsarcheology.Revival;
 import fossilsarcheology.client.model.ModelToyBall;
 import fossilsarcheology.server.entity.utility.EntityToyBall;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.resources.ResourceLocation;
@@ -40,6 +41,12 @@ public class RenderToyBall extends LivingEntityRenderer<EntityToyBall, ModelToyB
     protected void setupRotations(EntityToyBall ball, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale) {
         int color = ~ball.getColor() & 15;
         RenderSystem.setShaderColor(COLORS[color][0], COLORS[color][1], COLORS[color][2], 1f);
+    }
+
+    @Override
+    public void render(EntityToyBall entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
     }
 
     @Override

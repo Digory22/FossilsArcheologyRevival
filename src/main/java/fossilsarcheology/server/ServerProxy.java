@@ -23,6 +23,7 @@ import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.recipe.FAMachineRecipeRegistry;
 import fossilsarcheology.server.recipe.FAOreDictRegistry;
 import fossilsarcheology.server.recipe.RecipeTarDrops;
+import fossilsarcheology.server.tab.FATabRegistry;
 import fossilsarcheology.server.util.FossilFoodMappings;
 import fossilsarcheology.server.world.FAWorldGenerator;
 import fossilsarcheology.server.world.FAWorldRegistry;
@@ -221,6 +222,7 @@ public class ServerProxy {
         FAFluidRegistry.register();
         FAEntityRegistry.register();
         FAWorldRegistry.register();
+        FATabRegistry.init();
         registerItems();
         registerBlocks();
         FAMachineRecipeRegistry.init();
