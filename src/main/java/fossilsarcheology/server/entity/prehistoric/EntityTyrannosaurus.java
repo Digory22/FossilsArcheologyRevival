@@ -37,7 +37,7 @@ public class EntityTyrannosaurus extends EntityPrehistoric implements IScaryDino
         this.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1);
     }
 
-    public void initEntityAI() {
+    public void registerGoals() {
         this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.5D, false));
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));

@@ -34,8 +34,8 @@ public class EntityTriceratops extends EntityPrehistoric {
         this.ridingXZ = -0.05F;
         this.pediaScale = 55;
     }
-
-    public void initEntityAI() {
+    
+    public void registerGoals() {
         this.goalSelector.addGoal(0, new DinoAIFleeBattle(this, 1.0D));
         this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.0D, false));
         this.goalSelector.addGoal(1, new FloatGoal(this));

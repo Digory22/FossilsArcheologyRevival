@@ -37,7 +37,7 @@ public class EntityCompsognathus extends EntityPrehistoric {
         this.pediaScale = 50F;
     }
 
-    public void initEntityAI() {
+    public void registerGoals() {
         this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.0D, false));
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));

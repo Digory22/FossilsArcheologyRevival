@@ -54,7 +54,7 @@ public class EntityMegalograptus extends EntityPrehistoricSwimming {
         return "fossil:textures/model/" + type.toString().toLowerCase() + "_0/" + type.toString().toLowerCase() + gender + ".png";
     }
 
-    public void initEntityAI() {
+    public void registerGoals() {
         this.goalSelector.addGoal(0, new DinoAIFindWaterTarget(this, 10, true));
         this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.0D, false));
         this.goalSelector.addGoal(1, new DinoAIGetInWater(this, 1.0D));

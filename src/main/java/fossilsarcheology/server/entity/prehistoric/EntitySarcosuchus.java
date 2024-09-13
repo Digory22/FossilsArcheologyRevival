@@ -5,6 +5,7 @@ import com.google.common.base.Predicate;
 import fossilsarcheology.client.sound.FASoundRegistry;
 import fossilsarcheology.server.entity.ai.*;
 import fossilsarcheology.server.item.FAItemRegistry;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -16,9 +17,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 
 public class EntitySarcosuchus extends EntityPrehistoricSwimming implements IScaryDinosaur {
 
@@ -44,7 +44,7 @@ public class EntitySarcosuchus extends EntityPrehistoricSwimming implements ISca
         return 2.0F;
     }
 
-    public void initEntityAI() {
+    public void registerGoals() {
         this.goalSelector.addGoal(0, new DinoMeleeAttackAI(this, 1.0D, false));
         this.goalSelector.addGoal(1, new DinoAIFindWaterTarget(this, 10, true));
         this.goalSelector.addGoal(1, new DinoAIGetInWater(this, 1.0D));

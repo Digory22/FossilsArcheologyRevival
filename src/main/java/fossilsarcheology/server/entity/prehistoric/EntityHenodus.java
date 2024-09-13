@@ -32,7 +32,7 @@ public class EntityHenodus extends EntityPrehistoricSwimming {
         return false;
     }
 
-    public void initEntityAI() {
+    public void registerGoals() {
         this.goalSelector.addGoal(0, new DinoAIFindWaterTarget(this, 5, true));
         this.goalSelector.addGoal(1, new DinoAIGetInWater(this, 1.0D));
         this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.0D, false));

@@ -132,7 +132,7 @@ public class EntityMeganeura extends EntityPrehistoricSwimming {
         return ResourceKey.create(Registries.LOOT_TABLE, PrehistoricEntityType.BONELESS_LOOT);
     }
 
-    public void initEntityAI() {
+    public void registerGoals() {
         this.goalSelector.addGoal(0, new DinoAIFindWaterTarget(this, 10, true));
         this.goalSelector.addGoal(1, new MeganeuraAIGetInWater(this, 1.0D));
         this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));

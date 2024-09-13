@@ -56,7 +56,7 @@ public class EntityMosasaurus extends EntityPrehistoricSwimming {
         return 2.0F;
     }
 
-    public void initEntityAI() {
+    public void registerGoals() {
         this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.0D, false));
         this.goalSelector.addGoal(1, new DinoAIGetInWater(this, 1.0D));
         this.goalSelector.addGoal(0, new DinoAIFindWaterTarget(this, 10, true));

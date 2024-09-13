@@ -8,6 +8,7 @@ import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.entity.ai.*;
 import fossilsarcheology.server.entity.utility.EntityToyBase;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -20,7 +21,6 @@ import net.minecraft.world.entity.ai.goal.RestrictSunGoal;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -45,7 +45,7 @@ public class EntityVelociraptor extends EntityPrehistoric implements IScaryDinos
         this.nearByMobsAllowed = 9;
     }
 
-    public void initEntityAI() {
+    public void registerGoals() {
         this.goalSelector.addGoal(0, new DinoMeleeAttackAI(this, 1.0F, false));
         this.goalSelector.addGoal(0, new DinoAILeapAtTarget(this));
         this.goalSelector.addGoal(1, new FloatGoal(this));

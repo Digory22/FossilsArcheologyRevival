@@ -45,7 +45,7 @@ public class EntityDeinonychus extends EntityPrehistoric implements IScaryDinosa
         this.pediaScale = 34F;
     }
 
-    public void initEntityAI() {
+    public void registerGoals() {
         this.goalSelector.addGoal(0, new DinoMeleeAttackAI(this, 1.0F, false));
         this.goalSelector.addGoal(0, new DinoAILeapAtTarget(this));
         this.goalSelector.addGoal(1, new FloatGoal(this));

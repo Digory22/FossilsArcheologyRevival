@@ -4,6 +4,7 @@ import com.google.common.base.Predicate;
 import fossilsarcheology.client.sound.FASoundRegistry;
 import fossilsarcheology.server.entity.ai.*;
 import fossilsarcheology.server.item.FAItemRegistry;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -15,9 +16,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 
 public class EntityTiktaalik extends EntityPrehistoricSwimming {
     private static final EntityDataAccessor<Boolean> SWIMMING = SynchedEntityData.defineId(EntitySarcosuchus.class, EntityDataSerializers.BOOLEAN);
@@ -43,7 +43,7 @@ public class EntityTiktaalik extends EntityPrehistoricSwimming {
         return this.getAttackBoundingBox().inflate(1.0F + size, 1.0F + size, 1.0F + size);
     }
 
-    public void initEntityAI() {
+    public void registerGoals() {
         this.goalSelector.addGoal(0, new DinoMeleeAttackAI(this, 1.0D, false));
         this.goalSelector.addGoal(1, new DinoAIFindWaterTarget(this, 10, true));
         this.goalSelector.addGoal(1, new DinoAIGetInWater(this, 1.0D));

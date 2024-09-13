@@ -2,15 +2,16 @@ package fossilsarcheology.server.entity.ai;
 
 import fossilsarcheology.Revival;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
-import fossilsarcheology.server.entity.utility.FossilsPlayerProperties;
-import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.*;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.pathfinder.PathFinder;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.PathfindingContext;
 import net.minecraft.world.phys.Vec3;
 
 public class PathNavigateDinosaur extends GroundPathNavigation {
@@ -66,7 +67,7 @@ public class PathNavigateDinosaur extends GroundPathNavigation {
     }
 
     @Override
-    public void stop() {
+    public void followThePath() {
         Vec3 vec3d = this.getTempMobPos();
         int i = this.path.getNodeCount();
         for (int j = this.path.getNextNodeIndex(); j < this.path.getNodeCount(); ++j) {
@@ -98,10 +99,10 @@ public class PathNavigateDinosaur extends GroundPathNavigation {
             }
         }
 
-        this.checkForStuck(vec3d);
+        this.doStuckDetection(vec3d);
     }
 
-    protected void checkForStuck(Vec3 positionVec3) {
+    protected void doStuckDetection(Vec3 positionVec3) {
         if (this.tick - this.ticksAtLastPos > 100) {
             if (positionVec3.distanceToSqr(this.lastPosCheck) < 2.25D) {
                 this.stop();

@@ -17,7 +17,7 @@ public class EntityAnuStatue extends Mob {
         super(FAEntityRegistry.getSingleTypeFromClass(EntityAnuStatue.class), worldIn);
     }
 
-    protected void initEntityAI() {
+    protected void registerGoals() {
         this.goalSelector.addGoal(0, new LookAtPlayerGoal(this, Player.class, 64.0F));
     }
 

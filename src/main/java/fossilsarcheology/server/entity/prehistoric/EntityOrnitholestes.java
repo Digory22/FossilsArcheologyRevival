@@ -37,7 +37,7 @@ public class EntityOrnitholestes extends EntityPrehistoric implements IScaryDino
         return 1.5F;
     }
 
-    public void initEntityAI() {
+    public void registerGoals() {
         this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.0D, false));
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));

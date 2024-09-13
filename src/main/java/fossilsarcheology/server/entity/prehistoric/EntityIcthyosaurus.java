@@ -27,7 +27,7 @@ public class EntityIcthyosaurus extends EntityPrehistoricSwimming {
         pediaScale = 40;
     }
 
-    public void initEntityAI() {
+    public void registerGoals() {
         this.goalSelector.addGoal(0, new DinoAIFindWaterTarget(this, 10, true));
         this.goalSelector.addGoal(1, new DinoAIGetInWater(this, 1.0D));
         this.goalSelector.addGoal(0, new DinoAIFollowOwner(this, 1, 10, 2));

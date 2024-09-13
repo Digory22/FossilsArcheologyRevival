@@ -52,7 +52,7 @@ public class EntityMegalodon extends EntityPrehistoricSwimming {
         return 2.0F;
     }
 
-    public void initEntityAI() {
+    public void registerGoals() {
         this.goalSelector.addGoal(0, new DinoAIFindWaterTarget(this, 10, true));
         this.goalSelector.addGoal(1, new DinoMeleeAttackAI(this, 1.0D, false));
         this.goalSelector.addGoal(0, new DinoAIFollowOwner(this, 1, 10, 2));
