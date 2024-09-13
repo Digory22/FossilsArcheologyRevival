@@ -38,7 +38,7 @@ public class DinosaurBoneItem extends Item implements SubtypeRenderedItem {
         if (stack.has(FAComponents.BONE_TYPE)) {
             DinosaurBoneType type = stack.get(FAComponents.BONE_TYPE);
             if (this == FAItemRegistry.UNIQUE_ITEM) {
-                return Component.translatable("item.bone_unique_item." + type.getResourceName() + ".name");
+                return Component.translatable("item.bone_unique_item." + type.getResourceName());
             } else {
                 return Component.translatable(super.getDescriptionId(stack) + ".name", Component.translatable(("entity.fossil." + type.getResourceName() + ".name")));
             }

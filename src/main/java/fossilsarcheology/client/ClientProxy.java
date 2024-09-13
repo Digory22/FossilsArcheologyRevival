@@ -51,7 +51,7 @@ public class ClientProxy extends ServerProxy implements ClientModInitializer {
     @Environment(EnvType.CLIENT)
     public static final RenderingHandler RENDER_HANDLER = new RenderingHandler();
     @Environment(EnvType.CLIENT)
-    private static final FATEISR TEISR = new FATEISR(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
+    private FATEISR TEISR;
     @Environment(EnvType.CLIENT)
     private static final ModelAncientHelmet<LivingEntity> helmetModel = new ModelAncientHelmet<>(ModelAncientHelmet.createMesh(new CubeDeformation(0.45f)));
     private static final ModelResourceLocation BLOCK_TAR_MODEL = new ModelResourceLocation(Revival.id("tar"), "fluid");
@@ -249,6 +249,9 @@ public class ClientProxy extends ServerProxy implements ClientModInitializer {
     public void onPostInit() {
         super.onPostInit();
         RENDER_HANDLER.onPostInit();
+
+        TEISR = new FATEISR(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
+
         BuiltinItemRendererRegistry.INSTANCE.register(FABlockRegistry.ANUBITE_STATUE, TEISR::renderByItem);
         BuiltinItemRendererRegistry.INSTANCE.register(FABlockRegistry.ANU_STATUE, TEISR::renderByItem);
         BuiltinItemRendererRegistry.INSTANCE.register(FABlockRegistry.SARCOPHAGUS, TEISR::renderByItem);

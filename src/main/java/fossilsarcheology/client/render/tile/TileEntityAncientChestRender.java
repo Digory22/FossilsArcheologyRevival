@@ -24,8 +24,12 @@ public class TileEntityAncientChestRender extends ChestRenderer<TileEntityAncien
     @Override
     public void render(TileEntityAncientChest entity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         Direction facing = Direction.SOUTH;
+
         if (entity != null && entity.hasLevel()) {
-            facing = entity.getLevel().getBlockState(entity.getBlockPos()).getValue(AncientChestBlock.FACING);
+            var state = entity.getLevel().getBlockState(entity.getBlockPos());
+
+            if (state.hasProperty(AncientChestBlock.FACING))
+                facing = state.getValue(AncientChestBlock.FACING);
         }
 
         poseStack.pushPose();
