@@ -33,8 +33,8 @@ public class ModelMegalodon extends ModelPrehistoric {
     public AdvancedModelBox nose;
 
     public ModelMegalodon() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.tail3 = new AdvancedModelBox(this, 43, 54);
         this.tail3.mirror = true;
         this.tail3.setRotationPoint(0.0F, 1.0F, 6.0F);

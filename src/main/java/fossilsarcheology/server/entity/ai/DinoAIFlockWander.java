@@ -34,7 +34,7 @@ public class DinoAIFlockWander extends Goal {
         } else {
             this.groupTimer = this.resetTimer(this.entity);
             double dist = 100D;
-            List<EntityPrehistoricFlocking> lvt_2_1_ = (List<EntityPrehistoricFlocking>) this.entity.level().getEntitiesOfClass(entity.getClass(), entity.getAttackBoundingBox().inflate(dist, dist, dist), (entity) -> {
+            List<EntityPrehistoricFlocking> lvt_2_1_ = (List<EntityPrehistoricFlocking>) this.entity.level().getEntitiesOfClass(entity.getClass(), entity.getBoundingBox().inflate(dist, dist, dist), (entity) -> {
                 var dino = (EntityPrehistoricFlocking) entity;
                 return dino.canGroupGrow() || !dino.hasGroupLeader();
             });

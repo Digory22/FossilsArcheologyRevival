@@ -43,8 +43,8 @@ public class ModelCitipati extends ModelPrehistoric {
     public AdvancedModelBox rightFoot;
 
     public ModelCitipati() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.leftLowerArmWing2 = new AdvancedModelBox(this, 30, 18);
         this.leftLowerArmWing2.mirror = true;
         this.leftLowerArmWing2.setRotationPoint(-0.5F, 2.9F, -7.1F);

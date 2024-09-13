@@ -50,8 +50,8 @@ public class ModelVelociraptor extends ModelPrehistoric {
     public ModelAnimator animator;
 
     public ModelVelociraptor() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.rightFoot = new AdvancedModelBox(this, 0, 34);
         this.rightFoot.setRotationPoint(-0.2F, 0.9F, -6.3F);
         this.rightFoot.addBox(-1.5F, 0.0F, -3.0F, 3, 2, 4, 0.0F);

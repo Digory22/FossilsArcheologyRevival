@@ -23,8 +23,8 @@ public class ModelNautilus extends AdvancedEntityModel<EntityNautilus> {
     public final AdvancedModelBox tenticle_5;
 
     public ModelNautilus() {
-        this.textureWidth = 64;
-        this.textureHeight = 32;
+        this.textureWidth = this.texWidth = 64;
+        this.textureHeight = this.texHeight = 32;
         this.head = new AdvancedModelBox(this, 40, 0);
         this.head.setRotationPoint(0.0F, 0.7F, 0.0F);
         this.head.addBox(-1.5F, -2.5F, -4.5F, 3, 5, 5, 0.0F);

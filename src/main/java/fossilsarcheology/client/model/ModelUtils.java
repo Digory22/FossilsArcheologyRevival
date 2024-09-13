@@ -81,9 +81,10 @@ public class ModelUtils {
         for (BasicModelPart child : parent.childModels) {
             if (child instanceof AdvancedModelBox advanced) {
                 list.addAll(getAllAdvancedChildren(advanced));
-                list.add(advanced);
             }
         }
+
+        list.add(parent);
 
         return list;
     }

@@ -38,8 +38,8 @@ public class ModelMegalograptus extends ModelPrehistoric {
     public AdvancedModelBox rightPincerProngs1_2;
 
     public ModelMegalograptus() {
-        this.textureWidth = 64;
-        this.textureHeight = 32;
+        this.textureWidth = this.texWidth = 64;
+        this.textureHeight = this.texHeight = 32;
         this.rightLeg1 = new AdvancedModelBox(this, 26, 0);
         this.rightLeg1.mirror = true;
         this.rightLeg1.setRotationPoint(-1.0F, -0.1F, -3.0F);

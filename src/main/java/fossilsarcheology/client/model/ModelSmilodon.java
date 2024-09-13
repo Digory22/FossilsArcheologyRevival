@@ -35,8 +35,8 @@ public class ModelSmilodon extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelSmilodon() {
-        this.textureWidth = 64;
-        this.textureHeight = 32;
+        this.textureWidth = this.texWidth = 64;
+        this.textureHeight = this.texHeight = 32;
         this.lowerJaw = new AdvancedModelBox(this, 17, 10);
         this.lowerJaw.setRotationPoint(0.0F, 1.2F, -2.4F);
         this.lowerJaw.addBox(-1.0F, 0.5F, -3.0F, 2, 1, 3, 0.0F);

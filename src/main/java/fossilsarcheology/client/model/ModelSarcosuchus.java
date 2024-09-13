@@ -47,8 +47,8 @@ public class ModelSarcosuchus extends ModelPrehistoric {
     ModelAnimator animator;
 
     public ModelSarcosuchus() {
-        this.textureWidth = 128;
-        this.textureHeight = 128;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 128;
         this.rightHindLeg = new AdvancedModelBox(this, 70, 10);
         this.rightHindLeg.mirror = true;
         this.rightHindLeg.setRotationPoint(-0.3F, 3.7F, -0.6F);

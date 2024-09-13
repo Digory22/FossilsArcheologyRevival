@@ -28,8 +28,8 @@ public class ModelAlligatorGar extends AdvancedEntityModel<EntityAlligatorGar> {
     public final AdvancedModelBox UpperTailFin;
 
     public ModelAlligatorGar() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.LeftFrontFlipper = new AdvancedModelBox(this, 20, 22);
         this.LeftFrontFlipper.setRotationPoint(3.0F, 2.1F, 3.0F);
         this.LeftFrontFlipper.addBox(-0.5F, 0.0F, -1.5F, 1, 5, 3, 0.0F);

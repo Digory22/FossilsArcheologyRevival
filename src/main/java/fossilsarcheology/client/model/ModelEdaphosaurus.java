@@ -57,8 +57,8 @@ public class ModelEdaphosaurus extends ModelPrehistoric {
     public AdvancedModelBox RightHindFoot;
 
     public ModelEdaphosaurus() {
-        this.textureWidth = 64;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 64;
+        this.textureHeight = this.texHeight = 64;
         this.BodyFront = new AdvancedModelBox(this, 24, 43);
         this.BodyFront.setRotationPoint(0.0F, 15.5F, -5.0F);
         this.BodyFront.addBox(-4.0F, -3.0F, -10.5F, 8, 9, 12, 0.0F);

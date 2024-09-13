@@ -38,8 +38,8 @@ public class ModelMegalania extends ModelPrehistoric {
     public AdvancedModelBox LHand;
 
     public ModelMegalania() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.BottomJaw1 = new AdvancedModelBox(this, 48, 0);
         this.BottomJaw1.setRotationPoint(0.0F, 4.0F, 0.0F);
         this.BottomJaw1.addBox(-3.0F, 0.0F, -7.0F, 6, 2, 7, 0.0F);

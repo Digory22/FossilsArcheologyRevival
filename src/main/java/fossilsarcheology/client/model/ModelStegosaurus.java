@@ -39,8 +39,8 @@ public class ModelStegosaurus extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelStegosaurus() {
-        this.textureWidth = 256;
-        this.textureHeight = 128;
+        this.textureWidth = this.texWidth = 256;
+        this.textureHeight = this.texHeight = 128;
         this.leftFrontThigh = new AdvancedModelBox(this, 0, 50);
         this.leftFrontThigh.mirror = true;
         this.leftFrontThigh.setRotationPoint(3.6F, 3.7920251138256056F, -10.48596032224782F);

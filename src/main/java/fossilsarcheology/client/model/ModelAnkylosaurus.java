@@ -40,8 +40,8 @@ public class ModelAnkylosaurus extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelAnkylosaurus() {
-        this.textureWidth = 256;
-        this.textureHeight = 128;
+        this.textureWidth = this.texWidth = 256;
+        this.textureHeight = this.texHeight = 128;
         this.Body = new AdvancedModelBox(this, 68, 2);
         this.Body.setRotationPoint(0.0F, 13.7F, -3.0F);
         this.Body.addBox(-7.0F, -5.0F, 0.0F, 14, 10, 12, 0.0F);

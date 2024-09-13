@@ -34,8 +34,8 @@ public class ModelPlesiosaurus extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelPlesiosaurus() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.neck1 = new AdvancedModelBox(this, 1, 25);
         this.neck1.setRotationPoint(0.0F, -0.5F, 1.0F);
         this.neck1.addBox(-3.5F, -2.5F, -4.0F, 7, 6, 4, 0.0F);

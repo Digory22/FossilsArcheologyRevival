@@ -18,8 +18,8 @@ public class ModelFailuresaurus extends AdvancedEntityModel<EntityFailuresaurus>
     public final AdvancedModelBox head;
 
     public ModelFailuresaurus() {
-        this.textureWidth = 64;
-        this.textureHeight = 32;
+        this.textureWidth = this.texWidth = 64;
+        this.textureHeight = this.texHeight = 32;
         this.head = new AdvancedModelBox(this, 0, 16);
         this.head.setRotationPoint(0.0F, -4.0F, 0.0F);
         this.head.addBox(-4.0F, -6.0F, -8.0F, 8, 6, 10, 0.0F);

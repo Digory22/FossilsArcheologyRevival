@@ -32,7 +32,7 @@ public class DinoAIHunt<T extends LivingEntity> extends NearestAttackableTargetG
             if(this.target.getBoundingBox() != null){
                 targetWidth = this.target.getBoundingBox().getSize();
             }
-            if (this.dino.getAttackBoundingBox().getSize() * dino.getTargetScale() >= targetWidth || (dino.getMoodFace() == PrehistoricMoodType.ANGRY || dino.getMoodFace() == PrehistoricMoodType.SAD) && this.target instanceof Player) {
+            if (this.dino.getBoundingBox().getSize() * dino.getTargetScale() >= targetWidth || (dino.getMoodFace() == PrehistoricMoodType.ANGRY || dino.getMoodFace() == PrehistoricMoodType.SAD) && this.target instanceof Player) {
                 if (!dino.isMovementBlockedSoft()) {
                     if (target instanceof Player && ((Player) target).isCreative()) {
                         return false;

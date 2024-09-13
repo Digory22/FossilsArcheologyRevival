@@ -43,8 +43,8 @@ public class ModelMammoth extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelMammoth() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.leftFrontLeg = new AdvancedModelBox(this, 48, 0);
         this.leftFrontLeg.mirror = true;
         this.leftFrontLeg.setRotationPoint(1.5F, 17.0F, -1.0F);

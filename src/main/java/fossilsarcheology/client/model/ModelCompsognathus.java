@@ -39,8 +39,8 @@ public class ModelCompsognathus extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelCompsognathus() {
-        this.textureWidth = 64;
-        this.textureHeight = 32;
+        this.textureWidth = this.texWidth = 64;
+        this.textureHeight = this.texHeight = 32;
         this.LeftFoot = new AdvancedModelBox(this, 38, 0);
         this.LeftFoot.mirror = true;
         this.LeftFoot.setRotationPoint(0.5F, 4.7F, 0.7F);

@@ -40,8 +40,8 @@ public class ModelCeratosaurus extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelCeratosaurus() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.tail3 = new AdvancedModelBox(this, 28, 5);
         this.tail3.setRotationPoint(0.0F, 0.8F, 9.0F);
         this.tail3.addBox(-2.0F, 0.0F, 0.0F, 4, 4, 10, 0.0F);

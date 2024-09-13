@@ -37,8 +37,8 @@ public class ModelAllosaurus extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelAllosaurus() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.neck = new AdvancedModelBox(this, 100, 18);
         this.neck.mirror = true;
         this.neck.setRotationPoint(0.0F, 0.4F, -5.6F);

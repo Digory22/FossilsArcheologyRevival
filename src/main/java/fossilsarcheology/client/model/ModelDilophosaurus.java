@@ -36,8 +36,8 @@ public class ModelDilophosaurus extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelDilophosaurus() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.tail1 = new AdvancedModelBox(this, 92, 0);
         this.tail1.setRotationPoint(0.0F, -0.2F, 8.3F);
         this.tail1.addBox(-2.5F, -2.3F, 0.0F, 5, 5, 8, 0.0F);

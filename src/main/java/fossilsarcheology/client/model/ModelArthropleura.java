@@ -79,8 +79,8 @@ public class ModelArthropleura extends ModelPrehistoric {
     public AdvancedModelBox legBFLB;
 
     public ModelArthropleura() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.mandibleL = new AdvancedModelBox(this, 2, 39);
         this.mandibleL.mirror = true;
         this.mandibleL.setRotationPoint(3.6F, 1.4F, -8.1F);

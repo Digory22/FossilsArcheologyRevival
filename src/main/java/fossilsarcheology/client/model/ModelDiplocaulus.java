@@ -32,8 +32,8 @@ public class ModelDiplocaulus extends ModelPrehistoric {
     public AdvancedModelBox Meme;
 
     public ModelDiplocaulus() {
-        this.textureWidth = 64;
-        this.textureHeight = 32;
+        this.textureWidth = this.texWidth = 64;
+        this.textureHeight = this.texHeight = 32;
         this.Tail2 = new AdvancedModelBox(this, 12, 2);
         this.Tail2.setRotationPoint(0.0F, 0.3F, 5.5F);
         this.Tail2.addBox(-1.0F, 0.0F, 0.0F, 2, 2, 11, 0.0F);

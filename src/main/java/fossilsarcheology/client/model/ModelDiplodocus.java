@@ -63,8 +63,8 @@ public class ModelDiplodocus extends ModelPrehistoric {
     public AdvancedModelBox rightFrontLeg;
 
     public ModelDiplodocus() {
-        this.textureWidth = 256;
-        this.textureHeight = 128;
+        this.textureWidth = this.texWidth = 256;
+        this.textureHeight = this.texHeight = 128;
         this.leftFrontThigh = new AdvancedModelBox(this, 37, 1);
         this.leftFrontThigh.mirror = true;
         this.leftFrontThigh.setRotationPoint(5.0F, 7.0F, 3.0F);

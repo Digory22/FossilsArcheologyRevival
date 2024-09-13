@@ -42,8 +42,8 @@ public class ModelGallimimus extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelGallimimus() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.leftThigh = new AdvancedModelBox(this, 1, 13);
         this.leftThigh.setRotationPoint(3.5F, 10.0F, 5.0F);
         this.leftThigh.addBox(0.0F, -1.0F, -2.0F, 3, 6, 4, 0.0F);

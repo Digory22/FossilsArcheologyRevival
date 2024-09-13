@@ -35,8 +35,8 @@ public class ModelTerrorBird extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelTerrorBird() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.tail1 = new AdvancedModelBox(this, 64, 10);
         this.tail1.setRotationPoint(-1.0F, -1.8F, 6.0F);
         this.tail1.addBox(-2.0F, 0.0F, 1.4F, 4, 1, 14, 0.0F);

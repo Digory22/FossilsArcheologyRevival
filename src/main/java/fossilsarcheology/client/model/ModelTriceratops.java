@@ -42,8 +42,8 @@ public class ModelTriceratops extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelTriceratops() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.upperBody = new AdvancedModelBox(this, 77, 0);
         this.upperBody.setRotationPoint(0.0F, 14.6F, 1.0F);
         this.upperBody.addBox(-3.5F, 0.0F, -6.0F, 7, 6, 6, 0.0F);
@@ -191,7 +191,7 @@ public class ModelTriceratops extends ModelPrehistoric {
         this.upperBody.render(poseStack, buffer, packedLight, packedOverlay, color);
         this.rightHindThigh.render(poseStack, buffer, packedLight, packedOverlay, color);
         this.leftHindThigh.render(poseStack, buffer, packedLight, packedOverlay, color);
-        this.resetToDefaultPose();
+
     }
 
     @Override

@@ -17,8 +17,8 @@ public class ModelDinoEgg extends AdvancedEntityModel<EntityDinosaurEgg> {
     public final AdvancedModelBox Egg4;
 
     public ModelDinoEgg() {
-        this.textureWidth = 64;
-        this.textureHeight = 32;
+        this.textureWidth = this.texWidth = 64;
+        this.textureHeight = this.texHeight = 32;
         this.Egg1 = new AdvancedModelBox(this, 0, 12);
         this.Egg1.setRotationPoint(0.0F, 19.6F, 0.0F);
         this.Egg1.addBox(-3.0F, -2.8F, -3.0F, 6, 6, 6, 0.0F);

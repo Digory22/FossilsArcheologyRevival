@@ -43,8 +43,8 @@ public class ModelMeganeura extends ModelPrehistoric {
     public AdvancedModelBox RightFoot3;
 
     public ModelMeganeura() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.LeftPincer = new AdvancedModelBox(this, 19, 19);
         this.LeftPincer.setRotationPoint(0.8F, 2.0F, -4.0F);
         this.LeftPincer.addBox(0.0F, 0.0F, -1.5F, 1, 1, 2, 0.0F);

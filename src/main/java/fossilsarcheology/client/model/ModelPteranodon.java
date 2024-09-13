@@ -39,8 +39,8 @@ public class ModelPteranodon extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelPteranodon() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.WingL1 = new AdvancedModelBox(this, 32, 23);
         this.WingL1.setRotationPoint(2.2F, 16.6F, 3.7F);
         this.WingL1.addBox(-0.5F, -0.5F, -3.0F, 10, 1, 6, 0.0F);

@@ -41,8 +41,8 @@ public class ModelPachycephalosaurus extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelPachycephalosaurus() {
-        this.textureWidth = 64;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 64;
+        this.textureHeight = this.texHeight = 64;
         this.leftUpperArm = new AdvancedModelBox(this, 20, 6);
         this.leftUpperArm.setRotationPoint(2.5F, 1.0F, -5.0F);
         this.leftUpperArm.addBox(0.0F, 0.0F, -1.0F, 2, 4, 2, 0.0F);

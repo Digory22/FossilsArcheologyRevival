@@ -46,8 +46,8 @@ public class ModelTherizinosaurus extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelTherizinosaurus() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.upperBody = new AdvancedModelBox(this, 91, 0);
         this.upperBody.setRotationPoint(0.0F, 4.0F, 2.5F);
         this.upperBody.addBox(-3.5F, -4.0F, -10.0F, 7, 9, 10, 0.0F);

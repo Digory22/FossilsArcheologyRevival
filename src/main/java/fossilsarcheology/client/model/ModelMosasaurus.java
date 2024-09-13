@@ -32,8 +32,8 @@ public class ModelMosasaurus extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelMosasaurus() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.upperBody = new AdvancedModelBox(this, 77, 43);
         this.upperBody.setRotationPoint(0.0F, 16.0F, -6.0F);
         this.upperBody.addBox(-4.0F, 0.0F, 0.0F, 8, 7, 10, 0.0F);

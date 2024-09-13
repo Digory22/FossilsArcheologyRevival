@@ -29,8 +29,8 @@ public class ModelCoelacanth extends AdvancedEntityModel<EntityCoelacanth> {
     public final AdvancedModelBox LowerTailFin;
 
     public ModelCoelacanth() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.Head = new AdvancedModelBox(this, 40, 47);
         this.Head.setRotationPoint(0.0F, 0.0F, -0.2F);
         this.Head.addBox(-3.0F, -3.3F, -6.0F, 6, 8, 6, 0.0F);

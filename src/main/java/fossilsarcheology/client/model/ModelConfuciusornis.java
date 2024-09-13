@@ -39,10 +39,10 @@ public class ModelConfuciusornis extends ModelPrehistoric {
     public AdvancedModelBox HeadPivot;
 
     public ModelConfuciusornis() {
-        this.textureWidth = 64;
-        this.textureHeight = 32;
-        this.textureWidth = 64;
-        this.textureHeight = 32;
+        this.textureWidth = this.texWidth = 64;
+        this.textureHeight = this.texHeight = 32;
+        this.textureWidth = this.texWidth = 64;
+        this.textureHeight = this.texHeight = 32;
         this.RightWing3 = new AdvancedModelBox(this, 50, 15);
         this.RightWing3.setRotationPoint(0.0F, 5.1F, 0.0F);
         this.RightWing3.addBox(-0.8F, 1.5F, 0.0F, 1, 6, 3, 0.0F);

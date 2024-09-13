@@ -79,8 +79,8 @@ public class ModelMegaloceros extends ModelPrehistoric {
     public AdvancedModelBox LegR2;
 
     public ModelMegaloceros() {
-        this.textureWidth = 128;
-        this.textureHeight = 128;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 128;
         this.LAntler11 = new AdvancedModelBox(this, 15, 14);
         this.LAntler11.mirror = true;
         this.LAntler11.setRotationPoint(3.4F, 0.0F, 0.0F);

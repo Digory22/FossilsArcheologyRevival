@@ -15,8 +15,8 @@ public class ModelToyScratchingPost extends AdvancedEntityModel<EntityToyScratch
     public final AdvancedModelBox Base;
 
     public ModelToyScratchingPost() {
-        this.textureWidth = 64;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 64;
+        this.textureHeight = this.texHeight = 64;
         this.Base = new AdvancedModelBox(this, 24, 0);
         this.Base.setRotationPoint(0.0F, 23.0F, 0.0F);
         this.Base.addBox(-5.0F, 0.0F, -5.0F, 10, 1, 10, 0.0F);

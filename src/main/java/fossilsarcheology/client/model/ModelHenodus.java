@@ -32,8 +32,8 @@ public class ModelHenodus extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelHenodus() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.LShell = new AdvancedModelBox(this, 67, 0);
         this.LShell.setRotationPoint(0.0F, 0.0F, -2.1F);
         this.LShell.addBox(3.5F, -0.6F, -5.8F, 9, 2, 19, 0.0F);

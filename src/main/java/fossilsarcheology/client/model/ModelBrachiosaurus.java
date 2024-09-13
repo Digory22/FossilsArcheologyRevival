@@ -38,8 +38,8 @@ public class ModelBrachiosaurus extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelBrachiosaurus() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.BackThighRight = new AdvancedModelBox(this, 50, 21);
         this.BackThighRight.mirror = true;
         this.BackThighRight.setRotationPoint(3.0F, 14.1F, 7.0F);

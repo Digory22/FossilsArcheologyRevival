@@ -46,7 +46,7 @@ public class DinoAILeaveWater extends Goal {
     public void tick() {
         double dist = this.dino.distanceToSqr(this.shelterX + 0.5F, this.shelterY + 1.5F, this.shelterZ + 0.5F);
         BlockPos blockpos = BlockPos.containing(this.shelterX, this.shelterY, this.shelterZ);
-        if (shelterY > this.dino.getAttackBoundingBox().minY) {
+        if (shelterY > this.dino.getBoundingBox().minY) {
             this.dino.getJumpControl().jump();
             this.dino.addDeltaMovement(new Vec3(
                 (Math.signum(blockpos.getX() + 0.5D - this.dino.xo) * 0.5D - this.dino.getDeltaMovement().x) * 0.100000000372529,

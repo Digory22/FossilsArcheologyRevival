@@ -50,8 +50,8 @@ public class ModelSpinosaurus extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelSpinosaurus() {
-        this.textureWidth = 128;
-        this.textureHeight = 128;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 128;
         this.upperBody = new AdvancedModelBox(this, 0, 27);
         this.upperBody.setRotationPoint(0.0F, 3.0F, 0.2F);
         this.upperBody.addBox(-2.5F, -2.5F, -6.0F, 5, 6, 6, 0.0F);

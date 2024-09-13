@@ -30,8 +30,8 @@ public class ModelLiopleurodon extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelLiopleurodon() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.LowerBody = new AdvancedModelBox(this, 34, 9);
         this.LowerBody.mirror = true;
         this.LowerBody.setRotationPoint(0.0F, 18.6F, -1.0F);

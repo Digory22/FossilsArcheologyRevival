@@ -40,9 +40,13 @@ public class RenderPrehistoric<T extends EntityPrehistoric> extends LivingEntity
             xRot = aquatic.prevBreachPitch + (aquatic.getBreachPitch() - aquatic.prevBreachPitch) * scale;
             poseStack.mulPose(new Quaternionf().rotateXYZ(xRot * Mth.DEG_TO_RAD, 0f, 0f));
         }
+
+        super.setupRotations(entity, poseStack, bob, yBodyRot, partialTick, scale);
+    }
+
+    @Override
+    protected void scale(T entity, PoseStack poseStack, float partialTickTime) {
         float scale2 = entity.getGender() == 1 ? entity.getMaleSize() * entity.getAgeScale() : 1 * entity.getAgeScale();
-        poseStack.mulPose(new Quaternionf().rotateXYZ(0f, 0f, 180 * Mth.DEG_TO_RAD));
-        poseStack.translate(0f, -2, 0f);
         poseStack.scale(scale2, scale2, scale2);
         this.shadowRadius = entity.getActualWidth() * 0.45F;
     }

@@ -30,8 +30,8 @@ public class ModelSturgeon extends AdvancedEntityModel<EntitySturgeon> {
     public final AdvancedModelBox LowerTailFin;
 
     public ModelSturgeon() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.Head = new AdvancedModelBox(this, 40, 47);
         this.Head.setRotationPoint(0.0F, 0.0F, 0.3F);
         this.Head.addBox(-4.5F, -3.0F, -6.0F, 9, 6, 6, 0.0F);

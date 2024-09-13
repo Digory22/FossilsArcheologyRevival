@@ -34,8 +34,8 @@ public class ModelElasmotherium extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelElasmotherium() {
-        this.textureWidth = 64;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 64;
+        this.textureHeight = this.texHeight = 64;
         this.head = new AdvancedModelBox(this, 25, 53);
         this.head.setRotationPoint(0.0F, 1.0F, -4.5F);
         this.head.addBox(-2.5F, -3.0F, -4.0F, 5, 5, 4, 0.0F);

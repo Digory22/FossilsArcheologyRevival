@@ -20,8 +20,8 @@ public class ModelToyTetheredLog extends AdvancedEntityModel<EntityToyTetheredLo
     private final ModelAnimator animator;
 
     public ModelToyTetheredLog() {
-        this.textureWidth = 64;
-        this.textureHeight = 32;
+        this.textureWidth = this.texWidth = 64;
+        this.textureHeight = this.texHeight = 32;
         this.rope1 = new AdvancedModelBox(this, 0, 0);
         this.rope1.setRotationPoint(0.0F, 5.0F, 0.0F);
         this.rope1.addBox(-1.0F, 0.0F, -1.0F, 2, 5, 2, 0.0F);

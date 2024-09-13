@@ -74,7 +74,7 @@ public class DinoMeleeAttackAI extends Goal {
             this.entity.getNavigation().moveTo(target, this.speed);
         }
         this.attackTick = Math.max(this.attackTick - 1, 0);
-        if (this.entity.getAttackBoundingBox().intersects(target.getBoundingBox())) {
+        if (this.entity.getBoundingBox().intersects(target.getBoundingBox())) {
             this.entity.swing(InteractionHand.MAIN_HAND);
             this.attackTick = 20;
             this.entity.doHurtTarget(target);

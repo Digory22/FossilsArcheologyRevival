@@ -333,9 +333,14 @@ public abstract class EntityPrehistoric extends TamableAnimal implements IPrehis
     }
 
     @Override
-    public AABB getAttackBoundingBox() {
+    public AABB getLocalBoundsForPose(Pose pose) {
         float size = this.getScale() * 0.25f;
-        return this.getBoundingBox().inflate(2f + size, 2f + size, 2f + size);
+        return super.getLocalBoundsForPose(pose).inflate(2f + size, 2f + size, 2f + size);
+    }
+
+    @Override
+    public AABB getAttackBoundingBox() {
+        return super.getAttackBoundingBox();
     }
 
     @Override
@@ -527,6 +532,11 @@ public abstract class EntityPrehistoric extends TamableAnimal implements IPrehis
     @Override
     public void tick() {
         super.tick();
+
+        if (this.getBbWidth() != this.getActualWidth()) {
+            this.refreshDimensions();
+        }
+
         if (this.isSkeleton()) {
             this.setDeltaMovement(0, 0, 0);
         }
@@ -689,7 +699,7 @@ public abstract class EntityPrehistoric extends TamableAnimal implements IPrehis
         int blockZ = Mth.floor(this.zo);
         return this.level().getBlockState(new BlockPos(blockX, blockY, blockZ)).getBlock();
     }
-    
+
     public Player getRidingPlayer() {
         if (this.getControllingPassenger() instanceof Player) {
             return (Player) getControllingPassenger();
@@ -979,7 +989,7 @@ public abstract class EntityPrehistoric extends TamableAnimal implements IPrehis
     }
 
     public void setScaleForAge(boolean child) {
-        this.getAttribute(Attributes.SCALE).setBaseValue(Math.min(this.getAgeScale() * 0.85F, 4F));
+        //this.getAttribute(Attributes.SCALE).setBaseValue(Math.min(this.getAgeScale() * 0.85F, 4F));
     }
 
     public Entity createEgg(AgeableMob entity) {

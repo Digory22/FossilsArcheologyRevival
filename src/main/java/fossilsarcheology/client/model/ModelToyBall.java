@@ -13,8 +13,8 @@ public class ModelToyBall extends AdvancedEntityModel<EntityToyBall> {
     public final AdvancedModelBox ball;
 
     public ModelToyBall() {
-        this.textureWidth = 32;
-        this.textureHeight = 16;
+        this.textureWidth = this.texWidth = 32;
+        this.textureHeight = this.texHeight = 16;
         this.ball = new AdvancedModelBox(this, 0, 0);
         this.ball.setRotationPoint(0.0F, 20.0F, 0.0F);
         this.ball.addBox(-4.0F, -4.0F, -4.0F, 8, 8, 8, 0.0F);

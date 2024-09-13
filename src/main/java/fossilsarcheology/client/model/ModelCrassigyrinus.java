@@ -31,8 +31,8 @@ public class ModelCrassigyrinus extends ModelPrehistoric {
     public AdvancedModelBox Snout2;
 
     public ModelCrassigyrinus() {
-        this.textureWidth = 64;
-        this.textureHeight = 32;
+        this.textureWidth = this.texWidth = 64;
+        this.textureHeight = this.texHeight = 32;
         this.RightArm = new AdvancedModelBox(this, 20, 19);
         this.RightArm.mirror = true;
         this.RightArm.setRotationPoint(-2.5F, 3.7F, 1.0F);

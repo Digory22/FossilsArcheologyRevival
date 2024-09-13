@@ -36,10 +36,10 @@ public class ModelTyrannosaurus extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelTyrannosaurus() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.rightLowerArm = new AdvancedModelBox(this, 34, 33);
         this.rightLowerArm.mirror = true;
         this.rightLowerArm.setRotationPoint(-1.01F, 2.0F, -0.8F);

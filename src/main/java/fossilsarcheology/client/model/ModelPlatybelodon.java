@@ -37,8 +37,8 @@ public class ModelPlatybelodon extends ModelPrehistoric {
     public AdvancedModelBox shape35;
 
     public ModelPlatybelodon() {
-        this.textureWidth = 64;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 64;
+        this.textureHeight = this.texHeight = 64;
         this.lowerBody = new AdvancedModelBox(this, 0, 0);
         this.lowerBody.setRotationPoint(0.0F, 0.3F, 5.8F);
         this.lowerBody.addBox(-3.5F, -2.5F, 0.0F, 7, 9, 6, 0.0F);

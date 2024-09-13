@@ -29,8 +29,8 @@ public class ModelTiktaalik extends ModelPrehistoric {
     public AdvancedModelBox RightFrontFin;
 
     public ModelTiktaalik() {
-        this.textureWidth = 64;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 64;
+        this.textureHeight = this.texHeight = 64;
         this.Tail = new AdvancedModelBox(this, 38, 0);
         this.Tail.setRotationPoint(0.0F, 0.0F, 10.3F);
         this.Tail.addBox(-1.5F, -1.5F, 0.0F, 3, 3, 8, 0.0F);

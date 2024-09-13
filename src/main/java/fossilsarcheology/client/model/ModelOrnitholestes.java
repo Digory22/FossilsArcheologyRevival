@@ -43,8 +43,8 @@ public class ModelOrnitholestes extends ModelPrehistoric {
     ModelAnimator animator;
 
     public ModelOrnitholestes() {
-        this.textureWidth = 64;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 64;
+        this.textureHeight = this.texHeight = 64;
         this.Tailfeathers1 = new AdvancedModelBox(this, 38, 0);
         this.Tailfeathers1.setRotationPoint(0.0F, -1.899999976158142F, 2.5999999046325684F);
         this.Tailfeathers1.addBox(-2.5F, -0.5F, -1.0F, 5, 10, 1, 0.0F);

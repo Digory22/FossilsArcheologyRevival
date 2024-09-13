@@ -24,7 +24,7 @@ public class MeganeuraAIGetInWater extends DinoAIGetInWater {
     @Nullable
     protected Vec3 findPossibleShelter() {
         RandomSource random = this.dino.getRandom();
-        BlockPos blockpos = BlockPos.containing(this.dino.xo, this.dino.getAttackBoundingBox().minY, this.dino.zo);
+        BlockPos blockpos = BlockPos.containing(this.dino.xo, this.dino.getBoundingBox().minY, this.dino.zo);
 
         for (int i = 0; i < 30; ++i) {
             BlockPos blockpos1 = blockpos.offset(random.nextInt(40) - 20, random.nextInt(6) - 3, random.nextInt(40) - 20);

@@ -43,10 +43,10 @@ public class ModelParasaurolophus extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelParasaurolophus() {
-        this.textureWidth = 256;
-        this.textureHeight = 128;
-        this.textureWidth = 256;
-        this.textureHeight = 128;
+        this.textureWidth = this.texWidth = 256;
+        this.textureHeight = this.texHeight = 128;
+        this.textureWidth = this.texWidth = 256;
+        this.textureHeight = this.texHeight = 128;
         this.rightThigh = new AdvancedModelBox(this, 0, 44);
         this.rightThigh.setRotationPoint(-4.5F, 2.5F, 9.5F);
         this.rightThigh.addBox(-4.0F, -1.0F, -4.0F, 4, 12, 8, 0.0F);

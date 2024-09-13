@@ -32,8 +32,8 @@ public class ModelIcthyosaurus extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelIcthyosaurus() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.rightFrontFlipper = new AdvancedModelBox(this, 62, 21);
         this.rightFrontFlipper.setRotationPoint(-2.5F, 15.5F, -5.4F);
         this.rightFrontFlipper.addBox(-1.0F, 0.0F, -2.0F, 1, 7, 4, 0.0F);

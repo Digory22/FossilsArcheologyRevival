@@ -30,8 +30,8 @@ public class ModelDodo extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelDodo() {
-        this.textureWidth = 64;
-        this.textureHeight = 32;
+        this.textureWidth = this.texWidth = 64;
+        this.textureHeight = this.texHeight = 32;
         this.leftWing = new AdvancedModelBox(this, 34, 25);
         this.leftWing.setRotationPoint(3.5F, 3.0F, 3.0F);
         this.leftWing.addBox(0.0F, -1.0F, -2.0F, 1, 3, 4, 0.0F);

@@ -47,7 +47,7 @@ public class DinoAIEatItems extends Goal {
     public void tick() {
         double distance = Math.sqrt(Math.pow(this.prehistoric.xo - this.targetItem.xo, 2.0D) + Math.pow(this.prehistoric.zo - this.targetItem.zo, 2.0D));
         this.prehistoric.getNavigation().moveTo(this.targetItem.xo, this.targetItem.yo, this.targetItem.zo, 1D);
-        if (distance < Math.max(this.prehistoric.getAttackBoundingBox().getSize(), 2.5D)) {
+        if (distance < Math.max(this.prehistoric.getBoundingBox().getSize(), 2.5D)) {
             if (this.targetItem != null) {
                 this.prehistoric.eatItem(this.targetItem.getItem());
                 this.targetItem.getItem().shrink(1);

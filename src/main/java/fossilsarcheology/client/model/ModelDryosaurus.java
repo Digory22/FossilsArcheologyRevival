@@ -36,8 +36,8 @@ public class ModelDryosaurus extends ModelPrehistoric {
     private final ModelAnimator animator;
 
     public ModelDryosaurus() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.leftLeg = new AdvancedModelBox(this, 2, 28);
         this.leftLeg.mirror = true;
         this.leftLeg.setRotationPoint(1.2F, 2.8F, 2.2F);

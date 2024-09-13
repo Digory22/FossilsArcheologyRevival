@@ -50,8 +50,8 @@ public class ModelDeinonychus extends ModelPrehistoric {
     ModelAnimator animator;
 
     public ModelDeinonychus() {
-        this.textureWidth = 128;
-        this.textureHeight = 64;
+        this.textureWidth = this.texWidth = 128;
+        this.textureHeight = this.texHeight = 64;
         this.lowerJaw = new AdvancedModelBox(this, 94, 51);
         this.lowerJaw.setRotationPoint(0.0F, 1.37F, -1.6F);
         this.lowerJaw.addBox(-1.5F, -1.0F, -8.6F, 3, 2, 11, 0.0F);
