@@ -2,17 +2,18 @@ package fossilsarcheology.server.container;
 
 import fossilsarcheology.server.ServerProxy;
 import fossilsarcheology.server.block.entity.TileEntityAnalyzer;
+import fossilsarcheology.server.message.MessageOpenBlockPos;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.FurnaceResultSlot;
 import net.minecraft.world.inventory.Slot;
 
 public class AnalyzerContainer extends SyncedFieldContainer {
-    private final TileEntityAnalyzer analyzer;
+    public final TileEntityAnalyzer analyzer;
 
-    public AnalyzerContainer(int id, Inventory inventory) {
-        super(ServerProxy.GUI_ANALYZER, id, inventory);
-        this.analyzer = null;
+    public AnalyzerContainer(int id, Inventory inventory, MessageOpenBlockPos message) {
+        this(id, inventory, (TileEntityAnalyzer) inventory.player.level().getBlockEntity(message.pos()));
     }
 
     public AnalyzerContainer(int id, Inventory playerInventory, TileEntityAnalyzer tile) {
@@ -35,6 +36,54 @@ public class AnalyzerContainer extends SyncedFieldContainer {
         for (int row = 0; row < 9; ++row) {
             this.addSlot(new Slot(playerInventory, row, 8 + row * 18, 142));
         }
+
+        this.addDataSlot(new DataSlot() {
+            @Override
+            public int get() {
+                return analyzer.analyzeTime;
+            }
+
+            @Override
+            public void set(int value) {
+                analyzer.analyzeTime = value;
+            }
+        });
+
+        this.addDataSlot(new DataSlot() {
+            @Override
+            public int get() {
+                return analyzer.analyzeFuelTime;
+            }
+
+            @Override
+            public void set(int value) {
+                analyzer.analyzeFuelTime = value;
+            }
+        });
+
+        this.addDataSlot(new DataSlot() {
+            @Override
+            public int get() {
+                return analyzer.currentFuelTime;
+            }
+
+            @Override
+            public void set(int value) {
+                analyzer.analyzeFuelTime = value;
+            }
+        });
+
+        this.addDataSlot(new DataSlot() {
+            @Override
+            public int get() {
+                return analyzer.energyStorage.energy;
+            }
+
+            @Override
+            public void set(int value) {
+                analyzer.energyStorage.energy = value;
+            }
+        });
     }
 
     @Override

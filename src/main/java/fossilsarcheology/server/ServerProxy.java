@@ -20,6 +20,8 @@ import fossilsarcheology.server.event.FossilCraftingEvent;
 import fossilsarcheology.server.event.FossilPickupItemEvent;
 import fossilsarcheology.server.fabric.GameRegistry;
 import fossilsarcheology.server.item.FAItemRegistry;
+import fossilsarcheology.server.message.MessageOpenBlockPos;
+import fossilsarcheology.server.message.RevivalMessages;
 import fossilsarcheology.server.recipe.FAMachineRecipeRegistry;
 import fossilsarcheology.server.recipe.FAOreDictRegistry;
 import fossilsarcheology.server.recipe.RecipeTarDrops;
@@ -27,6 +29,7 @@ import fossilsarcheology.server.tab.FATabRegistry;
 import fossilsarcheology.server.util.FossilFoodMappings;
 import fossilsarcheology.server.world.FAWorldGenerator;
 import fossilsarcheology.server.world.FAWorldRegistry;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -34,7 +37,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
@@ -63,8 +65,8 @@ public class ServerProxy {
     });
     //public static final int GUI_DINOPEDIA = 6;
 
-    public static <T extends AbstractContainerMenu> MenuType<T> registerGUI(String id, MenuType.MenuSupplier<T> constructor) {
-        return Registry.register(BuiltInRegistries.MENU, Revival.id(id), new MenuType<>(constructor, FeatureFlagSet.of()));
+    public static <T extends AbstractContainerMenu> MenuType<T> registerGUI(String id, ExtendedScreenHandlerType.ExtendedFactory<T, MessageOpenBlockPos> constructor) {
+        return Registry.register(BuiltInRegistries.MENU, Revival.id(id), new ExtendedScreenHandlerType<>(constructor, RevivalMessages.OPEN_BLOCK_POS_CODEC));
     }
 
     public static void registerVillagers() {
@@ -228,6 +230,8 @@ public class ServerProxy {
         FAMachineRecipeRegistry.init();
         registerSoundEvents();
         registerVillagers();
+
+        RevivalMessages.init();
     }
 
     public void onInit() {

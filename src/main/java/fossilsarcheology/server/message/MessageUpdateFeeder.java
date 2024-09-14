@@ -44,8 +44,8 @@ public class MessageUpdateFeeder implements CitadelPacket {
         BlockPos pos = this.blockPos;
         if (client.level.getBlockEntity(pos) != null && client.level.getBlockEntity(pos) instanceof TileEntityFeeder) {
             TileEntityFeeder feeder = (TileEntityFeeder) client.level.getBlockEntity(pos);
-            feeder.setField(0, this.meat);
-            feeder.setField(1, this.plant);
+            feeder.meat = this.meat;
+            feeder.plant = this.plant;
         }
     }
 
@@ -54,8 +54,8 @@ public class MessageUpdateFeeder implements CitadelPacket {
         BlockPos pos = this.blockPos;
         if (player.level().getBlockEntity(pos) != null && player.level().getBlockEntity(pos) instanceof TileEntityFeeder) {
             TileEntityFeeder feeder = (TileEntityFeeder) player.level().getBlockEntity(pos);
-            feeder.setField(0, this.meat);
-            feeder.setField(1, this.plant);
+            feeder.meat = this.meat;
+            feeder.plant = this.plant;
         }
     }
 

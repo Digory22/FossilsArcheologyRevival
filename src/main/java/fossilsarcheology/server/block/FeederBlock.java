@@ -3,13 +3,9 @@ package fossilsarcheology.server.block;
 import com.mojang.serialization.MapCodec;
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.block.entity.TileEntityFeeder;
-import fossilsarcheology.server.container.FeederContainer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -17,6 +13,8 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -67,7 +65,7 @@ public class FeederBlock extends BaseEntityBlock implements DefaultRenderedItem,
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!world.isClientSide) {
-            player.openMenu(new SimpleMenuProvider((id, inventory, $) -> new FeederContainer(id, inventory, (Container) world.getBlockEntity(pos)), Component.empty()));
+            player.openMenu((TileEntityFeeder) world.getBlockEntity(pos));
         }
         return InteractionResult.SUCCESS;
     }
@@ -76,6 +74,16 @@ public class FeederBlock extends BaseEntityBlock implements DefaultRenderedItem,
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
+        return ($, pos, blockState, blockEntity) -> {
+            if (blockEntity instanceof TileEntityFeeder feeder) {
+                feeder.tick(level, pos, blockState, feeder);
+            }
+        };
     }
 
     /*private void setDefaultFacing(Level world, BlockPos pos, BlockState state) {

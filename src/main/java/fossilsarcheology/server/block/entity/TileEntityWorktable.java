@@ -1,38 +1,41 @@
 package fossilsarcheology.server.block.entity;
 
 import fossilsarcheology.server.block.WorktableBlock;
-import fossilsarcheology.server.fabric.FieldedDataBlockEntity;
+import fossilsarcheology.server.container.WorktableContainer;
 import fossilsarcheology.server.fabric.transfer.SidedInvWrapper;
 import fossilsarcheology.server.item.FAItemRegistry;
+import fossilsarcheology.server.message.MessageOpenBlockPos;
 import fossilsarcheology.server.recipe.FAMachineRecipeRegistry;
 import fossilsarcheology.server.recipe.RecipeWorktable;
 import io.github.fabricators_of_create.porting_lib.transfer.item.SlottedStackStorage;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.world.Container;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-public class TileEntityWorktable extends BlockEntity implements Container, WorldlyContainer, BlockEntityTicker, FieldedDataBlockEntity, Nameable {
+public class TileEntityWorktable extends BlockEntity implements ExtendedScreenHandlerFactory<MessageOpenBlockPos>, WorldlyContainer, BlockEntityTicker, Nameable {
     private static final int[] slots_top = new int[]{1}; // input
     private static final int[] slots_bottom = new int[]{2}; // output
     private static final int[] slots_sides = new int[]{0};// fuel
@@ -112,40 +115,6 @@ public class TileEntityWorktable extends BlockEntity implements Container, World
     @Override
     public boolean canPlaceItem(int index, ItemStack stack) {
         return true;
-    }
-
-    @Override
-    public int getField(int id) {
-        switch (id) {
-            case 0:
-                return this.furnaceCookTime;
-            case 1:
-                return this.furnaceBurnTime;
-            case 2:
-                return this.currentItemBurnTime;
-            default:
-                return 0;
-        }
-    }
-
-    @Override
-    public void setField(int id, int value) {
-        switch (id) {
-            case 0:
-                this.furnaceCookTime = value;
-                break;
-            case 1:
-                this.furnaceBurnTime = value;
-                break;
-            case 2:
-                this.currentItemBurnTime = value;
-                break;
-        }
-    }
-
-    @Override
-    public int getFieldCount() {
-        return 3;
     }
 
     @Override
@@ -336,7 +305,7 @@ public class TileEntityWorktable extends BlockEntity implements Container, World
 
     @Override
     public Component getName() {
-        return this.customName != null ? Component.literal(this.customName) : Component.translatable("tile.worktable.name");
+        return this.customName != null ? Component.literal(this.customName) : Component.translatable("block.fossil.worktable_idle");
     }
 
     @Override
@@ -368,5 +337,24 @@ public class TileEntityWorktable extends BlockEntity implements Container, World
 
             return null;
         });
+    }
+
+    @Override
+    public MessageOpenBlockPos getScreenOpeningData(ServerPlayer player) {
+        return new MessageOpenBlockPos(this.getBlockPos());
+    }
+
+    @Nullable
+    @Override
+    public AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
+        return new WorktableContainer(i, inventory, this);
+    }
+
+    @Override
+    public Component getDisplayName() {
+        if (this.customName != null)
+            return Component.literal(this.customName);
+
+        return Component.translatable(this.getBlockState().getBlock().getDescriptionId());
     }
 }

@@ -2,17 +2,20 @@ package fossilsarcheology.server.container;
 
 import fossilsarcheology.server.ServerProxy;
 import fossilsarcheology.server.block.entity.TileEntitySifter;
+import fossilsarcheology.server.message.MessageOpenBlockPos;
 import net.minecraft.world.Container;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.FurnaceResultSlot;
 import net.minecraft.world.inventory.Slot;
 
 public class SifterContainer extends SyncedFieldContainer {
+    public TileEntitySifter sifter;
 
-    public SifterContainer(int id, Inventory var1) {
-        this(id, var1, new SimpleContainer(6));
+    public SifterContainer(int id, Inventory var1, MessageOpenBlockPos message) {
+        this(id, var1, (TileEntitySifter) var1.player.level().getBlockEntity(message.pos()));
+        this.sifter = (TileEntitySifter) this.getInventory();
     }
 
     public SifterContainer(int id, Inventory var1, Container var2) {
@@ -39,6 +42,20 @@ public class SifterContainer extends SyncedFieldContainer {
         for (var3 = 0; var3 < 9; ++var3) {
             this.addSlot(new Slot(var1, var3, 8 + var3 * 18, 142));
         }
+
+        this.sifter = (TileEntitySifter) var2;
+
+        this.addDataSlot(new DataSlot() {
+            @Override
+            public int get() {
+                return sifter.sifterCookTime;
+            }
+
+            @Override
+            public void set(int value) {
+                sifter.sifterCookTime = value;
+            }
+        });
     }
 
     @Override

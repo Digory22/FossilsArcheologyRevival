@@ -1,10 +1,12 @@
 package fossilsarcheology.server.block.entity;
 
 import fossilsarcheology.server.block.SifterBlock;
-import fossilsarcheology.server.fabric.FieldedDataBlockEntity;
+import fossilsarcheology.server.container.SifterContainer;
 import fossilsarcheology.server.fabric.transfer.SidedInvWrapper;
+import fossilsarcheology.server.message.MessageOpenBlockPos;
 import fossilsarcheology.server.recipe.FAMachineRecipeRegistry;
 import io.github.fabricators_of_create.porting_lib.transfer.item.SlottedStackStorage;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,12 +17,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -29,10 +33,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Random;
 
-public class TileEntitySifter extends BlockEntity implements Container, WorldlyContainer, BlockEntityTicker, FieldedDataBlockEntity, Nameable {
+public class TileEntitySifter extends BlockEntity implements ExtendedScreenHandlerFactory<MessageOpenBlockPos>, WorldlyContainer, BlockEntityTicker, Nameable {
 
     private static final int[] slots_bottom = new int[]{1, 2, 3, 4, 5}; // output
     private static final int[] slots_top = new int[]{0};// fuel
@@ -294,40 +299,6 @@ public class TileEntitySifter extends BlockEntity implements Container, WorldlyC
     }
 
     @Override
-    public int getField(int id) {
-        switch (id) {
-            case 0:
-                return this.sifterCookTime;
-            case 1:
-                return this.sifterBurnTime;
-            case 2:
-                return this.currentItemBurnTime;
-            default:
-                return 0;
-        }
-    }
-
-    @Override
-    public void setField(int id, int value) {
-        switch (id) {
-            case 0:
-                this.sifterCookTime = value;
-                break;
-            case 1:
-                this.sifterBurnTime = value;
-                break;
-            case 2:
-                this.currentItemBurnTime = value;
-                break;
-        }
-    }
-
-    @Override
-    public int getFieldCount() {
-        return 3;
-    }
-
-    @Override
     public void clearContent() {
         this.stacks.clear();
     }
@@ -349,7 +320,7 @@ public class TileEntitySifter extends BlockEntity implements Container, WorldlyC
 
     @Override
     public Component getName() {
-        return Component.translatable("tile.sifter.name");
+        return Component.translatable("block.fossil.sifter_idle");
     }
 
     @Override
@@ -372,5 +343,24 @@ public class TileEntitySifter extends BlockEntity implements Container, WorldlyC
 
     public enum EnumSiftType {
         NONE, GROUND, SAND
+    }
+
+    @Override
+    public MessageOpenBlockPos getScreenOpeningData(ServerPlayer player) {
+        return new MessageOpenBlockPos(this.getBlockPos());
+    }
+
+    @Nullable
+    @Override
+    public AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
+        return new SifterContainer(i, inventory, this);
+    }
+
+    @Override
+    public Component getDisplayName() {
+        if (this.customName != null)
+            return Component.literal(this.customName);
+
+        return Component.translatable(this.getBlockState().getBlock().getDescriptionId());
     }
 }

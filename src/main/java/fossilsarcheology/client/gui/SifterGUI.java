@@ -19,13 +19,13 @@ public class SifterGUI extends AbstractContainerScreen<SifterContainer> {
 
     public SifterGUI(SifterContainer menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.sifterInventory = (TileEntitySifter) menu.getInventory();
+        this.sifterInventory = menu.sifter;
     }
 
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         var inventoryName = sifterInventory.getName();
-        guiGraphics.drawString(font, inventoryName, this.imageWidth / 8 - this.font.width(inventoryName) / 2, 6, 4210752);
+        guiGraphics.drawString(font, inventoryName, this.imageWidth / 8 - this.font.width(inventoryName) / 2, 6, 4210752, false);
     }
 
     @Override

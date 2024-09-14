@@ -2,38 +2,44 @@ package fossilsarcheology.server.block.entity;
 
 import fossilsarcheology.Revival;
 import fossilsarcheology.server.block.AnalyzerBlock;
-import fossilsarcheology.server.fabric.FieldedDataBlockEntity;
+import fossilsarcheology.server.container.AnalyzerContainer;
 import fossilsarcheology.server.fabric.transfer.SidedInvWrapper;
 import fossilsarcheology.server.item.FAItemRegistry;
+import fossilsarcheology.server.message.MessageOpenBlockPos;
 import fossilsarcheology.server.recipe.FAMachineRecipeRegistry;
 import io.github.fabricators_of_create.porting_lib.transfer.item.SlottedStackStorage;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 import team.reborn.energy.api.EnergyStorage;
 
 import java.util.Random;
 
 //@Optional.Interface(iface = "cofh.redstoneflux.api.IEnergyReceiver", modid = "redstoneflux", striprefs = true)
-public class TileEntityAnalyzer extends BlockEntity implements Container, WorldlyContainer, BlockEntityTicker<TileEntityAnalyzer>, EnergyStorage, FieldedDataBlockEntity {
+public class TileEntityAnalyzer extends BlockEntity implements ExtendedScreenHandlerFactory<MessageOpenBlockPos>, WorldlyContainer, BlockEntityTicker<TileEntityAnalyzer>, EnergyStorage {
     private static final int[] SLOTS_TOP = new int[]{};
     private static final int[] SLOTS_BOTTOM = new int[]{9, 10, 11, 12};
     private static final int[] SLOTS_SIDES = new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8};
@@ -289,45 +295,6 @@ public class TileEntityAnalyzer extends BlockEntity implements Container, Worldl
     }
 
     @Override
-    public int getField(int id) {
-        switch (id) {
-            case 0:
-                return this.analyzeFuelTime;
-            case 1:
-                return this.currentFuelTime;
-            case 2:
-                return this.analyzeTime;
-            case 3:
-                return this.energyStorage.energy;
-            default:
-                return 0;
-        }
-    }
-
-    @Override
-    public void setField(int id, int value) {
-        switch (id) {
-            case 0:
-                this.analyzeFuelTime = value;
-                break;
-            case 1:
-                this.currentFuelTime = value;
-                break;
-            case 2:
-                this.analyzeTime = value;
-                break;
-            case 3:
-                this.energyStorage.energy = value;
-                break;
-        }
-    }
-
-    @Override
-    public int getFieldCount() {
-        return 4;
-    }
-
-    @Override
     public void clearContent() {
         this.stacks.clear();
     }
@@ -395,5 +362,24 @@ public class TileEntityAnalyzer extends BlockEntity implements Container, Worldl
     @Override
     public boolean supportsExtraction() {
         return false;
+    }
+
+    @Override
+    public MessageOpenBlockPos getScreenOpeningData(ServerPlayer player) {
+        return new MessageOpenBlockPos(this.getBlockPos());
+    }
+
+    @Override
+    public Component getDisplayName() {
+        if (this.customName != null)
+            return Component.literal(this.customName);
+
+        return Component.translatable(this.getBlockState().getBlock().getDescriptionId());
+    }
+
+    @Nullable
+    @Override
+    public AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
+        return new AnalyzerContainer(i, inventory, this);
     }
 }

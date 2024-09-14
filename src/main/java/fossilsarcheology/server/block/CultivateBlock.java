@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec;
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.api.RevivalBlockEntity;
 import fossilsarcheology.server.block.entity.TileEntityCultivate;
-import fossilsarcheology.server.container.CultivateContainer;
 import fossilsarcheology.server.entity.monster.EntityFailuresaurus;
 import fossilsarcheology.server.fabric.CustomRenderLayerBlock;
 import fossilsarcheology.server.item.FAItemRegistry;
@@ -24,7 +23,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -181,7 +179,7 @@ public class CultivateBlock extends BaseEntityBlock implements DefaultRenderedIt
             if (!(blockEntity instanceof TileEntityCultivate cultivate))
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 
-            player.openMenu(new SimpleMenuProvider((id, inventory, $) -> new CultivateContainer(id, inventory, cultivate), Component.empty()));
+            player.openMenu(cultivate);
         }
 
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
@@ -195,7 +193,7 @@ public class CultivateBlock extends BaseEntityBlock implements DefaultRenderedIt
             if (!(blockEntity instanceof TileEntityCultivate cultivate))
                 return InteractionResult.PASS;
 
-            player.openMenu(new SimpleMenuProvider((id, inventory, $) -> new CultivateContainer(id, inventory, cultivate), Component.empty()));
+            player.openMenu(cultivate);
         }
         return InteractionResult.SUCCESS;
     }

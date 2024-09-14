@@ -25,8 +25,8 @@ public class TimeMachineGUI extends AbstractContainerScreen<TimeMachineContainer
 
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int x, int y) {
-        guiGraphics.drawString(font, Component.translatable("tile.time_machine.name"), 70 - Component.translatable("tile.time_machine.name").getString().length(), 6, 4210752);
-        guiGraphics.drawString(font, Component.translatable("container.inventory"), 8, this.imageHeight - 96 + 2, 4210752);
+        guiGraphics.drawString(font, Component.translatable("block.fossil.time_machine"), 70 - Component.translatable("block.fossil.time_machine").getString().length(), 6, 4210752, false);
+        guiGraphics.drawString(font, Component.translatable("container.inventory"), 8, this.imageHeight - 96 + 2, 4210752, false);
         if (this.timeMachineInstance.isCharged()) {
             var comingSoon = Component.translatable("tile.time_machine.commingsoon");
             guiGraphics.pose().pushPose();

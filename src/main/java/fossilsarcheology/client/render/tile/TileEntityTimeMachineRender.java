@@ -13,7 +13,7 @@ import org.joml.AxisAngle4f;
 import org.joml.Quaternionf;
 
 public class TileEntityTimeMachineRender implements BlockEntityRenderer<TileEntityTimeMachine> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/entities/time_machine_clock.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/entity/time_machine_clock.png");
     private static final ModelTimeMachineClock MODEL = new ModelTimeMachineClock();
 
     public final float RndRound = ((float) Math.PI * 2F);

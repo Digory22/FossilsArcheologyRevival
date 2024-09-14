@@ -1,17 +1,19 @@
 package fossilsarcheology.server.block.entity;
 
-import com.google.common.base.Strings;
 import fossilsarcheology.Revival;
 import fossilsarcheology.server.block.CultivateBlock;
 import fossilsarcheology.server.block.FABlockRegistry;
+import fossilsarcheology.server.container.CultivateContainer;
 import fossilsarcheology.server.entity.prehistoric.PrehistoricEntityType;
 import fossilsarcheology.server.fabric.transfer.TransferSerializer;
 import fossilsarcheology.server.item.DNAItem;
 import fossilsarcheology.server.item.FAItemRegistry;
+import fossilsarcheology.server.message.MessageOpenBlockPos;
 import fossilsarcheology.server.recipe.FAMachineRecipeRegistry;
 import fossilsarcheology.server.util.TransferUtil;
 import io.github.fabricators_of_create.porting_lib.transfer.item.ItemStackHandler;
 import io.github.fabricators_of_create.porting_lib.transfer.item.SlottedStackStorage;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.SlottedStorage;
@@ -19,35 +21,38 @@ import net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedSlottedStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.Nameable;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 import team.reborn.energy.api.EnergyStorage;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-public class TileEntityCultivate extends BlockEntity implements BlockEntityTicker<TileEntityCultivate>, Nameable, EnergyStorage, Container {
+public class TileEntityCultivate extends BlockEntity implements BlockEntityTicker<TileEntityCultivate>, Nameable, EnergyStorage, Container, ExtendedScreenHandlerFactory<MessageOpenBlockPos> {
     public final SlottedStackStorage inputInventory = new ItemStackHandler(1);
-    private final SlottedStackStorage fuelInventory = new ItemStackHandler(1);
+    public final SlottedStackStorage fuelInventory = new ItemStackHandler(1);
     private final SlottedStackStorage outputInventory = new ItemStackHandler(1);
     public final SlottedStorage<ItemVariant> globalInventory = new CombinedSlottedStorage<>(List.of(this.inputInventory, this.fuelInventory, this.outputInventory));
-    private final SlottedStackStorage wrappedOutputInventory = new DirectionalInvWrapper(this.outputInventory, DirectionalInvWrapper.Mode.OUTPUT);
+    public final SlottedStackStorage wrappedOutputInventory = new DirectionalInvWrapper(this.outputInventory, DirectionalInvWrapper.Mode.OUTPUT);
     public int fuelTime = 0;
     public int totalFuelTime = 0;
     public int cultivationTime = 0;
@@ -326,7 +331,7 @@ public class TileEntityCultivate extends BlockEntity implements BlockEntityTicke
 
     @Override
     public Component getName() {
-        return this.hasCustomName() ? this.customName : Component.translatable("tile.cultivate.name");
+        return this.hasCustomName() ? this.customName : Component.translatable("block.fossil.culture_vat_idle");
     }
 
     @Override
@@ -409,5 +414,24 @@ public class TileEntityCultivate extends BlockEntity implements BlockEntityTicke
     @Override
     public void clearContent() {
         TransferUtil.clear(this.globalInventory);
+    }
+
+    @Override
+    public MessageOpenBlockPos getScreenOpeningData(ServerPlayer player) {
+        return new MessageOpenBlockPos(this.getBlockPos());
+    }
+
+    @Nullable
+    @Override
+    public AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
+        return new CultivateContainer(i, inventory, this);
+    }
+
+    @Override
+    public Component getDisplayName() {
+        if (this.customName != null)
+            return this.customName;
+
+        return Component.translatable(this.getBlockState().getBlock().getDescriptionId());
     }
 }

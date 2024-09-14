@@ -1,6 +1,5 @@
 package fossilsarcheology.client.gui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import fossilsarcheology.Revival;
 import fossilsarcheology.server.block.entity.TileEntityCultivate;
 import fossilsarcheology.server.container.CultivateContainer;
@@ -20,16 +19,16 @@ public class CultivateGUI extends AbstractContainerScreen<CultivateContainer> {
     public CultivateGUI(CultivateContainer menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         this.container = menu;
-        this.entity = (TileEntityCultivate) menu.entity;
+        this.entity = menu.cultivate;
     }
 
 
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         Component customName = this.entity.getName();
-        guiGraphics.drawString(font, (customName), this.imageWidth / 2 - this.font.width((customName)) / 2, 6, 4210752);
+        guiGraphics.drawString(font, (customName), this.imageWidth / 2 - this.font.width((customName)) / 2, 6, 4210752, false);
 
-        guiGraphics.drawString(font, Component.translatable("container.inventory"), 8, this.imageHeight - 96 + 2, 4210752);
+        guiGraphics.drawString(font, Component.translatable("container.inventory"), 8, this.imageHeight - 96 + 2, 4210752, false);
         int drawX = (this.width - this.imageWidth) / 2;
         int drawY = (this.height - this.imageHeight) / 2;
         if (Revival.CONFIG_OPTIONS.machinesRequireEnergy) {
@@ -43,7 +42,7 @@ public class CultivateGUI extends AbstractContainerScreen<CultivateContainer> {
 
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         int drawX = (this.width - this.imageWidth) / 2;
         int drawY = (this.height - this.imageHeight) / 2;
         guiGraphics.blit(TEXTURE, drawX, drawY, 0, 0, this.imageWidth, this.imageHeight);

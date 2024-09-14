@@ -2,22 +2,22 @@ package fossilsarcheology.server.container;
 
 import fossilsarcheology.server.ServerProxy;
 import fossilsarcheology.server.block.entity.TileEntityTimeMachine;
-import net.minecraft.world.Container;
-import net.minecraft.world.SimpleContainer;
+import fossilsarcheology.server.message.MessageOpenBlockPos;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public class TimeMachineContainer extends AbstractContainerMenu {
-    private final Container timeMachine;
+    private final TileEntityTimeMachine timeMachine;
 
-    public TimeMachineContainer(int containerId, Inventory var1) {
-        this(containerId, var1, new SimpleContainer(1));
+    public TimeMachineContainer(int containerId, Inventory var1, MessageOpenBlockPos message) {
+        this(containerId, var1, (TileEntityTimeMachine) var1.player.level().getBlockEntity(message.pos()));
     }
 
-    public TimeMachineContainer(int containerId, Inventory var1, Container container) {
+    public TimeMachineContainer(int containerId, Inventory var1, TileEntityTimeMachine container) {
         super(ServerProxy.GUI_TIME_MACHINE, containerId);
 
         this.timeMachine = container;
@@ -32,9 +32,21 @@ public class TimeMachineContainer extends AbstractContainerMenu {
         for (var3 = 0; var3 < 9; ++var3) {
             this.addSlot(new Slot(var1, var3, 7 + var3 * 18, 165));
         }
+
+        this.addDataSlot(new DataSlot() {
+            @Override
+            public int get() {
+                return timeMachine.chargeLevel;
+            }
+
+            @Override
+            public void set(int value) {
+                timeMachine.chargeLevel = value;
+            }
+        });
     }
 
-    public Container getTimeMachine() {
+    public TileEntityTimeMachine getTimeMachine() {
         return timeMachine;
     }
 

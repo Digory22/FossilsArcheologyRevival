@@ -6,6 +6,7 @@ import fossilsarcheology.Revival;
 import fossilsarcheology.client.event.FossilHelmetOverlayEvent;
 import fossilsarcheology.client.event.FossilMainMenuEvent;
 import fossilsarcheology.client.event.FossilTarOverlayEvent;
+import fossilsarcheology.client.gui.*;
 import fossilsarcheology.client.gui.dinopedia.GuiPedia;
 import fossilsarcheology.client.model.ModelAncientHelmet;
 import fossilsarcheology.client.particle.BubbleFX;
@@ -28,6 +29,7 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -242,6 +244,13 @@ public class ClientProxy extends ServerProxy implements ClientModInitializer {
         new FossilTarOverlayEvent();
         new FossilHelmetOverlayEvent();
         RENDER_HANDLER.onInit();
+
+        MenuScreens.register(ServerProxy.GUI_SIFTER, SifterGUI::new);
+        MenuScreens.register(ServerProxy.GUI_FEEDER, FeederGUI::new);
+        MenuScreens.register(ServerProxy.GUI_WORKTABLE, WorktableGUI::new);
+        MenuScreens.register(ServerProxy.GUI_CULTIVATE, CultivateGUI::new);
+        MenuScreens.register(ServerProxy.GUI_ANALYZER, AnalyzerGUI::new);
+        MenuScreens.register(ServerProxy.GUI_TIME_MACHINE, TimeMachineGUI::new);
     }
 
     @Environment(EnvType.CLIENT)

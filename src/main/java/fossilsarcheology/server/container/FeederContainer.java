@@ -1,18 +1,26 @@
 package fossilsarcheology.server.container;
 
 import fossilsarcheology.server.ServerProxy;
+import fossilsarcheology.server.block.entity.TileEntityFeeder;
 import fossilsarcheology.server.entity.prehistoric.Diet;
+import fossilsarcheology.server.message.MessageOpenBlockPos;
 import fossilsarcheology.server.util.FoodMappings;
 import net.minecraft.world.Container;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public class FeederContainer extends SyncedFieldContainer {
-    public FeederContainer(int id, Inventory playerInventory) {
-        this(id, playerInventory, new SimpleContainer(2));
+    public TileEntityFeeder feeder;
+
+    public int meat;
+    public int plant;
+
+    public FeederContainer(int id, Inventory playerInventory, MessageOpenBlockPos message) {
+        this(id, playerInventory, (TileEntityFeeder) playerInventory.player.level().getBlockEntity(message.pos()));
+        this.feeder = (TileEntityFeeder) this.inventory;
     }
 
     public FeederContainer(int id, Inventory playerInventory, Container container) {
@@ -39,6 +47,34 @@ public class FeederContainer extends SyncedFieldContainer {
         for (var3 = 0; var3 < 9; ++var3) {
             this.addSlot(new Slot(playerInventory, var3, 8 + var3 * 18, 142));
         }
+
+        if (container instanceof TileEntityFeeder feeder) {
+            this.feeder = feeder;
+        }
+
+        this.addDataSlot(new DataSlot() {
+            @Override
+            public int get() {
+                return feeder.meat;
+            }
+
+            @Override
+            public void set(int value) {
+                feeder.meat = value;
+            }
+        });
+
+        this.addDataSlot(new DataSlot() {
+            @Override
+            public int get() {
+                return feeder.plant;
+            }
+
+            @Override
+            public void set(int value) {
+                feeder.plant = value;
+            }
+        });
     }
 
     @Override

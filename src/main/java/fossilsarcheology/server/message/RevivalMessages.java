@@ -2,10 +2,8 @@ package fossilsarcheology.server.message;
 
 import com.github.alexthe666.citadel.server.message.CitadelPacket;
 import fossilsarcheology.Revival;
-import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -73,11 +71,21 @@ public class RevivalMessages {
     public static final CustomPacketPayload.Type<MessageOpenPedia> OPEN_PEDIA_TYPE = new CustomPacketPayload.Type<>(Revival.id("open_pedia"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MessageOpenPedia> OPEN_PEDIA_CODEC = StreamCodec.unit(MessageOpenPedia.MESSAGE);
 
+    public static final CustomPacketPayload.Type<MessageOpenBlockPos> OPEN_BLOCK_POS = new CustomPacketPayload.Type<>(Revival.id("open_block_pos"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, MessageOpenBlockPos> OPEN_BLOCK_POS_CODEC = StreamCodec.composite(
+        BlockPos.STREAM_CODEC,
+        MessageOpenBlockPos::pos,
+        MessageOpenBlockPos::new
+    );
+
     public static final Map<Class<? extends CitadelPacket>, CustomPacketPayload.TypeAndCodec<? super RegistryFriendlyByteBuf, ? extends CitadelPacket>> PACKETS = new HashMap<>();
 
     public static <T extends CustomPacketPayload> CustomPacketPayload.TypeAndCodec<? super RegistryFriendlyByteBuf, T> register(CustomPacketPayload.Type<T> type, StreamCodec<RegistryFriendlyByteBuf, T> codec) {
         PayloadTypeRegistry.playC2S().register(type, codec);
         return PayloadTypeRegistry.playS2C().register(type, codec);
+    }
+
+    public static void init() {
     }
 
     static {
@@ -88,5 +96,6 @@ public class RevivalMessages {
         PACKETS.put(MessageUpdateEgg.class, register(UPDATE_EGG_TYPE, UPDATE_EGG_CODEC));
         PACKETS.put(MessageUpdateFeeder.class, register(UPDATE_FEEDER_TYPE, UPDATE_FEEDER_CODEC));
         PACKETS.put(MessageOpenPedia.class, register(OPEN_PEDIA_TYPE, OPEN_PEDIA_CODEC));
+        PACKETS.put(MessageOpenBlockPos.class, register(OPEN_BLOCK_POS, OPEN_BLOCK_POS_CODEC));
     }
 }

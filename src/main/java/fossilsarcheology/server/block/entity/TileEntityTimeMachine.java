@@ -1,32 +1,35 @@
 package fossilsarcheology.server.block.entity;
 
-import fossilsarcheology.Revival;
+import fossilsarcheology.server.container.TimeMachineContainer;
 import fossilsarcheology.server.fabric.transfer.SidedInvWrapper;
 import fossilsarcheology.server.item.FAItemRegistry;
+import fossilsarcheology.server.message.MessageOpenBlockPos;
 import io.github.fabricators_of_create.porting_lib.transfer.item.SlottedStackStorage;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.world.Container;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-public class TileEntityTimeMachine extends BlockEntity implements Container, WorldlyContainer, BlockEntityTicker {
+public class TileEntityTimeMachine extends BlockEntity implements ExtendedScreenHandlerFactory<MessageOpenBlockPos>, WorldlyContainer, BlockEntityTicker {
 
     private static final int[] slot = new int[]{0};// fuel
     public int clockCounter;
@@ -39,7 +42,7 @@ public class TileEntityTimeMachine extends BlockEntity implements Container, Wor
     public boolean playerClosing = false;
     SlottedStackStorage handlerTop = new SidedInvWrapper(this, net.minecraft.core.Direction.UP);
     private NonNullList<ItemStack> stacks = NonNullList.withSize(1, ItemStack.EMPTY);
-    private int chargeLevel = 0;
+    public int chargeLevel = 0;
     private int restoringLayer = 0;
 
     public TileEntityTimeMachine(BlockPos pos, BlockState blockState) {
@@ -260,5 +263,21 @@ public class TileEntityTimeMachine extends BlockEntity implements Container, Wor
 
             return null;
         });
+    }
+
+    @Override
+    public MessageOpenBlockPos getScreenOpeningData(ServerPlayer player) {
+        return new MessageOpenBlockPos(this.getBlockPos());
+    }
+
+    @Nullable
+    @Override
+    public AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
+        return new TimeMachineContainer(i, inventory, this);
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable(this.getBlockState().getBlock().getDescriptionId());
     }
 }

@@ -4,16 +4,13 @@ import com.mojang.serialization.MapCodec;
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.api.RevivalBlockEntity;
 import fossilsarcheology.server.block.entity.TileEntityAnalyzer;
-import fossilsarcheology.server.container.AnalyzerContainer;
 import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.tab.FATabRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -112,9 +109,7 @@ public class AnalyzerBlock extends BaseEntityBlock implements DefaultRenderedIte
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!level.isClientSide()) {
-            player.openMenu(new SimpleMenuProvider((i, inventory, player1) -> {
-                return new AnalyzerContainer(i, inventory, (TileEntityAnalyzer) level.getBlockEntity(pos));
-            }, Component.empty()));
+            player.openMenu((TileEntityAnalyzer) level.getBlockEntity(pos));
         }
 
         return InteractionResult.SUCCESS;
@@ -197,7 +192,11 @@ public class AnalyzerBlock extends BaseEntityBlock implements DefaultRenderedIte
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
-        return super.getTicker(level, state, blockEntityType);
+        return ($, pos, blockState, blockEntity) -> {
+            if (blockEntity instanceof TileEntityAnalyzer ticking) {
+                ticking.tick(level, pos, blockState, ticking);
+            }
+        };
     }
 
     @Override

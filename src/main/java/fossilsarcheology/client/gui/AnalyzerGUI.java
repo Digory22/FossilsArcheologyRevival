@@ -18,7 +18,7 @@ public class AnalyzerGUI extends AbstractContainerScreen<AnalyzerContainer> {
 
     public AnalyzerGUI(AnalyzerContainer menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.analyzer = (TileEntityAnalyzer) menu.getInventory();
+        this.analyzer = menu.analyzer;
     }
 
     /*public AnalyzerGUI(Inventory playerInventory, TileEntityAnalyzer analyzer) {
@@ -28,9 +28,9 @@ public class AnalyzerGUI extends AbstractContainerScreen<AnalyzerContainer> {
 
     @Override
     public void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        String customName = this.analyzer.getCustomName();
-        guiGraphics.drawString(font, customName, this.imageWidth / 2 - this.font.width(customName) / 2, 6, 0x404040);
-        guiGraphics.drawString(font, Component.translatable("container.inventory"), 8, this.imageHeight - 96 + 2, 0x404040);
+        Component customName = analyzer.getDisplayName();
+        guiGraphics.drawString(font, customName, this.imageWidth / 2 - this.font.width(customName) / 2, 6, 0x404040, false);
+        guiGraphics.drawString(font, Component.translatable("container.inventory"), 8, this.imageHeight - 96 + 2, 0x404040, false);
         int drawX = (this.width - this.imageWidth) / 2;
         int drawY = (this.height - this.imageHeight) / 2;
         if (Revival.CONFIG_OPTIONS.machinesRequireEnergy) {

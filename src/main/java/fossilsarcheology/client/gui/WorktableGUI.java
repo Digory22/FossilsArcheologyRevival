@@ -16,7 +16,7 @@ public class WorktableGUI extends AbstractContainerScreen<WorktableContainer> {
 
     public WorktableGUI(WorktableContainer menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.tile = (TileEntityWorktable) menu.getInventory();
+        this.tile = menu.worktable;
     }
 
     /*public WorktableGUI(Inventory playerInventory, TileEntityWorktable tile) {
@@ -27,8 +27,8 @@ public class WorktableGUI extends AbstractContainerScreen<WorktableContainer> {
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         Component customName = this.tile.getName();
-        guiGraphics.drawString(font, customName, 30, 6, 0x404040);
-        guiGraphics.drawString(font, Component.translatable("container.inventory"), 8, this.imageHeight - 96 + 2, 0x404040);
+        guiGraphics.drawString(font, customName, 30, 6, 0x404040, false);
+        guiGraphics.drawString(font, Component.translatable("container.inventory"), 8, this.imageHeight - 96 + 2, 0x404040, false);
     }
 
     @Override

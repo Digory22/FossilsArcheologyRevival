@@ -2,17 +2,20 @@ package fossilsarcheology.server.block.entity;
 
 import fossilsarcheology.Revival;
 import fossilsarcheology.server.block.FeederBlock;
+import fossilsarcheology.server.container.FeederContainer;
 import fossilsarcheology.server.entity.prehistoric.Diet;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.entity.prehistoric.PrehistoricEntityType;
 import fossilsarcheology.server.fabric.CustomDataPacketHandlingBlockEntity;
-import fossilsarcheology.server.fabric.FieldedDataBlockEntity;
 import fossilsarcheology.server.fabric.transfer.SidedInvWrapper;
+import fossilsarcheology.server.message.MessageOpenBlockPos;
 import fossilsarcheology.server.message.MessageUpdateFeeder;
 import fossilsarcheology.server.util.FoodMappings;
 import io.github.fabricators_of_create.porting_lib.transfer.item.SlottedStackStorage;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -22,24 +25,24 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.world.Container;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.LevelChunk;
+import org.jetbrains.annotations.Nullable;
 
-public class TileEntityFeeder extends BlockEntity implements Container, WorldlyContainer, BlockEntityTicker<TileEntityFeeder>, CustomDataPacketHandlingBlockEntity, FieldedDataBlockEntity {
+public class TileEntityFeeder extends BlockEntity implements ExtendedScreenHandlerFactory<MessageOpenBlockPos>, WorldlyContainer, BlockEntityTicker<TileEntityFeeder>, CustomDataPacketHandlingBlockEntity {
     private static final int[] SLOTS_TOP = new int[]{0, 1};
     SlottedStackStorage handlerTop = new SidedInvWrapper(this, Direction.UP);
-    private int meat;
-    private int plant;
+    public int meat;
+    public int plant;
     private int prevMeat;
     private int prevPlant;
     private int tickCount;
@@ -153,35 +156,6 @@ public class TileEntityFeeder extends BlockEntity implements Container, WorldlyC
             return FoodMappings.INSTANCE.getItemFoodAmount(stack, Diet.HERBIVORE) > 0;
         }
         return false;
-    }
-
-    @Override
-    public int getField(int id) {
-        switch (id) {
-            case 0:
-                return this.meat;
-            case 1:
-                return this.plant;
-            default:
-                return 0;
-        }
-    }
-
-    @Override
-    public void setField(int id, int value) {
-        switch (id) {
-            case 0:
-                this.meat = value;
-                break;
-            case 1:
-                this.plant = value;
-                break;
-        }
-    }
-
-    @Override
-    public int getFieldCount() {
-        return 2;
     }
 
     @Override
@@ -320,11 +294,11 @@ public class TileEntityFeeder extends BlockEntity implements Container, WorldlyC
     }*/
 
     public int getMeatBarScaled(int i) {
-        return this.getField(0) * i / 10000;
+        return this.meat * i / 10000;
     }
 
     public int getVegBarScaled(int i) {
-        return this.getField(1) * i / 10000;
+        return this.plant * i / 10000;
     }
 
     /*@SuppressWarnings("unchecked")
@@ -334,4 +308,23 @@ public class TileEntityFeeder extends BlockEntity implements Container, WorldlyC
             return (T) handlerTop;
         return super.getCapability(capability, facing);
     }*/
+
+    @Override
+    public MessageOpenBlockPos getScreenOpeningData(ServerPlayer player) {
+        return new MessageOpenBlockPos(this.getBlockPos());
+    }
+
+    @Nullable
+    @Override
+    public AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
+        return new FeederContainer(i, inventory, this);
+    }
+
+    @Override
+    public Component getDisplayName() {
+        if (this.customName != null)
+            return Component.literal(this.customName);
+
+        return Component.translatable(this.getBlockState().getBlock().getDescriptionId());
+    }
 }

@@ -6,8 +6,6 @@ import fossilsarcheology.server.block.entity.TileEntityFeeder;
 import fossilsarcheology.server.container.FeederContainer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -18,15 +16,15 @@ public class FeederGUI extends AbstractContainerScreen<FeederContainer> {
 
     public FeederGUI(FeederContainer menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.feederEntity = (TileEntityFeeder) menu.getInventory();
+        this.feederEntity = menu.feeder;
     }
 
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        Component customName = this.feederEntity.components().getOrDefault(DataComponents.CUSTOM_NAME, Component.translatable(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(this.feederEntity.getType()).toLanguageKey()));
+        Component customName = this.feederEntity.getDisplayName();
 
-        guiGraphics.drawString(font, customName, this.imageWidth / 6 - this.font.width(customName) / 2, 6, 4210752);
-        guiGraphics.drawString(font, Component.translatable("container.inventory"), 8, this.imageHeight - 96 + 2, 4210752);
+        guiGraphics.drawString(font, customName, this.imageWidth / 6 - this.font.width(customName) / 2, 6, 4210752, false);
+        guiGraphics.drawString(font, Component.translatable("container.inventory"), 8, this.imageHeight - 96 + 2, 4210752, false);
     }
 
     @Override
@@ -43,19 +41,12 @@ public class FeederGUI extends AbstractContainerScreen<FeederContainer> {
         short lightY = 240;
         //OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, (float) lightX / 1.0F, (float) lightY / 1.0F);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        Inventory playerInventory = this.minecraft.player.getInventory();
 
-        if (!playerInventory.getSelected().isEmpty()) {
-            guiGraphics.pose().translate(0.0F, 0.0F, 32.0F);
-            var zLevel = 200;
-            guiGraphics.renderItem(playerInventory.getSelected(), mouseX - left - 8, mouseY - top - 8, 0, zLevel);
-            guiGraphics.renderItemDecorations(font, playerInventory.getSelected(), mouseX - left - 8, mouseY - top - 8, "");
-        }
-
-        guiGraphics.drawString(font, "" + this.feederEntity.getField(0), 23, 32, 16711680);
-        guiGraphics.drawString(font, "" + this.feederEntity.getField(1), 120, 32, 0X35AC47);
+        guiGraphics.drawString(font, "" + this.feederEntity.meat, 23, 32, 16711680, false);
+        guiGraphics.drawString(font, "" + this.feederEntity.plant, 120, 32, 0x28CC3E, false);
         RenderSystem.enableDepthTest();
 
+        guiGraphics.pose().popPose();
         renderTooltip(guiGraphics, mouseX, mouseY);
     }
 
