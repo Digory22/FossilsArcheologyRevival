@@ -4,10 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import fossilsarcheology.client.model.ModelDinoEgg;
 import fossilsarcheology.server.entity.EntityDinosaurEgg;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
-public class RenderDinoEgg extends LivingEntityRenderer<EntityDinosaurEgg, ModelDinoEgg> {
+public class RenderDinoEgg extends MobRenderer<EntityDinosaurEgg, ModelDinoEgg> {
 
     public RenderDinoEgg(EntityRendererProvider.Context manager) {
         super(manager, new ModelDinoEgg(), 0.25F);

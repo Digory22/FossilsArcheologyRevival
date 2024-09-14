@@ -9,12 +9,12 @@ import fossilsarcheology.server.entity.utility.EntityDebugTest;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.lwjgl.opengl.GL11;
 
-public class RenderDebugTest extends LivingEntityRenderer<EntityDebugTest, ModelDebugTest> {
+public class RenderDebugTest extends MobRenderer<EntityDebugTest, ModelDebugTest> {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/model/debug/debugtest.png");
     private static final IModelCustom MODEL = AdvancedModelLoader.loadModel(ResourceLocation.fromNamespaceAndPath(Revival.MODID, "models/debug/debugtest.obj"));
 

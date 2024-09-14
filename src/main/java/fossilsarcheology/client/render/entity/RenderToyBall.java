@@ -7,10 +7,10 @@ import fossilsarcheology.client.model.ModelToyBall;
 import fossilsarcheology.server.entity.utility.EntityToyBall;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
-public class RenderToyBall extends LivingEntityRenderer<EntityToyBall, ModelToyBall> {
+public class RenderToyBall extends MobRenderer<EntityToyBall, ModelToyBall> {
 
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/model/toy/ball.png");
 

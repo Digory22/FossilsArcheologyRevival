@@ -6,14 +6,14 @@ import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoricSwimming;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 
 import java.util.Map;
 
-public class RenderPrehistoric<T extends EntityPrehistoric> extends LivingEntityRenderer<T, EntityModel<T>> {
+public class RenderPrehistoric<T extends EntityPrehistoric> extends MobRenderer<T, EntityModel<T>> {
 
     private static final Map<String, ResourceLocation> LAYERED_LOCATION_CACHE = Maps.newHashMap();
 

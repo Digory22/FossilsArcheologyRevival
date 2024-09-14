@@ -3,15 +3,12 @@ package fossilsarcheology.client.render.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import fossilsarcheology.client.model.ModelFriendlyPigZombie;
 import fossilsarcheology.server.entity.monster.EntityFriendlyPigZombie;
-import net.minecraft.client.model.Model;
-import net.minecraft.client.model.ZombieModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.resources.ResourceLocation;
 
-public class RenderFriendlyPigZombie extends LivingEntityRenderer<EntityFriendlyPigZombie, ModelFriendlyPigZombie> {
+public class RenderFriendlyPigZombie extends MobRenderer<EntityFriendlyPigZombie, ModelFriendlyPigZombie> {
 
     private static final ResourceLocation ZOMBIE_PIGMAN_TEXTURE = ResourceLocation.parse("textures/entity/zombie_pigman.png");
 

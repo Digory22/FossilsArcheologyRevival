@@ -3,12 +3,11 @@ package fossilsarcheology.client.render.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import fossilsarcheology.server.entity.EntityFishBase;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
-public class RenderFish<T extends EntityFishBase, M extends EntityModel<T>> extends LivingEntityRenderer<T, M> {
+public class RenderFish<T extends EntityFishBase, M extends EntityModel<T>> extends MobRenderer<T, M> {
 
     public RenderFish(M model, EntityRendererProvider.Context renderer) {
         super(renderer, model, 0.3F);

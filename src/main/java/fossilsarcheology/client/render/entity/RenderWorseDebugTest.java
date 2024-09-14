@@ -2,16 +2,13 @@ package fossilsarcheology.client.render.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import fossilsarcheology.Revival;
-import fossilsarcheology.client.model.ModelDebugTest;
 import fossilsarcheology.client.model.ModelWorseDebugTest;
-import fossilsarcheology.server.entity.EntityFishBase;
-import fossilsarcheology.server.entity.utility.EntityToyTetheredLog;
 import fossilsarcheology.server.entity.utility.EntityWorseDebugTest;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
-public class RenderWorseDebugTest extends LivingEntityRenderer<EntityWorseDebugTest, ModelWorseDebugTest> {
+public class RenderWorseDebugTest extends MobRenderer<EntityWorseDebugTest, ModelWorseDebugTest> {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Revival.MODID, "textures/model/debug/debugtest_2.png");
 
     public RenderWorseDebugTest(EntityRendererProvider.Context manager) {
