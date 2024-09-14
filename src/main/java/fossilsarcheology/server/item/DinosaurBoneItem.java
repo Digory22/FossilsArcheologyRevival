@@ -40,7 +40,7 @@ public class DinosaurBoneItem extends Item implements SubtypeRenderedItem {
             if (this == FAItemRegistry.UNIQUE_ITEM) {
                 return Component.translatable("item.bone_unique_item." + type.getResourceName());
             } else {
-                return Component.translatable(super.getDescriptionId(stack) + ".name", Component.translatable(("entity.fossil." + type.getResourceName() + ".name")));
+                return Component.translatable(super.getDescriptionId(stack), Component.translatable(("entity.fossil." + type.getResourceName())));
             }
         }
 
