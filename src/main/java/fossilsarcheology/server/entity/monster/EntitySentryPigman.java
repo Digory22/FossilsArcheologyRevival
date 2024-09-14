@@ -1,10 +1,14 @@
 package fossilsarcheology.server.entity.monster;
 
 import fossilsarcheology.Revival;
+import fossilsarcheology.server.entity.FAEntityRegistry;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -16,12 +20,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Zombie;
-import net.minecraft.world.entity.monster.ZombifiedPiglin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -29,7 +29,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.Shapes;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
@@ -48,7 +47,7 @@ public class EntitySentryPigman extends Zombie {
     private UUID angerTargetUUID;
 
     public EntitySentryPigman(Level worldIn) {
-        super(worldIn);
+        super(FAEntityRegistry.getSingleTypeFromClass(EntitySentryPigman.class), worldIn);
     }
 
     @Override
@@ -62,6 +61,7 @@ public class EntitySentryPigman extends Zombie {
 
     @Override
     protected void registerGoals() {
+        super.registerGoals();
         this.targetSelector.addGoal(1, new EntitySentryPigman.AIHurtByAggressor(this));
         this.targetSelector.addGoal(2, new EntitySentryPigman.AITargetAggressor(this));
     }
@@ -115,7 +115,7 @@ public class EntitySentryPigman extends Zombie {
      */
     @Override
     public boolean checkSpawnRules(LevelAccessor level, MobSpawnType reason) {
-        return level.getDifficulty() != Difficulty.PEACEFUL;
+        return super.checkSpawnRules(level, reason) && level.getDifficulty() != Difficulty.PEACEFUL;
     }
 
     /**
@@ -123,7 +123,7 @@ public class EntitySentryPigman extends Zombie {
      */
     @Override
     public boolean checkSpawnObstruction(LevelReader level) {
-        return level.noCollision(this, this.getAttackBoundingBox()) && level.getEntityCollisions(this, this.getAttackBoundingBox()).isEmpty() && !level.containsAnyLiquid(this.getAttackBoundingBox());
+        return super.checkSpawnObstruction(level) && level.getEntityCollisions(this, this.getAttackBoundingBox()).isEmpty();
     }
 
     /**
