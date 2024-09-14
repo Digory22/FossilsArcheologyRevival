@@ -1,5 +1,6 @@
 package fossilsarcheology;
 
+import com.mojang.datafixers.util.Pair;
 import fossilsarcheology.client.ClientProxy;
 import fossilsarcheology.server.ServerProxy;
 import fossilsarcheology.server.block.FABlockRegistry;
@@ -10,27 +11,32 @@ import fossilsarcheology.server.entity.utility.FossilsPlayerProperties;
 import fossilsarcheology.server.event.EventSharedConfig;
 import fossilsarcheology.server.event.FossilLivingEvent;
 import fossilsarcheology.server.event.TerrainGenerationEvents;
-import fossilsarcheology.server.fabric.EntityProperties;
 import fossilsarcheology.server.fabric.EntityPropertiesManager;
 import fossilsarcheology.server.fabric.config.Configuration;
 import fossilsarcheology.server.loot.CustomizeToDinosaur;
-import fossilsarcheology.server.message.*;
+import fossilsarcheology.server.message.SimpleNetworkWrapper;
 import fossilsarcheology.server.recipe.FAMachineRecipeRegistry;
 import fossilsarcheology.server.util.ReleaseType;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.levelgen.SurfaceRules;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import terrablender.api.*;
 
 import java.io.File;
+import java.util.function.Consumer;
 
-public class Revival implements ModInitializer {
+public class Revival implements ModInitializer, TerraBlenderApi {
     public static final String MODID = "fossil";
     public static final String VERSION = "8.0.5";
     public static final ReleaseType RELEASE_TYPE = ReleaseType.parseVersion(VERSION);
@@ -81,6 +87,37 @@ public class Revival implements ModInitializer {
         config.save();
     }
 
+    private boolean hasPreInit = false;
+
+    @Override
+    public void onTerraBlenderInitialized() {
+        onPreInit();
+
+        Regions.register(new Region(Revival.id("overworld_biomes"), RegionType.OVERWORLD, 1) {
+            @Override
+            public void addBiomes(Registry<Biome> registry, Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> mapper) {
+                this.addBiome(mapper,
+                    new Climate.ParameterPoint(
+                        ParameterUtils.Temperature.HOT.parameter(),
+                        ParameterUtils.Humidity.ARID.parameter(),
+                        ParameterUtils.Continentalness.INLAND.parameter(),
+                        ParameterUtils.Erosion.EROSION_6.parameter(),
+                        ParameterUtils.Depth.SURFACE.parameter(),
+                        Climate.Parameter.span(0.5f, 0.9f),
+                        0
+                    ),
+                    ResourceKey.create(Registries.BIOME, Revival.id("volcano"))
+                );
+            }
+        });
+
+        SurfaceRuleManager.addSurfaceRules(SurfaceRuleManager.RuleCategory.OVERWORLD, Revival.MODID, SurfaceRules.sequence(
+            SurfaceRules.ifTrue(SurfaceRules.ON_FLOOR, SurfaceRules.state(FABlockRegistry.VOLCANIC_ROCK.defaultBlockState())),
+            SurfaceRules.ifTrue(SurfaceRules.UNDER_FLOOR, SurfaceRules.state(FABlockRegistry.VOLCANIC_ROCK.defaultBlockState())),
+            SurfaceRules.ifTrue(SurfaceRules.DEEP_UNDER_FLOOR, SurfaceRules.state(FABlockRegistry.VOLCANIC_ROCK.defaultBlockState()))
+        ));
+    }
+
     @Override
     public void onInitialize() {
         INSTANCE = this;
@@ -91,6 +128,11 @@ public class Revival implements ModInitializer {
     }
 
     public void onPreInit() {
+        if (hasPreInit)
+            return;
+
+        hasPreInit = true;
+
         loadConfig();
         syncConfig();
         PROXY.onPreInit();

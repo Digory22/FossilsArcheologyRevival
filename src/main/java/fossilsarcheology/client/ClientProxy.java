@@ -232,6 +232,9 @@ public class ClientProxy extends ServerProxy implements ClientModInitializer {
     @Environment(EnvType.CLIENT)
     @Override
     public void onPreInit() {
+        if (hasPreInit)
+            return;
+
         super.onPreInit();
 
         // TODO: what does this do in modern-era MC?

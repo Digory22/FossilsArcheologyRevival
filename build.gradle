@@ -62,6 +62,7 @@ repositories {
     maven {
         url = "https://maven.blamejared.com/"
     }
+    maven { url = 'https://maven.minecraftforge.net/' }
 }
 
 dependencies {
@@ -96,6 +97,8 @@ dependencies {
 
     include modApi('teamreborn:energy:4.1.0')
     modImplementation("com.terraformersmc:modmenu:11.0.1")
+
+    modImplementation "com.github.glitchfiend:TerraBlender-fabric:1.21.1-4.1.0.3"
 }
 
 processResources {

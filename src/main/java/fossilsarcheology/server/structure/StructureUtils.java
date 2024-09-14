@@ -1,24 +1,21 @@
 package fossilsarcheology.server.structure;
 
 import fossilsarcheology.server.world.FAWorldGenerator;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
-import net.minecraft.world.phys.shapes.CollisionContext;
 
 import java.util.List;
-import java.util.Random;
 
 public class StructureUtils {
 
@@ -36,7 +33,7 @@ public class StructureUtils {
         return true;
     }
 
-    public static boolean canGenOnBlock(Level world, BlockPos pos) {
+    public static boolean canGenOnBlock(BlockGetter world, BlockPos pos) {
         BlockState state = world.getBlockState(pos);
         if (!Block.isFaceFull(state.getCollisionShape(world, pos), Direction.UP)) {
             return false;
@@ -98,7 +95,7 @@ public class StructureUtils {
         template.placeInWorld(world, BlockPos.ZERO, center, settings, world.getRandom(), 2);
     }
 
-    private static boolean isFullCube(Level world, BlockPos pos) {
+    private static boolean isFullCube(BlockGetter world, BlockPos pos) {
         return Block.isShapeFullBlock(world.getBlockState(pos).getCollisionShape(world, pos));
     }
 
@@ -166,11 +163,11 @@ public class StructureUtils {
         }
     }
 
-    public static BlockPos getGround(BlockPos pos, Level world) {
+    public static BlockPos getGround(BlockPos pos, BlockGetter world) {
         return getGround(pos.getX(), pos.getZ(), world);
     }
 
-    public static BlockPos getGround(int x, int z, Level world) {
+    public static BlockPos getGround(int x, int z, BlockGetter world) {
         BlockPos skyPos = new BlockPos(x, world.getHeight(), z);
         while ((!isFullCube(world, skyPos) || canHeightSkipBlock(skyPos, world)) && skyPos.getY() > 1) {
             skyPos = skyPos.below();
@@ -178,7 +175,7 @@ public class StructureUtils {
         return skyPos;
     }
 
-    private static boolean canHeightSkipBlock(BlockPos pos, Level world) {
+    private static boolean canHeightSkipBlock(BlockPos pos, BlockGetter world) {
         BlockState state = world.getBlockState(pos);
         return state.is(BlockTags.LOGS) || state.getBlock() instanceof LeavesBlock || state.getBlock() instanceof LiquidBlock;
     }

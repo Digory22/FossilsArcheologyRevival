@@ -2,10 +2,7 @@
     "feature": "fossil:world_generator",
     "placement": [
         {
-            "type": "block_predicate_filter",
-            "predicate": {
-                "type": "true"
-            }
+            "type": "minecraft:biome"
         }
     ]
 }

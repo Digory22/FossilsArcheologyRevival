@@ -39,6 +39,9 @@
         ],
         "fabric-datagen": [
             "fossilsarcheology.datagen.RevivalDatagen"
+        ],
+        "terrablender": [
+            "fossilsarcheology.Revival"
         ]
     },
     "mixins": [

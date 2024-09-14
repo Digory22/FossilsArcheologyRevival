@@ -27,6 +27,7 @@ import net.minecraft.world.entity.npc.VillagerData;
 import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
@@ -71,7 +72,8 @@ public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
         int chunkZ = chunkPos.z;
         RandomSource random = context.random();
         ResourceKey<Level> dimension = context.level().getLevel().dimension();
-        ServerLevel world = context.level().getLevel();
+        WorldGenLevel world = context.level();
+        ServerLevel level = context.level().getLevel();
         DimensionType provider = context.level().dimensionType();
 
         if (Revival.CONFIG_OPTIONS.generatePermafrost) {
@@ -151,10 +153,10 @@ public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
         Holder<Biome> biome = world.getBiome(height);
 
         if (Revival.CONFIG_OPTIONS.generateTarSites && dimension.location().equals(OVERWORLD) && random.nextInt(Math.max(Revival.CONFIG_OPTIONS.generateTarSiteRarity, 1)) == 0 && provider.hasSkyLight() && !provider.ultraWarm() && biome.is(BiomeTags.IS_OVERWORLD) && !biome.is(Tags.Biomes.IS_SANDY) && StructureUtils.canGenOnBlock(world, height)) {
-            if (StructureUtils.generateStructureAtWithRandomRotation(TAR_SITE, world, height.below(3), random, true, false)) {
+            if (StructureUtils.generateStructureAtWithRandomRotation(TAR_SITE, level, height.below(3), random, true, false)) {
                 BlockPos tentPos = random.nextBoolean() ? height.offset(10 + random.nextInt(6), 10 + random.nextInt(6), 10 + random.nextInt(6)) : height.offset(-10 - random.nextInt(6), -10 - random.nextInt(6), -10 - random.nextInt(6));
-                StructureUtils.generateStructureAtWithRandomRotation(FOSSIL_SITE_TENT, world, StructureUtils.getGround(tentPos, world), random, false, false);
-                Villager villager = EntityType.VILLAGER.create(world);
+                StructureUtils.generateStructureAtWithRandomRotation(FOSSIL_SITE_TENT, level, StructureUtils.getGround(tentPos, world), random, false, false);
+                Villager villager = EntityType.VILLAGER.create(level);
                 villager.setVillagerData(new VillagerData(VillagerType.byBiome(biome), FAVillagerRegistry.PALAEONTOLOGIST_PROFESSION, 0));
                 villager.absMoveTo(tentPos.getX() - 0.5D, world.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, tentPos).getY() + 1.0D, tentPos.getZ() - 0.5D, 0, 0);
                 world.addFreshEntity(villager);
@@ -164,10 +166,10 @@ public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         if (Revival.CONFIG_OPTIONS.generateFossilSites && dimension.location().equals(OVERWORLD) && random.nextInt(Math.max(Revival.CONFIG_OPTIONS.generateFossilSiteRarity, 1)) == 0 && provider.hasSkyLight() && !provider.ultraWarm() && biome.is(BiomeTags.IS_OVERWORLD) && !biome.is(Tags.Biomes.IS_SANDY) && StructureUtils.canGenOnBlock(world, height)) {
-            if (StructureUtils.generateStructureAtWithRandomRotation(FOSSIL_SITE, world, height.below(3), random, true, false)) {
+            if (StructureUtils.generateStructureAtWithRandomRotation(FOSSIL_SITE, level, height.below(3), random, true, false)) {
                 BlockPos tentPos = random.nextBoolean() ? height.offset(10 + random.nextInt(6), 10 + random.nextInt(6), 10 + random.nextInt(6)) : height.offset(-10 - random.nextInt(6), -10 - random.nextInt(6), -10 - random.nextInt(6));
-                StructureUtils.generateStructureAtWithRandomRotation(FOSSIL_SITE_TENT, world, StructureUtils.getGround(tentPos, world), random, false, false);
-                Villager villager = EntityType.VILLAGER.create(world);
+                StructureUtils.generateStructureAtWithRandomRotation(FOSSIL_SITE_TENT, level, StructureUtils.getGround(tentPos, world), random, false, false);
+                Villager villager = EntityType.VILLAGER.create(level);
                 villager.setVillagerData(new VillagerData(VillagerType.byBiome(biome), FAVillagerRegistry.PALAEONTOLOGIST_PROFESSION, 0));
                 villager.absMoveTo(tentPos.getX() - 0.5D, world.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, tentPos).getY() + 1.0D, tentPos.getZ() - 0.5D, 0, 0);
                 world.addFreshEntity(villager);
@@ -176,50 +178,50 @@ public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
         if (Revival.CONFIG_OPTIONS.generateMoai && dimension.location().equals(OVERWORLD) && random.nextInt(Math.max(Revival.CONFIG_OPTIONS.generateMoaiRarity, 1)) == 0 && provider.hasSkyLight() && !provider.ultraWarm() && biome.is(BiomeTags.IS_BEACH) && !biome.is(ConventionalBiomeTags.IS_COLD) && !biome.is(ConventionalBiomeTags.IS_SNOWY) && world.getBlockState(height.below()).isSolid() && StructureUtils.canGenOnBlock(world, height)) {
-            StructureUtils.generateStructureAtWithRandomRotation(random.nextInt(3) == 0 ? MOAI_WITH_HAT : MOAI, world, height.below(random.nextInt(5)), random, false, true);
+            StructureUtils.generateStructureAtWithRandomRotation(random.nextInt(3) == 0 ? MOAI_WITH_HAT : MOAI, level, height.below(random.nextInt(5)), random, false, true);
 
             wasPlaced = true;
         }
         if (Revival.CONFIG_OPTIONS.generateAztecWeaponShops && dimension.location().equals(OVERWORLD) && random.nextInt(Math.max(Revival.CONFIG_OPTIONS.generateWeaponShopRarity, 1)) == 0 && provider.hasSkyLight() && !provider.ultraWarm() && biome.is(BiomeTags.IS_JUNGLE) && StructureUtils.canGenOnBlock(world, height)) {
-            StructureUtils.generateStructureAtWithRandomRotationWithLoot(AZTEC_WEAPONS_SHOP, AZTEC_WEAPONS_CHEST, world, height, random, true, false);
+            StructureUtils.generateStructureAtWithRandomRotationWithLoot(AZTEC_WEAPONS_SHOP, AZTEC_WEAPONS_CHEST, level, height, random, true, false);
 
             wasPlaced = true;
         }
         if (Revival.CONFIG_OPTIONS.generateTemple && dimension.location().equals(OVERWORLD) && random.nextInt(Math.max(Revival.CONFIG_OPTIONS.generateTempleRarity, 1)) == 0 && provider.hasSkyLight() && !provider.ultraWarm() && biome.is(BiomeTags.IS_JUNGLE) && StructureUtils.canGenOnBlock(world, height)) {
-            StructureUtils.generateStructureAtWithRandomRotationWithLoot(AZTEC_TEMPLE, AZTEC_TEMPLE_CHEST, world, height, random, true, false);
+            StructureUtils.generateStructureAtWithRandomRotationWithLoot(AZTEC_TEMPLE, AZTEC_TEMPLE_CHEST, level, height, random, true, false);
 
             wasPlaced = true;
         }
         if (Revival.CONFIG_OPTIONS.generateAcademy && dimension.location().equals(OVERWORLD) && random.nextInt(Math.max(Revival.CONFIG_OPTIONS.generateAcademyRarity, 1)) == 0 && provider.hasSkyLight() && !provider.ultraWarm() && biome.is(Tags.Biomes.IS_SANDY) && biome.is(ConventionalBiomeTags.IS_DRY) && biome.is(ConventionalBiomeTags.IS_HOT_OVERWORLD) && StructureUtils.canGenOnBlock(world, height)) {
-            StructureUtils.generateStructureAtWithRandomRotationWithLoot(EGYPTIAN_ACADEMY, EGYPTIAN_ACADEMY_CHEST, world, height.below(), random, true, false);
+            StructureUtils.generateStructureAtWithRandomRotationWithLoot(EGYPTIAN_ACADEMY, EGYPTIAN_ACADEMY_CHEST, level, height.below(), random, true, false);
 
             wasPlaced = true;
         }
-        if (world.getChunk(chunkX, chunkZ) == world.getChunk(WorldGenAnuCastle.ANU_CASTLE_POS) && dimension.equals(FADimension.DARKNESS_LAIR)) {
+        if (chunkPos.equals(WorldGenAnuCastle.ANU_CHUNK_POS) && dimension.equals(FADimension.DARKNESS_LAIR)) {
             int counter = 0;
             counter++;
             if (counter == 1) {
-                StructureUtils.generateStructureAtWithRotationWithLoot(FAWorldGenerator.ANU_CASTLE, FAWorldGenerator.ANU_CASTLE_CHEST, world, new BlockPos(-140, 63, -140), random, Rotation.NONE, false, false);
+                StructureUtils.generateStructureAtWithRotationWithLoot(FAWorldGenerator.ANU_CASTLE, FAWorldGenerator.ANU_CASTLE_CHEST, level, new BlockPos(-140, 63, -140), random, Rotation.NONE, false, false);
                 int structurebase = 140;
                 int base = 14;
                 for (int y = 50; y < 63; y++) {
                     base--;
                     for (int baseX = -70 - base; baseX < structurebase - 70 + base; baseX++) {
                         for (int baseZ = -70 - base; baseZ < structurebase - 70 + base; baseZ++) {
-                            world.setBlockAndUpdate(new BlockPos(baseX, y, baseZ), Blocks.NETHERRACK.defaultBlockState());
+                            world.setBlock(new BlockPos(baseX, y, baseZ), Blocks.NETHERRACK.defaultBlockState(), 3);
                         }
                     }
                 }
-                world.setBlockAndUpdate(new BlockPos(0, 73, 0), FABlockRegistry.SARCOPHAGUS.defaultBlockState());
+                world.setBlock(new BlockPos(0, 73, 0), FABlockRegistry.SARCOPHAGUS.defaultBlockState(), 3);
 
                 wasPlaced = true;
             }
         }
-        if (world.getChunk(chunkX, chunkZ) == world.getChunk(TREASURE_ROOM_POS) && dimension.equals(FADimension.TREASURE)) {
+        if (chunkPos.equals(new ChunkPos(TREASURE_ROOM_POS)) && dimension.equals(FADimension.TREASURE)) {
             int counter = 0;
             counter++;
             if (counter == 1) {
-                StructureUtils.generateStructureAt(TREASURE_ROOM, world, TREASURE_ROOM_POS, false);
+                StructureUtils.generateStructureAt(TREASURE_ROOM, level, TREASURE_ROOM_POS, false);
 
                 wasPlaced = true;
             }
@@ -231,7 +233,7 @@ public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
                 int zee = chunkZ * 16 + random.nextInt(16);
                 int why = 30 + random.nextInt(Math.max(world.getSeaLevel() - 30, 1));
                 if (world.getBlockState(new BlockPos(ex, why, zee)).getFluidState().is(FluidTags.WATER)) {
-                    EntityNautilus fish = new EntityNautilus(world);
+                    EntityNautilus fish = new EntityNautilus(level);
                     fish.absMoveTo(ex + 0.5F, why + 0.5F, zee + 0.5F);
                     world.addFreshEntity(fish);
 
@@ -245,7 +247,7 @@ public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
                 int zee = chunkZ * 16 + random.nextInt(16);
                 int why = 10 + random.nextInt(25);
                 if (world.getBlockState(new BlockPos(ex, why, zee)).getFluidState().is(FluidTags.WATER)) {
-                    EntityCoelacanth fish = new EntityCoelacanth(world);
+                    EntityCoelacanth fish = new EntityCoelacanth(level);
                     fish.absMoveTo(ex + 0.5F, why + 0.5F, zee + 0.5F);
                     world.addFreshEntity(fish);
 
@@ -259,7 +261,7 @@ public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
                 int zee = chunkZ * 16 + random.nextInt(16);
                 int why = 40 + random.nextInt(Math.max(world.getSeaLevel() - 40, 1));
                 if (world.getBlockState(new BlockPos(ex, why, zee)).getFluidState().is(FluidTags.WATER)) {
-                    EntityAlligatorGar fish = new EntityAlligatorGar(world);
+                    EntityAlligatorGar fish = new EntityAlligatorGar(level);
                     fish.absMoveTo(ex + 0.5F, why + 0.5F, zee + 0.5F);
                     world.addFreshEntity(fish);
 
@@ -273,7 +275,7 @@ public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
                 int zee = chunkZ * 16 + random.nextInt(16);
                 int why = 40 + random.nextInt(Math.max(world.getSeaLevel() - 40, 1));
                 if (world.getBlockState(new BlockPos(ex, why, zee)).getFluidState().is(FluidTags.WATER)) {
-                    EntitySturgeon fish = new EntitySturgeon(world);
+                    EntitySturgeon fish = new EntitySturgeon(level);
                     fish.absMoveTo(ex + 0.5F, why + 0.5F, zee + 0.5F);
                     world.addFreshEntity(fish);
 

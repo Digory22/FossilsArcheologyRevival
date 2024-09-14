@@ -220,7 +220,14 @@ public class ServerProxy {
         }*/
     }
 
+    protected boolean hasPreInit = false;
+
     public void onPreInit() {
+        if (hasPreInit)
+            return;
+
+        hasPreInit = true;
+
         FAFluidRegistry.register();
         FAEntityRegistry.register();
         FAWorldRegistry.register();

@@ -1,32 +1,15 @@
 package fossilsarcheology.server.world;
 
 import fossilsarcheology.Revival;
-import fossilsarcheology.server.block.FABlockRegistry;
-import fossilsarcheology.server.entity.FAVillagerRegistry;
-import fossilsarcheology.server.entity.prehistoric.EntityAlligatorGar;
-import fossilsarcheology.server.entity.prehistoric.EntityCoelacanth;
-import fossilsarcheology.server.entity.prehistoric.EntityNautilus;
-import fossilsarcheology.server.entity.prehistoric.EntitySturgeon;
-import fossilsarcheology.server.structure.StructureUtils;
 import fossilsarcheology.server.util.LootTableList;
-import fossilsarcheology.server.world.gen.*;
-import io.github.fabricators_of_create.porting_lib.tags.Tags;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
-import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.GenerationStep;
-import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-
-import java.util.Random;
 
 public class FAWorldGenerator /*implements IWorldGenerator*/ {
 
@@ -39,6 +22,8 @@ public class FAWorldGenerator /*implements IWorldGenerator*/ {
 
     public FAWorldGenerator() {
         Registry.register(BuiltInRegistries.FEATURE, Revival.id("world_generator"), new FAWorldGeneratorFeature());
+
+        BiomeModifications.addFeature(BiomeSelectors.all(), GenerationStep.Decoration.SURFACE_STRUCTURES, ResourceKey.create(Registries.PLACED_FEATURE, Revival.id("world_generator")));
         
         /*Registry.register(BuiltInRegistries.FEATURE, Revival.id("spikes_block"), new SpikesBlockWorldGen());
         Registry.register(BuiltInRegistries.FEATURE, Revival.id("ash_path"), new WorldGenAshPath(WorldGenAshPath.AshPathConfiguration.CODEC));
