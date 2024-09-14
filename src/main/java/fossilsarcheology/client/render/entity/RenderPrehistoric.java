@@ -48,7 +48,11 @@ public class RenderPrehistoric<T extends EntityPrehistoric> extends MobRenderer<
     protected void scale(T entity, PoseStack poseStack, float partialTickTime) {
         float scale2 = entity.getGender() == 1 ? entity.getMaleSize() * entity.getAgeScale() : 1 * entity.getAgeScale();
         poseStack.scale(scale2, scale2, scale2);
-        this.shadowRadius = entity.getActualWidth() * 0.45F;
+    }
+
+    @Override
+    protected float getShadowRadius(T entity) {
+        return entity.getActualWidth() * 0.45f;
     }
 
     @Override
