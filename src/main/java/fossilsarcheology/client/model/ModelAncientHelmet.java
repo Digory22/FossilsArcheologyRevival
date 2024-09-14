@@ -33,36 +33,36 @@ public class ModelAncientHelmet<T extends LivingEntity> extends HumanoidModel<T>
         var snout = partDefinition.getChild("head")
             .addOrReplaceChild("snout",
             CubeListBuilder.create()
-                .addBox(-2.0F, -3.0F, -8.0F, 4, 3, 12, f)
-                .texOffs(0, 32),
+                .texOffs(0, 32)
+                .addBox(-2.0F, -3.0F, -8.0F, 4, 3, 12, f),
             PartPose.offset(0f, -8f, 0f)
         );
 
         snout.addOrReplaceChild("ear2",
             CubeListBuilder.create()
-                .addBox(-1.0F, -6.0F, -0.5F, 2, 6, 1, f)
-                .texOffs(0, 32),
+                .texOffs(0, 32)
+                .addBox(-1.0F, -6.0F, -0.5F, 2, 6, 1, f),
             PartPose.offset(-3f, 0, 3.5f)
         );
 
         snout.addOrReplaceChild("tooth2",
             CubeListBuilder.create()
-                .addBox(-0.5F, 0.0F, -0.5F, 1, 2, 1, f)
-                .texOffs(0, 0),
+                .texOffs(0, 0)
+                .addBox(-0.5F, 0.0F, -0.5F, 1, 2, 1, f),
             PartPose.offset(-1.5f, 0.9f, -7.5f)
         );
 
         snout.addOrReplaceChild("ear1",
             CubeListBuilder.create()
-                .addBox(-1.0F, -6.0F, -0.5F, 2, 6, 1, f)
-                .texOffs(0, 32),
+                .texOffs(0, 32)
+                .addBox(-1.0F, -6.0F, -0.5F, 2, 6, 1, f),
             PartPose.offset(3.0f, 0f, 3.5f)
         );
 
         snout.addOrReplaceChild("tooth1",
             CubeListBuilder.create()
-                .addBox(-0.5F, 0.0F, -0.5F, 1, 2, 1, f)
-                .texOffs(0, 0),
+                .texOffs(0, 0)
+                .addBox(-0.5F, 0.0F, -0.5F, 1, 2, 1, f),
             PartPose.offset(1.5f, 0.9f, -7.5f)
         );
 

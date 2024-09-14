@@ -30,6 +30,7 @@ import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.model.HumanoidArmorModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -56,6 +57,8 @@ public class ClientProxy extends ServerProxy implements ClientModInitializer {
     private FATEISR TEISR;
     @Environment(EnvType.CLIENT)
     private static final ModelAncientHelmet<LivingEntity> helmetModel = new ModelAncientHelmet<>(ModelAncientHelmet.createMesh(new CubeDeformation(0.45f)));
+    @Environment(EnvType.CLIENT)
+    private static final HumanoidArmorModel<LivingEntity> armorModel = new HumanoidArmorModel<>(HumanoidArmorModel.createMesh(new CubeDeformation(0.45f), 0f).getRoot().bake(64, 64));
     private static final ModelResourceLocation BLOCK_TAR_MODEL = new ModelResourceLocation(Revival.id("tar"), "fluid");
     private static final Map<String, SoundInstance> CURRENTLY_PLAYING_SOUNDS = Maps.newHashMap();
 
@@ -294,7 +297,7 @@ public class ClientProxy extends ServerProxy implements ClientModInitializer {
     @Override
     @Environment(EnvType.CLIENT)
     public HumanoidModel<LivingEntity> getArmorModel(int id) {
-        return id == 0 ? helmetModel : null;
+        return id == 0 ? helmetModel : armorModel;
     }
 
     @Override

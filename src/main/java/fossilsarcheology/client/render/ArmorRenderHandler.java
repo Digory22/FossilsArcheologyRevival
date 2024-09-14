@@ -2,6 +2,7 @@ package fossilsarcheology.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import fossilsarcheology.Revival;
+import fossilsarcheology.server.item.FAItemRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -15,16 +16,16 @@ import net.minecraft.world.item.ArmorItem;
 public class ArmorRenderHandler {
     public static <T extends ArmorItem> void register(T item) {
         ArmorRenderer.register(((matrices, vertexConsumers, stack, entity, slot, light, contextModel) -> {
-            var model = slot == EquipmentSlot.LEGS ? Revival.PROXY.getArmorModel(1) : Revival.PROXY.getArmorModel(0);
+            var model = slot == EquipmentSlot.LEGS ? Revival.PROXY.getArmorModel(1) : stack.getItem() == FAItemRegistry.ANCIENT_HELMET ? Revival.PROXY.getArmorModel(0) : Revival.PROXY.getArmorModel(1);
 
             if (model != null) {
                 var texture = item.getMaterial().value().layers().getFirst().texture(slot == EquipmentSlot.LEGS);
 
                 contextModel.copyPropertiesTo(model);
                 setPartVisibility(model, slot);
-                setupAnim(matrices, entity, model);
+                //setupAnim(matrices, entity, model);
                 ArmorRenderer.renderPart(matrices, vertexConsumers, light, stack, model, texture);
-                matrices.popPose();
+                //matrices.popPose();
             }
         }), item);
     }

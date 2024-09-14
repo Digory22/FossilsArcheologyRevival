@@ -44,79 +44,79 @@ public class ModelAnubite extends HumanoidModel<Mob> {
 
         partDefinition.addOrReplaceChild("wolf_head",
             CubeListBuilder.create()
-                .addBox(-4F, -8F, -4F, 8, 8, 7)
                 .texOffs(0, 0)
+                .addBox(-4F, -8F, -4F, 8, 8, 7)
                 .mirror(),
             PartPose.offset(0f, -2f, 0f)
         );
 
         partDefinition.addOrReplaceChild("nose",
             CubeListBuilder.create()
-                .addBox(-2F, -5.5F, -8F, 4, 5, 5)
                 .texOffs(31, 4)
+                .addBox(-2F, -5.5F, -8F, 4, 5, 5)
                 .mirror(),
             PartPose.offset(0f, -2f, -0f)
         );
 
         partDefinition.addOrReplaceChild("ear1",
             CubeListBuilder.create()
-                .addBox(-3.5F, -13F, 0F, 2, 5, 1)
-                .texOffs(58, 14),
+                .texOffs(58, 14)
+                .addBox(-3.5F, -13F, 0F, 2, 5, 1),
             PartPose.offset(0f, -2f, 0f)
         );
 
         partDefinition.addOrReplaceChild("ear2",
             CubeListBuilder.create()
-                .addBox(1.5F, -13F, 0F, 2, 5, 1)
                 .texOffs(58, 14)
+                .addBox(1.5F, -13F, 0F, 2, 5, 1)
                 .mirror(),
             PartPose.offset(0f, -2f, 0f)
         );
 
         partDefinition.addOrReplaceChild("body",
             CubeListBuilder.create()
-                .addBox(-4F, 0F, -2F, 8, 13, 4)
                 .texOffs(16, 15)
-                .mirror(),
+                .mirror()
+                .addBox(-4F, 0F, -2F, 8, 13, 4),
             PartPose.offset(0f, -2f, 0f)
         );
 
         partDefinition.addOrReplaceChild("right_leg",
             CubeListBuilder.create()
-                .addBox(-2F, 1F, -2F, 4, 13, 4)
                 .texOffs(0, 15)
-                .mirror(),
+                .mirror()
+                .addBox(-2F, 1F, -2F, 4, 13, 4),
             PartPose.offsetAndRotation(-2f, 10f, 0f, 0f, 0f, 0.0174533f)
         );
 
         partDefinition.addOrReplaceChild("left_leg",
             CubeListBuilder.create()
-                .addBox(-2F, 1F, -2F, 4, 13, 4)
-                .texOffs(0, 15),
+                .texOffs(0, 15)
+                .addBox(-2F, 1F, -2F, 4, 13, 4),
             PartPose.offsetAndRotation(2f, 10f, 0f, 0f, 0f, -0.0174533f)
         );
 
         var rightArm = partDefinition.addOrReplaceChild("right_arm",
             CubeListBuilder.create()
-                .addBox(-3F, -2F, -2F, 4, 13, 4)
                 .texOffs(40, 15)
-                .mirror(),
+                .mirror()
+                .addBox(-3F, -2F, -2F, 4, 13, 4),
             PartPose.offsetAndRotation(-5f, 0f, 0f, 0f, 0f, 0.0349066f)
         );
 
         partDefinition.addOrReplaceChild("left_arm",
             CubeListBuilder.create()
-                .addBox(-1F, -2F, -2F, 4, 13, 4)
                 .texOffs(40, 15)
-                .mirror(),
+                .mirror()
+                .addBox(-1F, -2F, -2F, 4, 13, 4),
             PartPose.offsetAndRotation(5f, 0f, 0f, 0f, 0f, -0.0349066f)
         );
 
         rightArm.addOrReplaceChild("sword",
             CubeListBuilder.create()
-                .addBox(0F, -16F, -16F, 0, 16, 16)
                 .texOffs(0, 16)
-                .mirror(),
+                .mirror()
+                .addBox(0F, -16F, -16F, 0, 16, 16),
             PartPose.offsetAndRotation(-1f, 12f, 5f, 0.4712389f, 0f, 0f)
         );
 
