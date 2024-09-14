@@ -12,10 +12,7 @@ import net.fabricmc.fabric.mixin.object.builder.DefaultAttributeRegistryAccessor
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.Level;
@@ -154,12 +151,24 @@ public class FAEntityRegistry {
         FabricDefaultAttributeRegistry.register(FAEntityRegistry.getSingleTypeFromClass(EntityQuagga.class), EntityQuagga.createQuaggaAttributes());
         FabricDefaultAttributeRegistry.register(FAEntityRegistry.getSingleTypeFromClass(EntityFailuresaurus.class), EntityFailuresaurus.createFailuresaurusAttributes());
         FabricDefaultAttributeRegistry.register(FAEntityRegistry.getSingleTypeFromClass(EntityAnubite.class), EntityAnubite.createAnubiteAttributes());
+        FabricDefaultAttributeRegistry.register(FAEntityRegistry.getSingleTypeFromClass(EntityAnuStatue.class), EntityAnuStatue.createMobAttributes());
 
         for (EntityType<? extends EntityPrehistoric> type : FAEntityRegistry.getAllTypesFromClass(EntityPrehistoric.class)) {
             if (DefaultAttributeRegistryAccessor.getRegistry().containsKey(type))
                 continue;
 
             FabricDefaultAttributeRegistry.register(type, EntityPrehistoric.createPrehistoricEntityAttributes());
+        }
+
+        for (EntityType<?> type : FAEntityRegistry.FA_ENTITIES.values()) {
+            if (DefaultAttributeRegistryAccessor.getRegistry().containsKey(type))
+                continue;
+
+            if (Mob.class.isAssignableFrom(type.getBaseClass())) {
+                FabricDefaultAttributeRegistry.register((EntityType<? extends Mob>) type, Mob.createMobAttributes());
+            } else {
+                FabricDefaultAttributeRegistry.register((EntityType<? extends LivingEntity>) type, LivingEntity.createLivingAttributes());
+            }
         }
     }
 

@@ -23,6 +23,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -31,6 +33,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
 public class AnuStatueBlock extends BaseEntityBlock implements DefaultRenderedItem, RevivalBlockEntity, ConnectableRedstoneBlock, CustomRenderLayerBlock, WeakPowerCheckingBlock {
     public static final DirectionProperty FACING = DirectionProperty.create("facing", Direction.Plane.HORIZONTAL);
@@ -73,6 +76,11 @@ public class AnuStatueBlock extends BaseEntityBlock implements DefaultRenderedIt
     @Override
     public boolean shouldCheckWeakPower(BlockState state, SignalGetter world, BlockPos pos, Direction side) {
         return true;
+    }
+
+    @Override
+    protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        return 15;
     }
 
     @SuppressWarnings("deprecation")
@@ -131,5 +139,13 @@ public class AnuStatueBlock extends BaseEntityBlock implements DefaultRenderedIt
     @Override
     public Class<? extends BlockEntity> getEntity() {
         return TileEntityAnuStatue.class;
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
+        return (level1, blockPos, blockState, blockEntity) -> {
+            ((TileEntityAnuStatue) blockEntity).tick(level1, blockPos, blockState, blockEntity);
+        };
     }
 }
