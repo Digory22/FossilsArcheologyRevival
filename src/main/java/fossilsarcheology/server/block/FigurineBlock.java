@@ -8,11 +8,13 @@ import fossilsarcheology.server.fabric.CustomRenderLayerBlock;
 import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.item.components.FAComponents;
 import fossilsarcheology.server.tab.FATabRegistry;
+import io.github.fabricators_of_create.porting_lib.block.ConnectableRedstoneBlock;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -39,7 +41,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-public class FigurineBlock extends BaseEntityBlock implements IBlockItem, RevivalBlockEntity, IgnoreRenderProperty, CustomRenderLayerBlock {
+public class FigurineBlock extends BaseEntityBlock implements IBlockItem, RevivalBlockEntity, IgnoreRenderProperty, CustomRenderLayerBlock, ConnectableRedstoneBlock {
     public static final EnumProperty<FigurineBlock.EnumType> VARIANT = EnumProperty.create("variant", FigurineBlock.EnumType.class);
     public static final AABB AABB = new AABB(0.25f, 0f, 0.25f, 0.75f, 0.5f, 0.75f);
 
@@ -183,6 +185,11 @@ public class FigurineBlock extends BaseEntityBlock implements IBlockItem, Reviva
     @Override
     public Class<? extends BlockEntity> getEntity() {
         return TileEntityFigurine.class;
+    }
+
+    @Override
+    public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
+        return true;
     }
 
     public enum EnumType implements StringRepresentable {
