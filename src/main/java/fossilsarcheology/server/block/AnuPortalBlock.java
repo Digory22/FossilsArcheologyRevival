@@ -102,7 +102,7 @@ public class AnuPortalBlock extends Block implements DefaultRenderedItem, Portal
 
                 entity.setDeltaMovement(0.0, 0.0, 0.0);
             });
-        } else if (level.dimension().equals(Revival.CONFIG_OPTIONS.homePortalExitDimension)) {
+        } else {
             return new DimensionTransition(level.getServer().getLevel(Revival.CONFIG_OPTIONS.dimensionIDDarknessLair), e, entity -> {
                 e.absMoveTo(-74, 63, -115, entity.getYRot(), 0f);
                 int i = Mth.floor(entity.xo);
@@ -120,8 +120,6 @@ public class AnuPortalBlock extends Block implements DefaultRenderedItem, Portal
 
                 entity.setDeltaMovement(0.0, 0.0, 0.0);
             });
-        } else {
-            return null;
         }
     }
 
