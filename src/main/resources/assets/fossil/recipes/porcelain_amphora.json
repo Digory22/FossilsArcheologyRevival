@@ -2,7 +2,7 @@
   "type": "forge:ore_shapeless",
   "ingredients": [
     {
-      "item": "fossil:vase_amphora",
+      "item": "fossil:amphora_vase",
       "data": 1
     },
     {
@@ -19,7 +19,7 @@
     }
   ],
   "result": {
-    "item": "fossil:vase_amphora",
+    "item": "fossil:amphora_vase",
     "data": 4,
     "count": 1
   }

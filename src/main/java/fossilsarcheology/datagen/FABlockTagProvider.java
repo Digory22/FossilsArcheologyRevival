@@ -3,6 +3,7 @@ package fossilsarcheology.datagen;
 import fossilsarcheology.server.block.FABlockRegistry;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
@@ -113,6 +114,17 @@ public class FABlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 FABlockRegistry.PALM_PLANKS,
                 FABlockRegistry.CORDAITES_PLANKS,
                 FABlockRegistry.SIGILLARIA_PLANKS
+            ));
+
+        this.tag(ConventionalBlockTags.VILLAGER_JOB_SITES)
+            .add(keys(
+                FABlockRegistry.SIFTER_IDLE,
+                FABlockRegistry.WORKTABLE_IDLE,
+                FABlockRegistry.ANALYZER,
+
+                FABlockRegistry.SIFTER_ACTIVE,
+                FABlockRegistry.WORKTABLE_ACTIVE,
+                FABlockRegistry.ANALYZER_ACTIVE
             ));
     }
 

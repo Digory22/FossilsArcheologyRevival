@@ -1,0 +1,10 @@
+{
+  "values": [
+    "fossil:sifter_idle",
+    "fossil:worktable_idle",
+    "fossil:analyzer_idle",
+    "fossil:sifter_active",
+    "fossil:worktable_active",
+    "fossil:analyzer_active"
+  ]
+}

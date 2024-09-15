@@ -2,15 +2,14 @@ package fossilsarcheology.server.world;
 
 import fossilsarcheology.Revival;
 import fossilsarcheology.server.block.FABlockRegistry;
-import fossilsarcheology.server.entity.FAVillagerRegistry;
 import fossilsarcheology.server.entity.prehistoric.EntityAlligatorGar;
 import fossilsarcheology.server.entity.prehistoric.EntityCoelacanth;
 import fossilsarcheology.server.entity.prehistoric.EntityNautilus;
 import fossilsarcheology.server.entity.prehistoric.EntitySturgeon;
 import fossilsarcheology.server.structure.StructureUtils;
 import fossilsarcheology.server.util.LootTableList;
-import fossilsarcheology.server.world.gen.*;
-import io.github.fabricators_of_create.porting_lib.tags.Tags;
+import fossilsarcheology.server.world.gen.WorldGenPalm;
+import fossilsarcheology.server.world.gen.WorldGenPermafrost;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -21,16 +20,10 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerData;
-import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -97,7 +90,7 @@ public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
             Holder<Biome> biome = world.getBiome(new BlockPos(x, world.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z), z));
 
             if (biome.is(ConventionalBiomeTags.IS_SWAMP) && random.nextInt(500) == 0) {
-                if (Revival.CONFIG_OPTIONS.generateTarSites) {
+                /*if (Revival.CONFIG_OPTIONS.generateTarSites) {
                     for (int k = 0; k < 10; k++) {
                         int y = random.nextInt(128);
                         (new WorldGenTarPit()).place(new FeaturePlaceContext<>(
@@ -105,7 +98,7 @@ public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
                             context.random(), new BlockPos(x, y, z), new WorldGenTarPit.TarPitFeatureConfiguration(FABlockRegistry.TAR)
                         ));
                     }
-                }
+                }*/
                 if (Revival.CONFIG_OPTIONS.generatePrehistoricTrees) {
                     for (int count = 0; count < 2; count++) {
                         BlockPos pos = world.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, new BlockPos(x, 0, z));
@@ -129,7 +122,7 @@ public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
         }
 
 
-        if (Revival.CONFIG_OPTIONS.generateHellShips && dimension.location().equals(THE_NETHER)) {
+        /*if (Revival.CONFIG_OPTIONS.generateHellShips && dimension.location().equals(THE_NETHER)) {
             if (random.nextInt(Math.max(Revival.CONFIG_OPTIONS.generateHellShipRarity, 1)) == 0) {
                 int x = chunkX * 16 + random.nextInt(16);
                 int z = chunkZ * 16 + random.nextInt(16);
@@ -146,13 +139,13 @@ public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
                     wasPlaced = true;
                 }
             }
-        }
+        }*/
         int x = (chunkX * 16) + 8;
         int z = (chunkZ * 16) + 8;
         BlockPos height = StructureUtils.getGround(x, z, world);
         Holder<Biome> biome = world.getBiome(height);
 
-        if (Revival.CONFIG_OPTIONS.generateTarSites && dimension.location().equals(OVERWORLD) && random.nextInt(Math.max(Revival.CONFIG_OPTIONS.generateTarSiteRarity, 1)) == 0 && provider.hasSkyLight() && !provider.ultraWarm() && biome.is(BiomeTags.IS_OVERWORLD) && !biome.is(Tags.Biomes.IS_SANDY) && StructureUtils.canGenOnBlock(world, height)) {
+        /*if (Revival.CONFIG_OPTIONS.generateTarSites && dimension.location().equals(OVERWORLD) && random.nextInt(Math.max(Revival.CONFIG_OPTIONS.generateTarSiteRarity, 1)) == 0 && provider.hasSkyLight() && !provider.ultraWarm() && biome.is(BiomeTags.IS_OVERWORLD) && !biome.is(Tags.Biomes.IS_SANDY) && StructureUtils.canGenOnBlock(world, height)) {
             if (StructureUtils.generateStructureAtWithRandomRotation(TAR_SITE, level, height.below(3), random, true, false)) {
                 BlockPos tentPos = random.nextBoolean() ? height.offset(10 + random.nextInt(6), 10 + random.nextInt(6), 10 + random.nextInt(6)) : height.offset(-10 - random.nextInt(6), -10 - random.nextInt(6), -10 - random.nextInt(6));
                 StructureUtils.generateStructureAtWithRandomRotation(FOSSIL_SITE_TENT, level, StructureUtils.getGround(tentPos, world), random, false, false);
@@ -196,8 +189,8 @@ public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
             StructureUtils.generateStructureAtWithRandomRotationWithLoot(EGYPTIAN_ACADEMY, EGYPTIAN_ACADEMY_CHEST, level, height.below(), random, true, false);
 
             wasPlaced = true;
-        }
-        if (chunkPos.equals(WorldGenAnuCastle.ANU_CHUNK_POS) && dimension.equals(FADimension.DARKNESS_LAIR)) {
+        }*/
+        /*if (chunkPos.equals(WorldGenAnuCastle.ANU_CHUNK_POS) && dimension.equals(FADimension.DARKNESS_LAIR)) {
             int counter = 0;
             counter++;
             if (counter == 1) {
@@ -225,7 +218,7 @@ public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
 
                 wasPlaced = true;
             }
-        }
+        }*/
 
         if (Revival.CONFIG_OPTIONS.spawnNautilus && biome.is(BiomeTags.IS_OCEAN) && random.nextInt(Math.max(Revival.CONFIG_OPTIONS.nautilusSpawnRate, 1)) == 0) {
             for (int i = 0; i < 1 + random.nextInt(3); i++) {

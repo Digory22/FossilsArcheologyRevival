@@ -3,11 +3,11 @@ package fossilsarcheology.server.entity;
 import com.google.common.collect.ImmutableSet;
 import dev.architectury.registry.level.entity.trade.TradeRegistry;
 import fossilsarcheology.Revival;
+import fossilsarcheology.mixin.PoiTypesAccessor;
 import fossilsarcheology.server.block.FABlockRegistry;
 import fossilsarcheology.server.block.FigurineBlock;
 import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.item.enchantment.FAEnchantmentRegistry;
-import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
@@ -26,28 +26,38 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
-import net.minecraft.world.item.enchantment.providers.EnchantmentProvider;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 
 public class FAVillagerRegistry {
     public static final ResourceKey<PoiType> ARCHEOLOGIST_POI = registerPoi("archeology_workbench", FABlockRegistry.WORKTABLE_IDLE, FABlockRegistry.WORKTABLE_ACTIVE);
-    public static final ResourceKey<PoiType> PALAEONTOLOGIST_POI = registerPoi("archeology_workbench", FABlockRegistry.SIFTER_IDLE, FABlockRegistry.SIFTER_ACTIVE, FABlockRegistry.ANALYZER, FABlockRegistry.ANALYZER_ACTIVE);
+    public static final ResourceKey<PoiType> PALAEONTOLOGIST_POI = registerPoi("palaeontology_sifter", FABlockRegistry.SIFTER_IDLE, FABlockRegistry.SIFTER_ACTIVE, FABlockRegistry.ANALYZER, FABlockRegistry.ANALYZER_ACTIVE);
 
     private static ResourceKey<PoiType> registerPoi(String id, Block... blocks) {
         var loc = Revival.id(id);
-        var states = Arrays.stream(blocks).map(Block::defaultBlockState).collect(Collectors.toSet());
-        Registry.register(BuiltInRegistries.POINT_OF_INTEREST_TYPE, loc, new PoiType(states, 15, 15));
-        return ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, loc);
+        Set<BlockState> states = new HashSet<>();
+
+        for (Block block : blocks) {
+            states.addAll(block.getStateDefinition().getPossibleStates());
+        }
+
+        var key = ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, loc);
+
+        Registry.register(BuiltInRegistries.POINT_OF_INTEREST_TYPE, key, new PoiType(states, 1, 1));
+
+        var holder = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getHolderOrThrow(key);
+        PoiTypesAccessor.callRegisterBlockStates(holder, states); // why isn't this noted anywhere?
+
+        return key;
     }
 
     public static final VillagerProfession ARCHEOLOGIST_PROFESSION = register("archeologist", ARCHEOLOGIST_POI);

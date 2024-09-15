@@ -13,6 +13,7 @@ import fossilsarcheology.client.particle.BubbleFX;
 import fossilsarcheology.client.particle.ParticleTarBubble;
 import fossilsarcheology.client.render.FATEISR;
 import fossilsarcheology.client.render.RenderingHandler;
+import fossilsarcheology.client.render.TarFluidRenderer;
 import fossilsarcheology.server.ServerProxy;
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.api.SubtypeRenderedItem;
@@ -27,6 +28,8 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
+import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -257,6 +260,10 @@ public class ClientProxy extends ServerProxy implements ClientModInitializer {
         MenuScreens.register(ServerProxy.GUI_CULTIVATE, CultivateGUI::new);
         MenuScreens.register(ServerProxy.GUI_ANALYZER, AnalyzerGUI::new);
         MenuScreens.register(ServerProxy.GUI_TIME_MACHINE, TimeMachineGUI::new);
+
+        FluidRenderHandlerRegistry.INSTANCE.register(FAFluidRegistry.TAR_FLUID, FAFluidRegistry.TAR_FLUID_FLOWING, new TarFluidRenderer());
+
+        ParticleFactoryRegistry.getInstance().register(ServerProxy.TAR_BUBBLE, ParticleTarBubble.Provider::new);
     }
 
     @Environment(EnvType.CLIENT)
@@ -293,7 +300,7 @@ public class ClientProxy extends ServerProxy implements ClientModInitializer {
             return;
         }
         if (type.equals("tar_bubble")) {
-            Minecraft.getInstance().particleEngine.add(new ParticleTarBubble(world, posX, posY, posZ, motionX, motionY, motionZ));
+            world.addParticle(ServerProxy.TAR_BUBBLE, posX, posY, posZ, motionX, motionY, motionZ);
         }
     }
 

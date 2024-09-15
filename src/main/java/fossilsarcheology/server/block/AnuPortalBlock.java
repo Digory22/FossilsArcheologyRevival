@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -13,6 +14,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -55,7 +57,10 @@ public class AnuPortalBlock extends Block implements DefaultRenderedItem, Portal
     @Override
     protected void entityInside(BlockState state, Level world, BlockPos pos, Entity entity) {
         if (entity.canUsePortal(false)) {
-            entity.setAsInsidePortal(this, pos);
+            //entity.setAsInsidePortal(this, pos);
+            if (entity instanceof Player player) {
+                player.displayClientMessage(Component.literal("hey so this is broken rn lmao"), false);
+            }
         }
     }
 

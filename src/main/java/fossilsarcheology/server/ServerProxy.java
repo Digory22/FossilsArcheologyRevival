@@ -29,9 +29,11 @@ import fossilsarcheology.server.tab.FATabRegistry;
 import fossilsarcheology.server.util.FossilFoodMappings;
 import fossilsarcheology.server.world.FAWorldGenerator;
 import fossilsarcheology.server.world.FAWorldRegistry;
+import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.core.Registry;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -56,6 +58,8 @@ public class ServerProxy {
     public static final MenuType<WorktableContainer> GUI_WORKTABLE = registerGUI("worktable", WorktableContainer::new);
     public static final MenuType<SifterContainer> GUI_SIFTER = registerGUI("sifter", SifterContainer::new);
     public static final MenuType<TimeMachineContainer> GUI_TIME_MACHINE = registerGUI("time_machine", TimeMachineContainer::new);
+
+    public static final SimpleParticleType TAR_BUBBLE = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Revival.id("tar_bubble"), FabricParticleTypes.simple(false));
 
     public static final RecipeType<RecipeTarDrops> TAR_DROPS = Registry.register(BuiltInRegistries.RECIPE_TYPE, Revival.id("tar_drop_from_bucket"), new RecipeType<RecipeTarDrops>() {
         @Override
@@ -291,7 +295,6 @@ public class ServerProxy {
             }
         }
         FossilFoodMappings.register();
-        FAVillagerRegistry.register();
 
     }
 

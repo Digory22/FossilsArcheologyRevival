@@ -1,0 +1,14 @@
+{
+    "structures": [
+        {
+            "structure": "fossil:aztec_weapons_shop",
+            "weight": 1
+        }
+    ],
+    "placement": {
+        "type": "random_spread",
+        "spacing": 25,
+        "separation": 4,
+        "salt": 2430289
+    }
+}

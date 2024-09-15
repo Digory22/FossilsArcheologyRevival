@@ -871,6 +871,9 @@
   "modifier.archeologist.desc": "Increases the chance of rare treasure drops from fossil blocks.",
   "modifier.scarab.desc": "Increases durability, speed, mining level, and attack damage.",
 
+  "entity.minecraft.villager.palaeontologist": "Paleontologist",
+  "entity.minecraft.villager.archeologist": "Archaeologist",
+
   "_comment": "BANNERS",
   "item.fossil.banner.dna.white": "White DNA",
   "item.fossil.banner.dna.orange": "Orange DNA",
