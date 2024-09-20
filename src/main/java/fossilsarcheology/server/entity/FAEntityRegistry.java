@@ -153,6 +153,7 @@ public class FAEntityRegistry {
         FabricDefaultAttributeRegistry.register(FAEntityRegistry.getSingleTypeFromClass(EntityAnubite.class), EntityAnubite.createAnubiteAttributes());
         FabricDefaultAttributeRegistry.register(FAEntityRegistry.getSingleTypeFromClass(EntityAnuStatue.class), EntityAnuStatue.createMobAttributes());
         FabricDefaultAttributeRegistry.register(FAEntityRegistry.getSingleTypeFromClass(EntitySentryPigman.class), EntitySentryPigman.createSentryPigmanAttributes());
+        FabricDefaultAttributeRegistry.register(FAEntityRegistry.getSingleTypeFromClass(EntityDinosaurEgg.class), EntityDinosaurEgg.createMobAttributes());
 
         for (EntityType<? extends EntityPrehistoric> type : FAEntityRegistry.getAllTypesFromClass(EntityPrehistoric.class)) {
             if (DefaultAttributeRegistryAccessor.getRegistry().containsKey(type))

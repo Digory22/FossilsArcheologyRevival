@@ -48,7 +48,7 @@ public class EntityDinosaurEgg extends Mob implements IEntityWithComplexSpawn {
     private boolean hasMessagedPlayer = false;
 
     public EntityDinosaurEgg(Level world, PrehistoricEntityType prehistoric) {
-        super(FAEntityRegistry.getType("dinoegg"), world);
+        super(FAEntityRegistry.getSingleTypeFromClass(EntityDinosaurEgg.class), world);
         this.parentOwner = "";
         this.totalHatchTime = this.hatchTime;
         this.blocksBuilding = true;
@@ -100,7 +100,7 @@ public class EntityDinosaurEgg extends Mob implements IEntityWithComplexSpawn {
     }
 
     public String getTexture() {
-        return "fossil:textures/model/egg/" + selfType.friendlyName + "_Egg.png";
+        return "fossil:textures/model/egg/" + selfType.resourceName + "_egg.png";
     }
 
     private void setPedia() {

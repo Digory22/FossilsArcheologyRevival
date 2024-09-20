@@ -92,7 +92,7 @@ dependencies {
     ]
 
     for (final def module in modules) {
-        include(modImplementation("io.github.fabricators_of_create.Porting-Lib:$module:3.1.0-beta9+1.21"))
+        include(modImplementation("io.github.fabricators_of_create.Porting-Lib:$module:3.1.0-beta16+1.21"))
     }
 
     include modApi('teamreborn:energy:4.1.0')
