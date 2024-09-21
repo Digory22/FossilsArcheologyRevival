@@ -6,6 +6,7 @@ import com.github.alexthe666.citadel.client.model.ModelAnimator;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityDiplocaulus;
+import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import net.minecraft.world.entity.Entity;
 
 import java.util.List;
@@ -148,7 +149,6 @@ public class ModelDiplocaulus extends ModelPrehistoric {
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         EntityDiplocaulus prehistoric = (EntityDiplocaulus) entity;
-        animator.update(entity);
 
         animator.setAnimation(prehistoric.ATTACK_ANIMATION);
         animator.startKeyframe(5);
@@ -178,6 +178,7 @@ public class ModelDiplocaulus extends ModelPrehistoric {
         if (prehistoric.isSkeleton() || prehistoric.isNoAi()) {
             return;
         }
+        animator.update((EntityPrehistoric) entity);
         this.resetToDefaultPose();
         this.faceTarget(f3, f4, 2, Neck);
         this.chainSwing(lowerBodyParts, speed_swim, degree_swim, -3, f, f1);

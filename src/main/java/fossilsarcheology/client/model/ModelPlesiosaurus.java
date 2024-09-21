@@ -146,8 +146,6 @@ public class ModelPlesiosaurus extends ModelPrehistoric {
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         EntityPlesiosaurus prehistoric = (EntityPlesiosaurus) entity;
-        animator.update(entity);
-        blockMovement(f, f1, f2, f3, f4, f5, (Entity) entity);
 
         animator.setAnimation(prehistoric.SPEAK_ANIMATION);
         animator.startKeyframe(10);
@@ -200,7 +198,9 @@ public class ModelPlesiosaurus extends ModelPrehistoric {
         if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isNoAi()) {
             return;
         }
-        resetToDefaultPose();
+        animator.update((EntityPrehistoric) entity);
+        blockMovement(f, f1, f2, f3, f4, 1f, (Entity) entity);
+        this.resetToDefaultPose();
         ModelUtils.faceTargetMod(neck1, f3, f4, 0.14F);
         ModelUtils.faceTargetMod(neck2, f3, f4, 0.14F);
         ModelUtils.faceTargetMod(neck3, f3, f4, 0.14F);

@@ -436,7 +436,6 @@ public class ModelMegaloceros extends ModelPrehistoric {
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         EntityMegaloceros prehistoric = (EntityMegaloceros) entity;
 
-        animator.update(entity);
         animator.setAnimation(prehistoric.SPEAK_ANIMATION);
         animator.startKeyframe(10);
         ModelUtils.rotate(animator, Neck2, 15, 0, 0);
@@ -467,7 +466,9 @@ public class ModelMegaloceros extends ModelPrehistoric {
         if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isNoAi()) {
             return;
         }
-        resetToDefaultPose();
+        animator.update((EntityPrehistoric) entity);
+        blockMovement(f, f1, f2, f3, f4, 1f, (Entity) entity);
+        this.resetToDefaultPose();
         ModelUtils.faceTargetMod(this.Neck1, f3, f4, 0.33F);
         ModelUtils.faceTargetMod(this.Neck2, f3, f4, 0.33F);
         ModelUtils.faceTargetMod(this.HeadBase, f3, f4, 0.33F);

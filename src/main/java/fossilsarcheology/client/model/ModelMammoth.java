@@ -203,8 +203,6 @@ public class ModelMammoth extends ModelPrehistoric {
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         EntityPrehistoric prehistoric = (EntityPrehistoric) entity;
-        animator.update(entity);
-        blockMovement(f, f1, f2, f3, f4, f5, (Entity) entity);
 
         animator.setAnimation(prehistoric.SPEAK_ANIMATION);
         animator.startKeyframe(20);
@@ -245,7 +243,9 @@ public class ModelMammoth extends ModelPrehistoric {
         if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isNoAi()) {
             return;
         }
-        resetToDefaultPose();
+        animator.update((EntityPrehistoric) entity);
+        blockMovement(f, f1, f2, f3, f4, 1f, (Entity) entity);
+        this.resetToDefaultPose();
         ModelUtils.faceTargetMod(neck, f3, f4, 0.5F);
         ModelUtils.faceTargetMod(head, f3, f4, 0.5F);
         float speed = 0.1F;

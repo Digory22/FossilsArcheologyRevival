@@ -6,6 +6,7 @@ import com.github.alexthe666.citadel.client.model.ModelAnimator;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import fossilsarcheology.server.entity.prehistoric.EntityCrassigyrinus;
+import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import net.minecraft.world.entity.Entity;
 
 import java.util.List;
@@ -144,7 +145,7 @@ public class ModelCrassigyrinus extends ModelPrehistoric {
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         EntityCrassigyrinus prehistoric = (EntityCrassigyrinus) entity;
-        animator.update(entity);
+
         animator.setAnimation(prehistoric.ATTACK_ANIMATION);
         animator.startKeyframe(5);
         ModelUtils.rotate(animator, Jaw, 50, 0, 0);
@@ -173,6 +174,8 @@ public class ModelCrassigyrinus extends ModelPrehistoric {
         if (prehistoric.isSkeleton() || prehistoric.isNoAi()) {
             return;
         }
+        animator.update((EntityPrehistoric) entity);
+        blockMovement(f, f1, f2, f3, f4, 1f, (Entity) entity);
         this.resetToDefaultPose();
         this.faceTarget(f3, f4, 2, Head);
         this.chainSwing(lowerBodyParts, speed_swim, degree_swim, -3, f, f1);

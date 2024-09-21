@@ -5,6 +5,7 @@ import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
 import com.github.alexthe666.citadel.client.model.ModelAnimator;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import fossilsarcheology.server.entity.prehistoric.EntityTiktaalik;
 import net.minecraft.world.entity.Entity;
 
@@ -119,7 +120,6 @@ public class ModelTiktaalik extends ModelPrehistoric {
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         EntityTiktaalik prehistoric = (EntityTiktaalik) entity;
-        animator.update(entity);
 
         animator.setAnimation(prehistoric.ATTACK_ANIMATION);
         animator.startKeyframe(5);
@@ -151,7 +151,9 @@ public class ModelTiktaalik extends ModelPrehistoric {
         if (prehistoric.isSkeleton() || prehistoric.isNoAi()) {
             return;
         }
-        resetToDefaultPose();
+        animator.update((EntityPrehistoric) entity);
+        blockMovement(f, f1, f2, f3, f4, 1f, (Entity) entity);
+        this.resetToDefaultPose();
         this.faceTarget(f3, f4, 2, Head);
         if (prehistoric.swimProgress > 0) {
             this.chainSwing(lowerBodyParts, speed_swim, degree_swim, 5, f, f1);

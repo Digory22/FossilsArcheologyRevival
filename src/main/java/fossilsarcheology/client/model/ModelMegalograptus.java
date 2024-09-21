@@ -169,7 +169,6 @@ public class ModelMegalograptus extends ModelPrehistoric {
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         EntityMegalograptus prehistoric = (EntityMegalograptus) entity;
-        animator.update(entity);
 
         animator.resetKeyframe(10);
         animator.setAnimation(prehistoric.ATTACK_ANIMATION);
@@ -196,7 +195,9 @@ public class ModelMegalograptus extends ModelPrehistoric {
         if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isNoAi()) {
             return;
         }
-        resetToDefaultPose();
+        animator.update((EntityPrehistoric) entity);
+        blockMovement(f, f1, f2, f3, f4, 1f, (Entity) entity);
+        this.resetToDefaultPose();
         EntityMegalograptus prehistoric = (EntityMegalograptus) entity;
         float speed_swim = 0.9F;
         float speed_walk = 1.7F;

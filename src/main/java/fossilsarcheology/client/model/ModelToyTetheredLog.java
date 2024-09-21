@@ -55,6 +55,7 @@ public class ModelToyTetheredLog extends AdvancedEntityModel<EntityToyTetheredLo
 
     @Override
     public void setupAnim(EntityToyTetheredLog entity, float f, float f1, float f2, float f3, float f4) {
+        animator.update(entity);
         this.resetToDefaultPose();
         animate((IAnimatedEntity) entity, f, f1, f2, f3, f4, 1f);
     }
@@ -70,7 +71,6 @@ public class ModelToyTetheredLog extends AdvancedEntityModel<EntityToyTetheredLo
     }
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
-        animator.update(entity);
 
         animator.setAnimation(EntityToyTetheredLog.KNOCKBACK_ANIMATION);
         animator.startKeyframe(5);

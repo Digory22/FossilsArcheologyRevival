@@ -123,8 +123,7 @@ public class ModelIcthyosaurus extends ModelPrehistoric {
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         EntityIcthyosaurus prehistoric = (EntityIcthyosaurus) entity;
-        animator.update(entity);
-        blockMovement(f, f1, f2, f3, f4, f5, (Entity) entity);
+
         animator.setAnimation(prehistoric.SPEAK_ANIMATION);
         animator.startKeyframe(10);
         ModelUtils.rotate(animator, lowerJaw, 29, 0, 0);
@@ -160,7 +159,9 @@ public class ModelIcthyosaurus extends ModelPrehistoric {
         if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isNoAi()) {
             return;
         }
-        resetToDefaultPose();
+        animator.update((EntityPrehistoric) entity);
+        blockMovement(f, f1, f2, f3, f4, 1f, (Entity) entity);
+        this.resetToDefaultPose();
         neck.rotateAngleY += f3 / (180F / (float) Math.PI) * 0.5F;
         head.rotateAngleY += f3 / (180F / (float) Math.PI) * 0.5F;
         float speed2 = 0.6F;

@@ -65,7 +65,7 @@ public class DinoAIFindWaterTarget extends Goal {
 
 
     public boolean isDirectPathBetweenPoints(Entity entity, Vec3 vec1, Vec3 vec2) {
-        HitResult movingobjectposition = entity.level().clip(new ClipContext(vec1, new Vec3(vec2.x, vec2.y + 0.5D, vec2.z), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this.mob));
+        HitResult movingobjectposition = entity.level().clip(new ClipContext(vec1, new Vec3(vec2.x, vec2.y + 0.5D, vec2.z), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.mob));
         return movingobjectposition == null || movingobjectposition.getType() != HitResult.Type.BLOCK;
     }
 

@@ -242,8 +242,7 @@ public class ModelDeinonychus extends ModelPrehistoric {
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         EntityDeinonychus deinonychus = (EntityDeinonychus) entity;
         AdvancedModelBox[] neckParts = {this.neck, this.head};
-        animator.update(entity);
-        blockMovement(f, f1, f2, f3, f4, f5, (Entity) entity);
+
         animator.setAnimation(deinonychus.SPEAK_ANIMATION);
         animator.startKeyframe(10);
         animator.move(lowerJaw, 0, 0, 0.5F);
@@ -305,6 +304,8 @@ public class ModelDeinonychus extends ModelPrehistoric {
         if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isNoAi()) {
             return;
         }
+        animator.update((EntityPrehistoric) entity);
+        blockMovement(f, f1, f2, f3, f4, 1f, (Entity) entity);
         this.resetToDefaultPose();
         ModelUtils.faceTargetMod(neck, f3, f4, 0.5F);
         ModelUtils.faceTargetMod(head, f3, f4, 0.5F);

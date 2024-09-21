@@ -436,9 +436,7 @@ public class ModelArthropleura extends ModelPrehistoric {
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         EntityPrehistoric prehistoric = (EntityPrehistoric) entity;
-        animator.update(entity);
-        blockMovement(f, f1, f2, f3, f4, f5, (Entity) entity);
-        this.resetToDefaultPose();
+
         animator.setAnimation(prehistoric.SPEAK_ANIMATION);
         animator.startKeyframe(10);
         ModelUtils.rotate(animator, mandibleL, 0, -40, 0);
@@ -469,6 +467,9 @@ public class ModelArthropleura extends ModelPrehistoric {
         if (prehistoric.isSkeleton() || prehistoric.isNoAi()) {
             return;
         }
+        animator.update((EntityPrehistoric) entity);
+        blockMovement(f, f1, f2, f3, f4, 1f, (Entity) entity);
+        this.resetToDefaultPose();
         AdvancedModelBox[] legsLeft = new AdvancedModelBox[]{legFBLA, legFBLB, legFALA, legFALB, legBALA,
                 legBALB, legBBLA, legBBLB, legBCLA, legBCLB, legBDLA, legBDLB, legBELA, legBELB, legBFLA, legBFLB};
         AdvancedModelBox[] legsRight = new AdvancedModelBox[]{legFBRA, legFBRB, legFARA, legFARB, legBARA,

@@ -198,8 +198,6 @@ public class ModelMeganeura extends ModelPrehistoric {
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         EntityMeganeura prehistoric = (EntityMeganeura) entity;
-        animator.update(entity);
-        blockMovement(f, f1, f2, f3, f4, f5, (Entity) entity);
 
         animator.setAnimation(prehistoric.SPEAK_ANIMATION);
         animator.startKeyframe(5);
@@ -237,7 +235,9 @@ public class ModelMeganeura extends ModelPrehistoric {
         if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isNoAi()) {
             return;
         }
-        resetToDefaultPose();
+        animator.update((EntityPrehistoric) entity);
+        blockMovement(f, f1, f2, f3, f4, 1f, (Entity) entity);
+        this.resetToDefaultPose();
         if (meganeura.flyProgress == 0 || meganeura.getAttachmentPos() != null) {
             this.chainWave(leftLegs, speed_walk, degree_walk, 1, f, f1);
             this.chainWave(rightLegs, speed_walk, degree_walk, 1, f, f1);

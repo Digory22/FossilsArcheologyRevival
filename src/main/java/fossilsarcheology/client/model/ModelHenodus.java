@@ -137,8 +137,7 @@ public class ModelHenodus extends ModelPrehistoric {
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         EntityHenodus prehistoric = (EntityHenodus) entity;
-        animator.update(entity);
-        blockMovement(f, f1, f2, f3, f4, f5, (Entity) entity);
+
         animator.setAnimation(prehistoric.SPEAK_ANIMATION);
         animator.startKeyframe(10);
         ModelUtils.rotate(animator, lowerJaw, 29, 0, 0);
@@ -161,7 +160,9 @@ public class ModelHenodus extends ModelPrehistoric {
         if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isNoAi()) {
             return;
         }
-        resetToDefaultPose();
+        animator.update((EntityPrehistoric) entity);
+        blockMovement(f, f1, f2, f3, f4, 1f, (Entity) entity);
+        this.resetToDefaultPose();
         ModelUtils.faceTargetMod(head, f3, f4, 1F);
         float speed2 = 1.8F;
         this.chainSwing(tailParts, speed2, 0.6F, -3, f, f1);

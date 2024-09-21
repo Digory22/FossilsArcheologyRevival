@@ -165,8 +165,6 @@ public class ModelPteranodon extends ModelPrehistoric {
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         EntityPteranodon pterosaur = (EntityPteranodon) entity;
-        animator.update(entity);
-        blockMovement(f, f1, f2, f3, f4, f5, (Entity) entity);
 
         animator.setAnimation(pterosaur.SPEAK_ANIMATION);
         animator.startKeyframe(10);
@@ -224,7 +222,9 @@ public class ModelPteranodon extends ModelPrehistoric {
         if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isNoAi()) {
             return;
         }
-        resetToDefaultPose();
+        animator.update((EntityPrehistoric) entity);
+        blockMovement(f, f1, f2, f3, f4, 1f, (Entity) entity);
+        this.resetToDefaultPose();
         ModelUtils.faceTargetMod(Neck1, f3, f4, 0.3F);
         ModelUtils.faceTargetMod(Neck2, f3, f4, 0.3F);
         ModelUtils.faceTargetMod(Head, f3, f4, 0.3F);

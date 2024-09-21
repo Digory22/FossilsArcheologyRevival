@@ -240,7 +240,6 @@ public class ModelSarcosuchus extends ModelPrehistoric {
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
         EntitySarcosuchus sarcosuchus = (EntitySarcosuchus) entity;
-        animator.update(entity);
 
         animator.setAnimation(sarcosuchus.SPEAK_ANIMATION);
         animator.startKeyframe(10);
@@ -271,7 +270,9 @@ public class ModelSarcosuchus extends ModelPrehistoric {
         if (((EntityPrehistoric) entity).isSkeleton() || ((EntityPrehistoric) entity).isNoAi()) {
             return;
         }
-        resetToDefaultPose();
+        animator.update((EntityPrehistoric) entity);
+        blockMovement(f, f1, f2, f3, f4, 1f, (Entity) entity);
+        this.resetToDefaultPose();
         this.bob(lowerBody, speed, degree * 0.7F, false, f2, 1);
         this.chainSwing(tailParts, speed, degree * 0.15F, -3, f2, 1);
         this.chainSwing(tailParts, speed2, degree * 0.5F, -3, f, f1);

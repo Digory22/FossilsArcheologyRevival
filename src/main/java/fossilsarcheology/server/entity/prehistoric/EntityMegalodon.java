@@ -15,6 +15,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -61,6 +62,7 @@ public class EntityMegalodon extends EntityPrehistoricSwimming {
         this.targetSelector.addGoal(0, new DinoAIEatItems(this));
         this.goalSelector.addGoal(4, new DinoAIRiding(this, 1.0F));
         this.goalSelector.addGoal(5, new DinoAILookIdle(this));
+        this.goalSelector.addGoal(6, new RandomSwimmingGoal(this, 1, 75));
         this.targetSelector.addGoal(1, new DinoAIHurtByTarget(this));
         this.targetSelector.addGoal(4, new DinoAIHunt(this, LivingEntity.class, true, (Predicate<Entity>) entity -> entity instanceof LivingEntity));
     }
