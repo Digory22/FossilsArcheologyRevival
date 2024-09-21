@@ -350,6 +350,7 @@ public abstract class EntityPrehistoric extends TamableAnimal implements IPrehis
         this.setAgeInDays(this.getAdultAge());
         this.setSpawnValues();
         this.setGender(random.nextInt(2));
+        this.setHunger(this.getMaxHunger());
         this.updateAbilities();
         ticksTillPlay = 0;
         ticksTillMate = 24000;
