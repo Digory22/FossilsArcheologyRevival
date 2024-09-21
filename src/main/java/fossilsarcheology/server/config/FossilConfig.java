@@ -43,7 +43,7 @@ public class FossilConfig {
     public boolean healingDinos = true;
     public boolean starvingDinos = true;
     public boolean whipToTameDinos = true;
-    public boolean dinoBlockBreaking = true;
+    public boolean dinoBlockBreaking = false;
     public boolean dinoEatModdedMobs = true;
     public boolean customMainMenu = true;
     public boolean featheredDeinonychus = true;
