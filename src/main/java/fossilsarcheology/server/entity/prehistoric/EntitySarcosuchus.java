@@ -12,6 +12,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
@@ -26,8 +27,8 @@ public class EntitySarcosuchus extends EntityPrehistoricSwimming implements ISca
     public float swimProgress;
     private boolean isSwimming;
 
-    public EntitySarcosuchus(Level world) {
-        super(world, PrehistoricEntityType.SARCOSUCHUS, 1, 8, 15, 70, 0.25, 0.25, 5, 20);
+    public EntitySarcosuchus(EntityType<? extends EntitySarcosuchus> type, Level world) {
+        super(type, world, PrehistoricEntityType.SARCOSUCHUS, 1, 8, 15, 70, 0.25, 0.25, 5, 20);
         this.setActualSize(2.0F, 1.0F);
         isAmphibious = true;
         minSize = 0.15F;
@@ -202,7 +203,7 @@ public class EntitySarcosuchus extends EntityPrehistoricSwimming implements ISca
 
     public AABB getAttackBoundingBox() {
         float size = (float) this.getAttributeValue(Attributes.SCALE) * 0.25F;
-        return this.getAttackBoundingBox().inflate(3.0F + size, 3.0F + size, 3.0F + size);
+        return this.getBoundingBox().inflate(3.0F + size, 3.0F + size, 3.0F + size);
     }
 
     @Override

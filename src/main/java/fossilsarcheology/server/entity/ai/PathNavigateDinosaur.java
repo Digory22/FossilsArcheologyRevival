@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.PathType;
-import net.minecraft.world.level.pathfinder.PathfindingContext;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.Vec3;
 
 public class PathNavigateDinosaur extends GroundPathNavigation {
@@ -215,7 +215,7 @@ public class PathNavigateDinosaur extends GroundPathNavigation {
                     double d1 = (double) l + 0.5D - vec31.z;
 
                     if (d0 * p_179683_8_ + d1 * p_179683_10_ >= 0.0D) {
-                        PathType pathnodetype = this.nodeEvaluator.getPathTypeOfMob(new PathfindingContext(this.level, this.mob), k, y - 1, l, this.mob);
+                        PathType pathnodetype = WalkNodeEvaluator.getPathTypeStatic(this.mob, new BlockPos(k, y - 1, l));
 
                         if (pathnodetype == PathType.WATER) {
                             return false;
@@ -229,7 +229,7 @@ public class PathNavigateDinosaur extends GroundPathNavigation {
                             return false;
                         }
 
-                        pathnodetype = this.nodeEvaluator.getPathTypeOfMob(new PathfindingContext(this.level, this.mob), k, y, l, this.mob);
+                        pathnodetype = WalkNodeEvaluator.getPathTypeStatic(this.mob, new BlockPos(k, y, l));
                         float f = this.mob.getPathfindingMalus(pathnodetype);
 
                         if (f < 0.0F || f >= 8.0F) {

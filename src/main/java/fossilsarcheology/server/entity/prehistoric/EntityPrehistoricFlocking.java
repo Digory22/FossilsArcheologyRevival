@@ -84,7 +84,7 @@ public abstract class EntityPrehistoricFlocking extends EntityPrehistoric {
         livingdata = super.finalizeSpawn(level, difficulty, spawnType, livingdata);
         if (livingdata == null) {
             livingdata = new EntityPrehistoricFlocking.GroupData(this);
-        } else {
+        } else if (livingdata instanceof GroupData) {
             this.createAndSetLeader(((EntityPrehistoricFlocking.GroupData)livingdata).groupLeader);
         }
 

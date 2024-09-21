@@ -2,33 +2,27 @@ package fossilsarcheology.server.world;
 
 import fossilsarcheology.Revival;
 import fossilsarcheology.server.block.FABlockRegistry;
-import fossilsarcheology.server.entity.prehistoric.EntityAlligatorGar;
-import fossilsarcheology.server.entity.prehistoric.EntityCoelacanth;
-import fossilsarcheology.server.entity.prehistoric.EntityNautilus;
-import fossilsarcheology.server.entity.prehistoric.EntitySturgeon;
 import fossilsarcheology.server.structure.StructureUtils;
 import fossilsarcheology.server.util.LootTableList;
-import fossilsarcheology.server.world.gen.WorldGenPalm;
-import fossilsarcheology.server.world.gen.WorldGenPermafrost;
+import fossilsarcheology.server.world.gen.*;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.LakeFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
 public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
     public FAWorldGeneratorFeature() {
@@ -66,8 +60,6 @@ public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
         RandomSource random = context.random();
         ResourceKey<Level> dimension = context.level().getLevel().dimension();
         WorldGenLevel world = context.level();
-        ServerLevel level = context.level().getLevel();
-        DimensionType provider = context.level().dimensionType();
 
         if (Revival.CONFIG_OPTIONS.generatePermafrost) {
             Holder<Biome> biome = world.getBiome(new BlockPos(chunkX * 16 + 8, 0, chunkZ * 16 + 8));
@@ -220,7 +212,7 @@ public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
             }
         }*/
 
-        if (Revival.CONFIG_OPTIONS.spawnNautilus && biome.is(BiomeTags.IS_OCEAN) && random.nextInt(Math.max(Revival.CONFIG_OPTIONS.nautilusSpawnRate, 1)) == 0) {
+        /*if (Revival.CONFIG_OPTIONS.spawnNautilus && biome.is(BiomeTags.IS_OCEAN) && random.nextInt(Math.max(Revival.CONFIG_OPTIONS.nautilusSpawnRate, 1)) == 0) {
             for (int i = 0; i < 1 + random.nextInt(3); i++) {
                 int ex = chunkX * 16 + random.nextInt(16);
                 int zee = chunkZ * 16 + random.nextInt(16);
@@ -273,6 +265,47 @@ public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
                     world.addFreshEntity(fish);
 
                     wasPlaced = true;
+                }
+            }
+        }*/
+
+        if (biome.is(FAWorldRegistry.VOLCANO_BIOME)) {
+            if (random.nextInt(50) == 0) {
+                new WorldGenVolcanoCone()
+                    .place(new FeaturePlaceContext<>(context.topFeature(), world, context.chunkGenerator(), random, world.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, origin).above(3), NoneFeatureConfiguration.INSTANCE));
+            }
+
+            if (random.nextInt(10) == 0) {
+                new WorldGenVolcanoFossils()
+                    .place(new FeaturePlaceContext<>(context.topFeature(), world, context.chunkGenerator(), random, world.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, origin).below(5 + random.nextInt(12)), NoneFeatureConfiguration.INSTANCE));
+            }
+
+            for (int l = 0; l < 2; ++l) {
+                int i1 = random.nextInt(16) + 8;
+                int j1 = random.nextInt(16) + 8;
+                new WorldGenAshPath(WorldGenAshPath.AshPathConfiguration.CODEC)
+                    .place(new FeaturePlaceContext<>(
+                        context.topFeature(), world,
+                        context.chunkGenerator(), random,
+                        world.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, origin.offset(i1, world.getHeight(Heightmap.Types.WORLD_SURFACE_WG, origin.getX(), origin.getZ()), j1)),
+                        new WorldGenAshPath.AshPathConfiguration(4 + random.nextInt(6), false)
+                    ));
+            }
+
+            for (int i = 0; i < 5; i++) {
+                int i2 = random.nextInt(16) + 8;
+                int k3 = random.nextInt(16) + 8;
+                if (random.nextInt(8) == 0) {
+                    (new LakeFeature(LakeFeature.Configuration.CODEC))
+                        .place(new FeaturePlaceContext<>(
+                            context.topFeature(), world,
+                            context.chunkGenerator(), random,
+                            origin.offset(i2, world.getHeight(Heightmap.Types.WORLD_SURFACE_WG, origin.getX(), origin.getZ()) + 3, k3),
+                            new LakeFeature.Configuration(
+                                BlockStateProvider.simple(Blocks.LAVA),
+                                BlockStateProvider.simple(FABlockRegistry.VOLCANIC_ASH)
+                            )
+                        ));
                 }
             }
         }

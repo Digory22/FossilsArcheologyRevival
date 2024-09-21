@@ -354,7 +354,7 @@ public abstract class EntityPrehistoric extends TamableAnimal implements IPrehis
         this.updateAbilities();
         ticksTillPlay = 0;
         ticksTillMate = 24000;
-        this.setOnGround(true);
+        //this.setOnGround(true); // deadlocks
         this.heal(this.getMaxHealth());
         this.currentOrder = OrderType.WANDER;
         this.grow(0);

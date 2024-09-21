@@ -1,12 +1,12 @@
 package fossilsarcheology.server.entity.ai;
 
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.*;
@@ -18,6 +18,8 @@ public class PathNavigateAmphibious extends PathNavigation {
 
     public PathNavigateAmphibious(Mob MobIn, Level worldIn) {
         super(MobIn, worldIn);
+        this.nodeEvaluator = new WalkNodeEvaluator();
+        this.nodeEvaluator.setCanPassDoors(true);
         this.nodeEvaluator.setCanFloat(true);
     }
 
@@ -221,7 +223,7 @@ public class PathNavigateAmphibious extends PathNavigation {
                     double d1 = (double) l + 0.5D - vec31.z;
 
                     if (d0 * p_179683_8_ + d1 * p_179683_10_ >= 0.0D) {
-                        PathType pathnodetype = this.nodeEvaluator.getPathTypeOfMob(new PathfindingContext(this.level, this.mob), k, y - 1, l, this.mob);
+                        PathType pathnodetype = WalkNodeEvaluator.getPathTypeStatic(this.mob, new BlockPos(k, y - 1, l));
                         if (pathnodetype == PathType.LAVA) {
                             return false;
                         }
@@ -230,7 +232,7 @@ public class PathNavigateAmphibious extends PathNavigation {
                             return false;
                         }
 
-                        pathnodetype = this.nodeEvaluator.getPathTypeOfMob(new PathfindingContext(this.level, this.mob), k, y, l, this.mob);
+                        pathnodetype = WalkNodeEvaluator.getPathTypeStatic(this.mob, new BlockPos(k, y, l));
                         float f = this.mob.getPathfindingMalus(pathnodetype);
 
                         if (f < 0.0F || f >= 8.0F) {

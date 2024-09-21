@@ -11,10 +11,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
@@ -51,7 +48,11 @@ public abstract class EntityPrehistoricSwimming extends EntityPrehistoric {
     protected float jumpZ;
 
     public EntityPrehistoricSwimming(Level world, PrehistoricEntityType type, double baseDamage, double maxDamage, double baseHealth, double maxHealth, double baseSpeed, double maxSpeed, double baseArmor, double maxArmor) {
-        super(FAEntityRegistry.getType("" + type.resourceName), world, type, baseDamage, maxDamage, baseHealth, maxHealth, baseSpeed, maxSpeed, baseArmor, maxArmor);
+        this(FAEntityRegistry.getType("" + type.resourceName), world, type, baseDamage, maxDamage, baseHealth, maxHealth, baseSpeed, maxSpeed, baseArmor, maxArmor);
+    }
+
+    public EntityPrehistoricSwimming(EntityType<? extends EntityPrehistoricSwimming> entityType, Level world, PrehistoricEntityType type, double baseDamage, double maxDamage, double baseHealth, double maxHealth, double baseSpeed, double maxSpeed, double baseArmor, double maxArmor) {
+        super(entityType, world, type, baseDamage, maxDamage, baseHealth, maxHealth, baseSpeed, maxSpeed, baseArmor, maxArmor);
         this.switchNavigator(true);
         this.hasBabyTexture = false;
     }
@@ -226,10 +227,10 @@ public abstract class EntityPrehistoricSwimming extends EntityPrehistoric {
                 this.setBreachPitch(0);
             }
         }
-        if (this.isInWater() && this.useSwimAI() && this.isLandNavigator && !this.level().isClientSide) {
+        if (this.useSwimAI() && this.isLandNavigator && !this.level().isClientSide) {
             switchNavigator(false);
         }
-        if (!this.isInWater() && !this.useSwimAI() && !this.isLandNavigator && !this.level().isClientSide) {
+        if (!this.useSwimAI() && !this.isLandNavigator && !this.level().isClientSide) {
             switchNavigator(true);
         }
         this.yBodyRot = this.getYRot();
@@ -276,7 +277,7 @@ public abstract class EntityPrehistoricSwimming extends EntityPrehistoric {
     }
 
     protected boolean useSwimAI() {
-        return this.isInWater();
+        return this.isInWater() || this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getFluidState().is(FluidTags.WATER);
     }
 
     @Override
@@ -445,7 +446,10 @@ public abstract class EntityPrehistoricSwimming extends EntityPrehistoric {
 
         @Override
         protected PathFinder createPathFinder(int maxVisitedNodes) {
-            return new PathFinder(new LargeSwimNodeProcessor(), maxVisitedNodes);
+            this.nodeEvaluator = new LargeSwimNodeProcessor();
+            this.nodeEvaluator.setCanPassDoors(true);
+            this.nodeEvaluator.setCanFloat(true);
+            return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
         }
 
         @Override

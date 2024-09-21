@@ -1,5 +1,10 @@
 package fossilsarcheology.server.world;
 
+import fossilsarcheology.Revival;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.biome.Biome;
+
 public class FAWorldRegistry {
 
     //public static DimensionType ANU_LAIR;
@@ -7,6 +12,7 @@ public class FAWorldRegistry {
     //public static Biome ANU_BIOME;
     //public static Biome TREASURE_BIOME;
     //public static Biome VOLCANO_BIOME;
+    public static ResourceKey<Biome> VOLCANO_BIOME = ResourceKey.create(Registries.BIOME, Revival.id("volcano"));
 
     public static void register() {
         //ANU_BIOME = new FADimensionBiome(true, new Biome.BiomeProperties("anu").setRainDisabled().setTemperature(2), Blocks.NETHERRACK);

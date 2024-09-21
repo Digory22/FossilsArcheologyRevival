@@ -2,7 +2,11 @@ package fossilsarcheology.server.message;
 
 import com.github.alexthe666.citadel.server.message.CitadelPacket;
 import fossilsarcheology.Revival;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -97,5 +101,19 @@ public class RevivalMessages {
         PACKETS.put(MessageUpdateFeeder.class, register(UPDATE_FEEDER_TYPE, UPDATE_FEEDER_CODEC));
         PACKETS.put(MessageOpenPedia.class, register(OPEN_PEDIA_TYPE, OPEN_PEDIA_CODEC));
         PACKETS.put(MessageOpenBlockPos.class, register(OPEN_BLOCK_POS, OPEN_BLOCK_POS_CODEC));
+
+        PACKETS.forEach((clazz, typeAndCodec) -> {
+            ServerPlayNetworking.registerGlobalReceiver(typeAndCodec.type(), (payload, context) -> payload.handleServer(context.player()));
+        });
+
+        if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
+            registerClient();
+        }
+    }
+
+    private static void registerClient() {
+        PACKETS.forEach((clazz, typeAndCodec) -> {
+            ClientPlayNetworking.registerGlobalReceiver(typeAndCodec.type(), (payload, context) -> payload.handleClient());
+        });
     }
 }

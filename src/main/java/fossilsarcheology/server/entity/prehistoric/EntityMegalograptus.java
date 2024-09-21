@@ -22,7 +22,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import org.jetbrains.annotations.Nullable;
 
 public class EntityMegalograptus extends EntityPrehistoricSwimming {
-    private static final EntityDataAccessor<Boolean> SWIMMING = SynchedEntityData.defineId(EntitySarcosuchus.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SWIMMING = SynchedEntityData.defineId(EntityMegalograptus.class, EntityDataSerializers.BOOLEAN);
     public float swimProgress;
     private boolean isSwimming;
 
