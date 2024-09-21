@@ -3,16 +3,14 @@ package fossilsarcheology.server.world.gen;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fossilsarcheology.server.block.FABlockRegistry;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
-
-import java.util.Random;
 
 public class WorldGenAshPath extends Feature<WorldGenAshPath.AshPathConfiguration> {
     public record AshPathConfiguration(
@@ -39,7 +37,7 @@ public class WorldGenAshPath extends Feature<WorldGenAshPath.AshPathConfiguratio
 
     @Override
     public boolean place(FeaturePlaceContext<AshPathConfiguration> context) {
-        Level worldIn = context.level().getLevel();
+        WorldGenLevel worldIn = context.level();
         BlockPos position = context.origin();
         AshPathConfiguration config = context.config();
         RandomSource rand = context.random();

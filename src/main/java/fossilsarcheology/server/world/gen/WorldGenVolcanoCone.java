@@ -1,19 +1,16 @@
 package fossilsarcheology.server.world.gen;
 
 import fossilsarcheology.server.block.FABlockRegistry;
+import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-
-import java.util.Random;
 
 public class WorldGenVolcanoCone extends Feature<NoneFeatureConfiguration> {
     public WorldGenVolcanoCone() {
@@ -40,7 +37,7 @@ public class WorldGenVolcanoCone extends Feature<NoneFeatureConfiguration> {
                 for (float j = 0; j < 2 * Math.PI * i + rand.nextInt(2); j += 0.5) {
                     BlockPos stonePos = new BlockPos(Mth.floor(center.getX() + Math.sin(j) * i + rand.nextInt(2)), center.getY(), Mth.floor(center.getZ() + Math.cos(j) * i + rand.nextInt(2)));
                     if (worldIn.isEmptyBlock(stonePos)) {
-                        worldIn.setBlock(stonePos, FABlockRegistry.VOLCANIC_ROCK.defaultBlockState(), 3);
+                        worldIn.setBlock(stonePos, FABlockRegistry.VOLCANIC_ROCK.defaultBlockState(), 2);
                     }
                 }
             }

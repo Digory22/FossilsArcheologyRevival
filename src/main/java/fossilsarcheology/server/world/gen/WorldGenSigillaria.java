@@ -1,25 +1,19 @@
 package fossilsarcheology.server.world.gen;
 
-import com.mojang.serialization.Codec;
 import fossilsarcheology.server.block.FABlockRegistry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.core.Direction;
-import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-
-import java.util.Random;
 
 public class WorldGenSigillaria extends Feature<NoneFeatureConfiguration> {
     private static final BlockState LOG = FABlockRegistry.SIGILLARIA_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
@@ -111,6 +105,6 @@ public class WorldGenSigillaria extends Feature<NoneFeatureConfiguration> {
 
     public void setBlockAndUpdate(WorldGenLevel world, BlockPos pos, BlockState state) {
         if (isReplaceable(world, pos))
-            world.setBlock(pos, state, Block.UPDATE_ALL);
+            world.setBlock(pos, state, 2);
     }
 }

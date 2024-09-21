@@ -2,22 +2,20 @@ package fossilsarcheology.server.world.gen;
 
 import com.mojang.serialization.Codec;
 import fossilsarcheology.server.block.FABlockRegistry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.core.Direction;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-
-import java.util.Random;
 
 public class WorldGenCordaites extends Feature<NoneFeatureConfiguration> {
     private static final BlockState LOG = FABlockRegistry.CORDAITES_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
@@ -44,7 +42,7 @@ public class WorldGenCordaites extends Feature<NoneFeatureConfiguration> {
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        Level world = context.level().getLevel();
+        WorldGenLevel world = context.level();
         BlockPos pos = context.origin();
         RandomSource rand = context.random();
 
@@ -75,7 +73,7 @@ public class WorldGenCordaites extends Feature<NoneFeatureConfiguration> {
         return true;
     }
 
-    private void genBranch(Level world, BlockPos pos, int length, Direction direction, RandomSource random) {
+    private void genBranch(WorldGenLevel world, BlockPos pos, int length, Direction direction, RandomSource random) {
         int yOffset = 0;
         for (int i = 1; i <= length; i++) {
             setBlockAndUpdate(world, pos.relative(direction, i).above(yOffset), LOG.setValue(RotatedPillarBlock.AXIS, direction.getAxis()));
@@ -93,8 +91,8 @@ public class WorldGenCordaites extends Feature<NoneFeatureConfiguration> {
         }
     }
 
-    public void setBlockAndUpdate(Level world, BlockPos pos, BlockState state) {
+    public void setBlockAndUpdate(WorldGenLevel world, BlockPos pos, BlockState state) {
         if (isReplaceable(world, pos))
-            world.setBlockAndUpdate(pos, state);
+            world.setBlock(pos, state, 2);
     }
 }

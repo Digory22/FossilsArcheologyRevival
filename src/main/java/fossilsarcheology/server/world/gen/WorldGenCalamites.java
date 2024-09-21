@@ -2,22 +2,19 @@ package fossilsarcheology.server.world.gen;
 
 import com.mojang.serialization.Codec;
 import fossilsarcheology.server.block.FABlockRegistry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.core.Direction;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-
-import java.util.Random;
 
 public class WorldGenCalamites extends Feature<NoneFeatureConfiguration> {
     private static final BlockState LOG = FABlockRegistry.CALAMITES_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
@@ -43,7 +40,7 @@ public class WorldGenCalamites extends Feature<NoneFeatureConfiguration> {
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        Level world = context.level().getLevel();
+        WorldGenLevel world = context.level();
         BlockPos pos = context.origin();
         RandomSource rand = context.random();
 
@@ -82,7 +79,7 @@ public class WorldGenCalamites extends Feature<NoneFeatureConfiguration> {
         return true;
     }
 
-    private void genCircle(Level world, BlockPos pos, float size, boolean spikes) {
+    private void genCircle(WorldGenLevel world, BlockPos pos, float size, boolean spikes) {
         float f = size;
         for (BlockPos blockpos : BlockPos.betweenClosed(pos.offset((int) -size, 0, (int) -size), pos.offset((int) size, 0, (int) size))) {
             int distanceX = Math.abs(blockpos.getX() - pos.getX());
@@ -102,7 +99,7 @@ public class WorldGenCalamites extends Feature<NoneFeatureConfiguration> {
 
     }
 
-    public void setBlockAndUpdate(Level world, BlockPos pos, BlockState state) {
-        world.setBlockAndUpdate(pos, state);
+    public void setBlockAndUpdate(WorldGenLevel world, BlockPos pos, BlockState state) {
+        world.setBlock(pos, state, 2);
     }
 }
