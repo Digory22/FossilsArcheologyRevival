@@ -47,14 +47,14 @@ public class FAWorldGenerator /*implements IWorldGenerator*/ {
             BiomeModifications.addSpawn(BiomeSelectors.tag(ConventionalBiomeTags.IS_TAIGA), MobCategory.CREATURE, FAEntityRegistry.getSingleTypeFromClass(EntityTyrannosaurus.class), 85, 1, 3);
             BiomeModifications.addSpawn(BiomeSelectors.tag(Tags.Biomes.IS_DESERT), MobCategory.CREATURE, FAEntityRegistry.getSingleTypeFromClass(EntityPteranodon.class), 105, 1, 3);
             BiomeModifications.addSpawn(BiomeSelectors.includeByKey(List.of(Biomes.COLD_OCEAN, Biomes.DEEP_COLD_OCEAN)), MobCategory.CREATURE, FAEntityRegistry.getSingleTypeFromClass(EntityPlesiosaurus.class), 115, 3, 7);
-            BiomeModifications.addSpawn(BiomeSelectors.tag(Tags.Biomes.IS_OCEAN), MobCategory.CREATURE, FAEntityRegistry.getSingleTypeFromClass(EntityMosasaurus.class), 93, 3, 4);
+            BiomeModifications.addSpawn(BiomeSelectors.tag(Tags.Biomes.IS_OCEAN), MobCategory.CREATURE, FAEntityRegistry.getSingleTypeFromClass(EntityMosasaurus.class), 74, 1, 3);
             BiomeModifications.addSpawn(BiomeSelectors.tag(ConventionalBiomeTags.IS_TAIGA), MobCategory.CREATURE, FAEntityRegistry.getSingleTypeFromClass(EntityStegosaurus.class), 107, 1, 4);
 
             BiomeModifications.addSpawn(BiomeSelectors.tag(Tags.Biomes.IS_TAIGA), MobCategory.CREATURE, FAEntityRegistry.getSingleTypeFromClass(EntityDilophosaurus.class), 102, 1, 4);
             BiomeModifications.addSpawn(BiomeSelectors.tag(Tags.Biomes.IS_DESERT), MobCategory.CREATURE, FAEntityRegistry.getSingleTypeFromClass(EntityDilophosaurus.class), 102, 1, 4);
             BiomeModifications.addSpawn(BiomeSelectors.tag(Tags.Biomes.IS_PLAINS), MobCategory.CREATURE, FAEntityRegistry.getSingleTypeFromClass(EntityDilophosaurus.class), 102, 1, 4);
 
-            BiomeModifications.addSpawn(BiomeSelectors.tag(Tags.Biomes.IS_PLAINS), MobCategory.CREATURE, FAEntityRegistry.getSingleTypeFromClass(EntityBrachiosaurus.class), 102, 2, 6);
+            BiomeModifications.addSpawn(BiomeSelectors.tag(Tags.Biomes.IS_PLAINS), MobCategory.CREATURE, FAEntityRegistry.getSingleTypeFromClass(EntityBrachiosaurus.class), 97, 2, 4);
             BiomeModifications.addSpawn(BiomeSelectors.tag(Tags.Biomes.IS_SAVANNA), MobCategory.CREATURE, FAEntityRegistry.getSingleTypeFromClass(EntitySpinosaurus.class), 102, 2, 4);
             BiomeModifications.addSpawn(BiomeSelectors.tag(Tags.Biomes.IS_CONIFEROUS_TREE), MobCategory.CREATURE, FAEntityRegistry.getSingleTypeFromClass(EntityCompsognathus.class), 112, 3, 6);
 

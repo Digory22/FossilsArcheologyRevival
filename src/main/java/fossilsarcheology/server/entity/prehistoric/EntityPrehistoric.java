@@ -11,6 +11,7 @@ import fossilsarcheology.server.block.FABlockRegistry;
 import fossilsarcheology.server.block.IDinoUnbreakable;
 import fossilsarcheology.server.block.entity.TileEntityFeeder;
 import fossilsarcheology.server.entity.EntityDinosaurEgg;
+import fossilsarcheology.server.entity.FAVillagerRegistry;
 import fossilsarcheology.server.entity.FoodHelper;
 import fossilsarcheology.server.entity.ai.DinoMoveHelper;
 import fossilsarcheology.server.entity.ai.PathNavigateDinosaur;
@@ -54,6 +55,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
+import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -1966,16 +1968,18 @@ public abstract class EntityPrehistoric extends TamableAnimal implements IPrehis
     }
 
     public boolean rayTraceFeeder(BlockPos position, boolean leaves) {
-        BlockHitResult rayTrace = level().clip(new ClipContext(this.position(), new Vec3(position.getX() + 0.5, position.getY() + 0.5, position.getZ() + 0.5), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-        if (rayTrace != null && rayTrace.getLocation() != null) {
-            BlockPos sidePos = rayTrace.getBlockPos();
-            BlockPos pos = BlockPos.containing(rayTrace.getLocation());
-            if (isFeeder(pos, leaves) || isFeeder(sidePos, leaves)) {
-                return true;
-            } else {
-                return rayTrace.getType() == HitResult.Type.MISS;
-            }
+        Optional<BlockPos> feederPos;
+
+        if (leaves) {
+            feederPos = ((ServerLevel) this.level()).getPoiManager().findClosest(poi -> poi.is(FAVillagerRegistry.FEEDER_AND_LEAVES_POI), position, 7, PoiManager.Occupancy.HAS_SPACE);feederPos = ((ServerLevel) this.level()).getPoiManager().findClosest(poi -> poi.is(FAVillagerRegistry.FEEDER_ONLY_POI), position, 12, PoiManager.Occupancy.HAS_SPACE);
+        } else {
+            feederPos = ((ServerLevel) this.level()).getPoiManager().findClosest(poi -> poi.is(FAVillagerRegistry.FEEDER_ONLY_POI), position, 7, PoiManager.Occupancy.HAS_SPACE);
         }
+
+        if (feederPos.isPresent()) {
+            return isFeeder(feederPos.orElseThrow(), leaves);
+        }
+
         return true;
     }
 
@@ -1984,7 +1988,6 @@ public abstract class EntityPrehistoric extends TamableAnimal implements IPrehis
             BlockState state = level().getBlockState(pos);
             return FoodMappings.INSTANCE.getBlockFoodAmount(state.getBlock(), this.type.diet) > 0;
         } else {
-            BlockState state = level().getBlockState(pos);
             BlockEntity entity = this.level().getBlockEntity(pos);
             return entity instanceof TileEntityFeeder;
         }

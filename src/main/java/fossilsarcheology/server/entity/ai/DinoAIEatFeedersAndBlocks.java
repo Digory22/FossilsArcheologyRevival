@@ -10,6 +10,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.EnumSet;
 
@@ -17,6 +18,10 @@ public class DinoAIEatFeedersAndBlocks extends DinoAIMoveToBlock {
     private static final int RADIUS = 8;
     private final EntityPrehistoric entity;
     private int feedingTicks;
+
+    private BlockPos lastCheckedPos = null;
+    private boolean lastCheckedValue = false;
+    private int checkTicks = 35;
 
     public DinoAIEatFeedersAndBlocks(EntityPrehistoric entity) {
         super(entity, 1.0F, 35);
@@ -98,12 +103,26 @@ public class DinoAIEatFeedersAndBlocks extends DinoAIMoveToBlock {
     }
 
     private boolean shouldTarget(BlockPos pos){
-        BlockEntity entity = this.entity.level().getBlockEntity(pos);
-        if (entity instanceof TileEntityFeeder) {
-            TileEntityFeeder feeder = (TileEntityFeeder) entity;
-            return !feeder.isEmpty(this.entity.type) && this.entity.rayTraceFeeder(pos, false);
+        if (lastCheckedPos != null && lastCheckedPos.distSqr(pos) <= 16 && checkTicks-- > 0) {
+            return lastCheckedValue;
         }
-        return FoodMappings.INSTANCE.getBlockFoodAmount(this.entity.level().getBlockState(pos).getBlock(), this.entity.type.diet) > 0 && this.entity.rayTraceFeeder(pos, true);
+
+        checkTicks = 100;
+        lastCheckedPos = pos;
+
+        BlockState state = this.entity.level().getBlockState(pos);
+        if (state.is(FABlockRegistry.FEEDER)) {
+            BlockEntity entity = this.entity.level().getBlockEntity(pos);
+            if (entity instanceof TileEntityFeeder) {
+                TileEntityFeeder feeder = (TileEntityFeeder) entity;
+                var value = !feeder.isEmpty(this.entity.type);
+                lastCheckedValue = value;
+                return value;
+            }
+        }
+        var value = FoodMappings.INSTANCE.getBlockFoodAmount(state.getBlock(), this.entity.type.diet) > 0 && this.entity.rayTraceFeeder(pos, true);
+        lastCheckedValue = value;
+        return value;
     }
 
     @Override

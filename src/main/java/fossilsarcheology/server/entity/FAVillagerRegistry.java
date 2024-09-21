@@ -31,6 +31,7 @@ import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,7 +43,15 @@ public class FAVillagerRegistry {
     public static final ResourceKey<PoiType> ARCHEOLOGIST_POI = registerPoi("archeology_workbench", FABlockRegistry.WORKTABLE_IDLE, FABlockRegistry.WORKTABLE_ACTIVE);
     public static final ResourceKey<PoiType> PALAEONTOLOGIST_POI = registerPoi("palaeontology_sifter", FABlockRegistry.SIFTER_IDLE, FABlockRegistry.SIFTER_ACTIVE, FABlockRegistry.ANALYZER, FABlockRegistry.ANALYZER_ACTIVE);
 
+    // not a villager POI, but it's best to put it here, so...
+    public static final ResourceKey<PoiType> FEEDER_ONLY_POI = registerPoiWithTicketsAndRange("feeder_only", 5, 3, FABlockRegistry.FEEDER);
+    public static final ResourceKey<PoiType> FEEDER_AND_LEAVES_POI = registerPoiWithTicketsAndRange("feeder_leaves", 5, 3, Blocks.OAK_LEAVES, Blocks.ACACIA_LEAVES, Blocks.AZALEA_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.BIRCH_LEAVES, Blocks.CHERRY_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.MANGROVE_LEAVES, Blocks.SPRUCE_LEAVES, FABlockRegistry.SIGILLARIA_LEAVES, FABlockRegistry.PALM_LEAVES, FABlockRegistry.CORDAITES_LEAVES, FABlockRegistry.CALAMITES_LEAVES);
+
     private static ResourceKey<PoiType> registerPoi(String id, Block... blocks) {
+        return registerPoiWithTicketsAndRange(id, 1, 1, blocks);
+    }
+
+    private static ResourceKey<PoiType> registerPoiWithTicketsAndRange(String id, int maxTickets, int validRange, Block... blocks) {
         var loc = Revival.id(id);
         Set<BlockState> states = new HashSet<>();
 
@@ -52,7 +61,7 @@ public class FAVillagerRegistry {
 
         var key = ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, loc);
 
-        Registry.register(BuiltInRegistries.POINT_OF_INTEREST_TYPE, key, new PoiType(states, 1, 1));
+        Registry.register(BuiltInRegistries.POINT_OF_INTEREST_TYPE, key, new PoiType(states, maxTickets, validRange));
 
         var holder = BuiltInRegistries.POINT_OF_INTEREST_TYPE.getHolderOrThrow(key);
         PoiTypesAccessor.callRegisterBlockStates(holder, states); // why isn't this noted anywhere?
