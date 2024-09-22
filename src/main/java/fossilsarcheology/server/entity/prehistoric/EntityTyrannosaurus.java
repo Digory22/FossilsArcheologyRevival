@@ -188,7 +188,7 @@ public class EntityTyrannosaurus extends EntityPrehistoric implements IScaryDino
 
     public AABB getAttackBoundingBox() {
         float size = (float) this.getAttributeValue(Attributes.SCALE) * 0.25F;
-        return super.getAttackBoundingBox().inflate(4.0F + size, 2.0F + size, 4.0F + size);
+        return this.getBoundingBox().inflate(4.0F + size, 2.0F + size, 4.0F + size);
     }
 
 

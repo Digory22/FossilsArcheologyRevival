@@ -40,7 +40,7 @@ public class EntityTiktaalik extends EntityPrehistoricSwimming {
 
     public AABB getAttackBoundingBox() {
         float size = (float) this.getAttributeValue(Attributes.SCALE) * 0.25F;
-        return this.getAttackBoundingBox().inflate(1.0F + size, 1.0F + size, 1.0F + size);
+        return this.getBoundingBox().inflate(1.0F + size, 1.0F + size, 1.0F + size);
     }
 
     public void registerGoals() {

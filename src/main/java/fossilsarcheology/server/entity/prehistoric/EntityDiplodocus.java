@@ -191,7 +191,7 @@ public class EntityDiplodocus extends EntityPrehistoric {
 
     @Override
     public AABB getAttackBoundingBox() {
-        return this.getAttackBoundingBox().inflate(6.0F, 6.0F, 6.0F);
+        return this.getBoundingBox().inflate(6.0F, 6.0F, 6.0F);
     }
 
 
