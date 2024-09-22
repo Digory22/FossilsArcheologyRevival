@@ -163,7 +163,7 @@ public class ModelPlatybelodon extends ModelPrehistoric {
 
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
-        poseStack.pushPose();
+        /*poseStack.pushPose();
         float f5 = 1f;
         poseStack.translate(this.leftHindLeg.offsetX, this.leftHindLeg.offsetY, this.leftHindLeg.offsetZ);
         poseStack.translate(this.leftHindLeg.rotationPointX * f5, this.leftHindLeg.rotationPointY * f5, this.leftHindLeg.rotationPointZ * f5);
@@ -203,7 +203,12 @@ public class ModelPlatybelodon extends ModelPrehistoric {
         poseStack.translate(-this.rightFrontLeg.offsetX, -this.rightFrontLeg.offsetY, -this.rightFrontLeg.offsetZ);
         poseStack.translate(-this.rightFrontLeg.rotationPointX * f5, -this.rightFrontLeg.rotationPointY * f5, -this.rightFrontLeg.rotationPointZ * f5);
         this.rightFrontLeg.render(poseStack, buffer, packedLight, packedOverlay, color);
-        poseStack.popPose();
+        poseStack.popPose();*/
+        this.leftHindLeg.render(poseStack, buffer, packedLight, packedOverlay, color);
+        this.middleBody.render(poseStack, buffer, packedLight, packedOverlay, color);
+        this.rightHindLeg.render(poseStack, buffer, packedLight, packedOverlay, color);
+        this.leftFrontLeg.render(poseStack, buffer, packedLight, packedOverlay, color);
+        this.rightFrontLeg.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 
     public void animate(IAnimatedEntity entity, float f, float f1, float f2, float f3, float f4, float f5) {
