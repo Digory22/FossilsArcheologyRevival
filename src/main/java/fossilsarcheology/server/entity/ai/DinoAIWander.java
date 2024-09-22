@@ -45,7 +45,7 @@ public class DinoAIWander extends Goal {
                 return false;
             }
 
-            if (this.entity.getRandom().nextInt(this.executionChance) != 0) {
+            if (this.entity.getRandom().nextInt(reducedTickDelay(this.executionChance)) != 0) {
                 return false;
             }
         }
@@ -59,7 +59,6 @@ public class DinoAIWander extends Goal {
             this.y = vec3d.y;
             this.z = vec3d.z;
             this.mustUpdate = false;
-            this.entity.getNavigation().moveTo(this.x, this.y, this.z, this.speed);
             return true;
         }
     }
@@ -84,8 +83,15 @@ public class DinoAIWander extends Goal {
     /**
      * Execute a one shot task or start executing a continuous task
      */
+    @Override
     public void start() {
         this.entity.getNavigation().moveTo(this.x, this.y, this.z, this.speed);
+    }
+
+    @Override
+    public void stop() {
+        this.entity.getNavigation().stop();
+        super.stop();
     }
 
     /**
