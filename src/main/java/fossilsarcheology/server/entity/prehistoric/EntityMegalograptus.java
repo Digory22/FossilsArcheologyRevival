@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.player.Player;
@@ -26,8 +27,8 @@ public class EntityMegalograptus extends EntityPrehistoricSwimming {
     public float swimProgress;
     private boolean isSwimming;
 
-    public EntityMegalograptus(Level world) {
-        super(world, PrehistoricEntityType.MEGALOGRAPTUS, 1, 3, 5, 25, 0.25, 0.25, 4, 8);
+    public EntityMegalograptus(EntityType<EntityMegalograptus> entityType, Level world) {
+        super(entityType, world, PrehistoricEntityType.MEGALOGRAPTUS, 1, 3, 5, 25, 0.25, 0.25, 4, 8);
         this.setActualSize(0.9F, 0.5F);
         isAmphibious = true;
         minSize = 0.2F;

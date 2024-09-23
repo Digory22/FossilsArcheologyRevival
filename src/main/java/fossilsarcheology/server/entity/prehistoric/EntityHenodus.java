@@ -6,6 +6,7 @@ import fossilsarcheology.server.entity.ai.*;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.player.Player;
@@ -15,8 +16,8 @@ import net.minecraft.world.level.Level;
 
 public class EntityHenodus extends EntityPrehistoricSwimming {
 
-    public EntityHenodus(Level world) {
-        super(world, PrehistoricEntityType.HENODUS, 1, 2, 10, 30, 0.1, 0.2, 5, 10);
+    public EntityHenodus(EntityType<EntityHenodus> entityType, Level world) {
+        super(entityType, world, PrehistoricEntityType.HENODUS, 1, 2, 10, 30, 0.1, 0.2, 5, 10);
         this.setActualSize(1.1F, 1F);
         isAmphibious = true;
         minSize = 0.25F;

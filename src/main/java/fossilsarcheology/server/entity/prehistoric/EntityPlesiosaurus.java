@@ -8,6 +8,7 @@ import fossilsarcheology.server.item.FAItemRegistry;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.player.Player;
@@ -16,8 +17,8 @@ import net.minecraft.world.level.Level;
 
 public class EntityPlesiosaurus extends EntityPrehistoricSwimming {
 
-    public EntityPlesiosaurus(Level world) {
-        super(world, PrehistoricEntityType.PLESIOSAUR, 2, 6, 10, 30, 0.2, 0.3, 0, 0);
+    public EntityPlesiosaurus(EntityType<EntityPlesiosaurus> entityType, Level world) {
+        super(entityType, world, PrehistoricEntityType.PLESIOSAUR, 2, 6, 10, 30, 0.2, 0.3, 0, 0);
         FISH_ANIMATION = Animation.create(40);
         this.setActualSize(1.0F, 1.0F);
         minSize = 0.65F;

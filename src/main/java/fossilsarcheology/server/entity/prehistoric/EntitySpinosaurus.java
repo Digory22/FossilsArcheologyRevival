@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
@@ -29,8 +30,8 @@ public class EntitySpinosaurus extends EntityPrehistoricSwimming implements ISca
     public float swimProgress;
     private boolean isSwimming;
 
-    public EntitySpinosaurus(Level world) {
-        super(world, PrehistoricEntityType.SPINOSAURUS, 2, 14, 15, 86, 0.25, 0.35, 10, 20);
+    public EntitySpinosaurus(EntityType<EntitySpinosaurus> entityType, Level world) {
+        super(entityType, world, PrehistoricEntityType.SPINOSAURUS, 2, 14, 15, 86, 0.25, 0.35, 10, 20);
         this.setActualSize(1.5F, 1.0F);
         isAmphibious = true;
         FISH_ANIMATION = Animation.create(40);

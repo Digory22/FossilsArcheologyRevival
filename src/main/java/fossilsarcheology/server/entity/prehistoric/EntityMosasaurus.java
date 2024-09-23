@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -24,8 +25,8 @@ public class EntityMosasaurus extends EntityPrehistoricSwimming {
 
     public static final Animation SHAKE_ANIMATION = Animation.create(50);
 
-    public EntityMosasaurus(Level world) {
-        super(world, PrehistoricEntityType.MOSASAURUS, 2, 9, 12, 70, 0.3, 0.35, 4, 10);
+    public EntityMosasaurus(EntityType<EntityMosasaurus> entityType, Level world) {
+        super(entityType, world, PrehistoricEntityType.MOSASAURUS, 2, 9, 12, 70, 0.3, 0.35, 4, 10);
         this.hasBabyTexture = false;
         this.setActualSize(1.5F, 0.6F);
         minSize = 0.6F;

@@ -13,6 +13,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
@@ -26,8 +27,8 @@ public class EntityMegalodon extends EntityPrehistoricSwimming {
 
     public static final Animation SHAKE_ANIMATION = Animation.create(50);
 
-    public EntityMegalodon(Level world) {
-        super(world, PrehistoricEntityType.MEGALODON, 4, 15, 10, 80, 0.3, 0.35, 4, 10);
+    public EntityMegalodon(EntityType<EntityMegalodon> entityType, Level world) {
+        super(entityType, world, PrehistoricEntityType.MEGALODON, 4, 15, 10, 80, 0.3, 0.35, 4, 10);
         this.hasBabyTexture = false;
         this.setActualSize(1.5F, 1.1F);
         minSize = 0.9F;

@@ -17,6 +17,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -46,8 +47,8 @@ public class EntityMeganeura extends EntityPrehistoricSwimming {
     private int attachCooldown = 0;
     private int attachTicks = 0;
 
-    public EntityMeganeura(Level world) {
-        super(world, PrehistoricEntityType.MEGANEURA, 1, 2, 4, 18, 0.15, 0.2, 0, 4);
+    public EntityMeganeura(EntityType<EntityMeganeura> entityType, Level world) {
+        super(entityType, world, PrehistoricEntityType.MEGANEURA, 1, 2, 4, 18, 0.15, 0.2, 0, 4);
         this.setActualSize(2.2F, 1.95F);
         minSize = 0.15F;
         maxSize = 0.3F;

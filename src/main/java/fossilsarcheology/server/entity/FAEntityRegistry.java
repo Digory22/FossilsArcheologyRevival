@@ -220,14 +220,7 @@ public class FAEntityRegistry {
                             .newInstance(type, level);
                     } catch (NoSuchMethodException | InstantiationException | IllegalAccessException |
                              InvocationTargetException e) {
-                        try {
-                            return entityClass.getDeclaredConstructor(Level.class)
-                                .newInstance(level);
-                        } catch (NoSuchMethodException | InstantiationException | IllegalAccessException |
-                                 InvocationTargetException e2) {
-                            e.printStackTrace();
-                            throw new RuntimeException(e2);
-                        }
+                        throw new RuntimeException(e);
                     }
                 },
                 MobCategory.CREATURE

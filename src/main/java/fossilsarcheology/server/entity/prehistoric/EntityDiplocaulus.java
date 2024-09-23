@@ -7,6 +7,7 @@ import fossilsarcheology.server.item.FAItemRegistry;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.player.Player;
@@ -15,8 +16,8 @@ import net.minecraft.world.level.Level;
 
 public class EntityDiplocaulus extends EntityPrehistoricSwimming {
 
-    public EntityDiplocaulus(Level world) {
-        super(world, PrehistoricEntityType.DIPLOCAULUS, 1, 2, 2, 10, 0.15, 0.3, 1, 2);
+    public EntityDiplocaulus(EntityType<EntityDiplocaulus> entityType, Level world) {
+        super(entityType, world, PrehistoricEntityType.DIPLOCAULUS, 1, 2, 2, 10, 0.15, 0.3, 1, 2);
         this.setActualSize(0.65F, 0.4F);
         minSize = 0.5F;
         maxSize = 1F;

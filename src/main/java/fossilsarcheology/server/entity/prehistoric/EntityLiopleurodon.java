@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
@@ -22,8 +23,8 @@ public class EntityLiopleurodon extends EntityPrehistoricSwimming {
 
     public static final Animation SHAKE_ANIMATION = Animation.create(50);
 
-    public EntityLiopleurodon(Level world) {
-        super(world, PrehistoricEntityType.LIOPLEURODON, 2, 12, 10, 45, 0.3, 0.4, 0, 0);
+    public EntityLiopleurodon(EntityType<EntityLiopleurodon> entityType, Level world) {
+        super(entityType, world, PrehistoricEntityType.LIOPLEURODON, 2, 12, 10, 45, 0.3, 0.4, 0, 0);
         this.hasBabyTexture = false;
         this.setActualSize(2.25F, 0.7F);
         minSize = 0.45F;

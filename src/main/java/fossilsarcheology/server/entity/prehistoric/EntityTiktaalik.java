@@ -11,6 +11,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
@@ -24,8 +25,8 @@ public class EntityTiktaalik extends EntityPrehistoricSwimming {
     public float swimProgress;
     private boolean isSwimming;
 
-    public EntityTiktaalik(Level world) {
-        super(world, PrehistoricEntityType.TIKTAALIK, 1, 4, 5, 30, 0.25, 0.25, 1, 2);
+    public EntityTiktaalik(EntityType<EntityTiktaalik> entityType, Level world) {
+        super(entityType, world, PrehistoricEntityType.TIKTAALIK, 1, 4, 5, 30, 0.25, 0.25, 1, 2);
         this.setActualSize(1.45F, 0.5F);
         isAmphibious = true;
         minSize = 0.2F;

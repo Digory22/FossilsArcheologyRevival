@@ -7,6 +7,7 @@ import fossilsarcheology.server.item.FAItemRegistry;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.player.Player;
@@ -15,8 +16,8 @@ import net.minecraft.world.level.Level;
 
 public class EntityCrassigyrinus extends EntityPrehistoricSwimming {
 
-    public EntityCrassigyrinus(Level world) {
-        super(world, PrehistoricEntityType.CRASSIGYRINUS, 1, 4, 4, 20, 0.15, 0.3, 1, 2);
+    public EntityCrassigyrinus(EntityType<EntityCrassigyrinus> entityType, Level world) {
+        super(entityType, world, PrehistoricEntityType.CRASSIGYRINUS, 1, 4, 4, 20, 0.15, 0.3, 1, 2);
         this.setActualSize(1.1F, 0.5F);
         minSize = 0.2F;
         maxSize = 1F;
