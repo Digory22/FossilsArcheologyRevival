@@ -47,6 +47,7 @@ public class WorldGenVolcanoCone extends Feature<NoneFeatureConfiguration> {
 
                     BlockPos lavaPos = new BlockPos(Mth.floor(center.getX() + Math.sin(j) * extra + rand.nextInt(2)), center.getY(), Mth.floor(center.getZ() + Math.cos(j) * extra + rand.nextInt(2)));
                     worldIn.setBlock(lavaPos, Blocks.LAVA.defaultBlockState(), 2);
+                    worldIn.blockUpdated(lavaPos, Blocks.LAVA);
                 }
                 first = false;
             }
