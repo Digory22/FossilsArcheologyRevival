@@ -61,7 +61,7 @@ public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
         ResourceKey<Level> dimension = context.level().getLevel().dimension();
         WorldGenLevel world = context.level();
 
-        if (Revival.CONFIG_OPTIONS.generatePermafrost) {
+        if (Revival.CONFIG_OPTIONS.generatePermafrost && false) {
             Holder<Biome> biome = world.getBiome(new BlockPos(chunkX * 16 + 8, 0, chunkZ * 16 + 8));
             for (int i = 0; i < (biome.is(ConventionalBiomeTags.IS_SNOWY) ? 9 : 4); i++) {
                 int Xcoord = chunkX * 16 + random.nextInt(16);
@@ -75,7 +75,7 @@ public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
 
-        if (dimension.location().equals(OVERWORLD)) {
+        if (dimension.location().equals(OVERWORLD) && false) {
             int x = chunkX * 16 + random.nextInt(16);
             int z = chunkZ * 16 + random.nextInt(16);
 
@@ -269,7 +269,7 @@ public class FAWorldGeneratorFeature extends Feature<NoneFeatureConfiguration> {
             }
         }*/
 
-        if (biome.is(FAWorldRegistry.VOLCANO_BIOME)) {
+        if (biome.is(FAWorldRegistry.VOLCANO_BIOME) && false) {
             if (random.nextInt(50) == 0) {
                 new WorldGenVolcanoCone()
                     .place(new FeaturePlaceContext<>(context.topFeature(), world, context.chunkGenerator(), random, world.getHeightmapPos(Heightmap.Types.WORLD_SURFACE_WG, origin).above(3), NoneFeatureConfiguration.INSTANCE));
