@@ -193,7 +193,7 @@ public class FAEntityRegistry {
     }
 
     public static boolean checkWaterSpawnRules(EntityType<?> waterAnimal, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
-        return pos.getY() <= level.getSeaLevel() - 33 && level.getBlockState(pos).is(Blocks.WATER);
+        return level.getBlockState(pos).is(Blocks.WATER);
     }
 
     public static boolean checkSurfaceSpawnRulesNoLight(EntityType<?> animal, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
