@@ -9,13 +9,20 @@ import fossilsarcheology.server.entity.projectile.JavelinEntity;
 import fossilsarcheology.server.entity.utility.*;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.mixin.object.builder.DefaultAttributeRegistryAccessor;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec2;
 
 import java.lang.reflect.InvocationTargetException;
@@ -132,12 +139,18 @@ public class FAEntityRegistry {
         registerEntity(EntityToyTetheredLog.class, "toy_tethered_log", 104, builder -> builder.sized(0.6F, 1.9375F));
         registerEntity(EntityToyScratchingPost.class, "toy_scratching_post", 105);
 
+        for (EntityType<? extends Entity> type : getAllTypesFromClass(EntityPrehistoric.class)) {
+            SpawnPlacements.register((EntityType<? extends Mob>) type, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, FAEntityRegistry::checkSurfaceSpawnRules);
+        }
+
         for (EntityType<? extends Entity> type : getAllTypesFromClass(EntityPrehistoricSwimming.class)) {
             FabricDefaultAttributeRegistry.register((EntityType<? extends EntityPrehistoricSwimming>) type, EntityPrehistoricSwimming.createPrehistoricSwimmingAttribute());
+            SpawnPlacements.register((EntityType<? extends Mob>) type, SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, FAEntityRegistry::checkWaterSpawnRules);
         }
 
         for (EntityType<? extends Entity> type : getAllTypesFromClass(EntityFishBase.class)) {
             FabricDefaultAttributeRegistry.register((EntityType<? extends EntityFishBase>) type, EntityFishBase.createFishAttributes());
+            SpawnPlacements.register((EntityType<? extends Mob>) type, SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, FAEntityRegistry::checkWaterSpawnRules);
         }
 
         for (EntityType<? extends Entity> type : getAllTypesFromClass(EntityAnu.class)) {
@@ -154,6 +167,9 @@ public class FAEntityRegistry {
         FabricDefaultAttributeRegistry.register(FAEntityRegistry.getSingleTypeFromClass(EntityAnuStatue.class), EntityAnuStatue.createMobAttributes());
         FabricDefaultAttributeRegistry.register(FAEntityRegistry.getSingleTypeFromClass(EntitySentryPigman.class), EntitySentryPigman.createSentryPigmanAttributes());
         FabricDefaultAttributeRegistry.register(FAEntityRegistry.getSingleTypeFromClass(EntityDinosaurEgg.class), EntityDinosaurEgg.createMobAttributes());
+
+        SpawnPlacements.register((EntityType<? extends Mob>) FAEntityRegistry.getSingleTypeFromClass(EntityFriendlyPigZombie.class), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, FAEntityRegistry::checkSurfaceSpawnRulesNoLight);
+        SpawnPlacements.register((EntityType<? extends Mob>) FAEntityRegistry.getSingleTypeFromClass(EntitySentryPigman.class), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, FAEntityRegistry::checkSurfaceSpawnRulesNoLight);
 
         for (EntityType<? extends EntityPrehistoric> type : FAEntityRegistry.getAllTypesFromClass(EntityPrehistoric.class)) {
             if (DefaultAttributeRegistryAccessor.getRegistry().containsKey(type))
@@ -172,6 +188,21 @@ public class FAEntityRegistry {
                 FabricDefaultAttributeRegistry.register((EntityType<? extends LivingEntity>) type, LivingEntity.createLivingAttributes());
             }
         }
+    }
+
+    public static boolean checkWaterSpawnRules(EntityType<?> waterAnimal, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        int i = level.getSeaLevel();
+        int j = i - 13;
+        return pos.getY() >= j && pos.getY() <= i && level.getFluidState(pos.below()).is(FluidTags.WATER) && level.getBlockState(pos.above()).is(Blocks.WATER);
+    }
+
+    public static boolean checkSurfaceSpawnRulesNoLight(EntityType<?> animal, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        return !level.getBlockState(pos.below()).isAir();
+    }
+
+    public static boolean checkSurfaceSpawnRules(EntityType<?> animal, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        boolean bl = MobSpawnType.ignoresLightRequirements(spawnType) || level.getRawBrightness(pos, 0) > 8;
+        return level.getBlockState(pos.below()).is(BlockTags.ANIMALS_SPAWNABLE_ON) && bl;
     }
 
     public static <T extends Entity> EntityType<T> getType(String id) {
