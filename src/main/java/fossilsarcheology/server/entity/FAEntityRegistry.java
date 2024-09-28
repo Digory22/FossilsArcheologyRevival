@@ -139,9 +139,6 @@ public class FAEntityRegistry {
         registerEntity(EntityToyScratchingPost.class, "toy_scratching_post", 105);
 
         for (EntityType<? extends Entity> type : getAllTypesFromClass(EntityPrehistoric.class)) {
-            if (type.getBaseClass().isAssignableFrom(EntityPrehistoricSwimming.class))
-                continue;
-
             SpawnPlacements.register((EntityType<? extends Mob>) type, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, FAEntityRegistry::checkSurfaceSpawnRules);
         }
 
