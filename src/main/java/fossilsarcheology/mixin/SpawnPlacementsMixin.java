@@ -12,8 +12,11 @@ import java.util.Map;
 public class SpawnPlacementsMixin {
     @WrapOperation(method = "register", at = @At(value = "INVOKE", target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"))
     private static <K, V> V fuckItIDontHaveTimeForThis(Map<K, V> instance, K k, V v, Operation<V> original) {
+        if (instance.containsKey(k)) {
+            return null;
+        }
+
         //noinspection MixinExtrasOperationParameters
-        var value = original.call(instance, k, v);
-        return null;
+        return original.call(instance, k, v);
     }
 }
