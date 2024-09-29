@@ -6,7 +6,6 @@ import fossilsarcheology.client.sound.FASoundRegistry;
 import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.item.FAItemRegistry;
 import fossilsarcheology.server.util.LootTableList;
-import io.github.fabricators_of_create.porting_lib.tags.Tags;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.Registries;
@@ -14,13 +13,11 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.player.Player;
@@ -130,7 +127,7 @@ public class EntityQuagga extends AbstractChestedHorse {
             if (this.isBaby()) {
                 return super.mobInteract(player, hand);
             } else {
-                this.addPassenger(player);
+                player.startRiding(this);
                 return super.mobInteract(player, hand);
             }
         }
