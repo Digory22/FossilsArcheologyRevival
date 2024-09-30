@@ -319,7 +319,7 @@ public class FAEntityRegistry {
 
         Registry.register(
             BuiltInRegistries.ITEM,
-            ResourceLocation.fromNamespaceAndPath(Revival.MODID, name.replace("", "") + "_egg"),
+            ResourceLocation.fromNamespaceAndPath(Revival.MODID, name.replace("", "") + "_spawn_egg"),
             new SpawnEggItem(
                 entityType,
                 mainColor, subColor,
@@ -366,7 +366,7 @@ public class FAEntityRegistry {
 
         Registry.register(
             BuiltInRegistries.ITEM,
-            ResourceLocation.fromNamespaceAndPath(Revival.MODID, name.replace("", "") + "_egg"),
+            ResourceLocation.fromNamespaceAndPath(Revival.MODID, name.replace("", "") + "_spawn_egg"),
             new SpawnEggItem(
                 entityType,
                 mainColor, subColor,

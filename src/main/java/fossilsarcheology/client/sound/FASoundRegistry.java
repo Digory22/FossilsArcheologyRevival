@@ -225,4 +225,6 @@ public class FASoundRegistry {
         ResourceLocation identifier = ResourceLocation.fromNamespaceAndPath(Revival.MODID, resource);
         return Registry.register(BuiltInRegistries.SOUND_EVENT, identifier, SoundEvent.createVariableRangeEvent(identifier));
     }
+
+    public static void init() {}
 }

@@ -169,7 +169,16 @@ public class FAItemRegistry {
     }
 
     public static Item registerItem(Item item, String registryName) {
-        Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(Revival.MODID, registryName), item);
+        var id = ResourceLocation.fromNamespaceAndPath(Revival.MODID, registryName);
+
+        if (BuiltInRegistries.ITEM.containsKey(id)) {
+            var original = BuiltInRegistries.ITEM.get(id);
+
+            Revival.LOGGER.warn("Registry ID {} is already registered! Values: {}, {} (is equal: {})", id, original.getClass(), item.getClass(), original.equals(item));
+            return original;
+        }
+
+        Registry.register(BuiltInRegistries.ITEM, id, item);
         ITEMS.add(item);
         return item;
     }

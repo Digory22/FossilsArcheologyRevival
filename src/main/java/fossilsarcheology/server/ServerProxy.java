@@ -198,7 +198,7 @@ public class ServerProxy {
     }
 
     public static void registerSoundEvents() {
-        try {
+        /*try {
             for (Field f : FASoundRegistry.class.getDeclaredFields()) {
                 Object obj = f.get(null);
                 if (obj instanceof SoundEvent event) {
@@ -207,7 +207,9 @@ public class ServerProxy {
             }
         } catch (IllegalAccessException e) {
             throw new RuntimeException(e);
-        }
+        }*/
+
+        FASoundRegistry.init();
     }
 
     public static void registerBiome() {
