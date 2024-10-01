@@ -27,6 +27,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -48,7 +49,11 @@ public class EntityDinosaurEgg extends Mob implements IEntityWithComplexSpawn {
     private boolean hasMessagedPlayer = false;
 
     public EntityDinosaurEgg(Level world, PrehistoricEntityType prehistoric) {
-        super(FAEntityRegistry.getSingleTypeFromClass(EntityDinosaurEgg.class), world);
+        this(FAEntityRegistry.getSingleTypeFromClass(EntityDinosaurEgg.class), world, prehistoric);
+    }
+
+    public EntityDinosaurEgg(EntityType<? extends EntityDinosaurEgg> entityType, Level world, PrehistoricEntityType prehistoric) {
+        super(entityType, world);
         this.parentOwner = "";
         this.totalHatchTime = this.hatchTime;
         this.blocksBuilding = true;
@@ -56,8 +61,8 @@ public class EntityDinosaurEgg extends Mob implements IEntityWithComplexSpawn {
         lastBirthTick = 0;
     }
 
-    public EntityDinosaurEgg(Level world) {
-        this(world, PrehistoricEntityType.TRICERATOPS);
+    public EntityDinosaurEgg(EntityType<? extends EntityDinosaurEgg> entityType, Level world) {
+        this(entityType, world, PrehistoricEntityType.TRICERATOPS);
     }
 
     public EntityDinosaurEgg(Level world, PrehistoricEntityType prehistoric, EntityPrehistoric entity) {
