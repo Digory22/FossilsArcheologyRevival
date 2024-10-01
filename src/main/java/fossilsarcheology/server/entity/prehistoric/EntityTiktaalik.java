@@ -21,7 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 public class EntityTiktaalik extends EntityPrehistoricSwimming {
-    private static final EntityDataAccessor<Boolean> SWIMMING = SynchedEntityData.defineId(EntitySarcosuchus.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SWIMMING = SynchedEntityData.defineId(EntityTiktaalik.class, EntityDataSerializers.BOOLEAN);
     public float swimProgress;
     private boolean isSwimming;
 

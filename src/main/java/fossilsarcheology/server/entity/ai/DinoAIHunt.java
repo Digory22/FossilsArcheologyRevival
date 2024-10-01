@@ -24,7 +24,7 @@ public class DinoAIHunt<T extends LivingEntity> extends NearestAttackableTargetG
         if (this.dino.hasControllingPassenger() || this.dino.isMovementBlockedSoft()) {
             return false;
         }
-        if (super.canUse() && this.target != null && !this.target.getClass().equals(this.dino.getClass())) {
+        if (super.canUse() && this.target != null && !this.target.getType().equals(this.dino.getType())) {
             if(target instanceof EntityToyBase && dino.ticksTillPlay == 0){
                 return true;
             }
