@@ -3,6 +3,7 @@ package fossilsarcheology.server.item;
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.tab.FATabRegistry;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.food.FoodConstants;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -17,7 +18,7 @@ public class BasicFoodItem extends Item implements DefaultRenderedItem {
     public BasicFoodItem(int amount, float saturation, boolean meat, String name) {
         super(new Item.Properties()
             .food(
-                new FoodProperties(amount, saturation, meat, 1.6f, Optional.of(new ItemStack(Items.BUCKET)), List.of())
+                new FoodProperties(amount, FoodConstants.saturationByModifier(amount, saturation), meat, 1.6f, Optional.of(new ItemStack(Items.BUCKET)), List.of())
             ));
 
         FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.ITEMS);
