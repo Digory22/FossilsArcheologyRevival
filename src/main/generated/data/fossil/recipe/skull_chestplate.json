@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": {
+      "item": "fossil:bone_ribcage"
+    },
+    "S": {
+      "item": "fossil:bone_vertebrae"
+    },
+    "X": {
+      "item": "minecraft:bone"
+    }
+  },
+  "pattern": [
+    "X X",
+    " S ",
+    "XGX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "fossil:skull_chestplate"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "O": {
+      "tag": "c:obsidians"
+    },
+    "W": {
+      "item": "minecraft:ender_pearl"
+    },
+    "X": {
+      "item": "fossil:scarab_gem"
+    },
+    "Y": {
+      "item": "minecraft:nether_star"
+    },
+    "Z": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "pattern": [
+    "XYX",
+    "ZWZ",
+    "OXO"
+  ],
+  "result": {
+    "count": 1,
+    "id": "fossil:time_machine"
+  }
+}

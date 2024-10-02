@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "fossil:calamites_log"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "fossil:calamites_planks"
+  }
+}

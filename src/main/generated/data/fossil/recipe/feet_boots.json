@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": {
+      "item": "fossil:bone_foot"
+    },
+    "S": {
+      "item": "fossil:bone_leg_bone"
+    }
+  },
+  "pattern": [
+    "S S",
+    "G G"
+  ],
+  "result": {
+    "count": 1,
+    "id": "fossil:feet_boots"
+  }
+}

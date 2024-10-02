@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "X": {
+      "tag": "minecraft:wooden_slabs"
+    },
+    "Y": {
+      "item": "minecraft:string"
+    },
+    "Z": {
+      "item": "minecraft:iron_bars"
+    }
+  },
+  "pattern": [
+    "YXY",
+    "XZX",
+    "XYX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "fossil:sifter_idle"
+  }
+}

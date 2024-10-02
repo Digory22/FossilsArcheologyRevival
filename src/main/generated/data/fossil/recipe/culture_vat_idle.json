@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "D": {
+      "item": "minecraft:iron_ingot"
+    },
+    "G": {
+      "tag": "c:slime_balls"
+    },
+    "I": {
+      "tag": "c:glass_blocks"
+    },
+    "W": {
+      "item": "minecraft:water_bucket"
+    }
+  },
+  "pattern": [
+    "IGI",
+    "IWI",
+    "DDD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "fossil:culture_vat_idle"
+  }
+}

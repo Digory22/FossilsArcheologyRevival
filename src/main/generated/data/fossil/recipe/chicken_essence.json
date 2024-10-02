@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "fossil:cooked_chicken_soup"
+    },
+    "X": {
+      "item": "minecraft:glass_bottle"
+    }
+  },
+  "pattern": [
+    "XXX",
+    "XGX",
+    "XXX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "fossil:chicken_essence"
+  }
+}

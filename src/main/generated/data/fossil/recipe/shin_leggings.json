@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": {
+      "item": "fossil:bone_leg_bone"
+    },
+    "X": {
+      "item": "minecraft:bone"
+    }
+  },
+  "pattern": [
+    "XXX",
+    "G G",
+    "X X"
+  ],
+  "result": {
+    "count": 1,
+    "id": "fossil:shin_leggings"
+  }
+}

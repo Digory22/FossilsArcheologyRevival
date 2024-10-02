@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "S": {
+      "tag": "c:glass_blocks"
+    },
+    "W": {
+      "item": "minecraft:bucket"
+    },
+    "X": {
+      "item": "minecraft:iron_ingot"
+    },
+    "Y": {
+      "item": "minecraft:stone"
+    },
+    "Z": {
+      "item": "minecraft:stone_button"
+    }
+  },
+  "pattern": [
+    "XSX",
+    "ZWY",
+    "YYY"
+  ],
+  "result": {
+    "count": 1,
+    "id": "fossil:feeder"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "X": {
+      "item": "minecraft:iron_ingot"
+    },
+    "Y": {
+      "item": "fossil:biofossil"
+    },
+    "Z": {
+      "item": "fossil:relic_scrap"
+    }
+  },
+  "pattern": [
+    "XYX",
+    "XZX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "fossil:analyzer_idle"
+  }
+}

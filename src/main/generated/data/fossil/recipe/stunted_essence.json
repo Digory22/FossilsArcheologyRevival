@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "item": "minecraft:poisonous_potato"
+    },
+    "X": {
+      "item": "fossil:chicken_essence"
+    }
+  },
+  "pattern": [
+    " P ",
+    "PXP",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "fossil:stunted_essence"
+  }
+}

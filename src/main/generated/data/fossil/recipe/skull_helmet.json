@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": {
+      "item": "fossil:bone_skull"
+    },
+    "X": {
+      "item": "minecraft:bone"
+    }
+  },
+  "pattern": [
+    "XGX",
+    "X X"
+  ],
+  "result": {
+    "count": 1,
+    "id": "fossil:skull_helmet"
+  }
+}

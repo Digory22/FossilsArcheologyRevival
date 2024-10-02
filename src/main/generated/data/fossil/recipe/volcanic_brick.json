@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "fossil:volcanic_rock"
+    },
+    {
+      "item": "fossil:volcanic_rock"
+    },
+    {
+      "item": "fossil:volcanic_rock"
+    },
+    {
+      "item": "fossil:volcanic_rock"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "fossil:volcanic_brick"
+  }
+}
