@@ -1,4 +1,4 @@
-// 1.21.1	2024-10-02T15:45:05.6737256	Fossils & Archaeology: Revival (Unofficial Port)/Recipes
+// 1.21.1	2024-10-03T11:18:58.1417854	Fossils & Archaeology: Revival (Unofficial Port)/Recipes
 16994f4f6b40b552f13756b24c040de18146e135 data\fossil\recipe\bonemeal_from_pachycephalosaurus_ribcage.json
 c59eaccc647fcd21087c638c5de4b66d9e7f3c1d data\fossil\recipe\obsidian_spikes.json
 6552289c7d92fd4ac03382e8e35fa5f2d2a2347d data\fossil\recipe\smelt_platybelodon_cooked_from_platybelodon_meat.json
@@ -576,8 +576,8 @@ d90c8a3c58169692bb9d786188279b68c5bc872f data\fossil\recipe\bonemeal_from_icthyo
 b881cbd49f094462529758c05ca2100346cd3f24 data\fossil\recipe\bonemeal_from_gallimimus_unique_item.json
 ce3197f322037e8e71a197c846da375e14e99d86 data\fossil\advancement\recipes\smelt_megalodon_cooked_from_megalodon_meat.json
 0f5d567237fd5be938b5719933a8432de4d68de3 data\fossil\advancement\recipes\bonemeal_from_dryosaurus_foot.json
-6a9f37e7f406a026b2f579aa8f2a621661351233 data\fossil\recipe\smelt_sturgeon_cooked_from_sturgeon_fish.json
 8f5d0c21764d475584ed924b8b8eaa215c52b75c data\fossil\advancement\recipes\smelt_alligator_gar_cooked_from_alligator_gar_fish.json
+6a9f37e7f406a026b2f579aa8f2a621661351233 data\fossil\recipe\smelt_sturgeon_cooked_from_sturgeon_fish.json
 6648d62e80035b14a2be4480f5cd70658dc983b9 data\fossil\recipe\smelt_charcoal_from_palm_log.json
 e9a8220546b2bf9f16d96d0c722988ca58824ea9 data\fossil\recipe\smelt_cooked_egg_from_triceratops_egg.json
 b881cbd49f094462529758c05ca2100346cd3f24 data\fossil\recipe\bonemeal_from_pachycephalosaurus_unique_item.json
