@@ -1,12 +1,13 @@
 package fossilsarcheology.client.particle;
 
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.particle.RisingParticle;
+import net.minecraft.client.particle.*;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
+import org.jetbrains.annotations.Nullable;
 
 public class BubbleFX extends RisingParticle {
-    public BubbleFX(ClientLevel world, float f, float f1, float f2, double motionX, double motionY, double motionZ) {
+    public BubbleFX(ClientLevel world, double f, double f1, double f2, double motionX, double motionY, double motionZ) {
         super(world, f, f1, f2, motionX, motionY, motionZ);
         this.rCol = 1.0F;
         this.gCol = 1.0F;
@@ -44,5 +45,21 @@ public class BubbleFX extends RisingParticle {
         }
 
         return j | k << 16;
+    }
+
+    public static class Provider implements ParticleProvider<SimpleParticleType> {
+        private final SpriteSet set;
+
+        public Provider(SpriteSet set) {
+            this.set = set;
+        }
+
+        @Nullable
+        @Override
+        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+            var particle = new BubbleFX(level, x, y, z, xSpeed, ySpeed, zSpeed);
+            particle.pickSprite(set);
+            return particle;
+        }
     }
 }

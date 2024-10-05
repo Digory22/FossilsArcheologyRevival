@@ -9,6 +9,7 @@ import fossilsarcheology.client.event.FossilTarOverlayEvent;
 import fossilsarcheology.client.gui.*;
 import fossilsarcheology.client.gui.dinopedia.GuiPedia;
 import fossilsarcheology.client.model.ModelAncientHelmet;
+import fossilsarcheology.client.particle.BubbleFX;
 import fossilsarcheology.client.particle.ParticleTarBubble;
 import fossilsarcheology.client.render.FATEISR;
 import fossilsarcheology.client.render.RenderingHandler;
@@ -263,6 +264,7 @@ public class ClientProxy extends ServerProxy implements ClientModInitializer {
         FluidRenderHandlerRegistry.INSTANCE.register(FAFluidRegistry.TAR_FLUID, FAFluidRegistry.TAR_FLUID_FLOWING, new TarFluidRenderer());
 
         ParticleFactoryRegistry.getInstance().register(ServerProxy.TAR_BUBBLE, ParticleTarBubble.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(ServerProxy.BUBBLE, BubbleFX.Provider::new);
     }
 
     @Environment(EnvType.CLIENT)
