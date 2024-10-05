@@ -60,6 +60,7 @@ public class ServerProxy {
     public static final MenuType<TimeMachineContainer> GUI_TIME_MACHINE = registerGUI("time_machine", TimeMachineContainer::new);
 
     public static final SimpleParticleType TAR_BUBBLE = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Revival.id("tar_bubble"), FabricParticleTypes.simple(false));
+    public static final SimpleParticleType BUBBLE = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Revival.id("bubble"), FabricParticleTypes.simple(false));
 
     public static final RecipeType<RecipeTarDrops> TAR_DROPS = Registry.register(BuiltInRegistries.RECIPE_TYPE, Revival.id("tar_drop_from_bucket"), new RecipeType<RecipeTarDrops>() {
         @Override

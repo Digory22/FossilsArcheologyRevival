@@ -9,7 +9,6 @@ import fossilsarcheology.client.event.FossilTarOverlayEvent;
 import fossilsarcheology.client.gui.*;
 import fossilsarcheology.client.gui.dinopedia.GuiPedia;
 import fossilsarcheology.client.model.ModelAncientHelmet;
-import fossilsarcheology.client.particle.BubbleFX;
 import fossilsarcheology.client.particle.ParticleTarBubble;
 import fossilsarcheology.client.render.FATEISR;
 import fossilsarcheology.client.render.RenderingHandler;
@@ -289,7 +288,7 @@ public class ClientProxy extends ServerProxy implements ClientModInitializer {
     @Override
     @Environment(EnvType.CLIENT)
     public void spawnBubbleParticles(Level world, float f, float f1, float f2, double motionX, double motionY, double motionZ) {
-        Minecraft.getInstance().particleEngine.add(new BubbleFX((ClientLevel) world, f, f1, f2, motionX, motionY, motionZ));
+        world.addParticle(ServerProxy.BUBBLE, f, f1, f2, motionX, motionY, motionZ);
     }
 
     @Override

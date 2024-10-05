@@ -122,6 +122,8 @@ public class Revival implements ModInitializer, TerraBlenderApi {
     public void onInitialize() {
         INSTANCE = this;
 
+        System.out.println("");
+
         onPreInit();
         onInit();
         onPostInit();
