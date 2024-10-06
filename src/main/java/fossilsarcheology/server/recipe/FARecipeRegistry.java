@@ -49,13 +49,13 @@ public class FARecipeRegistry {
 
     public static void blocks() {
         for (DinosaurBoneType bone : DinosaurBoneType.values()) {
-            addShapelessRecipe(ResourceLocation.parse("fossil:bonemeal_from_" + bone.getResourceName() + "_leg_bone"), ResourceLocation.parse("fossil"), new ItemStack(Items.WHITE_DYE, 3), Ingredient.of(FAItemRegistry.LEG_BONE.createFromBone(1, bone)));
-            addShapelessRecipe(ResourceLocation.parse("fossil:bonemeal_from_" + bone.getResourceName() + "_unique_item"), ResourceLocation.parse("fossil"), new ItemStack(Items.WHITE_DYE, 3), Ingredient.of(FAItemRegistry.UNIQUE_ITEM.createFromBone(1, bone)));
-            addShapelessRecipe(ResourceLocation.parse("fossil:bonemeal_from_" + bone.getResourceName() + "_foot"), ResourceLocation.parse("fossil"), new ItemStack(Items.WHITE_DYE, 3), Ingredient.of(FAItemRegistry.FOOT.createFromBone(1, bone)));
-            addShapelessRecipe(ResourceLocation.parse("fossil:bonemeal_from_" + bone.getResourceName() + "_skull"), ResourceLocation.parse("fossil"), new ItemStack(Items.WHITE_DYE, 3), Ingredient.of(FAItemRegistry.SKULL.createFromBone(1, bone)));
-            addShapelessRecipe(ResourceLocation.parse("fossil:bonemeal_from_" + bone.getResourceName() + "_arm_bone"), ResourceLocation.parse("fossil"), new ItemStack(Items.WHITE_DYE, 3), Ingredient.of(FAItemRegistry.ARM_BONE.createFromBone(1, bone)));
-            addShapelessRecipe(ResourceLocation.parse("fossil:bonemeal_from_" + bone.getResourceName() + "_ribcage"), ResourceLocation.parse("fossil"), new ItemStack(Items.WHITE_DYE, 3), Ingredient.of(FAItemRegistry.RIBCAGE.createFromBone(1, bone)));
-            addShapelessRecipe(ResourceLocation.parse("fossil:bonemeal_from_" + bone.getResourceName() + "_vertabrae"), ResourceLocation.parse("fossil"), new ItemStack(Items.WHITE_DYE, 3), Ingredient.of(FAItemRegistry.VERTEBRAE.createFromBone(1, bone)));
+            addShapelessRecipe(ResourceLocation.parse("fossil:bonemeal_from_" + bone.getResourceName() + "_leg_bone"), ResourceLocation.parse("fossil"), new ItemStack(Items.BONE_MEAL, 3), Ingredient.of(FAItemRegistry.LEG_BONE.createFromBone(1, bone)));
+            addShapelessRecipe(ResourceLocation.parse("fossil:bonemeal_from_" + bone.getResourceName() + "_unique_item"), ResourceLocation.parse("fossil"), new ItemStack(Items.BONE_MEAL, 3), Ingredient.of(FAItemRegistry.UNIQUE_ITEM.createFromBone(1, bone)));
+            addShapelessRecipe(ResourceLocation.parse("fossil:bonemeal_from_" + bone.getResourceName() + "_foot"), ResourceLocation.parse("fossil"), new ItemStack(Items.BONE_MEAL, 3), Ingredient.of(FAItemRegistry.FOOT.createFromBone(1, bone)));
+            addShapelessRecipe(ResourceLocation.parse("fossil:bonemeal_from_" + bone.getResourceName() + "_skull"), ResourceLocation.parse("fossil"), new ItemStack(Items.BONE_MEAL, 3), Ingredient.of(FAItemRegistry.SKULL.createFromBone(1, bone)));
+            addShapelessRecipe(ResourceLocation.parse("fossil:bonemeal_from_" + bone.getResourceName() + "_arm_bone"), ResourceLocation.parse("fossil"), new ItemStack(Items.BONE_MEAL, 3), Ingredient.of(FAItemRegistry.ARM_BONE.createFromBone(1, bone)));
+            addShapelessRecipe(ResourceLocation.parse("fossil:bonemeal_from_" + bone.getResourceName() + "_ribcage"), ResourceLocation.parse("fossil"), new ItemStack(Items.BONE_MEAL, 3), Ingredient.of(FAItemRegistry.RIBCAGE.createFromBone(1, bone)));
+            addShapelessRecipe(ResourceLocation.parse("fossil:bonemeal_from_" + bone.getResourceName() + "_vertabrae"), ResourceLocation.parse("fossil"), new ItemStack(Items.BONE_MEAL, 3), Ingredient.of(FAItemRegistry.VERTEBRAE.createFromBone(1, bone)));
         }
         addSmelting(FABlockRegistry.DENSE_SAND, new ItemStack(FABlockRegistry.STRONG_GLASS), 3.0F);
         addSmelting(FAItemRegistry.RAW_CHICKEN_SOUP, new ItemStack(FAItemRegistry.COOKED_CHICKEN_SOUP), 1.0F);
