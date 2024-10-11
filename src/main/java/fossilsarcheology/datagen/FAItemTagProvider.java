@@ -1,12 +1,16 @@
 package fossilsarcheology.datagen;
 
 import fossilsarcheology.server.entity.prehistoric.PrehistoricEntityType;
+import fossilsarcheology.server.item.FAItemRegistry;
 import io.github.fabricators_of_create.porting_lib.tags.Tags;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -41,6 +45,31 @@ public class FAItemTagProvider extends FabricTagProvider.ItemTagProvider {
             if (prehistoricType.bestBirdEggItem != null) {
                 eggs.add(BuiltInRegistries.ITEM.getResourceKey(prehistoricType.bestBirdEggItem).orElseThrow());
             }
+        }
+
+        addItemsToTag(ItemTags.HEAD_ARMOR_ENCHANTABLE,
+            FAItemRegistry.ANCIENT_HELMET,
+            FAItemRegistry.SKULL_HELMET
+        );
+
+        addItemsToTag(ItemTags.CHEST_ARMOR_ENCHANTABLE,
+            FAItemRegistry.RIBCAGE_CHESTPLATE
+        );
+
+        addItemsToTag(ItemTags.LEG_ARMOR_ENCHANTABLE,
+            FAItemRegistry.SHIN_LEGGINGS
+        );
+
+        addItemsToTag(ItemTags.FOOT_ARMOR_ENCHANTABLE,
+            FAItemRegistry.FEET_BOOTS
+        );
+    }
+
+    private void addItemsToTag(TagKey<Item> tagKey, Item... items) {
+        var tag = this.tag(tagKey);
+
+        for (Item item : items) {
+            tag.add(BuiltInRegistries.ITEM.getResourceKey(item).orElseThrow());
         }
     }
 }

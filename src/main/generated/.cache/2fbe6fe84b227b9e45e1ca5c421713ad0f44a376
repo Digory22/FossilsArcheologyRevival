@@ -1,4 +1,4 @@
-// 1.21.1	2024-10-06T18:43:38.4915553	Fossils & Archaeology: Revival (Unofficial Port)/Model Definitions
+// 1.21.1	2024-10-11T12:32:44.8902777	Fossils & Archaeology: Revival (Unofficial Port)/Model Definitions
 9ba14a97dd94a39db44d1be907ed7fbf03f9add4 assets\fossil\models\block\volute_vase_porcelain.json
 d53273c5b286f022ff2cd53f961cf7ea499c8182 assets\fossil\models\item\bone_ribcage.json
 8d158d5a9ed3515b60757509458001c66126af28 assets\fossil\models\item\toyball.json
@@ -10,12 +10,12 @@ ea00e836ffc76d9468e28d15baaae0eaddff9caf assets\fossil\blockstates\volute_vase.j
 0efb5f1bb57ee2e2a6b06957c043d73044f64406 assets\fossil\models\item\kylix_vase.json
 04e387881e6c56ef1bd9f80f7f89eaf8a7eb53b4 assets\fossil\models\item\bone_vertebrae.json
 9e584667aafe82cec7a200c39550e3af7cb0f5d8 assets\fossil\models\item\bone_leg_bone.json
-14323341e0ffbf17317fd4f4b3ade56a8418a126 assets\fossil\models\item\volute_vase_restored.json
 4fbda39b2780a48a31de73ee7a3ac40691747730 assets\fossil\models\item\volute_vase_red_figure.json
+14323341e0ffbf17317fd4f4b3ade56a8418a126 assets\fossil\models\item\volute_vase_restored.json
 beb4ee324357cd0e063e9d0be1e939eb32cc598a assets\fossil\models\block\amphora_vase_porcelain.json
 59a697075b1a9df5b264adafd186793e81fdbd0e assets\fossil\blockstates\kylix_vase.json
-85bc9666b6d7d465e7714b656c510c970ba8d9c0 assets\fossil\models\block\kylix_vase_restored.json
 9ad8ec774d3a27f5a67c51040f6d459cb49d8bda assets\fossil\models\item\kylix_vase_restored.json
+85bc9666b6d7d465e7714b656c510c970ba8d9c0 assets\fossil\models\block\kylix_vase_restored.json
 7d7268b23f3fc580326bf6f061685e16e8e2914e assets\fossil\models\block\kylix_vase_red_figure.json
 4be47a6bcedf0cbd8c229034e039209b3a1bdfea assets\fossil\models\item\amphora_vase_porcelain.json
 39c52074738c5db28aada8d9044f00f092814594 assets\fossil\models\block\volute_vase_damaged.json
@@ -24,8 +24,8 @@ e634ec9b52aa2f5b9fbe056695be1d7ffd4ba5e8 assets\fossil\models\item\amphora_vase_
 aad9102410b5dcf6b7cade6014599294ef08aa44 assets\fossil\models\item\kylix_vase_porcelain.json
 5b97e096927bd84728d0f2212934faa65593f905 assets\fossil\models\item\volute_vase.json
 d5da9a9b6125bf525cebd23a6ebcab46ba355311 assets\fossil\models\block\amphora_vase_restored.json
-24e5dd7f328ee33eef48b23efbb4d4b13f9be0f0 assets\fossil\models\item\volute_vase_damaged.json
 ea491dc3c9cdb811b5c4a99286044ce24b5bfce2 assets\fossil\models\item\amphora_vase_damaged.json
+24e5dd7f328ee33eef48b23efbb4d4b13f9be0f0 assets\fossil\models\item\volute_vase_damaged.json
 80b723a5f82db844f83e1728717436b99ba2a054 assets\fossil\models\item\kylix_vase_black_figure.json
 f2a0398b687c8de4be3c5f68a60e66637d935006 assets\fossil\models\item\bone_unique_item.json
 26b34b386ad501d4d64de0c6a9ea79350de47a71 assets\fossil\models\item\bone_foot.json
