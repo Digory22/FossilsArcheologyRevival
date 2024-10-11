@@ -1,4 +1,4 @@
-// 1.21.1	2024-10-11T13:54:24.5432561	Fossils & Archaeology: Revival (Unofficial Port)/Block Loot Tables
+// 1.21.1	2024-10-11T22:43:17.0653226	Fossils & Archaeology: Revival (Unofficial Port)/Block Loot Tables
 ea6ef850f8df00c24572ddaeef2a42e0e8bf5298 data\fossil\loot_table\blocks\bubble_machine.json
 f8ee874bed9a7305ee42788f685ca34ed355a406 data\fossil\loot_table\blocks\amber_ore.json
 eff3ca35688640819e1628edcefde9c7ebe19fc4 data\fossil\loot_table\blocks\ferns.json
@@ -46,8 +46,8 @@ f7dc3e4d4bc58222cb2bf5f9a7fc6778887bc4ab data\fossil\loot_table\blocks\dipteris.
 aa228c596aae2e3598ed95be53115b4140422ca4 data\fossil\loot_table\blocks\sigillaria_door.json
 8a2c528f073e37b1eea2987946b8b2213e2e3698 data\fossil\loot_table\blocks\sigillaria_fence.json
 0b0ee31649af7ca25d01729463d9ff4cbcf81b87 data\fossil\loot_table\blocks\calamites_fence_gate.json
-26916c9e0a705daabb6ea59165627014347bb49e data\fossil\loot_table\blocks\analyzer_active.json
 e36a7ba3d18e1b32d725b68e8f3f72512b4ab220 data\fossil\loot_table\blocks\fossil.json
+26916c9e0a705daabb6ea59165627014347bb49e data\fossil\loot_table\blocks\analyzer_active.json
 892cc073b59e3869153256a3cc815853d3390cd2 data\fossil\loot_table\blocks\skull.json
 a2a8d0eb142e6ff8258aa9d58cfc2693fcfb61b6 data\fossil\loot_table\blocks\anu_portal.json
 5568706a2673f20e3483934678bc4fd7249f2438 data\fossil\loot_table\blocks\calamites_sapling.json
