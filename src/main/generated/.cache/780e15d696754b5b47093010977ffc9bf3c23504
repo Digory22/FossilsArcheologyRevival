@@ -1,10 +1,10 @@
-// 1.21.1	2024-10-11T12:32:44.8962764	Fossils & Archaeology: Revival (Unofficial Port)/Tags for minecraft:block
+// 1.21.1	2024-10-11T13:54:24.5507605	Fossils & Archaeology: Revival (Unofficial Port)/Tags for minecraft:block
 f787ef8e8f8c97edab293b79a9b26d1f4b6c9094 data\minecraft\tags\block\mineable\axe.json
 50a5f94ec9214ba8f974c87f4cf9b800f100ba73 data\minecraft\tags\block\needs_stone_tool.json
 f2e4586aba6e140f6a1cc3403ea0c12dfe242442 data\minecraft\tags\block\mineable\shovel.json
 59835b5d34827b739d4b827c25a491959b6ab0ed data\minecraft\tags\block\climbable.json
-1626a0746205bbf7b9761b194e211dd97ddc8f1a data\c\tags\block\villager_job_sites.json
 88973230add8156ec8a1cb521e23216d45988b5f data\minecraft\tags\block\logs.json
+1626a0746205bbf7b9761b194e211dd97ddc8f1a data\c\tags\block\villager_job_sites.json
 a2708134d618995fafc19f46ff0fb0bb194324eb data\minecraft\tags\block\needs_diamond_tool.json
 bc1ac261858e86126a3ffe9b0cc310fcd8fe27c8 data\minecraft\tags\block\planks.json
 79e24a8bf7b8eae3004e0dcbba000fffcc74f182 data\minecraft\tags\block\mineable\pickaxe.json

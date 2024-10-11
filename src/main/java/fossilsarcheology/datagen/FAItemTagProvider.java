@@ -47,20 +47,20 @@ public class FAItemTagProvider extends FabricTagProvider.ItemTagProvider {
             }
         }
 
-        addItemsToTag(ItemTags.HEAD_ARMOR_ENCHANTABLE,
+        addItemsToTag(ItemTags.HEAD_ARMOR,
             FAItemRegistry.ANCIENT_HELMET,
             FAItemRegistry.SKULL_HELMET
         );
 
-        addItemsToTag(ItemTags.CHEST_ARMOR_ENCHANTABLE,
+        addItemsToTag(ItemTags.CHEST_ARMOR,
             FAItemRegistry.RIBCAGE_CHESTPLATE
         );
 
-        addItemsToTag(ItemTags.LEG_ARMOR_ENCHANTABLE,
+        addItemsToTag(ItemTags.LEG_ARMOR,
             FAItemRegistry.SHIN_LEGGINGS
         );
 
-        addItemsToTag(ItemTags.FOOT_ARMOR_ENCHANTABLE,
+        addItemsToTag(ItemTags.FOOT_ARMOR,
             FAItemRegistry.FEET_BOOTS
         );
     }
