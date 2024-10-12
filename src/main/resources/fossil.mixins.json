@@ -8,6 +8,7 @@
         "BasicModelPartAccessor",
         "BuiltInLootTablesAccessor",
         "ChestRendererAccessor",
+        "ItemMixin",
         "LevelRendererAccessor",
         "LivingEntityEvent",
         "MinecraftAccessor",

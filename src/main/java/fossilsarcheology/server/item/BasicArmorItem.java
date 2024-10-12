@@ -12,7 +12,10 @@ import net.minecraft.world.item.ArmorMaterial;
 public class BasicArmorItem extends ArmorItem implements DefaultRenderedItem {
 
     public BasicArmorItem(ArmorMaterial material, int renderIndex, EquipmentSlot slot, String name) {
-        super(Holder.direct(material), Type.values()[renderIndex], new Properties());
+        super(Holder.direct(material), Type.values()[renderIndex], new Properties()
+            .equipmentSlot((e, s) -> slot)
+            .stacksTo(1)
+        );
         FAItemRegistry.addItemToCreativeTab(this, FATabRegistry.ITEMS);
         FAItemRegistry.setItemId(this, name);
 
