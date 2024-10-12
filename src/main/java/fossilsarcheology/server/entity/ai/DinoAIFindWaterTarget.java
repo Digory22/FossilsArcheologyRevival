@@ -8,9 +8,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.Comparator;
 
@@ -52,7 +49,7 @@ public class DinoAIFindWaterTarget extends Goal {
         if (this.mob.getTarget() == null || this.mob.getTarget().isDeadOrDying()) {
             for (int i = 0; i < 20; i++) {
                 BlockPos randPos = this.mob.blockPosition().offset(rand.nextInt(16) - 7, rand.nextInt(8) - 4, rand.nextInt(16) - 7);
-                if (this.mob.level().getBlockState(randPos).getFluidState().is(FluidTags.WATER) && isDirectPathBetweenPoints(mob, this.mob.position(), new Vec3(randPos.getX() + 0.5, randPos.getY() + 0.5, randPos.getZ() + 0.5))) {
+                if (this.mob.level().getBlockState(randPos).getFluidState().is(FluidTags.WATER)) {
                     return randPos;
                 }
             }
@@ -61,12 +58,6 @@ public class DinoAIFindWaterTarget extends Goal {
             return new BlockPos(blockpos1.getX(), blockpos1.getY(), blockpos1.getZ());
         }
         return null;
-    }
-
-
-    public boolean isDirectPathBetweenPoints(Entity entity, Vec3 vec1, Vec3 vec2) {
-        HitResult movingobjectposition = entity.level().clip(new ClipContext(vec1, new Vec3(vec2.x, vec2.y + 0.5D, vec2.z), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.mob));
-        return movingobjectposition == null || movingobjectposition.getType() != HitResult.Type.BLOCK;
     }
 
     public class Sorter implements Comparator<BlockPos> {
