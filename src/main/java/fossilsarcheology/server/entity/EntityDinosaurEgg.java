@@ -141,9 +141,14 @@ public class EntityDinosaurEgg extends Mob implements IEntityWithComplexSpawn {
         this.tickHatching();
     }
 
+    @Override
+    protected int decreaseAirSupply(int currentAir) {
+        return currentAir;
+    }
+
     public boolean isCold() {
         Holder<Biome> biome = this.level().getBiome(this.blockPosition());
-        float light = this.level().getLightEmission(this.blockPosition());
+        float light = this.level().getMaxLocalRawBrightness(this.blockPosition());
         float temperature = biome.value().getBaseTemperature();
         if (temperature <= 0.15F) {
             return light < 0.75F;
