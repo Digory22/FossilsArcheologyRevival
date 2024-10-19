@@ -34,6 +34,7 @@ import net.minecraft.world.Nameable;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -60,10 +61,40 @@ public class TileEntityCultivate extends BlockEntity implements BlockEntityTicke
     public boolean isPlant;
     public FAEnergyStorage energyStorage;
     private Component customName;
+    private final ContainerData dataAccess;
 
     public TileEntityCultivate(BlockPos pos, BlockState state) {
         super(FABlockEntityRegistry.getBlockEntityByClass(TileEntityCultivate.class), pos, state);
         energyStorage = new FAEnergyStorage(Revival.CONFIG_OPTIONS.machineMaxEnergy, Revival.CONFIG_OPTIONS.machineTransferRate, Revival.CONFIG_OPTIONS.machineTransferRate, 0);
+
+        dataAccess = new ContainerData() {
+            @Override
+            public int get(int index) {
+                return switch (index) {
+                    case CultivateContainer.FUEL_TIME_ID -> fuelTime;
+                    case CultivateContainer.CULTIVATE_TIME_ID -> cultivationTime;
+                    case CultivateContainer.ENERGY_ID -> energyStorage.energy;
+                    case CultivateContainer.DNA_TYPE_ID -> getDNAType();
+                    case CultivateContainer.TOTAL_FUEL_TIME_ID -> totalFuelTime;
+                    default -> 0;
+                };
+            }
+
+            @Override
+            public void set(int index, int value) {
+                switch (index) {
+                    case CultivateContainer.FUEL_TIME_ID -> fuelTime = value;
+                    case CultivateContainer.CULTIVATE_TIME_ID -> cultivationTime = value;
+                    case CultivateContainer.ENERGY_ID -> energyStorage.energy = value;
+                    case CultivateContainer.TOTAL_FUEL_TIME_ID -> totalFuelTime = value;
+                };
+            }
+
+            @Override
+            public int getCount() {
+                return 5;
+            }
+        };
     }
 
     public static int getFuelValue(ItemStack stack) {
@@ -162,10 +193,11 @@ public class TileEntityCultivate extends BlockEntity implements BlockEntityTicke
                 if (world.getBlockEntity(pos.relative(facing)) != null && EnergyStorage.SIDED.find(world, pos.relative(facing), facing.getOpposite()) != null) {
                     EnergyStorage storage = EnergyStorage.SIDED.find(world, pos.relative(facing), facing.getOpposite());
                     if (storage != null) {
-                        var transaction = Transaction.openOuter();
-                        long energy = storage.extract(Revival.CONFIG_OPTIONS.machineTransferRate, transaction);
-                        this.energyStorage.insert(energy, transaction);
-                        transaction.commit();
+                        try (Transaction transaction = Transaction.openOuter()) {
+                            long energy = storage.extract(Revival.CONFIG_OPTIONS.machineTransferRate, transaction);
+                            this.energyStorage.insert(energy, transaction);
+                            transaction.commit();
+                        }
                     }
                 }
             }
@@ -183,7 +215,7 @@ public class TileEntityCultivate extends BlockEntity implements BlockEntityTicke
         }
 
         if (!level.isClientSide) {
-            if (this.fuelTime == 0 && this.canCultivate()) {
+            if (this.fuelTime == 0 && this.canCultivate(null)) {
                 ItemStack fuelStack = this.fuelInventory.getStackInSlot(0);
                 this.totalFuelTime = this.fuelTime = getItemFuelTime(fuelStack);
 
@@ -201,17 +233,18 @@ public class TileEntityCultivate extends BlockEntity implements BlockEntityTicke
                 }
             }
 
-            if (this.fuelTime > 0 && this.canCultivate()) {
+            if (this.fuelTime > 0 && this.canCultivate(null)) {
                 this.cultivationTime++;
-                var transaction = Transaction.openOuter();
-                this.energyStorage.extract(Revival.CONFIG_OPTIONS.machineEnergyUsage, transaction);
-                if (this.cultivationTime >= 6000) {
-                    this.cultivationTime = 0;
-                    this.cultivate();
-                    dirty = true;
+                try (Transaction transaction = Transaction.openOuter()) {
+                    this.energyStorage.extract(Revival.CONFIG_OPTIONS.machineEnergyUsage, transaction);
+                    if (this.cultivationTime >= 6000) {
+                        this.cultivationTime = 0;
+                        this.cultivate(transaction);
+                        dirty = true;
+                    }
+                    transaction.commit();
                 }
-                transaction.commit();
-            } else if (this.cultivationTime != 0 && !this.canCultivate()) {
+            } else if (this.cultivationTime != 0 && !this.canCultivate(null)) {
                 this.cultivationTime = 0;
             }
 
@@ -231,7 +264,7 @@ public class TileEntityCultivate extends BlockEntity implements BlockEntityTicke
         }
     }
 
-    private boolean canCultivate() {
+    private boolean canCultivate(Transaction tx) {
         boolean hasPower = true;
         if (Revival.CONFIG_OPTIONS.machinesRequireEnergy) {
             hasPower = this.energyStorage.energy > 0;
@@ -244,28 +277,30 @@ public class TileEntityCultivate extends BlockEntity implements BlockEntityTicke
             }
 
             if (hasPower) {
-                var transaction = Transaction.openOuter();
-                var simulatedInsert = this.outputInventory.insertSlot(0, ItemVariant.of(cultivatedStack), cultivatedStack.getCount(), transaction);
-                transaction.abort();
+                try (Transaction transaction = Transaction.openNested(tx)) {
+                    var simulatedInsert = this.outputInventory.insertSlot(0, ItemVariant.of(cultivatedStack), cultivatedStack.getCount(), transaction);
+                    transaction.abort();
 
-                return simulatedInsert > 0L;
+                    return simulatedInsert > 0L;
+                }
             }
         }
         return false;
     }
 
-    public void cultivate() {
-        if (this.canCultivate()) {
-            var transaction = Transaction.openOuter();
-            ItemStack inputStack = this.inputInventory.getStackInSlot(0).copyWithCount(1);
-            this.inputInventory.extractSlot(0, ItemVariant.of(inputStack), 1, transaction);
-            ItemStack cultivatedStack = FAMachineRecipeRegistry.getCultivateResult(inputStack).copy();
-            this.outputInventory.insertSlot(0, ItemVariant.of(cultivatedStack), cultivatedStack.getCount(), transaction);
-            transaction.commit();
+    public void cultivate(Transaction tx) {
+        if (this.canCultivate(tx)) {
+            try (Transaction transaction = tx.openNested()) {
+                ItemStack inputStack = this.inputInventory.getStackInSlot(0).copyWithCount(1);
+                this.inputInventory.extractSlot(0, ItemVariant.of(inputStack), 1, transaction);
+                ItemStack cultivatedStack = FAMachineRecipeRegistry.getCultivateResult(inputStack).copy();
+                this.outputInventory.insertSlot(0, ItemVariant.of(cultivatedStack), cultivatedStack.getCount(), transaction);
+                transaction.commit();
 
-            ItemStack containerStack = inputStack.getItem().getRecipeRemainder(inputStack);
-            if (!containerStack.isEmpty()) {
-                this.inputInventory.setStackInSlot(0, containerStack);
+                ItemStack containerStack = inputStack.getItem().getRecipeRemainder(inputStack);
+                if (!containerStack.isEmpty()) {
+                    this.inputInventory.setStackInSlot(0, containerStack);
+                }
             }
         }
     }
@@ -424,7 +459,7 @@ public class TileEntityCultivate extends BlockEntity implements BlockEntityTicke
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
-        return new CultivateContainer(i, inventory, this);
+        return new CultivateContainer(i, inventory, this, dataAccess);
     }
 
     @Override

@@ -57,8 +57,7 @@ public class EntityFailuresaurus extends Monster {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(CLIMBING, (byte) 0);
-        builder.define(VARIANT, 0);
-        this.setSkin(this.level().random.nextInt(3));
+        builder.define(VARIANT, this.level().random.nextInt(3));
     }
 
     public static AttributeSupplier.Builder createFailuresaurusAttributes() {

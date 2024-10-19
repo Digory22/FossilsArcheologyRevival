@@ -8,16 +8,13 @@ import fossilsarcheology.server.block.entity.TileEntitySifter;
 import fossilsarcheology.server.entity.prehistoric.PrehistoricEntityType;
 import fossilsarcheology.server.entity.prehistoric.TimePeriod;
 import fossilsarcheology.server.item.FAItemRegistry;
-import fossilsarcheology.server.item.FossilSeedsItem;
 import fossilsarcheology.server.item.components.FAComponents;
 import fossilsarcheology.server.item.variant.DinosaurBoneType;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
-import net.minecraft.core.NonNullList;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -26,7 +23,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 
 public class FAMachineRecipeRegistry {
@@ -288,7 +284,7 @@ public class FAMachineRecipeRegistry {
 
     public static ItemStack getCultivateResult(ItemStack stack) {
         for (Map.Entry<ItemStack, ItemStack> entry : cultivateRecipes.entrySet()) {
-            if (stack.getTags().anyMatch(e -> entry.getKey().getTags().toList().contains(e))) {
+            if (ItemStack.isSameItem(stack, entry.getKey())) {
                 return entry.getValue();
             }
         }
@@ -297,7 +293,7 @@ public class FAMachineRecipeRegistry {
 
     public static RecipeWorktable getWorktableRecipeForItem(ItemStack stack) {
         for (RecipeWorktable recipe : worktableRecipes) {
-            if (stack.isDamageableItem() && stack.getItem() == recipe.getInput().getItem() || stack.getTags().anyMatch(e -> recipe.getInput().getTags().toList().contains(e))) {
+            if (stack.isDamageableItem() && stack.getItem() == recipe.getInput().getItem() || ItemStack.isSameItem(recipe.getInput(), stack)) {
                 return recipe;
             }
         }

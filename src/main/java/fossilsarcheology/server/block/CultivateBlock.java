@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import fossilsarcheology.server.api.DefaultRenderedItem;
 import fossilsarcheology.server.api.RevivalBlockEntity;
 import fossilsarcheology.server.block.entity.TileEntityCultivate;
+import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.entity.monster.EntityFailuresaurus;
 import fossilsarcheology.server.fabric.CustomRenderLayerBlock;
 import fossilsarcheology.server.item.FAItemRegistry;
@@ -125,7 +126,7 @@ public class CultivateBlock extends BaseEntityBlock implements DefaultRenderedIt
                         } else if (rand > 15 && rand < 20) {
                             creature = EntityType.MOOSHROOM.create(world);
                         } else {
-                            creature = new EntityFailuresaurus(world);
+                            creature = FAEntityRegistry.getSingleTypeFromClass(EntityFailuresaurus.class).create(world);
                             ((EntityFailuresaurus) creature).setSkin(new Random().nextInt(3));
                         }
 

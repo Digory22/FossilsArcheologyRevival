@@ -17,16 +17,20 @@ public class TransferSerializer {
             throw new IllegalStateException("how the fuck");
 
         var slots = tag.getList("Slots", CompoundTag.TAG_COMPOUND);
-        var transaction = Transaction.openOuter();
-        for (Tag slotUncast : slots) {
-            var slotTag = (CompoundTag) slotUncast;
+        try (Transaction transaction = Transaction.openOuter()) {
+            for (Tag slotUncast : slots) {
+                var slotTag = (CompoundTag) slotUncast;
 
-            int slot = slotTag.getInt("Slot");
-            ItemStack stack = ItemStack.CODEC.parse(NbtOps.INSTANCE, slotTag.get("Item")).getOrThrow();
+                if (!slotTag.contains("Slot", Tag.TAG_INT) || !slotTag.contains("Item", Tag.TAG_COMPOUND))
+                    continue;
 
-            storage.getSlot(slot).insert(ItemVariant.of(stack), stack.getCount(), transaction);
+                int slot = slotTag.getInt("Slot");
+                ItemStack stack = ItemStack.CODEC.parse(NbtOps.INSTANCE, slotTag.get("Item")).getOrThrow();
+
+                storage.getSlot(slot).insert(ItemVariant.of(stack), stack.getCount(), transaction);
+            }
+            transaction.commit();
         }
-        transaction.commit();
     }
 
     public static CompoundTag writeNBT(SlottedStorage<ItemVariant> storage) {
@@ -45,6 +49,8 @@ public class TransferSerializer {
                 slotTag.put("Item", encoded);
                 slotTag.putInt("Slot", currentSlot);
             }
+
+            slots.add(slotTag);
         }
 
         tag.put("Slots", slots);

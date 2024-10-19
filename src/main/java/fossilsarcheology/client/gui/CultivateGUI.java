@@ -34,7 +34,7 @@ public class CultivateGUI extends AbstractContainerScreen<CultivateContainer> {
         if (Revival.CONFIG_OPTIONS.machinesRequireEnergy) {
             if (mouseX > drawX + 114 && mouseX < drawX + 134) {
                 if (mouseY > drawY + 44 && mouseY < drawY + 79) {
-                    guiGraphics.renderTooltip(font, Component.literal(NumberFormat.getNumberInstance().format(container.energy) + " RF"), mouseX - drawX, mouseY - drawY);
+                    guiGraphics.renderTooltip(font, Component.literal(NumberFormat.getNumberInstance().format(container.getEnergy()) + " RF"), mouseX - drawX, mouseY - drawY);
                 }
             }
         }
@@ -47,17 +47,17 @@ public class CultivateGUI extends AbstractContainerScreen<CultivateContainer> {
         int drawY = (this.height - this.imageHeight) / 2;
         guiGraphics.blit(TEXTURE, drawX, drawY, 0, 0, this.imageWidth, this.imageHeight);
 
-        if (this.container.fuelTime > 0) {
+        if (this.container.getFuelTime() > 0) {
             int fuelHeight = 12;
-            int scaledProgress = this.container.fuelTime * fuelHeight / (this.container.totalFuelTime + 1);
+            int scaledProgress = this.container.getFuelTime() * fuelHeight / (this.container.getTotalFuelTime() + 1);
             guiGraphics.blit(TEXTURE, drawX + 82, drawY + 36 + fuelHeight - scaledProgress, 176, fuelHeight - scaledProgress, 14, scaledProgress + 2);
         }
 
         int progressWidth = 24;
-        int scaledProgress = this.container.cultivationTime * progressWidth / 6000;
+        int scaledProgress = this.container.getCultivationTime() * progressWidth / 6000;
         guiGraphics.blit(TEXTURE, drawX + 79, drawY + 18, 176, 14, scaledProgress + 1, 16);
         if (Revival.CONFIG_OPTIONS.machinesRequireEnergy) {
-            int energyProgress = (int) ((container.energy / (float) entity.energyStorage.getCapacity()) * 35);
+            int energyProgress = (int) ((container.getEnergy() / (float) entity.energyStorage.getCapacity()) * 35);
             guiGraphics.blit(TEXTURE, drawX + 114, drawY + 44, 0, 166, 20, 35);
             guiGraphics.blit(TEXTURE, drawX + 114, drawY + 44, 20, 166, 20, 35 - energyProgress);
         }

@@ -48,9 +48,7 @@ public class DirectionalInvWrapper implements SlottedStackStorage {
 
     @Override
     public void setStackInSlot(int slot, @NotNull ItemStack stack) {
-        if (this.mode == Mode.INPUT) {
-            this.internal.setStackInSlot(slot, stack);
-        }
+        this.internal.setStackInSlot(slot, stack);
     }
 
     @Override
