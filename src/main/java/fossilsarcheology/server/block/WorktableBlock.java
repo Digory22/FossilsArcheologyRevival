@@ -90,7 +90,7 @@ public class WorktableBlock extends BaseEntityBlock implements DefaultRenderedIt
             player.openMenu((TileEntityWorktable) level.getBlockEntity(pos));
         }
 
-        return super.useWithoutItem(state, level, pos, player, hitResult);
+        return InteractionResult.SUCCESS;
     }
 
 
