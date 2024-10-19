@@ -16,7 +16,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.LivingEntity;
@@ -104,7 +103,7 @@ public class FigurineBlock extends BaseEntityBlock implements IBlockItem, Reviva
 
     @Override
     public void setPlacedBy(Level worldIn, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-        int l = Mth.floor((double) (placer.getYRot() * 4.0F / 360.0F) + 1.5D) & 3;
+        int l = placer.getDirection().get2DDataValue();
 
         var storedState = stack.get(DataComponents.BLOCK_STATE);
         EnumType variant = EnumType.FIGURINE_STEVE_PRISTINE;

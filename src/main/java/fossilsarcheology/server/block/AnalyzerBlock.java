@@ -83,7 +83,7 @@ public class AnalyzerBlock extends BaseEntityBlock implements DefaultRenderedIte
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(FACING, context.getPlayer().getDirection().getOpposite());
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     private void setDefaultFacing(Level world, BlockPos pos, BlockState state) {
