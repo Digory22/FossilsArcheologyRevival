@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class AnalyzerBlock extends BaseEntityBlock implements DefaultRenderedItem, RevivalBlockEntity {
@@ -82,7 +83,7 @@ public class AnalyzerBlock extends BaseEntityBlock implements DefaultRenderedIte
 
     @Nullable
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
+    public BlockState getStateForPlacement(@NotNull BlockPlaceContext context) {
         return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
@@ -117,7 +118,7 @@ public class AnalyzerBlock extends BaseEntityBlock implements DefaultRenderedIte
 
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
-        level.setBlock(pos, state.setValue(FACING, placer.getDirection().getClockWise()), 2);
+        level.setBlock(pos, state.setValue(FACING, placer.getDirection().getOpposite()), 2);
         if (stack.has(DataComponents.CUSTOM_NAME)) {
             BlockEntity tile = level.getBlockEntity(pos);
             if (tile instanceof TileEntityAnalyzer analyzer) {
