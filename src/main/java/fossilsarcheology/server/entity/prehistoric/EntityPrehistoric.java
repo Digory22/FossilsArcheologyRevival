@@ -1421,13 +1421,15 @@ public abstract class EntityPrehistoric extends TamableAnimal implements IPrehis
                             }
                         } else if (!this.isTame() && this.aiTameType() != PrehistoricEntityTypeAI.Taming.BLUEGEM && this.aiTameType() != PrehistoricEntityTypeAI.Taming.GEM) {
                             this.setMood(this.getMood() - 5);
-                            Revival.NETWORK_WRAPPER.sendToAll(new MessageFoodParticles(getId(), new ItemStack(FABlockRegistry.VOLCANIC_ROCK)));
+                            if (!this.level().isClientSide())
+                                Revival.NETWORK_WRAPPER.sendToAll(new MessageFoodParticles(getId(), new ItemStack(FABlockRegistry.VOLCANIC_ROCK)));
                             if (getRandom().nextInt(5) == 0) {
                                 Component itextcomponent = this.getName();
                                 player.displayClientMessage(Component.translatable("prehistoric.autotame", itextcomponent), true);
                                 this.setMood(this.getMood() - 25);
                                 this.setTame(true, true);
-                                Revival.NETWORK_WRAPPER.sendToAll(new MessageFoodParticles(getId(), new ItemStack(Items.GOLD_INGOT)));
+                                if (!this.level().isClientSide())
+                                    Revival.NETWORK_WRAPPER.sendToAll(new MessageFoodParticles(getId(), new ItemStack(Items.GOLD_INGOT)));
                                 this.setOwnerUUID(player.getUUID());
                             }
                         }
