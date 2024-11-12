@@ -16,6 +16,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -30,8 +31,8 @@ public class EntityToyBall extends EntityToyBase {
     private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(EntityToyBall.class, EntityDataSerializers.INT);
     public int rollValue;
 
-    public EntityToyBall(Level world) {
-        super(EntityToyBall.class, world, 15);
+    public EntityToyBall(EntityType<? extends EntityToyBase> entityType, Level world) {
+        super(entityType, world, 15);
     }
 
     public static AttributeSupplier.Builder createToyBallAttributes() {

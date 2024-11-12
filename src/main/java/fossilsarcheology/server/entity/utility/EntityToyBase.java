@@ -1,11 +1,11 @@
 package fossilsarcheology.server.entity.utility;
 
 
-import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.entity.prehistoric.EntityPrehistoric;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -17,8 +17,8 @@ public abstract class EntityToyBase extends Mob {
     public final int toyBonus;
     protected boolean spawnedItem = false;
 
-    public EntityToyBase(Class<? extends EntityToyBase> clazz, Level world, int toyBonus) {
-        super(FAEntityRegistry.getSingleTypeFromClass(clazz), world);
+    public EntityToyBase(EntityType<? extends EntityToyBase> entityType, Level world, int toyBonus) {
+        super(entityType, world);
         this.toyBonus = toyBonus;
 
     }

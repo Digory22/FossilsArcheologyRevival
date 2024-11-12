@@ -1,20 +1,19 @@
 package fossilsarcheology.server.entity.utility;
 
 import fossilsarcheology.server.item.FAItemRegistry;
+import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 
 public class EntityToyScratchingPost extends EntityToyBase {
 
-    public EntityToyScratchingPost(Level world) {
-        super(EntityToyScratchingPost.class, world, 20);
+    public EntityToyScratchingPost(EntityType<? extends EntityToyBase> entityType, Level world) {
+        super(entityType, world, 20);
     }
 
     @Override

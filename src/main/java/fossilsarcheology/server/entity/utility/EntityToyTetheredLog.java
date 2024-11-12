@@ -2,17 +2,18 @@ package fossilsarcheology.server.entity.utility;
 
 import com.github.alexthe666.citadel.animation.Animation;
 import com.github.alexthe666.citadel.animation.AnimationHandler;
-import fossilsarcheology.server.item.FAItemRegistry;
 import com.github.alexthe666.citadel.animation.IAnimatedEntity;
+import fossilsarcheology.server.item.FAItemRegistry;
+import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 
 public class EntityToyTetheredLog extends EntityToyBase implements IAnimatedEntity {
@@ -21,8 +22,8 @@ public class EntityToyTetheredLog extends EntityToyBase implements IAnimatedEnti
     private Animation currentAnimation;
     private int animTick;
 
-    public EntityToyTetheredLog(Level world) {
-        super(EntityToyTetheredLog.class, world, 30);
+    public EntityToyTetheredLog(EntityType<? extends EntityToyBase> entityType, Level world) {
+        super(entityType, world, 30);
     }
 
     @Override

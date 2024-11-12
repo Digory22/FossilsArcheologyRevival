@@ -1,5 +1,6 @@
 package fossilsarcheology.server.item;
 
+import fossilsarcheology.server.entity.FAEntityRegistry;
 import fossilsarcheology.server.entity.utility.EntityToyBall;
 import fossilsarcheology.server.tab.FATabRegistry;
 import net.minecraft.core.BlockPos;
@@ -41,7 +42,7 @@ public class ToyBallItem extends Item {
         InteractionHand hand = context.getHand();
         BlockPos pos = context.getClickedPos();
 
-        EntityToyBall ball = new EntityToyBall(worldIn);
+        EntityToyBall ball = new EntityToyBall(FAEntityRegistry.getSingleTypeFromClass(EntityToyBall.class), worldIn);
         ItemStack stack = playerIn.getItemInHand(hand);
         ball.setColor(15 - stack.getOrDefault(DataComponents.BASE_COLOR, DyeColor.BLACK).getId());
         ball.absMoveTo(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 0, 0);
