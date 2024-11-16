@@ -174,6 +174,7 @@ public class FAEntityRegistry {
         FabricDefaultAttributeRegistry.register(FAEntityRegistry.getSingleTypeFromClass(EntityWorseDebugTest.class), EntityWorseDebugTest.createWorseDebugTestAttributes());
         FabricDefaultAttributeRegistry.register(FAEntityRegistry.getSingleTypeFromClass(EntityToyBall.class), EntityToyBall.createToyBallAttributes());
         FabricDefaultAttributeRegistry.register(FAEntityRegistry.getSingleTypeFromClass(EntityToyTetheredLog.class), EntityToyTetheredLog.createToyTetheredLogAttributes());
+        FabricDefaultAttributeRegistry.register(FAEntityRegistry.getSingleTypeFromClass(EntityToyScratchingPost.class), EntityToyTetheredLog.createToyTetheredLogAttributes());
         FabricDefaultAttributeRegistry.register(FAEntityRegistry.getSingleTypeFromClass(EntityQuagga.class), EntityQuagga.createQuaggaAttributes());
         FabricDefaultAttributeRegistry.register(FAEntityRegistry.getSingleTypeFromClass(EntityFailuresaurus.class), EntityFailuresaurus.createFailuresaurusAttributes());
         FabricDefaultAttributeRegistry.register(FAEntityRegistry.getSingleTypeFromClass(EntityAnubite.class), EntityAnubite.createAnubiteAttributes());
