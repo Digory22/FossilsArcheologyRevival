@@ -1653,10 +1653,30 @@ public abstract class EntityPrehistoric extends TamableAnimal implements IPrehis
         return this.getMoodFace() == PrehistoricMoodType.SAD;
     }
 
+    private static class Sorter implements Comparator<Entity> {
+        private final Entity entity;
+
+        public Sorter(Entity entity) {
+            this.entity = entity;
+        }
+
+        @Override
+        public int compare(Entity o1, Entity o2) {
+            double a = this.entity.distanceToSqr(o1);
+            double b = this.entity.distanceToSqr(o2);
+
+            if (a < b) {
+                return -1;
+            } else {
+                return a > b ? 1 : 0;
+            }
+        }
+    }
+
     public void mate() {
         double d0 = 64;
         List<Entity> list = level().getEntities(this, this.getAttackBoundingBox().inflate(d0, 4.0D, d0), PREHISTORIC_PREDICATE);
-        list.sort((a, b) -> (int) (b.distanceToSqr(this) - a.distanceToSqr(this)));
+        list.sort(new Sorter(this));
         List<EntityPrehistoric> listOfFemales = new ArrayList<>();
         if (!list.isEmpty()) {
             for (Entity e : list) {
