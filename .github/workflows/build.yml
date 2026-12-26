@@ -5,10 +5,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: BluSpring/Citadel-Fabric
+          ref: fabric/1.21-unofficial
+          path: Citadel-Fabric
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
+      - run: bash ./gradlew publishToMavenLocal
+        working-directory: Citadel-Fabric
       - run: bash ./gradlew build
       - uses: actions/upload-artifact@v4
         with:
