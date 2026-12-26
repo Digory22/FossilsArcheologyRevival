@@ -14,6 +14,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - run: sed -i 's/net.sourceforge.jaadec:JAADec:0.8.8/com.github.AlexModGuy:JAADec:master-SNAPSHOT/' Citadel-Fabric/build.gradle
       - run: bash ./gradlew publishToMavenLocal
         working-directory: Citadel-Fabric
       - run: bash ./gradlew build
